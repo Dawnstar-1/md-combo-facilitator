@@ -157,10 +157,10 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
   const lua = readLuaCached(id, ocgScripts);
   if (!lua) return { role: "NOISE", roleScore: 0, suggestedCopies: 0, isNoise: true, isTechOnly: false, ioHints: {} };
 
-  const searchesDeck = (/CATEGORY_SEARCH/.test(lua) || (/CATEGORY_TOHAND/.test(lua) && /LOCATION_DECK/.test(lua))) && /Duel\.SendtoHand|IsAbleToHand/.test(lua);
-  const deckSummon = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /LOCATION_DECK/.test(lua);
-  const extraSummon = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /LOCATION_EXTRA/.test(lua);
-  const deckMill = /CATEGORY_TOGRAVE/.test(lua) && /LOCATION_DECK/.test(lua);
+  const searchesDeck = (/CATEGORY_SEARCH/.test(lua) || (/CATEGORY_TOHAND/.test(lua) && /\bLOCATION_DECK\b/.test(lua))) && /Duel\.SendtoHand|IsAbleToHand/.test(lua);
+  const deckSummon = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /\bLOCATION_DECK\b/.test(lua);
+  const extraSummon = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /\bLOCATION_EXTRA\b/.test(lua);
+  const deckMill = /CATEGORY_TOGRAVE/.test(lua) && /\bLOCATION_DECK\b/.test(lua);
   const handOrGySs = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /LOCATION_HAND|LOCATION_GRAVE/.test(lua);
   const selfPop = /CATEGORY_DESTROY/.test(lua) && /LOCATION_ONFIELD|LOCATION_MZONE|LOCATION_HAND/.test(lua);
   const quickAct = /EFFECT_TYPE_QUICK_O/.test(lua);
@@ -245,18 +245,23 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
   }
 
   // MONSTERS: Starter / Deck-SS / Searcher => 3x! Extender => 2-3x! GY Utility => 1-2x! High-Lv Brick => 1x!
+  // Proactive hand starters (inherent EFFECT_SPSUMMON_PROC, Ignition self-SS from hand, or hand Deck-search/SS)
+  // bypass high-level brick caps (e.g., Kamura, Diabellstar, Bystial Lubellion) while reactive triggers stay 1x (e.g., Abominable).
+  const proactiveHandStarter = /SetRange\s*\([^)]*LOCATION_HAND/.test(lua)
+    && (searchesDeck || deckSummon || /EFFECT_SPSUMMON_PROC/.test(lua)
+      || (/EFFECT_TYPE_IGNITION/.test(lua) && /CATEGORY_SPECIAL_SUMMON/.test(lua)));
   if (searchesDeck || deckSummon || extraNs) {
     let sc = 108 + (searchesDeck ? 14 : 0) + (deckSummon ? 16 : 0) + (extraNs ? 12 : 0) + (quickAct ? 8 : 0) + (selfPop ? 10 : 0);
     if (lv >= 1 && lv <= 4) sc += 10;
-    if (lv >= 7) sc -= 12;
-    const copies = lv <= 6 ? 3 : (lv === 7 ? 2 : 1);
+    if (lv >= 7 && !proactiveHandStarter) sc -= 12;
+    const copies = (lv <= 6 || proactiveHandStarter) ? 3 : (lv === 7 ? 2 : 1);
     return { role: "ROTA_STARTER", roleScore: sc, suggestedCopies: copies, isNoise: false, isTechOnly, ioHints };
   }
   if (handOrGySs || selfPop || deckMill || fusionEnabler || ritualEnabler) {
     let sc = 78 + (handOrGySs ? 10 : 0) + (selfPop ? 12 : 0) + (deckMill ? 12 : 0) + (quickAct ? 10 : 0) + (hasGyTrigger ? 8 : 0);
     if (lv >= 1 && lv <= 4) sc += 8;
-    if (lv >= 8) sc -= 18;
-    const copies = lv <= 6 ? (quickAct || selfPop ? 3 : 2) : 1;
+    if (lv >= 8 && !proactiveHandStarter) sc -= 18;
+    const copies = (lv <= 6 || proactiveHandStarter) ? (quickAct || selfPop || proactiveHandStarter ? 3 : 2) : 1;
     return { role: "EXTENDER_PLAYMAKER", roleScore: sc, suggestedCopies: copies, isNoise: false, isTechOnly, ioHints };
   }
   if (hasGyTrigger || negates || destroys) {

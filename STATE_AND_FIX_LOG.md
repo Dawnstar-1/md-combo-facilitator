@@ -1,6 +1,6 @@
 # Witchcrafter-Zero & Master Duel Combo Facilitator — State & Bug-Fix Log
 
-**Last Updated:** `2026-12-29 08:10 CST`
+**Last Updated:** `2026-12-29 09:09 CST`
 **Project Root:** [md-combo-facilitator](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator)
 **Target Deck:** [witchcrafter-endymion.json](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/data/decks/witchcrafter-endymion.json) (58 Main Deck / 15 Extra Deck)
 
@@ -714,3 +714,20 @@ The user's `unchained-brew-v3-optimized-v3` run appeared to finish cleanly witho
   - **Tier 2 — [verify-solver-probes.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/verify-solver-probes.mjs)** wired into [run-regression-suite.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/run-regression-suite.mjs): **`30 passed, 0 failed (14.3s)`**, `LEFTOVER_PROCS=0` (`P1`: `DP:Emergency Teleport`, `int=6`, `sc=10.53`, telemetry visible; `P2`: DC #48 `top=ACT:Synchro Fellowship@2`, `maxBurn=3400` up from `2000–2200`; `P3`: Unchained `int=4`, `sc=6.84`; `P4`: WC `DEF:Ash`, `oppDraws=0`, `sc=5.50`; `P5`: Branded vs Imperm `int=3`, `sc=5.52`; `P6`: G2 vs Baronne `ev=60.11`, `100%` clear).
   - **Tier 3 — `suite: scoreboard`** added to [parallel-meta-suite.yml](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/.github/workflows/parallel-meta-suite.yml) & [CLOUD_SETUP.md](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/CLOUD_SETUP.md): held-out seed `20261229` comparing `unchained-s2-brew` & `synchron-s2-brew` vs meta benchmarks (~7 min on GitHub Actions).
 - **Full Gate Results:** `12/12` syntax PASS, Lean 4 `0 sorryAx`, `verify-invariants` **`38/38`**, `verify-goal-synthesizer` **`18/18`**, `verify-islands` **`36/36`**, `verify-solver-probes` **`30/30`** (**`122/122` JS assertions PASS**, `LEFTOVER_PROCS=0`).
+
+---
+
+## Batch C Complete: 3 Generic Deckbuilding Fixes & 4-Mechanic Verification (`2026-12-29 09:09 CST`)
+
+- **Held-Out Scoreboard Baseline (`52481110318`, commit `7e11503`, `seed=20261229`, [BENCHMARK_LEDGER.md](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/BENCHMARK_LEDGER.md)):**
+  - `unchained-s2-brew` (`44.39`) vs **DC #61** (`48.38`, `+3.98, t=+1.88`) vs **MDM Pure Unchained Impulse** (`49.20`, `+4.80, t=+1.93`).
+  - `synchron-s2-brew` (`42.30`) vs **DC #48** (`40.95`, `-1.34, t=-0.71`).
+- **3 Generic Fixes Applied (from Unchained diff):**
+  1. **`proactiveHandStarter` + `\bLOCATION_DECK\b` fix ([autonomous-engine-miner.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/src/autonomous-engine-miner.mjs)):** Lv7/8 monsters with inherent `EFFECT_SPSUMMON_PROC`, hand `EFFECT_TYPE_IGNITION` self-SS, or hand Deck-search/SS (`Kamura`, `Diabellstar`, `Bystial Lubellion`) scale to `3x`, while reactive triggers stay `1x` (`Abominable Unchained Soul`, fixed after catching `LOCATION_DECKBOT` matching `/LOCATION_DECK/`!).
+  2. **Rebalanced ED staple pool + Rank-4 Xyz & Fusion staples ([engine-catalog.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/src/engine-catalog.mjs)):** Boosted `S:P Little Knight` (`54`, exempt from race-lock penalty), `Muckraker` (`38` Fiend), `Unicorn` (`32`); lowered `Goblin's Crazy Beast` (`26`), `Chaos Angel` (`28`), `Phoenix` (`26`); added Rank-4 Xyz (`Bagooska`, `Redoer`, `Tornado Dragon`, `Abyss Dweller`) & Fusion (`Guardian Chimera`, `Garura`, `Mudragon`) staples.
+  3. **Same-size `40→40` Core/Counter Ratio Swaps ([brew-deck.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/brew-deck.mjs)):** Phase 2A proposes `Core Ratio Swap` when compact (`mainLen <= MIN_SIZE + 2`) plus `Counter Ratio Swap` (`Dominus Impulse 2→3x`, `Droll 1→2x`).
+- **4-Mechanic Verification & Cloud `suite=multi-brew`:**
+  - Expanded [verify-islands.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/verify-islands.mjs) (`36 → 48` assertions) covering **Unchained (Link)**, **Synchron (Synchro)**, **Ryzeal (Xyz: `40M/15E`, `xyz=9, link=6`)**, and **Branded Despia (Fusion: `40M/15E`, `fus=15, link=0`)**, plus `Kamura=3x` & `S:P Little Knight` included on Unchained `pure-counter` and `Abominable Unchained Soul=1x`.
+  - Added `suite: multi-brew` (`brew-unchained`, `brew-synchron`, `brew-ryzeal`, `brew-branded` in parallel!) to [parallel-meta-suite.yml](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/.github/workflows/parallel-meta-suite.yml) & [CLOUD_SETUP.md](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/CLOUD_SETUP.md).
+- **Full Gate Results:** `12/12` syntax PASS, Lean 4 `0 sorryAx`, `verify-invariants` **`38/38`**, `verify-goal-synthesizer` **`18/18`**, `verify-islands` **`48/48`**, `verify-solver-probes` **`30/30`** (**`134/134` JS assertions PASS**, `51.3s`, `LEFTOVER_PROCS=0`).
+- **Bonus Multi-Mechanic Catch for Next Pass:** In Ryzeal's initial shell, `Ice/Ext/Sword Ryzeal` stayed at `1x` (strict `:1+` searcher gate didn't trigger on `EFFECT_SPSUMMON_PROC` / `On-Summon` starters) while `Ryzeal Plugin` / `Cross` hit `3x` — worth inspecting right after `multi-brew` runs!

@@ -22,7 +22,7 @@ git push -u origin master
 1. Open your repo on GitHub → **Actions** tab.
 2. Select **Parallel Meta Suite (Windows Native)**.
 3. Click **Run workflow**.
-4. Choose a `suite` (`all`, `scoreboard` for the held-out 24-hand seed `20261229` comparison of `unchained-s2-brew` / `synchron-s2-brew` vs meta, `benchmarks`, `brew-unchained`, `brew-synchron`, or `regression-only`), optionally tweak `hands` (`24`), `ms` (`5000`), and `warmup_gens` (`2`), and start it.
+4. Choose a `suite` (`all`, `multi-brew` for all 4 summoning mechanics — Unchained [Link], Synchron [Synchro], Ryzeal [Xyz], Branded Despia [Fusion] — brewed & benchmarked in parallel, `scoreboard` for the held-out 24-hand seed `20261229` comparison of `unchained-s2-brew` / `synchron-s2-brew` vs meta, `benchmarks`, `brew-unchained`, `brew-synchron`, or `regression-only`), optionally tweak `hands` (`24`), `ms` (`5000`), and `warmup_gens` (`2`), and start it.
 
 ## 4. Download & Hand Back Results
 When finished, scroll to **Artifacts** at the bottom of the workflow run and download:

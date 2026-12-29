@@ -11,6 +11,7 @@ on:
         default: all
         options:
           - all
+          - multi-brew
           - scoreboard
           - benchmarks
           - brew-unchained
@@ -90,6 +91,8 @@ jobs:
           - bench-synchron
           - brew-unchained
           - brew-synchron
+          - brew-ryzeal
+          - brew-branded
     defaults:
       run:
         shell: pwsh
@@ -180,27 +183,71 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-unchained") {
-            if ($env:SUITE -ne "all" -and $env:SUITE -ne "brew-unchained") {
+            if ($env:SUITE -eq "multi-brew") {
+              node scripts/brew-deck.mjs `
+                --core "Unchained Soul of Shyama:2+,Unchained Twins - Sarama:1+,Unchained Twins - Rakea:1+,Unchained Twins - Aruha:1+,Unchained Soul Lord of Yama:1+,D/D/D Wave High King Caesar:1+,Reincarnation of the Unchained:2+" `
+                --name unchained-cloud-s3 --fair-only --max-shells 10 `
+                --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+                --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+                --benchmark-meta meta-dc-dec2026-unchained-fiendsmith,meta-mdm-dec2026-unchained-pure-impulse `
+                --threads 4 --workers 4
+            } elseif ($env:SUITE -eq "all" -or $env:SUITE -eq "brew-unchained") {
+              node scripts/brew-deck.mjs `
+                --core "Unchained Soul of Shyama:2+,Unchained Twins - Sarama:1+,Unchained Twins - Rakea:1+,Unchained Twins - Aruha:1+,Unchained Soul Lord of Yama:1+,D/D/D Wave High King Caesar:1+,Reincarnation of the Unchained:2+" `
+                --name unchained-cloud-s2 --fair-only --max-shells 10 `
+                --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+                --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+                --threads 4 --workers 4
+            } else {
               Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
               exit 0
             }
-            node scripts/brew-deck.mjs `
-              --core "Unchained Soul of Shyama:2+,Unchained Twins - Sarama:1+,Unchained Twins - Rakea:1+,Unchained Twins - Aruha:1+,Unchained Soul Lord of Yama:1+,D/D/D Wave High King Caesar:1+,Reincarnation of the Unchained:2+" `
-              --name unchained-cloud-s2 --fair-only --max-shells 10 `
-              --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
-              --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
-              --threads 4 --workers 4
           }
           elseif ($env:SHARD -eq "brew-synchron") {
-            if ($env:SUITE -ne "all" -and $env:SUITE -ne "brew-synchron") {
+            if ($env:SUITE -eq "multi-brew") {
+              node scripts/brew-deck.mjs `
+                --core "Junk Synchron:1+,Junk Meister:1+,Synchro Fellowship:1+,Assault Synchron:1+,Junk Speeder:1+" `
+                --name synchron-cloud-s3 --fair-only --max-shells 10 `
+                --hands 10 --ms 6000 --fair-evo-rounds 3 --island-elites 3 `
+                --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+                --benchmark-meta meta-dc-dec2026-synchron-ftk `
+                --threads 4 --workers 4
+            } elseif ($env:SUITE -eq "all" -or $env:SUITE -eq "brew-synchron") {
+              node scripts/brew-deck.mjs `
+                --core "Junk Synchron:1+,Junk Meister:1+,Synchro Fellowship:1+,Assault Synchron:1+,Junk Speeder:1+" `
+                --name synchron-cloud-s2 --fair-only --max-shells 10 `
+                --hands 10 --ms 6000 --fair-evo-rounds 3 --island-elites 3 `
+                --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+                --threads 4 --workers 4
+            } else {
+              Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
+              exit 0
+            }
+          }
+          elseif ($env:SHARD -eq "brew-ryzeal") {
+            if ($env:SUITE -ne "multi-brew") {
               Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
               exit 0
             }
             node scripts/brew-deck.mjs `
-              --core "Junk Synchron:1+,Junk Meister:1+,Synchro Fellowship:1+,Assault Synchron:1+,Junk Speeder:1+" `
-              --name synchron-cloud-s2 --fair-only --max-shells 10 `
-              --hands 10 --ms 6000 --fair-evo-rounds 3 --island-elites 3 `
+              --core "Ice Ryzeal:1+,Ext Ryzeal:1+,Sword Ryzeal:1+,Ryzeal Detonator:1+,Ryzeal Duo Drive:1+" `
+              --name ryzeal-cloud-s3 --fair-only --max-shells 10 `
+              --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
               --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+              --benchmark-meta ryzeal-ydk `
+              --threads 4 --workers 4
+          }
+          elseif ($env:SHARD -eq "brew-branded") {
+            if ($env:SUITE -ne "multi-brew") {
+              Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
+              exit 0
+            }
+            node scripts/brew-deck.mjs `
+              --core "Aluber the Jester of Despia:1+,Fallen of Albaz:1+,Branded Fusion:1+,Mirrorjade the Iceblade Dragon:1+,Albion the Branded Dragon:1+" `
+              --name branded-cloud-s3 --fair-only --max-shells 10 `
+              --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+              --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+              --benchmark-meta branded-despia-ydk `
               --threads 4 --workers 4
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -298,5 +298,72 @@ if (fs.existsSync(g1Exe)) {
   }
 }
 
+// --- 6. MULTI-MECHANIC COVERAGE (UNCHAINED LINK, RYZEAL XYZ, BRANDED FUSION, HAND-SS STARTER ROLES) ---
+console.log("\n=== 6. MULTI-MECHANIC COVERAGE (LINK / XYZ / FUSION / PROACTIVE HAND-SS ROLES) ===");
+const { classifyCardRole } = await import("../src/autonomous-engine-miner.mjs");
+for (const [nm, expectMinCopies] of [
+  ["Unchained Malevolent Magistrate Kamura", 2],
+  ["Diabellstar the Black Witch", 3],
+  ["The Bystial Lubellion", 3],
+]) {
+  const cid = findId(nm);
+  const rc = cid ? classifyCardRole(cid, ocgCards, ocgScripts) : null;
+  assert(`classifyCardRole(${nm}) >= ${expectMinCopies}x`,
+    Boolean(rc && rc.suggestedCopies >= expectMinCopies),
+    `role=${rc?.role} copies=${rc?.suggestedCopies}`);
+}
+const abomId = findId("Abominable Unchained Soul");
+const abomRc = abomId ? classifyCardRole(abomId, ocgCards, ocgScripts) : null;
+assert("classifyCardRole(Abominable Unchained Soul) stays 1x (reactive trigger)",
+  Boolean(abomRc && abomRc.suggestedCopies === 1),
+  `role=${abomRc?.role} copies=${abomRc?.suggestedCopies}`);
+
+const unchPureShell = uncBuilt.shells.find((s) => s.deck.island === "pure-counter" && s.deck.mainDeck.some((c) => c.name === "Dominus Impulse")) || uncBuilt.shells[0];
+const unchHasSp = unchPureShell.deck.extraDeck.some((c) => c.name === "S:P Little Knight");
+const unchKamura = unchPureShell.deck.mainDeck.find((c) => c.name === "Unchained Malevolent Magistrate Kamura")?.count || 0;
+assert("Unchained pure-counter shell includes S:P Little Knight", unchHasSp,
+  `ed=[${unchPureShell.deck.extraDeck.map((c) => c.name).slice(0, 8).join(", ")}...]`);
+assert("Unchained pure-counter shell gives Kamura >= 2x", unchKamura >= 2, `Kamura=${unchKamura}x`);
+
+// Ryzeal (Xyz-locked)
+const rzCore = parseSeedCore(
+  "Ice Ryzeal:1+,Ext Ryzeal:1+,Sword Ryzeal:1+,Ryzeal Detonator:1+,Ryzeal Duo Drive:1+",
+  "", ocgCards, ocgScripts, banlist
+);
+const rzDna = analyzeSeedCoreDna(rzCore, ocgCards, ocgScripts);
+const rzArch = discoverRelatedAndBridgeCards(rzDna, rzCore, ocgCards, ocgScripts, banlist);
+const rzPkgs = getModularEnginePackages(ocgCards, ocgScripts, banlist, { engineIndex });
+const rzEd = getSynergisticExtraDeckPool(rzDna, ocgCards, ocgScripts, banlist, rzCore);
+const rzBuilt = assembleCandidateShells(rzCore, rzDna, rzArch, rzPkgs, rzEd, staples, banlist, ocgCards, ocgScripts, {
+  maxShells: 6, minSize: 40, maxSize: 60, synergyMode: "strict",
+});
+const rzPure = rzBuilt.shells[0].deck;
+const rzLeg = validateDeckLegality(rzPure, banlist, ocgCards);
+const rzXyzCnt = rzPure.extraDeck.filter((c) => (Number(ocgCards[String(c.id)]?.t || 0) & 0x800000) !== 0).reduce((a, c) => a + (c.count || 1), 0);
+const rzLinkCnt = rzPure.extraDeck.filter((c) => (Number(ocgCards[String(c.id)]?.t || 0) & 0x4000000) !== 0).reduce((a, c) => a + (c.count || 1), 0);
+assert("Ryzeal DNA detects XYZ extraTypeLock", (rzDna.locks?.extraTypeLocks || []).includes("XYZ"), `locks=${JSON.stringify(rzDna.locks)}`);
+assert("Ryzeal pure shell is legal 40M/15E", rzLeg.legal && rzPure.mainCount === 40 && rzPure.extraCount === 15, `${rzPure.mainCount}M/${rzPure.extraCount}E ${rzLeg.violations.join(";")}`);
+assert("Ryzeal ED is Xyz-focused (>= 8 Xyz, > Links)", rzXyzCnt >= 8 && rzXyzCnt > rzLinkCnt, `xyz=${rzXyzCnt} link=${rzLinkCnt}`);
+
+// Branded Despia (Fusion-locked)
+const brCore = parseSeedCore(
+  "Aluber the Jester of Despia:1+,Fallen of Albaz:1+,Branded Fusion:1+,Mirrorjade the Iceblade Dragon:1+,Albion the Branded Dragon:1+",
+  "", ocgCards, ocgScripts, banlist
+);
+const brDna = analyzeSeedCoreDna(brCore, ocgCards, ocgScripts);
+const brArch = discoverRelatedAndBridgeCards(brDna, brCore, ocgCards, ocgScripts, banlist);
+const brPkgs = getModularEnginePackages(ocgCards, ocgScripts, banlist, { engineIndex });
+const brEd = getSynergisticExtraDeckPool(brDna, ocgCards, ocgScripts, banlist, brCore);
+const brBuilt = assembleCandidateShells(brCore, brDna, brArch, brPkgs, brEd, staples, banlist, ocgCards, ocgScripts, {
+  maxShells: 6, minSize: 40, maxSize: 60, synergyMode: "strict",
+});
+const brPure = brBuilt.shells[0].deck;
+const brLeg = validateDeckLegality(brPure, banlist, ocgCards);
+const brFusCnt = brPure.extraDeck.filter((c) => (Number(ocgCards[String(c.id)]?.t || 0) & 0x40) !== 0).reduce((a, c) => a + (c.count || 1), 0);
+const brLinkCnt = brPure.extraDeck.filter((c) => (Number(ocgCards[String(c.id)]?.t || 0) & 0x4000000) !== 0).reduce((a, c) => a + (c.count || 1), 0);
+assert("Branded DNA detects FUSION extraTypeLock", (brDna.locks?.extraTypeLocks || []).includes("FUSION"), `locks=${JSON.stringify(brDna.locks)}`);
+assert("Branded pure shell is legal 40M/15E", brLeg.legal && brPure.mainCount === 40 && brPure.extraCount === 15, `${brPure.mainCount}M/${brPure.extraCount}E ${brLeg.violations.join(";")}`);
+assert("Branded ED is Fusion-focused (>= 8 Fusions, <= 2 Links)", brFusCnt >= 8 && brLinkCnt <= 2, `fus=${brFusCnt} link=${brLinkCnt}`);
+
 console.log(`\n=== VERIFY-ISLANDS: ${passed} passed, ${failed} failed (${((Date.now() - t0) / 1000).toFixed(1)}s) ===`);
 process.exit(failed > 0 ? 1 : 0);

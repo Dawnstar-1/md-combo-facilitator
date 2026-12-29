@@ -957,16 +957,39 @@ function proposeBrewMutations(deckObj, seedCore, archCards, rankedPackages, edPo
     }
   }
 
-  // 3. Flexible Core Ratio Mutation (tune bare / :1+ / :2+ core cards within [minCount..maxCount]!)
+  // 3. Flexible Core Ratio Mutation (prefer same-size 40->40 swaps when compact!)
   const flexMain = (seedCore.flexibleCards || []).filter((fc) => !fc.isExtra);
   if (flexMain.length > 0) {
     const fc = flexMain[Math.floor(rng() * flexMain.length)];
     const cur = deckObj.mainDeck.find((c) => c.name.toLowerCase() === fc.name.toLowerCase())?.count || 0;
     const d = cloneDeck(deckObj);
-    if (cur < fc.maxCount && mainLen < MAX_SIZE && tryAddCard(d, { id: fc.id, name: fc.name, cardType: "Monster", level: 0 }, false)) {
-      muts.push({ bucket: "trim-ratio", desc: `Core Ratio +1 ${fc.name} (${cur}->${cur + 1}x)`, deck: d });
+    if (cur < fc.maxCount) {
+      const swapCandidates = [deadCut, ...unlockedMain].filter((x) => x && x.name.toLowerCase() !== fc.name.toLowerCase());
+      const swapOut = swapCandidates[0] || null;
+      if (mainLen <= MIN_SIZE + 2 && swapOut && tryRemoveOne(d, swapOut.name, false) && tryAddCard(d, { id: fc.id, name: fc.name, cardType: "Monster", level: 0 }, false)) {
+        muts.push({ bucket: "trim-ratio", desc: `Core Ratio Swap -1 ${swapOut.name} -> +1 ${fc.name} (${cur}->${cur + 1}x)`, deck: d });
+      } else if (mainLen < MAX_SIZE && tryAddCard(d, { id: fc.id, name: fc.name, cardType: "Monster", level: 0 }, false)) {
+        muts.push({ bucket: "trim-ratio", desc: `Core Ratio +1 ${fc.name} (${cur}->${cur + 1}x)`, deck: d });
+      }
     } else if (cur > fc.minCount && mainLen > MIN_SIZE && tryRemoveOne(d, fc.name, false)) {
       muts.push({ bucket: "trim-ratio", desc: `Core Ratio -1 ${fc.name} (${cur}->${cur - 1}x)`, deck: d });
+    }
+  }
+
+  // 3b. Installed Turn-0 Counter / Handtrap Ratio Bump (same-size swap, e.g., Dominus Impulse 2->3x, Droll 1->2x!)
+  const bumpableCounters = (deckObj.mainDeck || []).filter((c) => {
+    const lim = Math.min(3, getCardLimit(c.id, activeBanlist, ocgCards));
+    return Number(c.count ?? 1) < lim && (T1_SPENDABLE_HT_IDS.has(c.id) || /dominus/i.test(c.name));
+  });
+  if (bumpableCounters.length > 0) {
+    const ht = bumpableCounters[Math.floor(rng() * bumpableCounters.length)];
+    const curHt = Number(ht.count ?? 1);
+    const swapOut = [deadCut, ...unlockedMain].find((x) => x && x.name.toLowerCase() !== ht.name.toLowerCase() && !/dominus/i.test(x.name));
+    if (swapOut) {
+      const dh = cloneDeck(deckObj);
+      if (tryRemoveOne(dh, swapOut.name, false) && tryAddCard(dh, { id: ht.id, name: ht.name, cardType: ht.cardType || "Trap", level: ht.level || 0 }, false)) {
+        muts.push({ bucket: "trim-ratio", desc: `Counter Ratio Swap -1 ${swapOut.name} -> +1 ${ht.name} (${curHt}->${curHt + 1}x)`, deck: dh });
+      }
     }
   }
 

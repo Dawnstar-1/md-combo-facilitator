@@ -1059,13 +1059,13 @@ export function getSynergisticExtraDeckPool(coreDna, ocgCards, ocgScripts, banli
   const raceLocks = new Set((coreDna.locks?.raceLocks || []).map((r) => String(r).toUpperCase().replace(/[^A-Z0-9]/g, "")));
   const extraTypeLocks = new Set((coreDna.locks?.extraTypeLocks || []).map((x) => String(x).toUpperCase()));
   const candidates = [
-    { name: "S:P Little Knight", base: 50 },
+    { name: "S:P Little Knight", base: 54 },
     { name: "I:P Masquerena", base: 42 },
     { name: "Underworld Goddess of the Closed World", base: 38 },
     { name: "Super Starslayer TY-PHON - Sky Crisis", base: 36 },
     { name: "Cross-Sheep", base: 34 },
-    { name: "Knightmare Phoenix", base: 30 },
-    { name: "Knightmare Unicorn", base: 28 },
+    { name: "Knightmare Phoenix", base: 26 },
+    { name: "Knightmare Unicorn", base: 32 },
     { name: "Accesscode Talker", base: 32 },
     { name: "Relinquished Anima", base: 22 },
     ...(hasFydraulis ? [
@@ -1074,13 +1074,20 @@ export function getSynergisticExtraDeckPool(coreDna, ocgCards, ocgScripts, banli
     ] : []),
     { name: "Artemis, the Magistus Moon Maiden", base: coreDna.isSpellcaster ? 46 : 12 },
     { name: "Selene, Queen of the Master Magicians", base: coreDna.isSpellcaster && coreDna.isSpellHeavy ? 48 : 10 },
-    { name: "Muckraker From the Underworld", base: 30 },
+    { name: "Muckraker From the Underworld", base: coreDna.isFiend ? 38 : 26 },
     { name: "Unchained Soul Lord of Yama", base: coreDna.isFiend ? 44 : 8 },
     { name: "Unchained Soul of Rage", base: coreDna.isFiend ? 42 : 8 },
     { name: "D/D/D Wave High King Caesar", base: coreDna.isFiend ? 44 : 18 },
     { name: "Number 60: Dugares the Timeless", base: lv4Count >= 2 ? 34 : 26 },
     { name: "Evilswarm Exciton Knight", base: lv4Count >= 2 ? 42 : 28 },
-    { name: "Chaos Angel", base: coreDna.isLight || coreDna.isDark ? 34 : 12 },
+    { name: "Number 41: Bagooska the Terribly Tired Tapir", base: lv4Count >= 2 || extraTypeLocks.has("XYZ") ? 44 : 18 },
+    { name: "Time Thief Redoer", base: lv4Count >= 2 || extraTypeLocks.has("XYZ") ? 40 : 14 },
+    { name: "Tornado Dragon", base: lv4Count >= 2 || extraTypeLocks.has("XYZ") ? 38 : 14 },
+    { name: "Abyss Dweller", base: lv4Count >= 2 || extraTypeLocks.has("XYZ") ? 42 : 14 },
+    { name: "Guardian Chimera", base: extraTypeLocks.has("FUSION") ? 46 : 18 },
+    { name: "Garura, Wings of Resonant Life", base: extraTypeLocks.has("FUSION") ? 42 : 18 },
+    { name: "Mudragon of the Swamp", base: extraTypeLocks.has("FUSION") ? 40 : 16 },
+    { name: "Chaos Angel", base: (coreDna.isLight || coreDna.isDark) ? 28 : 12 },
     { name: "Baronne de Fleur", base: coreDna.hasTuner ? 46 : 10 },
     ...(coreDna.hasTuner ? [
       { name: "Herald of the Arc Light", base: 40 },
@@ -1093,7 +1100,7 @@ export function getSynergisticExtraDeckPool(coreDna, ocgCards, ocgScripts, banli
       { name: "Bystial Dis Pater", base: 44 },
     ] : []),
     { name: "A Bao A Qu, the Lightless Shadow", base: coreDna.isFiend ? 46 : 28 },
-    { name: "Goblin's Crazy Beast", base: coreDna.isFiend ? 38 : 20 },
+    { name: "Goblin's Crazy Beast", base: coreDna.isFiend ? 26 : 16 },
     { name: "Knightmare Gryphon", base: coreDna.isFiend ? 34 : 24 },
     { name: "The Duke of Demise", base: coreDna.isFiend ? 32 : 16 },
     { name: "Promethean Princess, Bestower of Flames", base: (coreDna.attributes?.FIRE || coreDna.isFire) ? 44 : 16 },
@@ -1113,8 +1120,8 @@ export function getSynergisticExtraDeckPool(coreDna, ocgCards, ocgScripts, banli
       const normRace = rawTag.toUpperCase().replace(/[^A-Z0-9]/g, "");
       if (normRace && raceLocks.has(normRace)) {
         score += 16;
-      } else {
-        score -= (c.name === "S:P Little Knight" ? 6 : 18);
+      } else if (c.name !== "S:P Little Knight") {
+        score -= 18;
       }
     }
     if (extraTypeLocks.size > 0) {
