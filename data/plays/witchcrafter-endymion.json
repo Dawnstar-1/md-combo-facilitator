@@ -1,0 +1,1671 @@
+{
+  "deckId": "witchcrafter-endymion",
+  "archetype": "Witchcrafter Walpurgis × Endymion × DM (Custom 57)",
+  "description": "100% tournament-legal atomic micro-play units for the updated 57+15 Witchcrafter Walpurgis, Marka, Distortion, Seed, Terracottan, Endymion, Dark Magician of Destruction -> Dragoon, W:P Fancy Ball & Charmer Quartet brew.",
+  "interruptionValues": {
+    "Red-Eyes Dark Dragoon": { "score": 2.2, "count": 2, "type": "Omni-Negate + Untargetable Boss", "zone": "field" },
+    "Witchcrafter Distortion (Set)": { "score": 2.15, "count": 2, "type": "Spell Speed 3 Counter Trap Omni-Negate + Destroy", "zone": "st" },
+    "Witchcrafter Vice-Madame": { "score": 2.1, "count": 2, "type": "Non-Target Pop + Lv<=6 Deck SS + GY S/T Recycle", "zone": "field" },
+    "Witchcrafter Madame Verre": { "score": 2.0, "count": 2, "type": "Field-Wide Monster Negate", "zone": "field" },
+    "W:P Fancy Ball": { "score": 2.05, "count": 2, "type": "Monster Negate+Banish + Opp Quick Super-Poly Link", "zone": "field" },
+    "Charmer Quartet in Bloom": { "score": 1.6, "count": 1, "type": "Quick Double-Revive (Verre LIGHT + Haine/Marka DARK)", "zone": "field" },
+    "Witchcrafter Haine": { "score": 1.45, "count": 1, "type": "Quick Pop + Spellcaster Target Immunity", "zone": "field" },
+    "Witchcrafter Pupils": { "score": 1.4, "count": 1, "type": "Quick Search / HOPT-Bypass Spell Copy", "zone": "field" },
+    "Witchcrafter Marka (GY)": { "score": 1.35, "count": 1, "type": "GY Revive + Non-Target Tribute Opp Monster", "zone": "gy" },
+    "Verre Magic - Lacrima of Light (Set)": { "score": 1.4, "count": 1, "type": "Quick SS Witchcrafter from Deck", "zone": "st" },
+    "Witchcrafter Celebration (Set)": { "score": 1.3, "count": 1, "type": "Quick Pop / Opp-Turn GY Fusion", "zone": "st" },
+    "The Gaze of Timaeus (Set)": { "score": 1.3, "count": 1, "type": "Quick Fusion into Dragoon", "zone": "st" },
+    "S:P Little Knight": { "score": 1.35, "count": 1, "type": "Banish / Dodge", "zone": "field" },
+    "I:P Masquerena": { "score": 1.25, "count": 1, "type": "Quick Link into S:P / W:P Fancy Ball", "zone": "field" },
+    "Selene, Queen of the Master Magicians": { "score": 1.2, "count": 1, "type": "Opp-Turn Quick Revive Spellcaster", "zone": "field" },
+    "Dark Magician, the Pharaoh's Servant": { "score": 1.1, "count": 1, "type": "Quick Spell/Trap Wipe", "zone": "field" },
+    "Infinite Impermanence (Set)": { "score": 1.2, "count": 1, "type": "Target Negate Trap (Non-HOPT Stacks!)", "zone": "st" },
+    "Forbidden Crown (Set)": { "score": 1.45, "count": 1, "type": "Unrespondable Monster Negate + Material Lock", "zone": "st" },
+    "Witchcrafter Walpurgis": { "score": 0.35, "count": 0, "type": "Active Field Spell: Deck-Foolish Replacement Engine", "zone": "st" },
+    "Empire of Endymion": { "score": 0.15, "count": 0, "type": "Face-Up Continuous Spell (Souls/Seed Draw Fuel!)", "zone": "st" }
+  },
+  "units": [
+    {
+      "id": "marka_tribute_walpurgis",
+      "label": "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+      "instruction": "Tribute Witchcrafter Marka from hand → Search Witchcrafter Walpurgis! (Puts Lv6 DARK Spellcaster in GY -> live GY Tribute + fuels Celebration/Terracottan/Quartet!)",
+      "card": "Witchcrafter Marka",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["marka_search"],
+      "requires": { "hand": ["Witchcrafter Marka"], "deck": ["Witchcrafter Walpurgis"] },
+      "effects": { "handToGy": ["Witchcrafter Marka"], "deckToHand": ["Witchcrafter Walpurgis"] },
+      "onHandtrap": {
+        "ash": { "handToGy": ["Witchcrafter Marka"], "consumeHopt": ["marka_search"] },
+        "droll": { "handToGy": ["Witchcrafter Marka"], "deckToHand": ["Witchcrafter Walpurgis"], "consumeHopt": ["marka_search"], "setFloodgate": "droll" },
+        "izuna": { "handToGy": ["Witchcrafter Marka"], "deckToHand": ["Witchcrafter Walpurgis"], "consumeHopt": ["marka_search"] }
+      }
+    },
+    {
+      "id": "walpurgis_search_verre_maid",
+      "label": "Walpurgis (Field) → Search Verre, the Maid + Discard 1",
+      "instruction": "Activate Witchcrafter Walpurgis (locks in Deck-Foolish engine + Spell Activated!) → Add Verre, the Maid of Endymion, discard 1 card (Verre immediately SS's!).",
+      "card": "Witchcrafter Walpurgis",
+      "category": "starter",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["walpurgis_search"],
+      "requires": { "hand": ["Witchcrafter Walpurgis"], "deck": ["Verre, the Maid of Endymion"], "notInHand": ["Verre, the Maid of Endymion"] },
+      "effects": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "deckToHand": ["Verre, the Maid of Endymion"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] },
+        "ogre": { "consumeCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] },
+        "droll": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "deckToHand": ["Verre, the Maid of Endymion"], "consumeHopt": ["walpurgis_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "walpurgis_search_schmietta",
+      "label": "Walpurgis (Field) → Search Schmietta + Discard 1 (0-Cost Tag-Out!)",
+      "instruction": "Activate Witchcrafter Walpurgis → Add Witchcrafter Schmietta, discard 1 (under Walpurgis, Schmietta tags into Verre/Haine/Marka by Foolishing Distortion/Celebration from Deck!).",
+      "card": "Witchcrafter Walpurgis",
+      "category": "starter",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["walpurgis_search"],
+      "requires": { "hand": ["Witchcrafter Walpurgis"], "deck": ["Witchcrafter Schmietta"] },
+      "effects": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "deckToHand": ["Witchcrafter Schmietta"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] },
+        "ogre": { "consumeCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] },
+        "droll": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "deckToHand": ["Witchcrafter Schmietta"], "consumeHopt": ["walpurgis_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "walpurgis_search_genni_maid",
+      "label": "Walpurgis (Field) → Search Genni, the Maid of Endymion",
+      "instruction": "Activate Witchcrafter Walpurgis → Add Genni, the Maid of Endymion, discard 1 (instant SS + Quick Banish -> SS Madame Verre / Haine / Verre from Deck!).",
+      "card": "Witchcrafter Walpurgis",
+      "category": "starter",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["walpurgis_search"],
+      "requires": { "hand": ["Witchcrafter Walpurgis"], "deck": ["Genni, the Maid of Endymion"], "notInHand": ["Genni, the Maid of Endymion"] },
+      "effects": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "deckToHand": ["Genni, the Maid of Endymion"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] },
+        "ogre": { "consumeCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] }
+      }
+    },
+    {
+      "id": "walpurgis_search_terracottan",
+      "label": "Walpurgis (Field) → Search Terracottan (Built-In Fusion!)",
+      "instruction": "Activate Witchcrafter Walpurgis → Add Witchcrafter Terracottan, discard 1 (recovers GY Witchcrafter + Built-in Fusion into Vice-Madame / Pupils!).",
+      "card": "Witchcrafter Walpurgis",
+      "category": "extender",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["walpurgis_search"],
+      "requires": { "hand": ["Witchcrafter Walpurgis"], "deck": ["Witchcrafter Terracottan"], "notInHand": ["Witchcrafter Terracottan"] },
+      "effects": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "deckToHand": ["Witchcrafter Terracottan"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] },
+        "ogre": { "consumeCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] }
+      }
+    },
+    {
+      "id": "walpurgis_discard_sc_search_verre",
+      "label": "Walpurgis (Field) → Search Verre, the Maid + Discard Spellcaster (Loads GY!)",
+      "instruction": "Activate Witchcrafter Walpurgis → Add Verre, the Maid of Endymion, discard 1 Spellcaster (loads GY for Celebration / Terracottan / Selene / Quartet!).",
+      "card": "Witchcrafter Walpurgis",
+      "category": "starter",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["walpurgis_search"],
+      "requires": { "hand": ["Witchcrafter Walpurgis", "TAG:ANY_SPELLCASTER"], "deck": ["Verre, the Maid of Endymion"], "notInHand": ["Verre, the Maid of Endymion"] },
+      "effects": { "consumeCard": ["Witchcrafter Walpurgis"], "handToGy": ["TAG:ANY_SPELLCASTER"], "setCard": ["Witchcrafter Walpurgis"], "deckToHand": ["Verre, the Maid of Endymion"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] },
+        "ogre": { "consumeCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] }
+      }
+    },
+    {
+      "id": "walpurgis_discard_sc_search_terracottan",
+      "label": "Walpurgis (Field) → Search Terracottan + Discard Witchcrafter (Instant Fusion!)",
+      "instruction": "Activate Witchcrafter Walpurgis → Add Terracottan, discard 1 Witchcrafter/Spellcaster (immediately live for Terracottan GY recover + Built-In Fusion!).",
+      "card": "Witchcrafter Walpurgis",
+      "category": "starter",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["walpurgis_search"],
+      "requires": { "hand": ["Witchcrafter Walpurgis", "TAG:ANY_WITCHCRAFTER_MONSTER"], "deck": ["Witchcrafter Terracottan"], "notInHand": ["Witchcrafter Terracottan"] },
+      "effects": { "consumeCard": ["Witchcrafter Walpurgis"], "handToGy": ["TAG:ANY_WITCHCRAFTER_MONSTER"], "setCard": ["Witchcrafter Walpurgis"], "deckToHand": ["Witchcrafter Terracottan"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] },
+        "ogre": { "consumeCard": ["Witchcrafter Walpurgis"], "consumeHopt": ["walpurgis_search"] }
+      }
+    },
+    {
+      "id": "walpurgis_activate_passive",
+      "label": "Activate Walpurgis (Field Passive Only — Droll-Proof!)",
+      "instruction": "Activate Witchcrafter Walpurgis face-up (0 searches, Droll-proof! Enables Deck-Foolish replacement for every Witchcrafter discard this turn!).",
+      "card": "Witchcrafter Walpurgis",
+      "category": "extender",
+      "marksSpellActivated": true,
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["walpurgis_field_up"],
+      "requires": { "hand": ["Witchcrafter Walpurgis"] },
+      "effects": { "consumeCard": ["Witchcrafter Walpurgis"], "setCard": ["Witchcrafter Walpurgis"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "regulus_ss_empire",
+      "label": "SS Regulus (Reveal Spellcaster) → Search Empire of Endymion",
+      "instruction": "Reveal 1 other Spellcaster in hand → SS Regulus, the Prince of Endymion → Search Empire of Endymion!",
+      "card": "Regulus, the Prince of Endymion",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["regulus_ss", "regulus_search"],
+      "requires": { "hand": ["Regulus, the Prince of Endymion", "TAG:ANY_SPELLCASTER"], "deck": ["Empire of Endymion"] },
+      "effects": { "handToField": ["Regulus, the Prince of Endymion"], "deckToHand": ["Empire of Endymion"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Regulus, the Prince of Endymion"], "consumeHopt": ["regulus_ss", "regulus_search"] },
+        "imperm": { "handToField": ["Regulus, the Prince of Endymion"], "consumeHopt": ["regulus_ss", "regulus_search"] },
+        "droll": { "handToField": ["Regulus, the Prince of Endymion"], "deckToHand": ["Empire of Endymion"], "consumeHopt": ["regulus_ss", "regulus_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "empire_search_verre",
+      "label": "Empire of Endymion → Search Verre, the Maid of Endymion",
+      "instruction": "Activate Empire of Endymion (turns on Spell Activated!) → Search Verre, the Maid of Endymion.",
+      "card": "Empire of Endymion",
+      "category": "starter",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["empire_act"],
+      "requires": { "hand": ["Empire of Endymion"], "deck": ["Verre, the Maid of Endymion"], "notInHand": ["Verre, the Maid of Endymion"] },
+      "effects": { "consumeCard": ["Empire of Endymion"], "setCard": ["Empire of Endymion"], "deckToHand": ["Verre, the Maid of Endymion"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Empire of Endymion"], "setCard": ["Empire of Endymion"], "consumeHopt": ["empire_act"] },
+        "droll": { "consumeCard": ["Empire of Endymion"], "setCard": ["Empire of Endymion"], "deckToHand": ["Verre, the Maid of Endymion"], "consumeHopt": ["empire_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "empire_search_genni",
+      "label": "Empire of Endymion → Search Genni, the Maid of Endymion",
+      "instruction": "Activate Empire of Endymion (stays face-up for Souls/Seed draw!) → Search Genni, the Maid of Endymion.",
+      "card": "Empire of Endymion",
+      "category": "extender",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["empire_act"],
+      "requires": { "hand": ["Empire of Endymion"], "deck": ["Genni, the Maid of Endymion"], "notInHand": ["Genni, the Maid of Endymion"] },
+      "effects": { "consumeCard": ["Empire of Endymion"], "setCard": ["Empire of Endymion"], "deckToHand": ["Genni, the Maid of Endymion"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Empire of Endymion"], "setCard": ["Empire of Endymion"], "consumeHopt": ["empire_act"] },
+        "droll": { "consumeCard": ["Empire of Endymion"], "setCard": ["Empire of Endymion"], "deckToHand": ["Genni, the Maid of Endymion"], "consumeHopt": ["empire_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "empire_search_regulus",
+      "label": "Empire of Endymion → Search Regulus",
+      "instruction": "Activate Empire of Endymion (stays face-up for Souls/Seed draw!) → Search Regulus, the Prince of Endymion.",
+      "card": "Empire of Endymion",
+      "category": "starter",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["empire_act"],
+      "requires": { "hand": ["Empire of Endymion"], "deck": ["Regulus, the Prince of Endymion"], "notInHand": ["Regulus, the Prince of Endymion"] },
+      "effects": { "consumeCard": ["Empire of Endymion"], "setCard": ["Empire of Endymion"], "deckToHand": ["Regulus, the Prince of Endymion"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Empire of Endymion"], "setCard": ["Empire of Endymion"], "consumeHopt": ["empire_act"] }
+      }
+    },
+    {
+      "id": "verre_maid_ss_walpurgis",
+      "label": "SS Verre, the Maid → Search Witchcrafter Walpurgis!",
+      "instruction": "SS Verre, the Maid of Endymion (Spell activated!) → Search Witchcrafter Walpurgis (unlocks Deck-Foolish + extra Witchcrafter search!).",
+      "card": "Verre, the Maid of Endymion",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["verre_maid_ss", "verre_maid_search"],
+      "requires": { "hand": ["Verre, the Maid of Endymion"], "spellActivated": true, "deck": ["Witchcrafter Walpurgis"], "notInHand": ["Witchcrafter Walpurgis"] },
+      "effects": { "handToField": ["Verre, the Maid of Endymion"], "deckToHand": ["Witchcrafter Walpurgis"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Verre, the Maid of Endymion"], "consumeHopt": ["verre_maid_ss", "verre_maid_search"] },
+        "imperm": { "handToField": ["Verre, the Maid of Endymion"], "consumeHopt": ["verre_maid_ss", "verre_maid_search"] },
+        "droll": { "handToField": ["Verre, the Maid of Endymion"], "deckToHand": ["Witchcrafter Walpurgis"], "consumeHopt": ["verre_maid_ss", "verre_maid_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "verre_maid_ss_distortion",
+      "label": "SS Verre, the Maid → Search & Set Witchcrafter Distortion (Counter Omni-Negate!)",
+      "instruction": "SS Verre, the Maid of Endymion → Search Witchcrafter Distortion & Set it (Spell Speed 3 Omni-Negate + Destroy while controlling Lv5+ Witchcrafter!).",
+      "card": "Witchcrafter Distortion",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["verre_maid_ss", "verre_maid_search"],
+      "requires": { "hand": ["Verre, the Maid of Endymion"], "spellActivated": true, "deck": ["Witchcrafter Distortion"] },
+      "effects": { "handToField": ["Verre, the Maid of Endymion"], "setCard": ["Witchcrafter Distortion (Set)"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Verre, the Maid of Endymion"], "consumeHopt": ["verre_maid_ss", "verre_maid_search"] },
+        "imperm": { "handToField": ["Verre, the Maid of Endymion"], "consumeHopt": ["verre_maid_ss", "verre_maid_search"] }
+      }
+    },
+    {
+      "id": "verre_maid_ss_celebration",
+      "label": "SS Verre, the Maid → Search Witchcrafter Celebration",
+      "instruction": "SS Verre, the Maid of Endymion → Search Witchcrafter Celebration (GY/Banish Shuffle Fusion into Vice-Madame / Pupils!).",
+      "card": "Verre, the Maid of Endymion",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["verre_maid_ss", "verre_maid_search"],
+      "requires": { "hand": ["Verre, the Maid of Endymion"], "spellActivated": true, "deck": ["Witchcrafter Celebration"], "notInHand": ["Witchcrafter Celebration"] },
+      "effects": { "handToField": ["Verre, the Maid of Endymion"], "deckToHand": ["Witchcrafter Celebration"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Verre, the Maid of Endymion"], "consumeHopt": ["verre_maid_ss", "verre_maid_search"] },
+        "imperm": { "handToField": ["Verre, the Maid of Endymion"], "consumeHopt": ["verre_maid_ss", "verre_maid_search"] }
+      }
+    },
+    {
+      "id": "verre_maid_ss_lacrima",
+      "label": "SS Verre, the Maid → Search Verre Magic - Lacrima of Light",
+      "instruction": "SS Verre, the Maid of Endymion → Search Verre Magic - Lacrima of Light (Foolish Madame Verre/Marka OR Set for Quick Deck SS!).",
+      "card": "Verre, the Maid of Endymion",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["verre_maid_ss", "verre_maid_search"],
+      "requires": { "hand": ["Verre, the Maid of Endymion"], "spellActivated": true, "deck": ["Verre Magic - Lacrima of Light"] },
+      "effects": { "handToField": ["Verre, the Maid of Endymion"], "deckToHand": ["Verre Magic - Lacrima of Light"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Verre, the Maid of Endymion"], "consumeHopt": ["verre_maid_ss", "verre_maid_search"] },
+        "imperm": { "handToField": ["Verre, the Maid of Endymion"], "consumeHopt": ["verre_maid_ss", "verre_maid_search"] }
+      }
+    },
+    {
+      "id": "creation_search_verre_maid",
+      "label": "Creation → Search Verre, the Maid of Endymion",
+      "instruction": "Activate Witchcrafter Creation → Search Verre, the Maid of Endymion (turns on Spell Activated -> Verre immediately SS's -> Search Walpurgis/Distortion!).",
+      "card": "Witchcrafter Creation",
+      "category": "starter",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["wc_creation"],
+      "requires": { "hand": ["Witchcrafter Creation"], "deck": ["Verre, the Maid of Endymion"], "notInHand": ["Verre, the Maid of Endymion"] },
+      "effects": { "consumeCard": ["Witchcrafter Creation"], "deckToHand": ["Verre, the Maid of Endymion"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Witchcrafter Creation"], "consumeHopt": ["wc_creation"] },
+        "droll": { "consumeCard": ["Witchcrafter Creation"], "deckToHand": ["Verre, the Maid of Endymion"], "consumeHopt": ["wc_creation"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "creation_search_marka",
+      "label": "Creation → Search Witchcrafter Marka (→ Walpurgis + GY Disruption!)",
+      "instruction": "Activate Witchcrafter Creation → Search Witchcrafter Marka (Tributes to search Walpurgis + puts Lv6 DARK Spellcaster in GY!).",
+      "card": "Witchcrafter Creation",
+      "category": "starter",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["wc_creation"],
+      "requires": { "hand": ["Witchcrafter Creation"], "deck": ["Witchcrafter Marka"], "notInHand": ["Witchcrafter Marka"] },
+      "effects": { "consumeCard": ["Witchcrafter Creation"], "deckToHand": ["Witchcrafter Marka"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Witchcrafter Creation"], "consumeHopt": ["wc_creation"] },
+        "droll": { "consumeCard": ["Witchcrafter Creation"], "deckToHand": ["Witchcrafter Marka"], "consumeHopt": ["wc_creation"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "creation_search_genni_maid",
+      "label": "Creation → Search Genni, the Maid of Endymion",
+      "instruction": "Activate Witchcrafter Creation → Search Genni, the Maid of Endymion.",
+      "card": "Witchcrafter Creation",
+      "category": "starter",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["wc_creation"],
+      "requires": { "hand": ["Witchcrafter Creation"], "deck": ["Genni, the Maid of Endymion"], "notInHand": ["Genni, the Maid of Endymion"] },
+      "effects": { "consumeCard": ["Witchcrafter Creation"], "deckToHand": ["Genni, the Maid of Endymion"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Witchcrafter Creation"], "consumeHopt": ["wc_creation"] }
+      }
+    },
+    {
+      "id": "creation_search_terracottan",
+      "label": "Creation → Search Witchcrafter Terracottan",
+      "instruction": "Activate Witchcrafter Creation → Search Witchcrafter Terracottan (Recovers Creation + Built-in Fusion Summon!).",
+      "card": "Witchcrafter Creation",
+      "category": "extender",
+      "marksSpellActivated": true,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["wc_creation"],
+      "requires": { "hand": ["Witchcrafter Creation"], "deck": ["Witchcrafter Terracottan"], "notInHand": ["Witchcrafter Terracottan"] },
+      "effects": { "consumeCard": ["Witchcrafter Creation"], "deckToHand": ["Witchcrafter Terracottan"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Witchcrafter Creation"], "consumeHopt": ["wc_creation"] }
+      }
+    },
+    {
+      "id": "walpurgis_ns_low_tag_verre_maid",
+      "label": "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Verre, the Maid!",
+      "instruction": "With Witchcrafter Walpurgis active: NS Schmietta/Pittore/Potterie/Genni → Tribute + FOOLISH Witchcrafter Distortion from Deck (0 hand cost!) → SS Verre, the Maid → Search Celebration!",
+      "card": "Witchcrafter Walpurgis",
+      "category": "extender",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["wc_low_tag", "verre_maid_search"],
+      "requires": {
+        "st": ["Witchcrafter Walpurgis"],
+        "hand": ["TAG:ANY_LOW_WITCHCRAFTER"],
+        "deck": ["Verre, the Maid of Endymion", "Witchcrafter Distortion", "Witchcrafter Celebration"]
+      },
+      "effects": {
+        "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER"],
+        "deckToGy": ["Witchcrafter Distortion"],
+        "deckToField": ["Verre, the Maid of Endymion"],
+        "deckToHand": ["Witchcrafter Celebration"]
+      },
+      "onHandtrap": {
+        "ash": { "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER"], "deckToGy": ["Witchcrafter Distortion"], "consumeHopt": ["wc_low_tag"], "consumeNS": true },
+        "imperm": { "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER"], "deckToGy": ["Witchcrafter Distortion"], "consumeHopt": ["wc_low_tag"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "walpurgis_ns_low_tag_madame_verre",
+      "label": "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Madame Verre!",
+      "instruction": "With Walpurgis active: NS Schmietta/Pittore/Potterie/Genni → Tribute + FOOLISH Witchcrafter Distortion from Deck (0 hand discard, Droll-safe!) → SS Madame Verre (2 INT)!",
+      "card": "Witchcrafter Madame Verre",
+      "category": "extender",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["wc_low_tag"],
+      "requires": {
+        "st": ["Witchcrafter Walpurgis"],
+        "hand": ["TAG:ANY_LOW_WITCHCRAFTER"],
+        "deck": ["Witchcrafter Madame Verre", "Witchcrafter Distortion"]
+      },
+      "effects": {
+        "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER"],
+        "deckToGy": ["Witchcrafter Distortion"],
+        "deckToField": ["Witchcrafter Madame Verre"]
+      },
+      "onHandtrap": {
+        "ash": { "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER"], "deckToGy": ["Witchcrafter Distortion"], "consumeHopt": ["wc_low_tag"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "walpurgis_ns_low_tag_haine",
+      "label": "Walpurgis 0-Cost Tag: NS Low WC → Foolish Celebration → SS Haine!",
+      "instruction": "With Walpurgis active: NS low Witchcrafter → Tribute + FOOLISH Witchcrafter Celebration from Deck (0 hand discard!) → SS Witchcrafter Haine (unlocks DM of Destruction -> Dragoon!).",
+      "card": "Witchcrafter Haine",
+      "category": "extender",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["wc_low_tag"],
+      "requires": {
+        "st": ["Witchcrafter Walpurgis"],
+        "hand": ["TAG:ANY_LOW_WITCHCRAFTER"],
+        "deck": ["Witchcrafter Haine", "Witchcrafter Celebration"]
+      },
+      "effects": {
+        "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER"],
+        "deckToGy": ["Witchcrafter Celebration"],
+        "deckToField": ["Witchcrafter Haine"]
+      },
+      "onHandtrap": {
+        "ash": { "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER"], "deckToGy": ["Witchcrafter Celebration"], "consumeHopt": ["wc_low_tag"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "walpurgis_field_low_tag_madame_verre",
+      "label": "Walpurgis 0-Cost Field Tag: Tribute Schmietta/Low WC → Foolish Distortion → SS Madame Verre!",
+      "instruction": "With Walpurgis active: Tribute Schmietta/low WC already ON FIELD + FOOLISH Witchcrafter Distortion from Deck (0 NS, 0 hand cost!) → SS Witchcrafter Madame Verre!",
+      "card": "Witchcrafter Madame Verre",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["wc_low_tag"],
+      "requires": {
+        "st": ["Witchcrafter Walpurgis"],
+        "field": ["TAG:ANY_LOW_WITCHCRAFTER"],
+        "deck": ["Witchcrafter Madame Verre", "Witchcrafter Distortion"]
+      },
+      "effects": {
+        "fieldToGy": ["TAG:ANY_LOW_WITCHCRAFTER"],
+        "deckToGy": ["Witchcrafter Distortion"],
+        "deckToField": ["Witchcrafter Madame Verre"]
+      },
+      "onHandtrap": {
+        "ash": { "fieldToGy": ["TAG:ANY_LOW_WITCHCRAFTER"], "deckToGy": ["Witchcrafter Distortion"], "consumeHopt": ["wc_low_tag"] }
+      }
+    },
+    {
+      "id": "walpurgis_field_low_tag_haine",
+      "label": "Walpurgis 0-Cost Field Tag: Tribute Low WC → Foolish Celebration → SS Haine!",
+      "instruction": "With Walpurgis active: Tribute low WC ON FIELD + FOOLISH Celebration from Deck (0 NS, 0 hand cost!) → SS Witchcrafter Haine!",
+      "card": "Witchcrafter Haine",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["wc_low_tag"],
+      "requires": {
+        "st": ["Witchcrafter Walpurgis"],
+        "field": ["TAG:ANY_LOW_WITCHCRAFTER"],
+        "deck": ["Witchcrafter Haine", "Witchcrafter Celebration"]
+      },
+      "effects": {
+        "fieldToGy": ["TAG:ANY_LOW_WITCHCRAFTER"],
+        "deckToGy": ["Witchcrafter Celebration"],
+        "deckToField": ["Witchcrafter Haine"]
+      },
+      "onHandtrap": {
+        "ash": { "fieldToGy": ["TAG:ANY_LOW_WITCHCRAFTER"], "deckToGy": ["Witchcrafter Celebration"], "consumeHopt": ["wc_low_tag"] }
+      }
+    },
+    {
+      "id": "ns_wc_low_discard_verre_maid",
+      "label": "NS Low Witchcrafter + Discard Spell → SS Verre, the Maid → Search Walpurgis!",
+      "instruction": "NS Schmietta/Pittore/Potterie/Genni → Tribute + Discard 1 Spell → SS Verre, the Maid of Endymion → Search Witchcrafter Walpurgis!",
+      "card": "Witchcrafter Schmietta",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["wc_low_tag", "verre_maid_search"],
+      "requires": { "hand": ["TAG:ANY_LOW_WITCHCRAFTER", "TAG:ANY_SPELL"], "deck": ["Verre, the Maid of Endymion", "Witchcrafter Walpurgis"] },
+      "effects": { "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER", "TAG:ANY_SPELL"], "deckToField": ["Verre, the Maid of Endymion"], "deckToHand": ["Witchcrafter Walpurgis"] },
+      "onHandtrap": {
+        "ash": { "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER", "TAG:ANY_SPELL"], "consumeHopt": ["wc_low_tag"], "consumeNS": true },
+        "imperm": { "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER", "TAG:ANY_SPELL"], "consumeHopt": ["wc_low_tag"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "ns_wc_low_discard_madame_verre",
+      "label": "NS Low Witchcrafter + Discard Spell → SS Madame Verre (Droll-Safe!)",
+      "instruction": "NS low Witchcrafter → Tribute + Discard 1 Spell → SS Witchcrafter Madame Verre from Deck (0 searches, Droll-safe!).",
+      "card": "Witchcrafter Madame Verre",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["wc_low_tag"],
+      "requires": { "hand": ["TAG:ANY_LOW_WITCHCRAFTER", "TAG:ANY_SPELL"], "deck": ["Witchcrafter Madame Verre"] },
+      "effects": { "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER", "TAG:ANY_SPELL"], "deckToField": ["Witchcrafter Madame Verre"] },
+      "onHandtrap": {
+        "ash": { "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER", "TAG:ANY_SPELL"], "consumeHopt": ["wc_low_tag"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "genni_maid_ss_tag_madame_verre",
+      "label": "Genni, the Maid → SS & Banish → SS Madame Verre (Droll-Safe!)",
+      "instruction": "SS Genni, the Maid of Endymion (control Spellcaster) → Quick banish Genni → SS Witchcrafter Madame Verre from Deck (2 INT, 0 searches!).",
+      "card": "Witchcrafter Madame Verre",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["genni_maid_ss", "genni_maid_tag"],
+      "requires": { "hand": ["Genni, the Maid of Endymion"], "field": ["TAG:ANY_SPELLCASTER"], "deck": ["Witchcrafter Madame Verre"] },
+      "effects": { "consumeCard": ["Genni, the Maid of Endymion"], "deckToField": ["Witchcrafter Madame Verre"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Genni, the Maid of Endymion"], "consumeHopt": ["genni_maid_ss", "genni_maid_tag"] },
+        "imperm": { "handToField": ["Genni, the Maid of Endymion"], "consumeHopt": ["genni_maid_ss", "genni_maid_tag"] }
+      }
+    },
+    {
+      "id": "genni_maid_ss_tag_haine",
+      "label": "Genni, the Maid → SS & Banish → SS Witchcrafter Haine",
+      "instruction": "SS Genni, the Maid of Endymion → Quick banish Genni → SS Witchcrafter Haine from Deck (Lv7 DARK Spellcaster!).",
+      "card": "Witchcrafter Haine",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["genni_maid_ss", "genni_maid_tag"],
+      "requires": { "hand": ["Genni, the Maid of Endymion"], "field": ["TAG:ANY_SPELLCASTER"], "deck": ["Witchcrafter Haine"] },
+      "effects": { "consumeCard": ["Genni, the Maid of Endymion"], "deckToField": ["Witchcrafter Haine"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Genni, the Maid of Endymion"], "consumeHopt": ["genni_maid_ss", "genni_maid_tag"] },
+        "imperm": { "handToField": ["Genni, the Maid of Endymion"], "consumeHopt": ["genni_maid_ss", "genni_maid_tag"] }
+      }
+    },
+    {
+      "id": "genni_maid_field_tag_madame_verre",
+      "label": "Genni, the Maid (Field) → Banish → SS Madame Verre!",
+      "instruction": "Genni, the Maid of Endymion on field (summoned off Vice-Madame!) → Quick banish self → SS Witchcrafter Madame Verre from Deck!",
+      "card": "Witchcrafter Madame Verre",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["genni_maid_tag"],
+      "requires": { "field": ["Genni, the Maid of Endymion"], "deck": ["Witchcrafter Madame Verre"] },
+      "effects": { "fieldToBanish": ["Genni, the Maid of Endymion"], "deckToField": ["Witchcrafter Madame Verre"] },
+      "onHandtrap": {
+        "ash": { "fieldToBanish": ["Genni, the Maid of Endymion"], "consumeHopt": ["genni_maid_tag"] }
+      }
+    },
+    {
+      "id": "ns_genni_maid_tag_verre_maid",
+      "label": "NS Genni, the Maid → Banish → SS Verre, the Maid → Search Walpurgis!",
+      "instruction": "NS Genni, the Maid of Endymion → Quick banish self → SS Verre, the Maid of Endymion → Search Witchcrafter Walpurgis!",
+      "card": "Genni, the Maid of Endymion",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["genni_maid_tag", "verre_maid_search"],
+      "requires": { "hand": ["Genni, the Maid of Endymion"], "deck": ["Verre, the Maid of Endymion", "Witchcrafter Walpurgis"] },
+      "effects": { "consumeCard": ["Genni, the Maid of Endymion"], "deckToField": ["Verre, the Maid of Endymion"], "deckToHand": ["Witchcrafter Walpurgis"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Genni, the Maid of Endymion"], "consumeHopt": ["genni_maid_tag"], "consumeNS": true },
+        "imperm": { "handToField": ["Genni, the Maid of Endymion"], "consumeHopt": ["genni_maid_tag"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "schmietta_gy_foolish_distortion",
+      "label": "Schmietta GY Banish → Foolish Witchcrafter Distortion (For Vice-Madame Recycle!)",
+      "instruction": "Banish Witchcrafter Schmietta from GY → Foolish Witchcrafter Distortion from Deck to GY (Vice-Madame immediately recovers it to hand to Set!).",
+      "card": "Witchcrafter Schmietta",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["schmietta_gy"],
+      "requires": { "gy": ["Witchcrafter Schmietta"], "deck": ["Witchcrafter Distortion"] },
+      "effects": { "gyToBanish": ["Witchcrafter Schmietta"], "deckToGy": ["Witchcrafter Distortion"] },
+      "onHandtrap": {
+        "ash": { "gyToBanish": ["Witchcrafter Schmietta"], "consumeHopt": ["schmietta_gy"] }
+      }
+    },
+    {
+      "id": "schmietta_gy_foolish_verre",
+      "label": "Schmietta GY Banish → Foolish Madame Verre",
+      "instruction": "Banish Witchcrafter Schmietta from GY → Foolish Witchcrafter Madame Verre (sets up Holiday / Selene / Charmer Quartet!).",
+      "card": "Witchcrafter Schmietta",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["schmietta_gy"],
+      "requires": { "gy": ["Witchcrafter Schmietta"], "deck": ["Witchcrafter Madame Verre"] },
+      "effects": { "gyToBanish": ["Witchcrafter Schmietta"], "deckToGy": ["Witchcrafter Madame Verre"] },
+      "onHandtrap": {
+        "ash": { "gyToBanish": ["Witchcrafter Schmietta"], "consumeHopt": ["schmietta_gy"] }
+      }
+    },
+    {
+      "id": "genni_gy_copy_celebration_vice",
+      "label": "Witchcrafter Genni (GY) + Celebration → Copy Fusion into Vice-Madame!",
+      "instruction": "Banish Witchcrafter Genni + Witchcrafter Celebration from GY → Bypass HOPT to Fusion Summon Witchcrafter Vice-Madame (shuffling GY/Banished Spellcasters!).",
+      "card": "Witchcrafter Vice-Madame",
+      "category": "fusion",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["genni_gy_copy"],
+      "requires": {
+        "gy": ["Witchcrafter Genni", "Witchcrafter Celebration"],
+        "minGySpellcasters": 2,
+        "extra": ["Witchcrafter Vice-Madame"]
+      },
+      "effects": {
+        "gyToBanish": ["Witchcrafter Genni", "Witchcrafter Celebration"],
+        "extraToField": ["Witchcrafter Vice-Madame"]
+      },
+      "onHandtrap": {
+        "bystial": { "gyToBanish": ["Witchcrafter Genni"], "consumeHopt": ["genni_gy_copy"] }
+      }
+    },
+    {
+      "id": "souls_send_marka_ss",
+      "label": "Magicians' Souls (Send Marka) → SS Souls (+Live GY Marka Disruption!)",
+      "instruction": "Activate Magicians' Souls → Send Witchcrafter Marka (Lv6 DARK Spellcaster!) from Deck to GY → SS Magicians' Souls (turns on GY Marka + Celebration + Quartet!).",
+      "card": "Magicians' Souls",
+      "category": "starter",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["souls_ss"],
+      "requires": { "hand": ["Magicians' Souls"], "deck": ["Witchcrafter Marka"] },
+      "effects": { "handToField": ["Magicians' Souls"], "deckToGy": ["Witchcrafter Marka"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "souls_revive_pharaoh_servant",
+      "label": "Magicians' Souls → SS Dark Magician, the Pharaoh's Servant",
+      "instruction": "Activate Magicians' Souls → Send Pharaoh's Servant → Tribute Souls to SS Pharaoh's Servant (instant Contact Dark Magician of Destruction -> Dragoon!).",
+      "card": "Dark Magician, the Pharaoh's Servant",
+      "category": "starter",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "gySummons": 1,
+      "hopt": ["souls_ss"],
+      "requires": { "hand": ["Magicians' Souls"], "deck": ["Dark Magician, the Pharaoh's Servant"] },
+      "effects": { "handToGy": ["Magicians' Souls"], "deckToField": ["Dark Magician, the Pharaoh's Servant"] },
+      "onHandtrap": {
+        "ash": { "handToGy": ["Magicians' Souls"], "deckToGy": ["Dark Magician, the Pharaoh's Servant"], "consumeHopt": ["souls_ss"] }
+      }
+    },
+    {
+      "id": "pharaoh_servant_ss_gaze",
+      "label": "SS Pharaoh's Servant (Reveal Spell) → Set Gaze of Timaeus",
+      "instruction": "Reveal 1 Spell in hand → SS Dark Magician, the Pharaoh's Servant → Set The Gaze of Timaeus directly from Deck (Droll-safe!).",
+      "card": "Dark Magician, the Pharaoh's Servant",
+      "category": "starter",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["pharaoh_ss"],
+      "requires": { "hand": ["Dark Magician, the Pharaoh's Servant", "TAG:ANY_SPELL"], "deck": ["The Gaze of Timaeus"] },
+      "effects": { "handToField": ["Dark Magician, the Pharaoh's Servant"], "setCard": ["The Gaze of Timaeus (Set)"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Dark Magician, the Pharaoh's Servant"], "consumeHopt": ["pharaoh_ss"] }
+      }
+    },
+    {
+      "id": "lacrima_foolish_marka",
+      "label": "Verre Magic - Lacrima → Foolish Marka (Live GY Tribute + Fusion Fuel!)",
+      "instruction": "Activate Verre Magic - Lacrima of Light (control Spellcaster/Artemis) → Send Witchcrafter Marka from Deck to GY (activates GY Tribute + fuels Terracottan/Celebration!).",
+      "card": "Verre Magic - Lacrima of Light",
+      "category": "extender",
+      "marksSpellActivated": true,
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["lacrima_foolish"],
+      "requires": { "hand": ["Verre Magic - Lacrima of Light"], "field": ["TAG:ANY_SPELLCASTER"], "deck": ["Witchcrafter Marka"] },
+      "effects": { "consumeCard": ["Verre Magic - Lacrima of Light"], "deckToGy": ["Witchcrafter Marka"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Verre Magic - Lacrima of Light"], "consumeHopt": ["lacrima_foolish"] }
+      }
+    },
+    {
+      "id": "lacrima_foolish_madame_verre",
+      "label": "Verre Magic - Lacrima → Foolish Madame Verre",
+      "instruction": "Activate Verre Magic - Lacrima of Light → Send Witchcrafter Madame Verre from Deck to GY (for Holiday / Selene / Charmer Quartet!).",
+      "card": "Verre Magic - Lacrima of Light",
+      "category": "extender",
+      "marksSpellActivated": true,
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["lacrima_foolish"],
+      "requires": { "hand": ["Verre Magic - Lacrima of Light"], "field": ["TAG:ANY_SPELLCASTER"], "deck": ["Witchcrafter Madame Verre"] },
+      "effects": { "consumeCard": ["Verre Magic - Lacrima of Light"], "deckToGy": ["Witchcrafter Madame Verre"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Verre Magic - Lacrima of Light"], "consumeHopt": ["lacrima_foolish"] }
+      }
+    },
+    {
+      "id": "celebration_fuse_vice_madame",
+      "label": "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)",
+      "instruction": "Activate Witchcrafter Celebration → Shuffle 2 Spellcasters from GY/Banish into Deck → Fusion Summon Witchcrafter Vice-Madame!",
+      "card": "Witchcrafter Vice-Madame",
+      "category": "fusion",
+      "marksSpellActivated": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["wc_celebration"],
+      "requires": {
+        "hand": ["Witchcrafter Celebration"],
+        "minGySpellcasters": 2,
+        "extra": ["Witchcrafter Vice-Madame"]
+      },
+      "effects": {
+        "consumeCard": ["Witchcrafter Celebration"],
+        "extraToField": ["Witchcrafter Vice-Madame"]
+      },
+      "onHandtrap": {}
+    },
+    {
+      "id": "celebration_fuse_pupils",
+      "label": "Witchcrafter Celebration → Fuse Witchcrafter Pupils (GY/Banish Shuffle!)",
+      "instruction": "Activate Witchcrafter Celebration → Shuffle 2 Spellcasters from GY/Banish → Fusion Summon Witchcrafter Pupils (Quick Search / HOPT-Bypass Copy!).",
+      "card": "Witchcrafter Pupils",
+      "category": "fusion",
+      "marksSpellActivated": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["wc_celebration"],
+      "requires": {
+        "hand": ["Witchcrafter Celebration"],
+        "minGySpellcasters": 2,
+        "extra": ["Witchcrafter Pupils"]
+      },
+      "effects": {
+        "consumeCard": ["Witchcrafter Celebration"],
+        "extraToField": ["Witchcrafter Pupils"]
+      },
+      "onHandtrap": {}
+    },
+    {
+      "id": "terracottan_hand_ss_fuse_vice",
+      "label": "Terracottan (Hand Recover + SS) → Built-In Fusion Vice-Madame (WC ED Lock!)",
+      "instruction": "Activate Witchcrafter Terracottan (recover GY Witchcrafter + SS; locks ED to Witchcrafter!) → Main Phase Built-In Fusion into Witchcrafter Vice-Madame!",
+      "card": "Witchcrafter Vice-Madame",
+      "category": "fusion",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["terracottan_ss", "terracottan_fuse"],
+      "requires": {
+        "hand": ["Witchcrafter Terracottan"],
+        "minGySpellcasters": 1,
+        "field": ["TAG:ANY_SPELLCASTER"],
+        "extra": ["Witchcrafter Vice-Madame"]
+      },
+      "effects": {
+        "handToGy": ["Witchcrafter Terracottan"],
+        "fieldToGy": ["TAG:ANY_SPELLCASTER"],
+        "extraToField": ["Witchcrafter Vice-Madame"]
+      },
+      "onHandtrap": {
+        "bystial": { "consumeHopt": ["terracottan_ss"] },
+        "imperm": { "handToField": ["Witchcrafter Terracottan"], "consumeHopt": ["terracottan_ss", "terracottan_fuse"] }
+      }
+    },
+    {
+      "id": "terracottan_hand_ss_fuse_pupils",
+      "label": "Terracottan (Hand Recover + SS) → Built-In Fusion Witchcrafter Pupils!",
+      "instruction": "Activate Witchcrafter Terracottan (recover GY Witchcrafter + SS; locks ED to Witchcrafter!) → Built-In Fusion into Witchcrafter Pupils!",
+      "card": "Witchcrafter Pupils",
+      "category": "fusion",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["terracottan_ss", "terracottan_fuse"],
+      "requires": {
+        "hand": ["Witchcrafter Terracottan"],
+        "minGySpellcasters": 1,
+        "field": ["TAG:ANY_SPELLCASTER"],
+        "extra": ["Witchcrafter Pupils"]
+      },
+      "effects": {
+        "handToGy": ["Witchcrafter Terracottan"],
+        "fieldToGy": ["TAG:ANY_SPELLCASTER"],
+        "extraToField": ["Witchcrafter Pupils"]
+      },
+      "onHandtrap": {
+        "bystial": { "consumeHopt": ["terracottan_ss"] }
+      }
+    },
+    {
+      "id": "terracottan_field_fuse_pupils",
+      "label": "Terracottan (Field, 0 ED Lock!) → Built-In Fusion Witchcrafter Pupils!",
+      "instruction": "Terracottan summoned off Vice-Madame (ZERO ED lock!) → Main Phase Built-In Fusion using Terracottan + 1 Spellcaster → Witchcrafter Pupils!",
+      "card": "Witchcrafter Pupils",
+      "category": "fusion",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["terracottan_fuse"],
+      "requires": {
+        "field": ["Witchcrafter Terracottan"],
+        "minFieldMonsters": 2,
+        "extra": ["Witchcrafter Pupils"]
+      },
+      "effects": {
+        "fieldToGy": ["Witchcrafter Terracottan"],
+        "fieldAnyToGy": 1,
+        "extraToField": ["Witchcrafter Pupils"]
+      },
+      "onHandtrap": { "imperm": { "consumeHopt": ["terracottan_fuse"] } }
+    },
+    {
+      "id": "vice_madame_ss_marka",
+      "label": "Vice-Madame Trigger → SS Lv6 Marka (Contact DM of Destruction -> Dragoon!)",
+      "instruction": "Witchcrafter Vice-Madame triggers → SS Lv6 DARK Witchcrafter Marka from Deck (instant Contact Material for Dark Magician of Destruction -> Dragoon!).",
+      "card": "Witchcrafter Marka",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["vice_ss"],
+      "requires": { "field": ["Witchcrafter Vice-Madame"], "spellActivated": true, "deck": ["Witchcrafter Marka"] },
+      "effects": { "deckToField": ["Witchcrafter Marka"] },
+      "onHandtrap": {
+        "ash": { "consumeHopt": ["vice_ss"] },
+        "imperm": { "consumeHopt": ["vice_ss"] }
+      }
+    },
+    {
+      "id": "vice_madame_ss_genni_maid",
+      "label": "Vice-Madame Trigger → SS Genni, the Maid (→ Madame Verre!)",
+      "instruction": "Witchcrafter Vice-Madame triggers → SS Lv1 Genni, the Maid of Endymion from Deck (Quick banish -> SS Madame Verre / Haine straight from Deck!).",
+      "card": "Genni, the Maid of Endymion",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["vice_ss"],
+      "requires": { "field": ["Witchcrafter Vice-Madame"], "spellActivated": true, "deck": ["Genni, the Maid of Endymion"] },
+      "effects": { "deckToField": ["Genni, the Maid of Endymion"] },
+      "onHandtrap": {
+        "ash": { "consumeHopt": ["vice_ss"] },
+        "imperm": { "consumeHopt": ["vice_ss"] }
+      }
+    },
+    {
+      "id": "vice_madame_ss_schmietta",
+      "label": "Vice-Madame Trigger → SS Schmietta (Under Walpurgis -> 0-Cost Madame Verre!)",
+      "instruction": "Witchcrafter Vice-Madame triggers → SS Lv4 Witchcrafter Schmietta from Deck (under Walpurgis, tags straight into Madame Verre + Foolishes Distortion!).",
+      "card": "Witchcrafter Schmietta",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["vice_ss"],
+      "requires": { "field": ["Witchcrafter Vice-Madame"], "spellActivated": true, "deck": ["Witchcrafter Schmietta"] },
+      "effects": { "deckToField": ["Witchcrafter Schmietta"] },
+      "onHandtrap": {
+        "ash": { "consumeHopt": ["vice_ss"] },
+        "imperm": { "consumeHopt": ["vice_ss"] }
+      }
+    },
+    {
+      "id": "vice_madame_ss_terracottan",
+      "label": "Vice-Madame Trigger → SS Terracottan (0 ED Lock -> Fuse Pupils!)",
+      "instruction": "Witchcrafter Vice-Madame triggers → SS Lv2 Terracottan from Deck (NO Witchcrafter ED lock! Built-in Fuses into Pupils!).",
+      "card": "Witchcrafter Terracottan",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["vice_ss"],
+      "requires": { "field": ["Witchcrafter Vice-Madame"], "spellActivated": true, "deck": ["Witchcrafter Terracottan"] },
+      "effects": { "deckToField": ["Witchcrafter Terracottan"] },
+      "onHandtrap": {
+        "ash": { "consumeHopt": ["vice_ss"] },
+        "imperm": { "consumeHopt": ["vice_ss"] }
+      }
+    },
+    {
+      "id": "vice_madame_ss_seed",
+      "label": "Vice-Madame Trigger → SS Witchcrafter Seed (Lv4 WIND Extender)",
+      "instruction": "Witchcrafter Vice-Madame triggers → SS Lv4 WIND Witchcrafter Seed from Deck (Bounce + Link/Xyz/Quartet body!).",
+      "card": "Witchcrafter Seed",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["vice_ss"],
+      "requires": { "field": ["Witchcrafter Vice-Madame"], "spellActivated": true, "deck": ["Witchcrafter Seed"] },
+      "effects": { "deckToField": ["Witchcrafter Seed"] },
+      "onHandtrap": {
+        "ash": { "consumeHopt": ["vice_ss"] },
+        "imperm": { "consumeHopt": ["vice_ss"] }
+      }
+    },
+    {
+      "id": "vice_madame_recycle_distortion",
+      "label": "Vice-Madame Recycle → Recover & Set Witchcrafter Distortion (Counter Omni!)",
+      "instruction": "Witchcrafter Vice-Madame bullet 3 → Add Witchcrafter Distortion from GY (milled by Walpurgis/Schmietta!) to hand & Set it (Spell Speed 3 Omni-Negate!).",
+      "card": "Witchcrafter Distortion",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["vice_recycle"],
+      "requires": { "field": ["Witchcrafter Vice-Madame"], "gy": ["Witchcrafter Distortion"] },
+      "effects": { "gyToHand": ["Witchcrafter Distortion"], "handToSet": ["Witchcrafter Distortion"] },
+      "onHandtrap": {
+        "imperm": { "consumeHopt": ["vice_recycle"] }
+      }
+    },
+    {
+      "id": "pupils_search_lacrima",
+      "label": "Witchcrafter Pupils → Add & Set Verre Magic - Lacrima",
+      "instruction": "Activate Witchcrafter Pupils (Quick Effect) → Search Verre Magic - Lacrima of Light & Set it (Opp-Turn Quick Deck SS!).",
+      "card": "Witchcrafter Pupils",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["pupils_act"],
+      "requires": { "field": ["Witchcrafter Pupils"], "deck": ["Verre Magic - Lacrima of Light"] },
+      "effects": { "setCard": ["Verre Magic - Lacrima of Light (Set)"] },
+      "onHandtrap": {
+        "ash": { "consumeHopt": ["pupils_act"] },
+        "imperm": { "consumeHopt": ["pupils_act"] }
+      }
+    },
+    {
+      "id": "pupils_search_walpurgis",
+      "label": "Witchcrafter Pupils → Search Witchcrafter Walpurgis!",
+      "instruction": "Activate Witchcrafter Pupils (Quick Effect) → Search Witchcrafter Walpurgis from Deck!",
+      "card": "Witchcrafter Pupils",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["pupils_act"],
+      "requires": { "field": ["Witchcrafter Pupils"], "deck": ["Witchcrafter Walpurgis"], "notInHand": ["Witchcrafter Walpurgis"] },
+      "effects": { "deckToHand": ["Witchcrafter Walpurgis"] },
+      "onHandtrap": {
+        "ash": { "consumeHopt": ["pupils_act"] },
+        "imperm": { "consumeHopt": ["pupils_act"] }
+      }
+    },
+    {
+      "id": "pupils_search_celebration",
+      "label": "Witchcrafter Pupils → Search Witchcrafter Celebration",
+      "instruction": "Activate Witchcrafter Pupils (Quick Effect) → Add Witchcrafter Celebration to hand!",
+      "card": "Witchcrafter Pupils",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["pupils_act"],
+      "requires": { "field": ["Witchcrafter Pupils"], "deck": ["Witchcrafter Celebration"], "notInHand": ["Witchcrafter Celebration"] },
+      "effects": { "deckToHand": ["Witchcrafter Celebration"] },
+      "onHandtrap": {
+        "ash": { "consumeHopt": ["pupils_act"] },
+        "imperm": { "consumeHopt": ["pupils_act"] }
+      }
+    },
+    {
+      "id": "contact_dm_destruction",
+      "label": "Contact Banish Marka/Haine/Pharaoh's Servant → Dark Magician of Destruction",
+      "instruction": "Banish Lv6+ DARK Spellcaster (Marka / Haine / Pharaoh's Servant; Spell activated!) → Contact SS Dark Magician of Destruction → Search The Gaze of Timaeus!",
+      "card": "Dark Magician of Destruction",
+      "category": "fusion",
+      "blockedByFusionLock": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["dm_dest_ss"],
+      "requires": {
+        "spellActivated": true,
+        "field": ["TAG:ANY_LV6_DARK_SPELLCASTER"],
+        "extra": ["Dark Magician of Destruction"],
+        "deck": ["The Gaze of Timaeus"]
+      },
+      "effects": {
+        "fieldToBanish": ["TAG:ANY_LV6_DARK_SPELLCASTER"],
+        "extraToField": ["Dark Magician of Destruction"],
+        "deckToHand": ["The Gaze of Timaeus"]
+      },
+      "onHandtrap": {
+        "ash": { "fieldToBanish": ["TAG:ANY_LV6_DARK_SPELLCASTER"], "extraToField": ["Dark Magician of Destruction"], "consumeHopt": ["dm_dest_ss"] },
+        "imperm": { "fieldToBanish": ["TAG:ANY_LV6_DARK_SPELLCASTER"], "extraToField": ["Dark Magician of Destruction"], "consumeHopt": ["dm_dest_ss"] }
+      }
+    },
+    {
+      "id": "gaze_timaeus_dragoon",
+      "label": "The Gaze of Timaeus → Red-Eyes Dark Dragoon (Omni-Negate!)",
+      "instruction": "Activate The Gaze of Timaeus → Shuffle Dark Magician of Destruction / Pharaoh's Servant into Deck → Fusion Summon Red-Eyes Dark Dragoon!",
+      "card": "Red-Eyes Dark Dragoon",
+      "category": "finisher",
+      "blockedByFusionLock": true,
+      "marksSpellActivated": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["gaze_act"],
+      "requires": {
+        "handOrSet": ["The Gaze of Timaeus"],
+        "anyFieldOrGy": ["Dark Magician of Destruction", "Dark Magician, the Pharaoh's Servant"],
+        "extra": ["Red-Eyes Dark Dragoon"]
+      },
+      "effects": {
+        "consumeCard": ["The Gaze of Timaeus"],
+        "fieldToGy": ["Dark Magician of Destruction"],
+        "extraToField": ["Red-Eyes Dark Dragoon"]
+      },
+      "onHandtrap": {}
+    },
+    {
+      "id": "holiday_revive_madame_verre",
+      "label": "Witchcrafter Holiday → Revive Madame Verre (0 Fuwalos!)",
+      "instruction": "Activate Witchcrafter Holiday → SS Witchcrafter Madame Verre from GY (0 Fuwalos ED draws!).",
+      "card": "Witchcrafter Holiday",
+      "category": "extender",
+      "marksSpellActivated": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "gySummons": 1,
+      "hopt": ["wc_holiday"],
+      "requires": { "hand": ["Witchcrafter Holiday"], "gy": ["Witchcrafter Madame Verre"] },
+      "effects": { "consumeCard": ["Witchcrafter Holiday"], "gyToField": ["Witchcrafter Madame Verre"] },
+      "onHandtrap": {
+        "bystial": { "consumeCard": ["Witchcrafter Holiday"], "gyToBanish": ["Witchcrafter Madame Verre"], "consumeHopt": ["wc_holiday"] }
+      }
+    },
+    {
+      "id": "holiday_revive_marka_or_haine",
+      "label": "Witchcrafter Holiday → Revive Marka / Haine (Instant DM of Destruction!)",
+      "instruction": "Activate Witchcrafter Holiday → Revive Lv6 Marka or Lv7 Haine from GY (0 Fuwalos! Unlocks Contact DM of Destruction -> Dragoon!).",
+      "card": "Witchcrafter Holiday",
+      "category": "extender",
+      "marksSpellActivated": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "gySummons": 1,
+      "hopt": ["wc_holiday"],
+      "requires": { "hand": ["Witchcrafter Holiday"], "anyGy": ["Witchcrafter Marka", "Witchcrafter Haine"] },
+      "effects": { "consumeCard": ["Witchcrafter Holiday"], "anyGyToField": ["Witchcrafter Marka", "Witchcrafter Haine"] },
+      "onHandtrap": {
+        "bystial": { "consumeCard": ["Witchcrafter Holiday"], "consumeHopt": ["wc_holiday"] }
+      }
+    },
+    {
+      "id": "ns_low_wc_artemis",
+      "label": "NS Lv1–4 Spellcaster → Link-1 Artemis (Unlocks Lacrima + GY Spellcaster!)",
+      "instruction": "Normal Summon low-level Witchcrafter / Seed / Verre, the Maid → Link-1 Artemis, the Magistus Moon Maiden.",
+      "card": "Artemis, the Magistus Moon Maiden",
+      "category": "starter",
+      "blockedByFusionLock": true,
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": [],
+      "requires": { "hand": ["TAG:ANY_LOW_WITCHCRAFTER"], "extra": ["Artemis, the Magistus Moon Maiden"] },
+      "effects": { "handToGy": ["TAG:ANY_LOW_WITCHCRAFTER"], "extraToField": ["Artemis, the Magistus Moon Maiden"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "link_artemis",
+      "label": "Link-1 → Artemis, the Magistus Moon Maiden",
+      "instruction": "Link Summon Artemis using 1 Lv4 or lower Spellcaster on field (loads GY Spellcaster for Celebration/Terracottan + enables Lacrima!).",
+      "card": "Artemis, the Magistus Moon Maiden",
+      "category": "link",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": { "field": ["TAG:ANY_LV4_SPELLCASTER"], "extra": ["Artemis, the Magistus Moon Maiden"] },
+      "effects": { "fieldToGy": ["TAG:ANY_LV4_SPELLCASTER"], "extraToField": ["Artemis, the Magistus Moon Maiden"] },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "cross_sheep_revive_lv4",
+      "label": "Cross-Sheep (With Fusion!) → Revive Lv4 Spellcaster",
+      "instruction": "Link-2 Cross-Sheep (with Fusion on field!) → Revive Verre, the Maid / Regulus / Schmietta / Seed from GY (0 Fuwalos ED draw!).",
+      "card": "Cross-Sheep",
+      "category": "extender",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "gySummons": 1,
+      "hopt": ["cross_sheep_revive"],
+      "requires": {
+        "minFieldMonsters": 2,
+        "anyFieldOrGy": ["Witchcrafter Vice-Madame", "Witchcrafter Pupils", "Dark Magician of Destruction"],
+        "anyGy": ["Verre, the Maid of Endymion", "Regulus, the Prince of Endymion", "Witchcrafter Schmietta", "Witchcrafter Seed"],
+        "extra": ["Cross-Sheep"]
+      },
+      "effects": {
+        "fieldAnyToGy": 2,
+        "extraToField": ["Cross-Sheep"],
+        "anyGyToField": ["Verre, the Maid of Endymion", "Regulus, the Prince of Endymion", "Witchcrafter Schmietta", "Witchcrafter Seed"]
+      },
+      "onHandtrap": { "imperm": { "fieldAnyToGy": 2, "extraToField": ["Cross-Sheep"], "consumeHopt": ["cross_sheep_revive"] } }
+    },
+    {
+      "id": "dugares_revive_boss",
+      "label": "Rank-4 Number 60: Dugares → Revive Madame Verre / Marka / Haine",
+      "instruction": "Xyz Summon Number 60: Dugares (2 Lv4s: Regulus + Verre/Seed/Schmietta) → Revive Madame Verre or Marka from GY!",
+      "card": "Number 60: Dugares the Timeless",
+      "category": "extender",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "gySummons": 1,
+      "hopt": ["dugares_revive"],
+      "requires": {
+        "field": ["Regulus, the Prince of Endymion", "Verre, the Maid of Endymion"],
+        "anyGy": ["Witchcrafter Madame Verre", "Witchcrafter Haine", "Witchcrafter Marka"],
+        "extra": ["Number 60: Dugares the Timeless"]
+      },
+      "effects": {
+        "fieldToGy": ["Regulus, the Prince of Endymion", "Verre, the Maid of Endymion"],
+        "extraToField": ["Number 60: Dugares the Timeless"],
+        "anyGyToField": ["Witchcrafter Madame Verre", "Witchcrafter Haine", "Witchcrafter Marka"]
+      },
+      "onHandtrap": {
+        "imperm": { "fieldToGy": ["Regulus, the Prince of Endymion", "Verre, the Maid of Endymion"], "extraToField": ["Number 60: Dugares the Timeless"], "consumeHopt": ["dugares_revive"] }
+      }
+    },
+    {
+      "id": "link_sp_little_knight",
+      "label": "Link-2 → S:P Little Knight",
+      "instruction": "Link Summon S:P Little Knight using 2 surplus monsters (+1 INT Banish / Dodge!).",
+      "card": "S:P Little Knight",
+      "category": "link",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": { "minFieldMonsters": 2, "extra": ["S:P Little Knight"] },
+      "effects": { "fieldAnyToGy": 2, "extraToField": ["S:P Little Knight"] },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "link_ip_masquerena",
+      "label": "Link-2 → I:P Masquerena",
+      "instruction": "Link Summon I:P Masquerena using 2 surplus monsters (Opp-turn Quick Link into S:P / W:P Fancy Ball!).",
+      "card": "I:P Masquerena",
+      "category": "link",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": { "minFieldMonsters": 2, "extra": ["I:P Masquerena"] },
+      "effects": { "fieldAnyToGy": 2, "extraToField": ["I:P Masquerena"] },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "link_verte_magicalized",
+      "label": "Link-2 → Verte → Magicalized Fusion → Vice-Madame",
+      "instruction": "Link 2 → Predaplant Verte Anaconda → Send Magicalized Fusion (banish 2 GY Spellcasters) → Witchcrafter Vice-Madame!",
+      "card": "Witchcrafter Vice-Madame",
+      "category": "finisher",
+      "blockedByFusionLock": true,
+      "appliesNoMoreSS": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 2,
+      "hopt": ["verte_act"],
+      "requires": {
+        "minFieldMonsters": 2,
+        "minGySpellcasters": 2,
+        "deck": ["Magicalized Fusion"],
+        "extra": ["Predaplant Verte Anaconda", "Witchcrafter Vice-Madame"]
+      },
+      "effects": {
+        "fieldAnyToGy": 2,
+        "deckToGy": ["Magicalized Fusion"],
+        "extraToField": ["Predaplant Verte Anaconda", "Witchcrafter Vice-Madame"]
+      },
+      "onHandtrap": {
+        "imperm": { "fieldAnyToGy": 2, "extraToField": ["Predaplant Verte Anaconda"], "consumeHopt": ["verte_act"] }
+      }
+    },
+    {
+      "id": "cross_sheep_into_selene",
+      "label": "Link-Climb Cross-Sheep (2) + 1 → Link-3 Selene → Revive Verre/Marka!",
+      "instruction": "Link-Climb Cross-Sheep (Link-2) + 1 monster → Selene, Queen of the Master Magicians → Revive Madame Verre / Haine / Marka from GY!",
+      "card": "Selene, Queen of the Master Magicians",
+      "category": "extender",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "gySummons": 1,
+      "hopt": ["selene_revive"],
+      "requires": {
+        "field": ["Cross-Sheep"],
+        "minFieldMonsters": 2,
+        "minGySpells": 1,
+        "anyGy": ["Witchcrafter Madame Verre", "Witchcrafter Haine", "Witchcrafter Marka"],
+        "extra": ["Selene, Queen of the Master Magicians"]
+      },
+      "effects": {
+        "fieldToGy": ["Cross-Sheep"],
+        "fieldAnyToGy": 1,
+        "extraToField": ["Selene, Queen of the Master Magicians"],
+        "anyGyToField": ["Witchcrafter Madame Verre", "Witchcrafter Haine", "Witchcrafter Marka"]
+      },
+      "onHandtrap": {
+        "imperm": { "fieldToGy": ["Cross-Sheep"], "fieldAnyToGy": 1, "extraToField": ["Selene, Queen of the Master Magicians"], "consumeHopt": ["selene_revive"] }
+      }
+    },
+    {
+      "id": "cross_sheep_into_wp_fancy_ball",
+      "label": "Link-Climb Cross-Sheep (2) + 1 → Link-3 W:P Fancy Ball (2 INT!)",
+      "instruction": "Link-Climb Cross-Sheep (Link-2) + 1 Effect Monster → W:P Fancy Ball (Monster Negate+Banish + Opp Quick Super-Poly Link!).",
+      "card": "W:P Fancy Ball",
+      "category": "finisher",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": { "field": ["Cross-Sheep"], "minFieldMonsters": 2, "extra": ["W:P Fancy Ball"] },
+      "effects": { "fieldToGy": ["Cross-Sheep"], "fieldAnyToGy": 1, "extraToField": ["W:P Fancy Ball"] },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "link_wp_fancy_ball",
+      "label": "Link-3 → W:P Fancy Ball (2 INT: Monster Negate+Banish + Quick Link!)",
+      "instruction": "Link Summon W:P Fancy Ball using 3 surplus monsters (Monster Negate+Banish + Opp Quick Link!).",
+      "card": "W:P Fancy Ball",
+      "category": "finisher",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": { "minFieldMonsters": 3, "extra": ["W:P Fancy Ball"] },
+      "effects": { "fieldAnyToGy": 3, "extraToField": ["W:P Fancy Ball"] },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "selene_into_charmer_quartet",
+      "label": "Link-Climb Selene (3) + 1 → Link-4 Charmer Quartet (Double Revive!)",
+      "instruction": "Link-Climb Selene (Link-3) + 1 monster → Charmer Quartet in Bloom → Quick-Effect revive BOTH Madame Verre (LIGHT) + Haine/Marka (DARK)!",
+      "card": "Charmer Quartet in Bloom",
+      "category": "finisher",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 3,
+      "specialSummons": 3,
+      "edDeckSummons": 1,
+      "gySummons": 2,
+      "hopt": ["quartet_revive"],
+      "requires": {
+        "field": ["Selene, Queen of the Master Magicians"],
+        "minFieldMonsters": 2,
+        "gy": ["Witchcrafter Madame Verre"],
+        "anyGy": ["Witchcrafter Haine", "Witchcrafter Marka"],
+        "extra": ["Charmer Quartet in Bloom"]
+      },
+      "effects": {
+        "fieldToGy": ["Selene, Queen of the Master Magicians"],
+        "fieldAnyToGy": 1,
+        "extraToField": ["Charmer Quartet in Bloom"],
+        "gyToField": ["Witchcrafter Madame Verre"],
+        "anyGyToField": ["Witchcrafter Haine", "Witchcrafter Marka"]
+      },
+      "onHandtrap": {
+        "imperm": { "fieldToGy": ["Selene, Queen of the Master Magicians"], "fieldAnyToGy": 1, "extraToField": ["Charmer Quartet in Bloom"], "consumeHopt": ["quartet_revive"] }
+      }
+    },
+    {
+      "id": "set_distortion_interruption",
+      "label": "Set Witchcrafter Distortion (+2 INT Counter Trap Omni-Negate!)",
+      "instruction": "Set Witchcrafter Distortion (Spell Speed 3 Omni-Negate + Destroy while controlling Lv5+ Witchcrafter!).",
+      "card": "Witchcrafter Distortion",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["set_distortion_done"],
+      "requires": { "hand": ["Witchcrafter Distortion"] },
+      "effects": { "handToSet": ["Witchcrafter Distortion"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "set_lacrima_interruption",
+      "label": "Set Verre Magic - Lacrima of Light (+1 INT Quick Deck SS!)",
+      "instruction": "Set Verre Magic - Lacrima of Light (0 summons! On opp activation, Quick SS Madame Verre / Haine / Verre, the Maid from Deck!).",
+      "card": "Verre Magic - Lacrima of Light",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["set_lacrima_done"],
+      "requires": { "hand": ["Verre Magic - Lacrima of Light"] },
+      "effects": { "handToSet": ["Verre Magic - Lacrima of Light"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "set_celebration_interruption",
+      "label": "Set Witchcrafter Celebration (+1 INT Quick Pop / Opp-Turn Fusion!)",
+      "instruction": "Set Witchcrafter Celebration (Quick-Play Opp-Turn Pop or GY/Banish Shuffle Fusion!).",
+      "card": "Witchcrafter Celebration",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["set_celebration_done"],
+      "requires": { "hand": ["Witchcrafter Celebration"], "field": ["TAG:ANY_WITCHCRAFTER_MONSTER"] },
+      "effects": { "handToSet": ["Witchcrafter Celebration"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "souls_draw_2_empire_plus_spell",
+      "label": "Magicians' Souls → Send Used Empire + 1 Spell → DRAW 2!",
+      "instruction": "Magicians' Souls sends used face-up Empire of Endymion + 1 Spell from hand → DRAW 2 cards from thinned Deck (hunts Forbidden Crown / Imperm / Ash / Maxx C / Unbrick!).",
+      "card": "Magicians' Souls",
+      "category": "extender",
+      "draws": 2,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["souls_draw"],
+      "requires": { "field": ["Magicians' Souls"], "st": ["Empire of Endymion"], "hand": ["TAG:ANY_SPELL"] },
+      "effects": { "stToGy": ["Empire of Endymion"], "handToGy": ["TAG:ANY_SPELL"] },
+      "onHandtrap": {
+        "ash": { "stToGy": ["Empire of Endymion"], "handToGy": ["TAG:ANY_SPELL"], "consumeHopt": ["souls_draw"] },
+        "imperm": { "stToGy": ["Empire of Endymion"], "handToGy": ["TAG:ANY_SPELL"], "consumeHopt": ["souls_draw"] }
+      }
+    },
+    {
+      "id": "souls_draw_2_hand_spells",
+      "label": "Magicians' Souls → Send 2 Spells from Hand → DRAW 2! (Unbrick / Non-Engine Dig!)",
+      "instruction": "Magicians' Souls sends 2 Spells from hand (e.g. bounced Empire / extra Spells) → DRAW 2 cards from thinned Deck!",
+      "card": "Magicians' Souls",
+      "category": "extender",
+      "draws": 2,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["souls_draw"],
+      "requires": { "field": ["Magicians' Souls"], "hand": ["TAG:ANY_SPELL", "TAG:ANY_SPELL"] },
+      "effects": { "handToGy": ["TAG:ANY_SPELL", "TAG:ANY_SPELL"] },
+      "onHandtrap": {
+        "ash": { "handToGy": ["TAG:ANY_SPELL", "TAG:ANY_SPELL"], "consumeHopt": ["souls_draw"] },
+        "imperm": { "handToGy": ["TAG:ANY_SPELL", "TAG:ANY_SPELL"], "consumeHopt": ["souls_draw"] }
+      }
+    },
+    {
+      "id": "souls_draw_1_empire",
+      "label": "Magicians' Souls → Send Used Empire of Endymion → DRAW 1!",
+      "instruction": "Magicians' Souls sends used face-up Empire of Endymion from Field → DRAW 1 card (0 hand loss!).",
+      "card": "Magicians' Souls",
+      "category": "extender",
+      "draws": 1,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["souls_draw"],
+      "requires": { "field": ["Magicians' Souls"], "st": ["Empire of Endymion"] },
+      "effects": { "stToGy": ["Empire of Endymion"] },
+      "onHandtrap": {
+        "ash": { "stToGy": ["Empire of Endymion"], "consumeHopt": ["souls_draw"] }
+      }
+    },
+    {
+      "id": "souls_draw_1_hand_spell",
+      "label": "Magicians' Souls → Send 1 Spell → DRAW 1!",
+      "instruction": "Magicians' Souls sends 1 Spell from hand → DRAW 1 card from thinned Deck!",
+      "card": "Magicians' Souls",
+      "category": "extender",
+      "draws": 1,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["souls_draw"],
+      "requires": { "field": ["Magicians' Souls"], "hand": ["TAG:ANY_SPELL"] },
+      "effects": { "handToGy": ["TAG:ANY_SPELL"] },
+      "onHandtrap": {
+        "ash": { "handToGy": ["TAG:ANY_SPELL"], "consumeHopt": ["souls_draw"] }
+      }
+    },
+    {
+      "id": "seed_field_bounce_empire",
+      "label": "Witchcrafter Seed → Bounce Used Empire of Endymion to Hand (Draw Fuel!)",
+      "instruction": "Witchcrafter Seed (control Regulus or another Witchcrafter) → Bounce used face-up Empire of Endymion back to hand for Seed GY Mulligan / Souls Draw!",
+      "card": "Witchcrafter Seed",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["seed_bounce"],
+      "requires": { "field": ["Witchcrafter Seed"], "minFieldMonsters": 2, "st": ["Empire of Endymion"] },
+      "effects": { "stToHand": ["Empire of Endymion"] },
+      "onHandtrap": { "imperm": { "consumeHopt": ["seed_bounce"] } }
+    },
+    {
+      "id": "ns_seed_bounce_empire",
+      "label": "NS Witchcrafter Seed → Bounce Used Empire of Endymion to Hand!",
+      "instruction": "Normal Summon Witchcrafter Seed (control Regulus/Witchcrafter) → Bounce used Empire of Endymion back to hand (turns used Empire into Seed GY Mulligan or Souls Draw!).",
+      "card": "Witchcrafter Seed",
+      "category": "extender",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["seed_bounce"],
+      "requires": { "hand": ["Witchcrafter Seed"], "field": ["TAG:ANY_SPELLCASTER"], "st": ["Empire of Endymion"] },
+      "effects": { "handToField": ["Witchcrafter Seed"], "stToHand": ["Empire of Endymion"] },
+      "onHandtrap": { "imperm": { "handToField": ["Witchcrafter Seed"], "consumeHopt": ["seed_bounce"], "consumeNS": true } }
+    },
+    {
+      "id": "seed_gy_mulligan_2",
+      "label": "Witchcrafter Seed (GY Banish) → Shuffle Used Empire/Spell + 1 → REDRAW 2!",
+      "instruction": "Banish Witchcrafter Seed from GY → Reveal bounced Empire of Endymion / Spell + 1 dead card → Shuffle into Deck & DRAW 2 fresh cards (hunts Crown/Imperm/Ash/Unbrick!).",
+      "card": "Witchcrafter Seed",
+      "category": "extender",
+      "mulligans": 2,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["seed_gy_mulligan"],
+      "requires": { "gy": ["Witchcrafter Seed"], "hand": ["TAG:ANY_SPELL"] },
+      "effects": { "gyToBanish": ["Witchcrafter Seed"], "handToDeck": ["TAG:ANY_SPELL"] },
+      "onHandtrap": {
+        "ash": { "gyToBanish": ["Witchcrafter Seed"], "consumeHopt": ["seed_gy_mulligan"] },
+        "droll": { "gyToBanish": ["Witchcrafter Seed"], "consumeHopt": ["seed_gy_mulligan"] }
+      }
+    },
+    {
+      "id": "vice_madame_ss_pittore",
+      "label": "Vice-Madame Trigger → SS Pittore (Walpurgis Tag + GY Draw 1!)",
+      "instruction": "Witchcrafter Vice-Madame triggers → SS Lv3 Witchcrafter Pittore from Deck (under Walpurgis tags out for 0 cost into Madame Verre + enables Pittore GY Draw 1!).",
+      "card": "Witchcrafter Pittore",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["vice_ss"],
+      "requires": { "field": ["Witchcrafter Vice-Madame"], "spellActivated": true, "deck": ["Witchcrafter Pittore"] },
+      "effects": { "deckToField": ["Witchcrafter Pittore"] },
+      "onHandtrap": {
+        "ash": { "consumeHopt": ["vice_ss"] },
+        "imperm": { "consumeHopt": ["vice_ss"] }
+      }
+    },
+    {
+      "id": "pittore_gy_draw_1",
+      "label": "Witchcrafter Pittore (GY Banish) → DRAW 1! (Cycles Hand & Loads GY!)",
+      "instruction": "Banish Witchcrafter Pittore from GY → DRAW 1 card from thinned Deck, then send 1 Witchcrafter card to GY!",
+      "card": "Witchcrafter Pittore",
+      "category": "extender",
+      "draws": 1,
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["pittore_gy_draw"],
+      "requires": { "gy": ["Witchcrafter Pittore"] },
+      "effects": { "gyToBanish": ["Witchcrafter Pittore"] },
+      "onHandtrap": {
+        "ash": { "gyToBanish": ["Witchcrafter Pittore"], "consumeHopt": ["pittore_gy_draw"] }
+      }
+    },
+    {
+      "id": "pittore_ns_artemis_unbrick_draw",
+      "label": "Brick Rescue: NS Pittore → Link-1 Artemis → Pittore GY DRAW 1!",
+      "instruction": "On low-starter hands: NS Witchcrafter Pittore → Link-1 Artemis → Banish Pittore from GY → DRAW 1 card to dig for a starter/Crown/Imperm!",
+      "card": "Witchcrafter Pittore",
+      "category": "extender",
+      "blockedByFusionLock": true,
+      "needsNormalSummon": true,
+      "draws": 1,
+      "usesSearch": true,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["pittore_gy_draw"],
+      "requires": { "hand": ["Witchcrafter Pittore"], "extra": ["Artemis, the Magistus Moon Maiden"] },
+      "effects": { "handToGy": ["Witchcrafter Pittore"], "extraToField": ["Artemis, the Magistus Moon Maiden"] },
+      "onHandtrap": {
+        "ash": { "handToGy": ["Witchcrafter Pittore"], "extraToField": ["Artemis, the Magistus Moon Maiden"], "consumeHopt": ["pittore_gy_draw"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "dugares_draw_2",
+      "label": "Rank-4 Number 60: Dugares → DRAW 2, Discard 1! (Massive Non-Engine / Unbrick Dig!)",
+      "instruction": "Xyz Summon Number 60: Dugares (2 Lv4s: Regulus + Verre/Seed/Schmietta) → Detach 2 to DRAW 2 cards from thinned Deck, discard 1!",
+      "card": "Number 60: Dugares the Timeless",
+      "category": "extender",
+      "blockedByFusionLock": true,
+      "draws": 2,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["dugares_revive"],
+      "requires": {
+        "field": ["TAG:ANY_EXACT_LV4_SPELLCASTER", "TAG:ANY_EXACT_LV4_SPELLCASTER"],
+        "extra": ["Number 60: Dugares the Timeless"]
+      },
+      "effects": {
+        "fieldToGy": ["TAG:ANY_EXACT_LV4_SPELLCASTER", "TAG:ANY_EXACT_LV4_SPELLCASTER"],
+        "extraToField": ["Number 60: Dugares the Timeless"]
+      },
+      "onHandtrap": {
+        "ash": { "fieldToGy": ["TAG:ANY_EXACT_LV4_SPELLCASTER", "TAG:ANY_EXACT_LV4_SPELLCASTER"], "extraToField": ["Number 60: Dugares the Timeless"], "consumeHopt": ["dugares_revive"] },
+        "imperm": { "fieldToGy": ["TAG:ANY_EXACT_LV4_SPELLCASTER", "TAG:ANY_EXACT_LV4_SPELLCASTER"], "extraToField": ["Number 60: Dugares the Timeless"], "consumeHopt": ["dugares_revive"] }
+      }
+    }
+  ]
+}

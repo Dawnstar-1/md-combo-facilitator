@@ -1,0 +1,451 @@
+{
+  "id": "shell-auto-sc-1c7-auto-sc-38",
+  "name": "Core + Artmegia + Lightsworn",
+  "source": "brew-zero",
+  "island": "high-ceiling-pile",
+  "goalPackagesUsed": [],
+  "packagesUsed": [
+    "auto-sc-1c7",
+    "auto-sc-10f"
+  ],
+  "mainCount": 50,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 63977008,
+      "name": "Junk Synchron",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "63977008.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 73218792,
+      "name": "Junk Meister",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "73218792.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 43834302,
+      "name": "Synchro Fellowship",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "43834302.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 77202120,
+      "name": "Assault Synchron",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "77202120.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 23829452,
+      "name": "Artmage Power Patron",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "23829452.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1c7"
+    },
+    {
+      "id": 60946049,
+      "name": "Artmage Graflare",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 5,
+      "artFile": "60946049.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1c7"
+    },
+    {
+      "id": 97434754,
+      "name": "Artmage Litera",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "97434754.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1c7"
+    },
+    {
+      "id": 34541940,
+      "name": "Artmage Finmel",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 7,
+      "artFile": "34541940.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1c7"
+    },
+    {
+      "id": 23599634,
+      "name": "Artmage Pact -Awakening-",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "23599634.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1c7"
+    },
+    {
+      "id": 1003840,
+      "name": "Starlight Junktion",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "1003840.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 26387390,
+      "name": "Junk Signal",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "26387390.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 49415281,
+      "name": "Synchro Emergency",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "49415281.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 89932017,
+      "name": "One-Way Synchro",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "89932017.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 9742784,
+      "name": "Jet Synchron",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "9742784.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 100
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 99
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 95
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 90
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 88
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "94145021.jpg",
+      "hasLua": true,
+      "limit": 2,
+      "prio": 85
+    },
+    {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "97268402.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 82
+    },
+    {
+      "id": 90659259,
+      "name": "Morphtronic Converter",
+      "count": 2
+    },
+    {
+      "id": 37799519,
+      "name": "Stardust Synchron",
+      "count": 1
+    },
+    {
+      "id": 37750912,
+      "name": "Stardust Illumination",
+      "count": 2
+    },
+    {
+      "id": 89875646,
+      "name": "Triple Borrel Launch",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "89875646.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-10f"
+    },
+    {
+      "id": 7987191,
+      "name": "Borreload Riot Dragon",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 8,
+      "artFile": "7987191.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-10f"
+    },
+    {
+      "id": 6556178,
+      "name": "Borrel Regenerator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "6556178.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-10f"
+    },
+    {
+      "id": 87607094,
+      "name": "Borrel Reboot",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "87607094.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-10f"
+    },
+    {
+      "id": 32360466,
+      "name": "Beginning of Heaven and Earth",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 77075360,
+      "name": "Junk Speeder",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 5,
+      "artFile": "77075360.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 59765225,
+      "name": "Crystal Clear Wing Synchro Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 10,
+      "artFile": "59765225.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 54603525,
+      "name": "Clear Wing Synchro Dragon of the Four Heavenly Dragons",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 7,
+      "artFile": "54603525.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 48654267,
+      "name": "Supreme King Z-ARC - Synchro Universe",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "48654267.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 84343351,
+      "name": "Crystal Clear Wing Over Synchro Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "84343351.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 42711820,
+      "name": "Scrap Warrior",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 3,
+      "artFile": "42711820.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 37675907,
+      "name": "Accel Synchron",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 5,
+      "artFile": "37675907.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "29301450.jpg",
+      "hasLua": true,
+      "score": 44
+    },
+    {
+      "id": 65741786,
+      "name": "I:P Masquerena",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "65741786.jpg",
+      "hasLua": true,
+      "score": 24
+    },
+    {
+      "id": 90953320,
+      "name": "T.G. Hyper Librarian",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 5,
+      "artFile": "90953320.jpg",
+      "hasLua": true,
+      "score": 24
+    },
+    {
+      "id": 79606837,
+      "name": "Herald of the Arc Light",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 4,
+      "artFile": "79606837.jpg",
+      "hasLua": true,
+      "score": 22
+    },
+    {
+      "id": 98127546,
+      "name": "Underworld Goddess of the Closed World",
+      "count": 1,
+      "cardType": "Link",
+      "level": 5,
+      "artFile": "98127546.jpg",
+      "hasLua": true,
+      "score": 20
+    },
+    {
+      "id": 30983281,
+      "name": "Accel Synchro Stardust Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "30983281.jpg",
+      "hasLua": true,
+      "score": 60
+    },
+    {
+      "id": 50954680,
+      "name": "Crystal Wing Synchro Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "50954680.jpg",
+      "hasLua": true,
+      "score": 56
+    },
+    {
+      "id": 84815190,
+      "name": "Baronne de Fleur",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 10,
+      "artFile": "84815190.jpg",
+      "hasLua": true,
+      "score": 24
+    }
+  ],
+  "updatedAt": "2026-12-29T06:54:10.218Z"
+}

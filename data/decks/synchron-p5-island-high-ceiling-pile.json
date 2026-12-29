@@ -1,0 +1,407 @@
+{
+  "id": "shell-auto-sc-a3-auto-sc-1b",
+  "name": "Core + Stardust + Phantom Beast",
+  "source": "brew-zero",
+  "island": "high-ceiling-pile",
+  "goalPackagesUsed": [],
+  "packagesUsed": [
+    "auto-sc-a3",
+    "auto-sc-1b"
+  ],
+  "mainCount": 52,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 63977008,
+      "name": "Junk Synchron",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "63977008.jpg",
+      "hasLua": true,
+      "minCount": 3,
+      "maxCount": 3,
+      "flexible": false,
+      "locked": true
+    },
+    {
+      "id": 11069680,
+      "name": "Junk Converter",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "11069680.jpg",
+      "hasLua": true,
+      "minCount": 3,
+      "maxCount": 3,
+      "flexible": false,
+      "locked": true
+    },
+    {
+      "id": 62125438,
+      "name": "Synchron Carrier",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "62125438.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 77202120,
+      "name": "Assault Synchron",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "77202120.jpg",
+      "hasLua": true,
+      "minCount": 3,
+      "maxCount": 3,
+      "flexible": false,
+      "locked": true
+    },
+    {
+      "id": 37799519,
+      "name": "Stardust Synchron",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "37799519.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-a3"
+    },
+    {
+      "id": 37750912,
+      "name": "Stardust Illumination",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "37750912.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-a3"
+    },
+    {
+      "id": 63184227,
+      "name": "Stardust Trail",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "63184227.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-a3"
+    },
+    {
+      "id": 68543408,
+      "name": "Stardust Xiaolong",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "68543408.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-a3"
+    },
+    {
+      "id": 13556444,
+      "name": "Stardust Mirage",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "13556444.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-a3"
+    },
+    {
+      "id": 31533704,
+      "name": "Mecha Phantom Beast Megaraptor",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "31533704.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1b"
+    },
+    {
+      "id": 30397786,
+      "name": "Blue-Eyes White Dragon, the White Phantom Beast",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 8,
+      "artFile": "30397786.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1b"
+    },
+    {
+      "id": 67489919,
+      "name": "Mecha Phantom Beast Blue Impala",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "67489919.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1b"
+    },
+    {
+      "id": 72291078,
+      "name": "Mecha Phantom Beast O-Lion",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "72291078.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1b"
+    },
+    {
+      "id": 1003840,
+      "name": "Starlight Junktion",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "1003840.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 26387390,
+      "name": "Junk Signal",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "26387390.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 100
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 99
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 95
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 90
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 88
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "94145021.jpg",
+      "hasLua": true,
+      "limit": 2,
+      "prio": 85
+    },
+    {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "97268402.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 82
+    },
+    {
+      "id": 93729896,
+      "name": "Nightmare Throne",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 77075360,
+      "name": "Junk Speeder",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 5,
+      "artFile": "77075360.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 1,
+      "flexible": false,
+      "locked": true
+    },
+    {
+      "id": 26268488,
+      "name": "Stardust Sifr Divine Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "26268488.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-a3"
+    },
+    {
+      "id": 44508094,
+      "name": "Stardust Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "44508094.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-a3"
+    },
+    {
+      "id": 74892653,
+      "name": "Stardust Warrior",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 10,
+      "artFile": "74892653.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-a3"
+    },
+    {
+      "id": 44097050,
+      "name": "Mecha Phantom Beast Auroradon",
+      "count": 1,
+      "cardType": "Link",
+      "level": 3,
+      "artFile": "44097050.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1b"
+    },
+    {
+      "id": 53451824,
+      "name": "Mecha Phantom Beast Concoruda",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 7,
+      "artFile": "53451824.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1b"
+    },
+    {
+      "id": 26949946,
+      "name": "Mecha Phantom Beast Jaculuslan",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 9,
+      "artFile": "26949946.jpg",
+      "hasLua": true,
+      "pkg": "auto-sc-1b"
+    },
+    {
+      "id": 59765225,
+      "name": "Crystal Clear Wing Synchro Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 10,
+      "artFile": "59765225.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 54603525,
+      "name": "Clear Wing Synchro Dragon of the Four Heavenly Dragons",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 7,
+      "artFile": "54603525.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 48654267,
+      "name": "Supreme King Z-ARC - Synchro Universe",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "48654267.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 50954680,
+      "name": "Crystal Wing Synchro Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "50954680.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 82044279,
+      "name": "Clear Wing Synchro Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 7,
+      "artFile": "82044279.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 84343351,
+      "name": "Crystal Clear Wing Over Synchro Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "84343351.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 37675907,
+      "name": "Accel Synchron",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 5,
+      "artFile": "37675907.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 16327715,
+      "name": "Junk Warrior Extreme",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "16327715.jpg",
+      "hasLua": true
+    }
+  ],
+  "updatedAt": "2026-12-28T15:00:47.729Z"
+}

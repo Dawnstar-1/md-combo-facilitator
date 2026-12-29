@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MD Combo Facilitator — Hand Scanner, Branch Tree & Deck Converter</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>MD Combo Facilitator</h1>
+        <span class="subtitle">Offline Hand Art Scanner • Shared-Prefix Branch Comparator • Master Duel Deck Exporter</span>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <label class="select-wrap">
+        <span>Active Deck</span>
+        <select id="activeDeckSelect"></select>
+      </label>
+      <label class="select-wrap">
+        <span>Combo Sheet</span>
+        <select id="activeComboSelect"></select>
+      </label>
+      <button id="btnScanLive" class="btn primary">Scan Live Hand (F8)</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="live">1-Step Tactical Planner (Atlas)</button>
+    <button class="tab" data-tab="lab">Math Atlas vs. Website Combos</button>
+    <button class="tab" data-tab="hand">Reference Website Trees</button>
+    <button class="tab" data-tab="deck">Deck Transfer &amp; Card Filter</button>
+    <button class="tab" data-tab="combos">Reference Spreadsheet Manager</button>
+  </nav>
+
+  <main class="container">
+    <!-- ═══ TAB 0: 1-STEP DYNAMIC PLANNER & HANDTRAP SIMULATOR ═══ -->
+    <section id="tab-live" class="panel active">
+      <div class="card-surface">
+        <div class="hand-header">
+          <div>
+            <h2>Live 1-Step Tactical Planner <span id="liveStatePills" class="pills-row" style="display:inline-flex;margin-left:8px"></span></h2>
+            <p class="muted" id="liveNoteText">Shows 1 optimal step at a time and adapts immediately to Ash, Imperm/Veiler, Droll, Maxx "C", Nibiru, or Bystial at any moment.</p>
+          </div>
+          <div class="hand-actions">
+            <button id="btnLiveScan" class="btn primary">Scan Hand (F8)</button>
+            <button id="btnLiveUndo" class="btn secondary">Undo (U)</button>
+            <button id="btnLiveReset" class="btn ghost">Reset Turn (R)</button>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:12px">
+          <input id="liveCmdInput" class="input" placeholder="Vim command bar: type 1-4, next, ash, imperm, droll, maxx, nib, bystial, +cardname, undo, reset + Enter..." />
+          <button id="btnLiveCmdRun" class="btn secondary" style="white-space:nowrap">Run Cmd</button>
+        </div>
+
+        <div class="presets-row" style="margin-bottom:10px">
+          <span class="muted">Test hands:</span>
+          <button class="chip live-preset-btn" data-hand="Dracotail Lukias|Dracotail Urgula|Ketu Dracotail|Maxx &quot;C&quot;|Nibiru, the Primal Being">Lukias + Urgula + Ketu (Your Live Hand)</button>
+          <button class="chip live-preset-btn" data-hand="Dracotail Lukias|Dracotail Faimena|Droll &amp; Lock Bird|Mulcharmy Fuwalos|Bystial Magnamhut">Lukias + Faimena</button>
+          <button class="chip live-preset-btn" data-hand="Fallen of the White Dragon|Dracotail Lukias|Dracotail Mululu|Ash Blossom &amp; Joyous Spring|Effect Veiler">Walbaz + Lukias + Mululu</button>
+          <button class="chip live-preset-btn" data-hand="Branded Fusion|Dracotail Mululu|Effect Veiler|Droll &amp; Lock Bird|Ash Blossom &amp; Joyous Spring">Branded Fusion + Mululu</button>
+        </div>
+
+        <div id="liveZonesGrid" class="kpi-strip" style="margin-bottom:14px"></div>
+        <div id="liveStepCards" class="trees-container" style="margin-top:0"></div>
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+          <div class="shared-steps-title" style="color:var(--red)">Opponent Threw Handtrap Right Now? (1-Click Adaptation)</div>
+          <div id="liveHtButtons" class="pills-row" style="margin-top:6px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB LAB: PRECOMPUTED POLICY ATLAS vs WEBSITE SPREADSHEET BENCHMARK ═══ -->
+    <section id="tab-lab" class="panel">
+      <div class="card-surface">
+        <div class="hand-header">
+          <div>
+            <h2>Precomputed Canonical Policy Atlas &amp; Head-to-Head Benchmark</h2>
+            <p class="muted">Exhaustive State-Transition DAG with automatic handtrap equivalence-class merging (Imperm=Veiler=Mourner, Ash=Impulse, Belle=Bystial) &amp; exact 0/1/2-HT Expectiminimax DP. Extracted website combos are shown strictly as a benchmark to measure mathematical improvements &amp; newly discovered lines.</p>
+          </div>
+          <div class="hand-actions">
+            <button id="btnRebuildAtlas" class="btn secondary">Rebuild Atlas DAG</button>
+            <select id="trainHandsSelect" class="input sm" style="width:140px">
+              <option value="150">150 Hands</option>
+              <option value="300" selected>300 Hands</option>
+              <option value="500">500 Hands</option>
+            </select>
+            <button id="btnTrainModel" class="btn primary">Re-Run Chokepoint Sim</button>
+          </div>
+        </div>
+        <div id="labStatus" class="status-box"></div>
+        <div id="atlasKpiStrip" class="kpi-strip"></div>
+
+        <div class="card-surface" style="background:var(--surface-2);margin-top:16px">
+          <h3>Math Policy Atlas vs. Master Duel Meta Website Combos (All 18 Reference Lines)</h3>
+          <div id="atlasWebsiteTable" style="overflow-x:auto"></div>
+        </div>
+
+        <div class="card-surface" style="background:var(--surface-2);margin-top:16px">
+          <h3>★ Brand-New Combos &amp; Lines Discovered by Math Atlas (Not in Website Spreadsheet!)</h3>
+          <div id="atlasNewCombos" class="trees-container" style="margin-top:8px"></div>
+        </div>
+
+        <div id="labKpiStrip" class="kpi-strip" style="margin-top:16px"></div>
+
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card-surface" style="background:var(--surface-2)">
+            <h3>Worst Deck Chokepoints (Where Optimal Opponent Fires Handtraps)</h3>
+            <div id="labChokepoints"></div>
+          </div>
+          <div class="card-surface" style="background:var(--surface-2)">
+            <h3>Most Resilient Starters (Ranked by Adversarial Meta EV)</h3>
+            <div id="labStarters"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB 1: HAND & BRANCHING COMBO TREE ═══ -->
+    <section id="tab-hand" class="panel">
+      <div class="hand-bar card-surface">
+        <div class="hand-header">
+          <div>
+            <h2>Current Opening Hand <span id="handCountBadge" class="pill">0 cards</span></h2>
+            <p class="muted" id="scanStatusText">Press <strong>Scan Live Hand</strong> (or <strong>F8</strong> in-game), upload a duel screenshot, or click cards below to build any hand.</p>
+          </div>
+          <div class="hand-actions">
+            <label class="btn secondary file-btn">
+              Upload Duel Screenshot
+              <input type="file" id="handScreenshotInput" accept="image/*" hidden />
+            </label>
+            <button id="btnClearHand" class="btn ghost">Clear Hand</button>
+          </div>
+        </div>
+
+        <div id="handCardsRow" class="hand-cards-row"></div>
+
+        <div class="presets-row">
+          <span class="muted">Quick test hands:</span>
+          <button class="chip preset-btn" data-hand="Dracotail Lukias|Dracotail Faimena|Droll &amp; Lock Bird|Mulcharmy Fuwalos|Bystial Magnamhut">Lukias + Faimena (Solo Hand)</button>
+          <button class="chip preset-btn" data-hand="Fallen of the White Dragon|Dracotail Lukias|Dracotail Mululu|Ash Blossom &amp; Joyous Spring|Effect Veiler">Walbaz + Lukias + Mululu</button>
+          <button class="chip preset-btn" data-hand="Fallen of the White Dragon|Ash Blossom &amp; Joyous Spring|Effect Veiler|Droll &amp; Lock Bird|Maxx &quot;C&quot;">Walbaz 1cc (Handtrap Fork)</button>
+          <button class="chip preset-btn" data-hand="Branded Fusion|Dracotail Mululu|Ash Blossom &amp; Joyous Spring|Effect Veiler|Nibiru, the Primal Being">Branded Fusion + Mululu</button>
+          <button class="chip preset-btn" data-hand="Rahu Dracotail|Bystial Magnamhut|Droll &amp; Lock Bird|Effect Veiler|Ash Blossom &amp; Joyous Spring">Rahu + Monster</button>
+        </div>
+
+        <details class="deck-picker-details">
+          <summary>Manual Hand Picker (click any Main Deck card to add to hand)</summary>
+          <input type="text" id="handPickerSearch" class="input sm" placeholder="Filter Main Deck cards by name..." />
+          <div id="handDeckPicker" class="mini-card-grid"></div>
+        </details>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar card-surface">
+        <div class="filter-group">
+          <label>Plays Around Handtrap</label>
+          <select id="filterHandtrap">
+            <option value="">Any</option>
+            <option value="Maxx">Maxx "C"</option>
+            <option value="Fuwalos">Mulcharmy Fuwalos</option>
+            <option value="Nibiru">Nibiru</option>
+            <option value="Droll">Droll &amp; Lock Bird</option>
+            <option value="Ash">Ash Blossom</option>
+            <option value="Imperm">Imperm / Veiler</option>
+            <option value="Super Poly">Super Polymerization</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Min Interruptions</label>
+          <select id="filterMinInt">
+            <option value="0">Any (0+)</option>
+            <option value="3">3+ Interruptions</option>
+            <option value="4">4+ Interruptions</option>
+            <option value="5">5+ Interruptions</option>
+            <option value="6">6+ Interruptions</option>
+          </select>
+        </div>
+        <div class="filter-group grow">
+          <label>Card / Keyword Filter</label>
+          <input type="text" id="filterCard" class="input" placeholder="e.g. Secreterion, S:P Little Knight, Mirrorjade, Gulamel..." />
+        </div>
+        <label class="checkbox-wrap">
+          <input type="checkbox" id="filterIncludeUnplayable" />
+          <span>Show combos requiring missing deck cards</span>
+        </label>
+      </div>
+
+      <!-- Once-Per-Turn (HOPT) Effect Tracker Bar -->
+      <div class="card-surface" style="margin-top:14px">
+        <div class="hand-header">
+          <div>
+            <h2 style="font-size:14px">Once-Per-Turn (HOPT) Effect Tracker <span id="hoptCountBadge" class="pill amber">0 used</span></h2>
+            <p class="muted">Click any effect you've already used (or had negated) this turn — branches requiring it are automatically flagged!</p>
+          </div>
+          <button id="btnResetHopt" class="btn ghost">Reset Turn (Clear OPTs)</button>
+        </div>
+        <div id="hoptChipsRow" class="pills-row" style="margin-top:10px"></div>
+      </div>
+
+      <!-- Summary KPI Strip -->
+      <div id="evalSummary" class="kpi-strip"></div>
+
+      <!-- Branching Tree Results -->
+      <div id="treesContainer" class="trees-container"></div>
+    </section>
+
+    <!-- ═══ TAB 2: DECK TRANSFER & PARSEABLE CARD EXPORTER ═══ -->
+    <section id="tab-deck" class="panel">
+      <div class="grid-2">
+        <div class="card-surface">
+          <h2>Import Deck from Master Duel / Web</h2>
+          <p class="muted">Paste a <strong>Konami Neuron / TCG Card DB public link</strong> (Master Duel "Linked Decklist"), a <strong>Master Duel Meta URL</strong>, a <strong>.ydk</strong> file, a <strong>ydke://</strong> code, or plain card text.</p>
+          <div class="form-row">
+            <input type="text" id="importDeckName" class="input" placeholder="Deck Name (e.g. Dracotail Branded v2)" />
+            <select id="importFormat" class="input" style="max-width:190px">
+              <option value="auto">Auto-detect format</option>
+              <option value="neuron">Konami Neuron / TCG DB URL</option>
+              <option value="mdm">Master Duel Meta URL</option>
+              <option value="ydk">.ydk passcodes</option>
+              <option value="ydke">ydke:// code</option>
+              <option value="text">Plain text list</option>
+            </select>
+          </div>
+          <textarea id="importDeckInput" class="textarea" rows="6" placeholder="Paste URL, ydke://..., #main passcodes, or '3x Ash Blossom &amp; Joyous Spring'..."></textarea>
+          <div class="form-actions">
+            <button id="btnImportDeck" class="btn primary">Import &amp; Cache Card Art</button>
+            <label class="btn secondary file-btn">
+              Import Deck Editor Screenshot
+              <input type="file" id="deckScreenshotInput" accept="image/*" hidden />
+            </label>
+          </div>
+          <div id="importDeckStatus" class="status-box"></div>
+        </div>
+
+        <div class="card-surface">
+          <h2>Export Parseable Deck &amp; Art Cache</h2>
+          <p class="muted">Export your active deck with every resolved card name, passcode, type, level, attribute, race, archetype, and combo tags.</p>
+          <div class="export-buttons">
+            <a id="exportJsonLink" class="btn secondary" target="_blank">Download JSON</a>
+            <a id="exportCsvLink" class="btn secondary" target="_blank">Download CSV (Spreadsheet)</a>
+            <a id="exportYdkLink" class="btn secondary" target="_blank">Download .YDK</a>
+            <button id="btnCopyYdke" class="btn secondary">Copy ydke://</button>
+            <button id="btnSyncArt" class="btn ghost">Re-Sync Card Art Cache</button>
+          </div>
+          <div id="exportStatus" class="status-box"></div>
+
+          <div class="divider"></div>
+          <h3>How to transfer ANY Master Duel deck in 10 seconds</h3>
+          <ol class="guide-list">
+            <li>In Master Duel, link your Konami ID once under <strong>Submenu → Data Transfer</strong>, then open a deck → <strong>Copy to Card Database (Neuron)</strong>.</li>
+            <li>Open the Neuron / Card Database web link, set deck visibility to Public, and paste the URL on the left.</li>
+            <li>Or export <code>.ydk</code> / <code>ydke://</code> from Master Duel Meta / YGOProDeck — every card name &amp; cropped art downloads automatically for offline hand scanning!</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card-surface" style="margin-top:16px">
+        <div class="hand-header">
+          <h2>Active Deck Cards <span id="deckTotalBadge" class="pill">0 / 0</span></h2>
+          <input type="text" id="deckCardFilter" class="input sm" style="max-width:320px" placeholder="Filter deck by card name, type, or tag (e.g. HANDTRAP, DRACOTAIL)..." />
+        </div>
+        <h3 class="section-label">Main Deck</h3>
+        <div id="deckMainGrid" class="deck-card-grid"></div>
+        <h3 class="section-label">Extra Deck</h3>
+        <div id="deckExtraGrid" class="deck-card-grid"></div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB 3: COMBO SPREADSHEET MANAGER ═══ -->
+    <section id="tab-combos" class="panel">
+      <div class="card-surface">
+        <div class="hand-header">
+          <div>
+            <h2>Combo Spreadsheet Library</h2>
+            <p class="muted">All lines with interruption counts, handtrap resilience, and live deck-compatibility checks.</p>
+          </div>
+          <div class="hand-actions">
+            <input type="text" id="comboSearchInput" class="input sm" placeholder="Search combos by card name, author, handtrap..." />
+            <button id="btnToggleAddCombo" class="btn primary">+ Add Combo Line</button>
+          </div>
+        </div>
+
+        <div id="addComboDrawer" class="add-combo-drawer hidden">
+          <h3>Add / Update Combo Line (JSON or Quick Form)</h3>
+          <div class="form-row">
+            <input id="newComboName" class="input" placeholder="Combo Name (e.g. Lukias + Mululu Safe Line)" />
+            <input id="newComboBranch" class="input" placeholder="Branch Label (e.g. Safe Anti-Nib Branch)" />
+            <input id="newComboIntCount" class="input" type="number" min="0" max="15" value="4" style="max-width:120px" placeholder="Interruptions" />
+          </div>
+          <div class="form-row">
+            <input id="newComboStarters" class="input" placeholder="Starter cards separated by + (e.g. Dracotail Lukias + ANY_MONSTER)" />
+            <input id="newComboPlaysAround" class="input" placeholder="Plays around (comma-separated, e.g. Nibiru, Maxx &quot;C&quot;, Droll)" />
+            <input id="newComboWeakTo" class="input" placeholder="Weak to (comma-separated, e.g. Ash Blossom, Imperm)" />
+          </div>
+          <textarea id="newComboSteps" class="textarea" rows="5" placeholder="Steps (one per line). Tip: use identical wording on shared initial plays so they auto-group into a Branch Tree!"></textarea>
+          <div class="form-actions">
+            <button id="btnSaveCombo" class="btn primary">Save Combo</button>
+            <button id="btnCancelCombo" class="btn ghost">Cancel</button>
+          </div>
+        </div>
+
+        <div id="allCombosTable" class="combos-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+{
+  "id": "maliss-ydk",
+  "name": "Maliss (YDK)",
+  "source": "ydk",
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 32061192,
+      "name": "Maliss <P> Dormouse",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "32061192.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 69272449,
+      "name": "Maliss <P> White Rabbit",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "69272449.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 96676583,
+      "name": "Maliss <P> Chessy Cat",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "96676583.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 20938824,
+      "name": "Maliss <P> March Hare",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "20938824.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 68337209,
+      "name": "Maliss in Underground",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "68337209.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 20726052,
+      "name": "Maliss <C> GWC-06",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "20726052.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 94722358,
+      "name": "Maliss <C> MTP-07",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "94722358.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 57111661,
+      "name": "Maliss <C> TB-11",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "57111661.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 75500286,
+      "name": "Gold Sarcophagus",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "75500286.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 57160136,
+      "name": "Cynet Mining",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "57160136.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 6637331,
+      "name": "Bystial Druiswurm",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "6637331.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 33854624,
+      "name": "Bystial Magnamhut",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "33854624.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "94145021.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 24224830,
+      "name": "Called by the Grave",
+      "count": 2,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "24224830.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 21848500,
+      "name": "Maliss <Q> Hearts Crypter",
+      "count": 2,
+      "cardType": "Link",
+      "level": 3,
+      "artFile": "21848500.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 68059897,
+      "name": "Maliss <Q> Red Ransom",
+      "count": 2,
+      "cardType": "Link",
+      "level": 3,
+      "artFile": "68059897.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 95454996,
+      "name": "Maliss <Q> White Binder",
+      "count": 2,
+      "cardType": "Link",
+      "level": 3,
+      "artFile": "95454996.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 30342076,
+      "name": "Link Decoder",
+      "count": 1,
+      "cardType": "Link",
+      "level": 1,
+      "artFile": "30342076.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 24842059,
+      "name": "Linguriboh",
+      "count": 1,
+      "cardType": "Link",
+      "level": 1,
+      "artFile": "24842059.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 59859086,
+      "name": "Splash Mage",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "59859086.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 52698008,
+      "name": "Cyberse Wicckid",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "52698008.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 65741786,
+      "name": "I:P Masquerena",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "65741786.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "29301450.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 4280258,
+      "name": "Apollousa, Bow of the Goddess",
+      "count": 1,
+      "cardType": "Link",
+      "level": 4,
+      "artFile": "4280258.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 5043010,
+      "name": "Firewall Dragon",
+      "count": 1,
+      "cardType": "Link",
+      "level": 4,
+      "artFile": "5043010.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 86066372,
+      "name": "Accesscode Talker",
+      "count": 1,
+      "cardType": "Link",
+      "level": 4,
+      "artFile": "86066372.jpg",
+      "hasLua": true
+    }
+  ],
+  "ocgSummary": {
+    "bossCount": 7,
+    "bosses": [
+      "Maliss <Q> Hearts Crypter",
+      "Linguriboh",
+      "Cyberse Wicckid",
+      "I:P Masquerena",
+      "S:P Little Knight",
+      "Apollousa, Bow of the Goddess",
+      "Firewall Dragon"
+    ],
+    "settableDisruptions": [
+      "Maliss <C> GWC-06",
+      "Maliss <C> MTP-07",
+      "Maliss <C> TB-11",
+      "Infinite Impermanence",
+      "Called by the Grave",
+      "Crossout Designator"
+    ],
+    "gyDisruptions": [
+      "Linguriboh"
+    ],
+    "defensiveNegates": [
+      "Linguriboh",
+      "Apollousa, Bow of the Goddess"
+    ],
+    "handtraps": [
+      "Maliss <P> March Hare",
+      "Ash Blossom & Joyous Spring",
+      "Maxx \"C\"",
+      "Mulcharmy Fuwalos",
+      "Droll & Lock Bird",
+      "Infinite Impermanence",
+      "Called by the Grave",
+      "Crossout Designator"
+    ],
+    "relatedTokenCount": 0
+  },
+  "updatedAt": "2026-12-06T07:57:05.219Z"
+}

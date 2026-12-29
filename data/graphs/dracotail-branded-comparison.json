@@ -1,0 +1,1754 @@
+{
+  "generatedAt": "2026-12-02T10:49:48.399Z",
+  "atlasStats": {
+    "totalNodes": 210000,
+    "tier1CleanNodes": 24039,
+    "cleanNodes": 110000,
+    "recoveryNodes": 100000,
+    "totalEdges": 254461,
+    "rawCardHtTransitions": 242976,
+    "rawBucketHtTransitions": 215686,
+    "mergedHtTransitions": 167140,
+    "cardLevelHtSavingsPct": 31.2,
+    "stateLevelHtSavingsPct": 22.5,
+    "canonicalRootsMapped": 1100,
+    "totalCanonicalClassesInDeck": 6490,
+    "openingHandCoveragePct": 84.19,
+    "totalPossibleOpeningHands": 658008,
+    "playableProbabilityPct": 85.8,
+    "weightedAvgMetaEV": 4.03,
+    "weightedAvg0HtInt": 5.04,
+    "weightedAvg1HtInt": 3.04,
+    "weightedAvg2HtInt": 2.04
+  },
+  "summary": {
+    "totalWebsiteCombos": 18,
+    "playableWebsiteCombos": 11,
+    "unplayableWebsiteCombos": 7,
+    "improvedPlayable": 7,
+    "matchedPlayable": 4,
+    "replacedUnplayable": 7,
+    "totalIntGainPlayable": 9,
+    "totalEdSavedPlayable": 5,
+    "newCombosDiscovered": 13
+  },
+  "websiteComparison": [
+    {
+      "id": "walbaz_ns_dtail_1",
+      "name": "Walbaz (NS) + Dtail + 1",
+      "author": "Cyden",
+      "hand": [
+        "Fallen of the White Dragon",
+        "Dracotail Faimena",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": false,
+      "webMissing": "Dracotail Phryxul, Albion the Sanctifire Dragon",
+      "webInt": 6,
+      "webEdDraws": 5,
+      "webEndSummary": "Fallen & Virtuous + Ecclesia&DD + Sanctifire + Gulamel + Faimena + 2 Traps (Requires Phryxul+Sanctifire)",
+      "atlasSource": "atlas",
+      "lookupMs": 12.05,
+      "atlas0HtInt": 7,
+      "atlas1HtAvgInt": 3.8,
+      "atlas2HtAvgInt": 2.2,
+      "atlasMetaEV": 4.98,
+      "atlasEdDraws": 6,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon + The Fallen & The Virtuous + Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Ecclesia and the Dark Dragon",
+      "atlasV0Path": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "Link Arthalion + Cartesia → Verte Anaconda",
+        "Rahu → Gulamel (Faimena + Urgula Deck)",
+        "Verte → Send Branded Fusion → Mirrorjade"
+      ],
+      "atlasEvPath": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "Rahu → Gulamel (Faimena + Urgula Deck)"
+      ],
+      "worstChokepoint": {
+        "ht": "ash",
+        "unitId": "ss_walbaz_albion_cartesia",
+        "unitLabel": "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "drop": 5.68
+      },
+      "intDelta": 1,
+      "edDelta": 1,
+      "verdict": "REPLACED & BEAT (NO GARNETS!)"
+    },
+    {
+      "id": "walbaz_ss_mululu",
+      "name": "Walbaz (SS) + Mululu",
+      "author": "Cyden",
+      "hand": [
+        "Fallen of the White Dragon",
+        "Dracotail Mululu",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": true,
+      "webMissing": null,
+      "webInt": 6,
+      "webEdDraws": 5,
+      "webEndSummary": "Fallen & Virtuous + Ecclesia&DD + Secreterion + Mululu + Faimena + 2 Traps (Optional Cartesia)",
+      "atlasSource": "atlas",
+      "lookupMs": 3.049,
+      "atlas0HtInt": 8,
+      "atlas1HtAvgInt": 4.1,
+      "atlas2HtAvgInt": 3.6,
+      "atlasMetaEV": 5.84,
+      "atlasEdDraws": 5,
+      "atlasEndSummary": "The Fallen & The Virtuous + Secreterion Dragon + Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Ecclesia and the Dark Dragon + Dracotail Horn + Dracotail Mululu",
+      "atlasV0Path": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "Cartesia → Fuse Self + Dragon Dracotail → Secreterion",
+        "Secreterion → Shuffle Spellcaster, SS Mululu",
+        "Rahu → Arthalion (Monster + Faimena Deck)",
+        "Ketu → Search Lukias",
+        "NS Lukias → Search Urgula",
+        "Faimena → Fuse Gulamel (Lukias + Urgula)",
+        "Urgula GY → Return Faimena to Hand"
+      ],
+      "atlasEvPath": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "Cartesia → Fuse Self + Dragon Dracotail → Secreterion",
+        "Secreterion → Shuffle Spellcaster, SS Mululu",
+        "Rahu → Arthalion (Monster + Faimena Deck)",
+        "Ketu → Search Lukias",
+        "NS Lukias → Search Urgula",
+        "Faimena → Fuse Gulamel (Lukias + Urgula)",
+        "Urgula GY → Return Faimena to Hand"
+      ],
+      "worstChokepoint": {
+        "ht": "maxx_c",
+        "unitId": "ss_walbaz_albion_cartesia",
+        "unitLabel": "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "drop": 8.15
+      },
+      "intDelta": 2,
+      "edDelta": 0,
+      "verdict": "IMPROVED BY MATH ATLAS"
+    },
+    {
+      "id": "walbaz_ss_lukias_ketu",
+      "name": "Walbaz (SS) + Lukias / Ketu",
+      "author": "Cyden",
+      "hand": [
+        "Fallen of the White Dragon",
+        "Dracotail Lukias",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": true,
+      "webMissing": null,
+      "webInt": 7,
+      "webEdDraws": 5,
+      "webEndSummary": "Fallen & Virtuous + Ecclesia&DD + Secreterion + Cartesia + Mululu + 2 Traps (Cyden sets Flame+Sting)",
+      "atlasSource": "atlas",
+      "lookupMs": 1.929,
+      "atlas0HtInt": 9,
+      "atlas1HtAvgInt": 5,
+      "atlas2HtAvgInt": 3.3,
+      "atlasMetaEV": 6.36,
+      "atlasEdDraws": 4,
+      "atlasEndSummary": "The Fallen & The Virtuous + Secreterion Dragon + Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Ecclesia and the Dark Dragon + Dracotail Horn + Dracotail Mululu + Blazing Cartesia, the Virtuous",
+      "atlasV0Path": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "NS Lukias → Search Mululu",
+        "Cartesia → Fuse Lukias + Dragon Dracotail → Secreterion",
+        "Ketu → Search Faimena",
+        "Secreterion → Shuffle Spellcaster, SS Mululu",
+        "Rahu → Gulamel (Faimena + Urgula Deck)"
+      ],
+      "atlasEvPath": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "NS Lukias → Search Faimena",
+        "Link Arthalion + Lukias → S:P Little Knight",
+        "Rahu → Gulamel (Faimena + Urgula Deck)"
+      ],
+      "worstChokepoint": {
+        "ht": "harmonia",
+        "unitId": "ns_lukias_faimena",
+        "unitLabel": "NS Lukias → Search Faimena",
+        "drop": 7.08
+      },
+      "intDelta": 2,
+      "edDelta": -1,
+      "verdict": "IMPROVED BY MATH ATLAS"
+    },
+    {
+      "id": "walbaz_ss_urgula_pan_1",
+      "name": "Walbaz (SS) + Urgula/Pan + 1",
+      "author": "Cyden",
+      "hand": [
+        "Fallen of the White Dragon",
+        "Dracotail Urgula",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": true,
+      "webMissing": null,
+      "webInt": 6,
+      "webEdDraws": 5,
+      "webEndSummary": "Fallen & Virtuous + Ecclesia&DD + Secreterion + Mululu + Faimena + 2 Traps (2x Arthalion)",
+      "atlasSource": "atlas",
+      "lookupMs": 0.998,
+      "atlas0HtInt": 7,
+      "atlas1HtAvgInt": 2.6,
+      "atlas2HtAvgInt": 1.6,
+      "atlasMetaEV": 4.01,
+      "atlasEdDraws": 5,
+      "atlasEndSummary": "The Fallen & The Virtuous + Secreterion Dragon + Dracotail Faimena + Dracotail Flame + Ecclesia and the Dark Dragon + Dracotail Horn + Dracotail Mululu",
+      "atlasV0Path": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "Cartesia → Fuse Self + Dragon Dracotail → Secreterion",
+        "Rahu → Arthalion (Monster + Faimena Deck)",
+        "Ketu → Search Lukias",
+        "NS Lukias → Search Mululu",
+        "Faimena → 2nd Arthalion (Lukias + Dragon → 2 Traps!)",
+        "Secreterion → Shuffle Spellcaster, SS Mululu",
+        "Urgula GY → Return Faimena to Hand"
+      ],
+      "atlasEvPath": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "Cartesia → Fuse Self + Dragon Dracotail → Secreterion",
+        "Rahu → Arthalion (Monster + Faimena Deck)",
+        "Ketu → Search Lukias",
+        "NS Lukias → Search Mululu",
+        "Faimena → 2nd Arthalion (Lukias + Dragon → 2 Traps!)",
+        "Secreterion → Shuffle Spellcaster, SS Mululu",
+        "Urgula GY → Return Faimena to Hand"
+      ],
+      "worstChokepoint": {
+        "ht": "maxx_c",
+        "unitId": "ss_walbaz_albion_cartesia",
+        "unitLabel": "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "drop": 7.6
+      },
+      "intDelta": 1,
+      "edDelta": 0,
+      "verdict": "IMPROVED BY MATH ATLAS"
+    },
+    {
+      "id": "walbaz_cartesia",
+      "name": "Walbaz + Cartesia",
+      "author": "Cyden",
+      "hand": [
+        "Fallen of the White Dragon",
+        "Blazing Cartesia, the Virtuous"
+      ],
+      "webLegalInDawnstar": false,
+      "webMissing": "Dracotail Phryxul, Albion the Sanctifire Dragon",
+      "webInt": 4,
+      "webEdDraws": 5,
+      "webEndSummary": "Sanctifire + Fallen & Virtuous + Ecclesia&DD + Flame (Requires Phryxul+Sanctifire)",
+      "atlasSource": "atlas",
+      "lookupMs": 1.636,
+      "atlas0HtInt": 3,
+      "atlas1HtAvgInt": 2.2,
+      "atlas2HtAvgInt": 1.9,
+      "atlasMetaEV": 2.79,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "The Fallen & The Virtuous + Ecclesia and the Dark Dragon + Blazing Cartesia, the Virtuous",
+      "atlasV0Path": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia"
+      ],
+      "atlasEvPath": [
+        "NS Blazing Cartesia (Spellcaster Fusion Engine)",
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia"
+      ],
+      "worstChokepoint": {
+        "ht": "maxx_c",
+        "unitId": "ss_walbaz_dogma_safe",
+        "unitLabel": "SS Walbaz (send Dogma) → Anti-HT Safe Loop",
+        "drop": 2.12
+      },
+      "intDelta": -1,
+      "edDelta": -3,
+      "verdict": "LEGAL DAWNSTAR REPLACEMENT"
+    },
+    {
+      "id": "walbaz_lv4",
+      "name": "Fallen of the White Dragon + Lv4",
+      "author": "dominick",
+      "hand": [
+        "Fallen of the White Dragon",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": false,
+      "webMissing": "Albion the Sanctifire Dragon",
+      "webInt": 3,
+      "webEdDraws": 4,
+      "webEndSummary": "Sanctifire + Ecclesia&DD + Fallen & Virtuous (Requires Sanctifire)",
+      "atlasSource": "atlas",
+      "lookupMs": 0.557,
+      "atlas0HtInt": 3,
+      "atlas1HtAvgInt": 2,
+      "atlas2HtAvgInt": 1.3,
+      "atlasMetaEV": 2.38,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "The Fallen & The Virtuous + Ecclesia and the Dark Dragon + Blazing Cartesia, the Virtuous",
+      "atlasV0Path": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia"
+      ],
+      "atlasEvPath": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia"
+      ],
+      "worstChokepoint": {
+        "ht": "maxx_c",
+        "unitId": "ss_walbaz_albion_cartesia",
+        "unitLabel": "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "drop": 2.67
+      },
+      "intDelta": 0,
+      "edDelta": -2,
+      "verdict": "REPLACED & BEAT (NO GARNETS!)"
+    },
+    {
+      "id": "walbaz_live_faimena",
+      "name": "Walbaz + live Faimena",
+      "author": "Cyden",
+      "hand": [
+        "Fallen of the White Dragon",
+        "Dracotail Faimena",
+        "Dracotail Urgula",
+        "Effect Veiler",
+        "Ash Blossom & Joyous Spring"
+      ],
+      "webLegalInDawnstar": true,
+      "webMissing": null,
+      "webInt": 7,
+      "webEdDraws": 6,
+      "webEndSummary": "Ecclesia&DD + Mirrorjade (2) + Fallen & Virtuous + Faimena + 2 Traps",
+      "atlasSource": "atlas",
+      "lookupMs": 1.834,
+      "atlas0HtInt": 7,
+      "atlas1HtAvgInt": 5,
+      "atlas2HtAvgInt": 4.7,
+      "atlasMetaEV": 6.49,
+      "atlasEdDraws": 4,
+      "atlasEndSummary": "The Fallen & The Virtuous + Secreterion Dragon + Dracotail Faimena + Dracotail Flame + Ecclesia and the Dark Dragon + Dracotail Horn + Dracotail Mululu",
+      "atlasV0Path": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "Cartesia → Fuse Self + Dragon Dracotail → Secreterion",
+        "Rahu → Arthalion (Faimena + Mululu Deck → 2 Traps!)",
+        "Secreterion → Shuffle Spellcaster, SS Mululu"
+      ],
+      "atlasEvPath": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "Faimena → Fuse Gulamel (Hand Dracotail + Monster)",
+        "Urgula GY → Return Faimena to Hand",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "Link Arthalion + Cartesia → Verte Anaconda",
+        "Verte → Send Branded Fusion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "maxx_c",
+        "unitId": "ss_walbaz_albion_cartesia",
+        "unitLabel": "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "drop": 5.1
+      },
+      "intDelta": 0,
+      "edDelta": -2,
+      "verdict": "IMPROVED BY MATH ATLAS"
+    },
+    {
+      "id": "walbaz_1cc",
+      "name": "Fallen of the White Dragon (1cc)",
+      "author": "dominick",
+      "hand": [
+        "Fallen of the White Dragon"
+      ],
+      "webLegalInDawnstar": true,
+      "webMissing": null,
+      "webInt": 2,
+      "webEdDraws": 3,
+      "webEndSummary": "Ecclesia&DD + Fallen & Virtuous (Cartesia+Ecclesia in hand)",
+      "atlasSource": "atlas",
+      "lookupMs": 1.324,
+      "atlas0HtInt": 3,
+      "atlas1HtAvgInt": 2,
+      "atlas2HtAvgInt": 1.3,
+      "atlasMetaEV": 2.38,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "The Fallen & The Virtuous + Ecclesia and the Dark Dragon + Blazing Cartesia, the Virtuous",
+      "atlasV0Path": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia"
+      ],
+      "atlasEvPath": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia"
+      ],
+      "worstChokepoint": {
+        "ht": "maxx_c",
+        "unitId": "ss_walbaz_albion_cartesia",
+        "unitLabel": "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "drop": 2.67
+      },
+      "intDelta": 1,
+      "edDelta": -1,
+      "verdict": "IMPROVED BY MATH ATLAS"
+    },
+    {
+      "id": "walbaz_vs_handtrap",
+      "name": "Fallen of the White Dragon vs Handtrap",
+      "author": "dominick",
+      "hand": [
+        "Fallen of the White Dragon",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": true,
+      "webMissing": null,
+      "webInt": 1,
+      "webEdDraws": 0,
+      "webEndSummary": "Anti-HT Pivot: Fallen & Virtuous + Rindbrumm opp-turn setup",
+      "atlasSource": "atlas",
+      "lookupMs": 0.667,
+      "atlas0HtInt": 3,
+      "atlas1HtAvgInt": 2,
+      "atlas2HtAvgInt": 1.3,
+      "atlasMetaEV": 2.38,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "The Fallen & The Virtuous + Ecclesia and the Dark Dragon + Blazing Cartesia, the Virtuous",
+      "atlasV0Path": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia"
+      ],
+      "atlasEvPath": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia"
+      ],
+      "worstChokepoint": {
+        "ht": "maxx_c",
+        "unitId": "ss_walbaz_albion_cartesia",
+        "unitLabel": "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "drop": 2.67
+      },
+      "intDelta": 2,
+      "edDelta": 2,
+      "verdict": "IMPROVED BY MATH ATLAS"
+    },
+    {
+      "id": "ecclesia_faimena",
+      "name": "Ecclesia + Faimena",
+      "author": "karli",
+      "hand": [
+        "Incredible Ecclesia, the Virtuous",
+        "Dracotail Faimena",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": false,
+      "webMissing": "Dracotail Phryxul, Albion the Sanctifire Dragon",
+      "webInt": 6,
+      "webEdDraws": 6,
+      "webEndSummary": "Gulamel + Ecclesia&DD + Sanctifire + Fallen & Virtuous + Faimena + 2 Traps (Requires Phryxul+Sanctifire)",
+      "atlasSource": "atlas",
+      "lookupMs": 0.388,
+      "atlas0HtInt": 7,
+      "atlas1HtAvgInt": 3.3,
+      "atlas2HtAvgInt": 1.2,
+      "atlasMetaEV": 4.09,
+      "atlasEdDraws": 7,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon + The Fallen & The Virtuous + Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Ecclesia and the Dark Dragon",
+      "atlasV0Path": [
+        "NS Ecclesia → SS Walbaz → Cartesia",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "SS Walbaz (send Dogma) → Anti-HT Safe Loop",
+        "Link Arthalion + Cartesia → Verte Anaconda",
+        "Rahu → Gulamel (Faimena + Urgula Deck)",
+        "Verte → Send Branded Fusion → Mirrorjade"
+      ],
+      "atlasEvPath": [
+        "NS Ecclesia → SS Walbaz → Cartesia",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "SS Walbaz (send Dogma) → Anti-HT Safe Loop",
+        "Rahu → Gulamel (Faimena + Urgula Deck)"
+      ],
+      "worstChokepoint": {
+        "ht": "nibiru",
+        "unitId": "ns_ecclesia_walbaz_cartesia",
+        "unitLabel": "NS Ecclesia → SS Walbaz → Cartesia",
+        "drop": 7.25
+      },
+      "intDelta": 1,
+      "edDelta": 1,
+      "verdict": "REPLACED & BEAT (NO GARNETS!)"
+    },
+    {
+      "id": "mululu_any_monster",
+      "name": "Mululu + any Monster",
+      "author": "Terra",
+      "hand": [
+        "Dracotail Mululu",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": true,
+      "webMissing": null,
+      "webInt": 2,
+      "webEdDraws": 2,
+      "webEndSummary": "Dracotail Gulamel + Dracotail Flame",
+      "atlasSource": "atlas",
+      "lookupMs": 0.599,
+      "atlas0HtInt": 2,
+      "atlas1HtAvgInt": 1,
+      "atlas2HtAvgInt": 0.4,
+      "atlasMetaEV": 1.57,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "Dracotail Gulamel + Dracotail Flame",
+      "atlasV0Path": [
+        "NS Mululu → Fuse Arthalion (Zero Searches!)",
+        "Rahu → Gulamel (Mululu + Urgula Deck)"
+      ],
+      "atlasEvPath": [
+        "NS Mululu → Fuse Arthalion (Zero Searches!)",
+        "Rahu → Gulamel (Mululu + Urgula Deck)"
+      ],
+      "worstChokepoint": {
+        "ht": "purulia",
+        "unitId": "ns_mululu_arthalion",
+        "unitLabel": "NS Mululu → Fuse Arthalion (Zero Searches!)",
+        "drop": 3.45
+      },
+      "intDelta": 0,
+      "edDelta": 0,
+      "verdict": "EXACT MATCH + FULL HT TREE"
+    },
+    {
+      "id": "lukias_ketu_any_monster",
+      "name": "Lukias/Ketu + any Monster",
+      "author": "Dkayed",
+      "hand": [
+        "Dracotail Lukias",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": true,
+      "webMissing": null,
+      "webInt": 4,
+      "webEdDraws": 2,
+      "webEndSummary": "Dracotail Gulamel + Dracotail Faimena + 2 Traps",
+      "atlasSource": "atlas",
+      "lookupMs": 0.754,
+      "atlas0HtInt": 4,
+      "atlas1HtAvgInt": 1.4,
+      "atlas2HtAvgInt": 0,
+      "atlasMetaEV": 2.21,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Dracotail Horn",
+      "atlasV0Path": [
+        "NS Lukias → Search Faimena",
+        "Faimena → Fuse Arthalion (Low-to-Ground)",
+        "Rahu → Gulamel (Faimena + Urgula Deck)"
+      ],
+      "atlasEvPath": [
+        "NS Lukias → Search Faimena",
+        "Faimena → Fuse Arthalion (Low-to-Ground)",
+        "Rahu → Gulamel (Faimena + Urgula Deck)"
+      ],
+      "worstChokepoint": {
+        "ht": "ash",
+        "unitId": "ns_lukias_faimena",
+        "unitLabel": "NS Lukias → Search Faimena",
+        "drop": 5.5
+      },
+      "intDelta": 0,
+      "edDelta": 0,
+      "verdict": "EXACT MATCH + FULL HT TREE"
+    },
+    {
+      "id": "lukias_faimena_urgula_ketu",
+      "name": "Lukias + Faimena / Urgula / Ketu",
+      "author": "dominick",
+      "hand": [
+        "Dracotail Lukias",
+        "Dracotail Faimena",
+        "Effect Veiler",
+        "Ash Blossom & Joyous Spring"
+      ],
+      "webLegalInDawnstar": true,
+      "webMissing": null,
+      "webInt": 5,
+      "webEdDraws": 3,
+      "webEndSummary": "S:P Little Knight + Faimena/Pan + 3 Traps (5+ Summons, loses to Nibiru)",
+      "atlasSource": "atlas",
+      "lookupMs": 1.828,
+      "atlas0HtInt": 6,
+      "atlas1HtAvgInt": 1.6,
+      "atlas2HtAvgInt": 1,
+      "atlasMetaEV": 3.34,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "Dracotail Faimena + Secreterion Dragon + Dracotail Flame + Dracotail Horn + Dracotail Sting + Dracotail Mululu",
+      "atlasV0Path": [
+        "NS Lukias → Search Urgula",
+        "Faimena → Fuse Secreterion Dragon",
+        "Ketu → Search Pan",
+        "Urgula GY → Return Faimena to Hand",
+        "Rahu → Arthalion (Faimena + Pan + Mululu)",
+        "Secreterion → Shuffle Spellcaster, SS Mululu"
+      ],
+      "atlasEvPath": [
+        "NS Lukias → Search Urgula",
+        "Faimena → Fuse Secreterion Dragon",
+        "Ketu → Search Pan",
+        "Urgula GY → Return Faimena to Hand",
+        "Rahu → Arthalion (Faimena + Pan + Mululu)",
+        "Secreterion → Shuffle Spellcaster, SS Mululu"
+      ],
+      "worstChokepoint": {
+        "ht": "purulia",
+        "unitId": "ns_lukias_urgula",
+        "unitLabel": "NS Lukias → Search Urgula",
+        "drop": 7.55
+      },
+      "intDelta": 1,
+      "edDelta": -1,
+      "verdict": "IMPROVED BY MATH ATLAS"
+    },
+    {
+      "id": "lukias_discard",
+      "name": "Lukias + Discard",
+      "author": "dominick",
+      "hand": [
+        "Dracotail Lukias",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": true,
+      "webMissing": null,
+      "webInt": 4,
+      "webEdDraws": 2,
+      "webEndSummary": "Dracotail Gulamel + Dracotail Faimena + 2 Traps",
+      "atlasSource": "atlas",
+      "lookupMs": 1.215,
+      "atlas0HtInt": 4,
+      "atlas1HtAvgInt": 1.4,
+      "atlas2HtAvgInt": 0,
+      "atlasMetaEV": 2.21,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Dracotail Horn",
+      "atlasV0Path": [
+        "NS Lukias → Search Faimena",
+        "Faimena → Fuse Arthalion (Low-to-Ground)",
+        "Rahu → Gulamel (Faimena + Urgula Deck)"
+      ],
+      "atlasEvPath": [
+        "NS Lukias → Search Faimena",
+        "Faimena → Fuse Arthalion (Low-to-Ground)",
+        "Rahu → Gulamel (Faimena + Urgula Deck)"
+      ],
+      "worstChokepoint": {
+        "ht": "ash",
+        "unitId": "ns_lukias_faimena",
+        "unitLabel": "NS Lukias → Search Faimena",
+        "drop": 5.5
+      },
+      "intDelta": 0,
+      "edDelta": 0,
+      "verdict": "EXACT MATCH + FULL HT TREE"
+    },
+    {
+      "id": "branded_fusion_any_monster",
+      "name": "Branded Fusion + Any Monster",
+      "author": "Abohmod",
+      "hand": [
+        "Branded Fusion",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": false,
+      "webMissing": "Dracotail Phryxul, Alba-Lenatus the Abyss Dragon",
+      "webInt": 5,
+      "webEdDraws": 5,
+      "webEndSummary": "Secreterion + Mululu + Alba-Lenatus + Flame + Fallen & Virtuous + Faimena (Requires Phryxul+Alba-Lenatus)",
+      "atlasSource": "atlas",
+      "lookupMs": 0.359,
+      "atlas0HtInt": 2,
+      "atlas1HtAvgInt": 1.4,
+      "atlas2HtAvgInt": 0.7,
+      "atlasMetaEV": 1.39,
+      "atlasEdDraws": 1,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon",
+      "atlasV0Path": [
+        "Branded Fusion → Lubellion → Mirrorjade"
+      ],
+      "atlasEvPath": [
+        "Branded Fusion → Lubellion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "ash",
+        "unitId": "branded_fusion_mirrorjade",
+        "unitLabel": "Branded Fusion → Lubellion → Mirrorjade",
+        "drop": 2.1
+      },
+      "intDelta": -3,
+      "edDelta": -4,
+      "verdict": "LEGAL DAWNSTAR REPLACEMENT"
+    },
+    {
+      "id": "branded_fusion_1cc",
+      "name": "Branded Fusion 1cc",
+      "author": "karli",
+      "hand": [
+        "Branded Fusion"
+      ],
+      "webLegalInDawnstar": false,
+      "webMissing": "Dracotail Phryxul",
+      "webInt": 5,
+      "webEdDraws": 4,
+      "webEndSummary": "Secreterion + Fallen & Virtuous + Faimena + 2 Traps (Requires Phryxul)",
+      "atlasSource": "atlas",
+      "lookupMs": 0.191,
+      "atlas0HtInt": 2,
+      "atlas1HtAvgInt": 1.4,
+      "atlas2HtAvgInt": 0.7,
+      "atlasMetaEV": 1.39,
+      "atlasEdDraws": 1,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon",
+      "atlasV0Path": [
+        "Branded Fusion → Lubellion → Mirrorjade"
+      ],
+      "atlasEvPath": [
+        "Branded Fusion → Lubellion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "ash",
+        "unitId": "branded_fusion_mirrorjade",
+        "unitLabel": "Branded Fusion → Lubellion → Mirrorjade",
+        "drop": 2.1
+      },
+      "intDelta": -3,
+      "edDelta": -3,
+      "verdict": "LEGAL DAWNSTAR REPLACEMENT"
+    },
+    {
+      "id": "branded_fusion_anti_spoly",
+      "name": "Branded Fusion (Anti-Spoly)",
+      "author": "Cyden",
+      "hand": [
+        "Branded Fusion"
+      ],
+      "webLegalInDawnstar": false,
+      "webMissing": "Dracotail Phryxul, Alba-Lenatus the Abyss Dragon",
+      "webInt": 5,
+      "webEdDraws": 5,
+      "webEndSummary": "Fallen & Virtuous + Secreterion + Alba-Lenatus + Faimena + 2 Traps (Requires Phryxul+Alba-Lenatus)",
+      "atlasSource": "atlas",
+      "lookupMs": 0.126,
+      "atlas0HtInt": 2,
+      "atlas1HtAvgInt": 1.4,
+      "atlas2HtAvgInt": 0.7,
+      "atlasMetaEV": 1.39,
+      "atlasEdDraws": 1,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon",
+      "atlasV0Path": [
+        "Branded Fusion → Lubellion → Mirrorjade"
+      ],
+      "atlasEvPath": [
+        "Branded Fusion → Lubellion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "ash",
+        "unitId": "branded_fusion_mirrorjade",
+        "unitLabel": "Branded Fusion → Lubellion → Mirrorjade",
+        "drop": 2.1
+      },
+      "intDelta": -3,
+      "edDelta": -4,
+      "verdict": "LEGAL DAWNSTAR REPLACEMENT"
+    },
+    {
+      "id": "rahu_any_monster",
+      "name": "Rahu + any monster",
+      "author": "Dkayed",
+      "hand": [
+        "Rahu Dracotail",
+        "Effect Veiler"
+      ],
+      "webLegalInDawnstar": true,
+      "webMissing": null,
+      "webInt": 4,
+      "webEdDraws": 2,
+      "webEndSummary": "Dracotail Gulamel + Dracotail Faimena + 2 Traps",
+      "atlasSource": "atlas",
+      "lookupMs": 0.845,
+      "atlas0HtInt": 4,
+      "atlas1HtAvgInt": 0.6,
+      "atlas2HtAvgInt": 0,
+      "atlasMetaEV": 1.93,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "Secreterion Dragon + Dracotail Faimena + Dracotail Flame + Dracotail Horn",
+      "atlasV0Path": [
+        "Rahu → Arthalion (Monster + Faimena Deck)",
+        "Ketu → Search Lukias",
+        "NS Lukias → Search Urgula",
+        "Faimena → Fuse Secreterion Dragon",
+        "Urgula GY → Return Faimena to Hand"
+      ],
+      "atlasEvPath": [
+        "Rahu → Arthalion (Monster + Faimena Deck)",
+        "Ketu → Search Lukias",
+        "NS Lukias → Search Urgula",
+        "Faimena → Fuse Secreterion Dragon",
+        "Urgula GY → Return Faimena to Hand"
+      ],
+      "worstChokepoint": {
+        "ht": "ash",
+        "unitId": "rahu_arthalion_faimena_deck",
+        "unitLabel": "Rahu → Arthalion (Monster + Faimena Deck)",
+        "drop": 5.55
+      },
+      "intDelta": 0,
+      "edDelta": 0,
+      "verdict": "EXACT MATCH + FULL HT TREE"
+    }
+  ],
+  "discoveredNewCombos": [
+    {
+      "name": "Blazing Cartesia + Dracotail Faimena + Any Monster",
+      "hand": [
+        "Blazing Cartesia, the Virtuous",
+        "Dracotail Faimena",
+        "Effect Veiler"
+      ],
+      "whyNew": "Not on MDM! Uses NS Cartesia -> Arthalion (bounces Faimena, sets Rahu) -> Link Verte -> Rahu Gulamel -> Verte Mirrorjade!",
+      "atlas0HtInt": 5,
+      "atlas1HtAvgInt": 3,
+      "atlas2HtAvgInt": 2.1,
+      "atlasMetaEV": 3.77,
+      "atlasEdDraws": 4,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon + Dracotail Faimena + Dracotail Gulamel + Dracotail Flame",
+      "atlasV0Path": [
+        "NS Blazing Cartesia (Spellcaster Fusion Engine)",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "Link Arthalion + Cartesia → Verte Anaconda",
+        "Rahu → Gulamel (Faimena + Urgula Deck)",
+        "Verte → Send Branded Fusion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "griffoh",
+        "unitId": "ns_cartesia",
+        "unitLabel": "NS Blazing Cartesia (Spellcaster Fusion Engine)",
+        "drop": 4.53
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110120,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "purulia"
+          ],
+          "label": "Mulcharmy Purulia",
+          "nextNodeId": 110121,
+          "surviving0HtInt": 2
+        }
+      ],
+      "lookupMs": 0.261
+    },
+    {
+      "name": "Dracotail Lukias + Dracotail Mululu (+ Monster)",
+      "hand": [
+        "Dracotail Lukias",
+        "Dracotail Mululu",
+        "Effect Veiler"
+      ],
+      "whyNew": "Not on MDM! Reaches 6 INT in ONLY 2 Fuwalos draws (Nibiru-proof!) via Faimena -> Secreterion -> Ketu 2nd Faimena -> Revive Mululu -> Rahu Gulamel!",
+      "atlas0HtInt": 6,
+      "atlas1HtAvgInt": 1.8,
+      "atlas2HtAvgInt": 0,
+      "atlasMetaEV": 2.75,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "Secreterion Dragon + Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Dracotail Horn + Dracotail Mululu",
+      "atlasV0Path": [
+        "NS Lukias → Search Faimena",
+        "Faimena → Secreterion (Lukias + Mululu/Pan)",
+        "Ketu → Search Faimena",
+        "Secreterion → Shuffle Spellcaster, SS Mululu",
+        "Rahu → Gulamel (Faimena + Urgula Deck)"
+      ],
+      "worstChokepoint": {
+        "ht": "ash",
+        "unitId": "ns_lukias_faimena",
+        "unitLabel": "NS Lukias → Search Faimena",
+        "drop": 7.4
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "ash",
+            "imperm",
+            "purge"
+          ],
+          "label": "Ash Blossom = Imperm / Veiler / Mourner = Dominus Purge",
+          "nextNodeId": 110178,
+          "surviving0HtInt": 0
+        },
+        {
+          "hts": [
+            "droll"
+          ],
+          "label": "Droll & Lock Bird",
+          "nextNodeId": 110183,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "harmonia",
+            "ogre"
+          ],
+          "label": "Fydraulis Harmonia (Malong/Packbit) = Ghost Ogre",
+          "nextNodeId": 110184,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110185,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "purulia"
+          ],
+          "label": "Mulcharmy Purulia",
+          "nextNodeId": 110186,
+          "surviving0HtInt": 1
+        }
+      ],
+      "lookupMs": 0.679
+    },
+    {
+      "name": "Dracotail Lukias + Dracotail Pan (+ Monster)",
+      "hand": [
+        "Dracotail Lukias",
+        "Dracotail Pan",
+        "Effect Veiler"
+      ],
+      "whyNew": "Not on MDM! Turns brick Pan into 6 INT Mirrorjade + Gulamel + Faimena + 2 Traps via Faimena Arthalion -> Link Verte -> Rahu Gulamel -> Verte Mirrorjade!",
+      "atlas0HtInt": 6,
+      "atlas1HtAvgInt": 1.7,
+      "atlas2HtAvgInt": 0,
+      "atlasMetaEV": 2.68,
+      "atlasEdDraws": 4,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon + Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Dracotail Horn",
+      "atlasV0Path": [
+        "NS Lukias → Search Faimena",
+        "Faimena → Fuse Arthalion (Hand Dracotail + Monster)",
+        "Link Arthalion + Lukias → Verte Anaconda",
+        "Rahu → Gulamel (Faimena + Urgula Deck)",
+        "Verte → Send Branded Fusion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "ash",
+        "unitId": "ns_lukias_faimena",
+        "unitLabel": "NS Lukias → Search Faimena",
+        "drop": 7.03
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "ash",
+            "imperm",
+            "purge"
+          ],
+          "label": "Ash Blossom = Imperm / Veiler / Mourner = Dominus Purge",
+          "nextNodeId": 110194,
+          "surviving0HtInt": 0
+        },
+        {
+          "hts": [
+            "droll"
+          ],
+          "label": "Droll & Lock Bird",
+          "nextNodeId": 110199,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "harmonia",
+            "ogre"
+          ],
+          "label": "Fydraulis Harmonia (Malong/Packbit) = Ghost Ogre",
+          "nextNodeId": 110200,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110201,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "purulia"
+          ],
+          "label": "Mulcharmy Purulia",
+          "nextNodeId": 110202,
+          "surviving0HtInt": 1
+        }
+      ],
+      "lookupMs": 0.611
+    },
+    {
+      "name": "Walbaz + Dracotail Ketu (+ Monster)",
+      "hand": [
+        "Fallen of the White Dragon",
+        "Ketu Dracotail",
+        "Effect Veiler"
+      ],
+      "whyNew": "Discovers a 9-INT ceiling (Mirrorjade + Gulamel + Ecclesia&DD + Cartesia + Fallen&Virtuous + Faimena + 2 Traps) OR 9-INT 4-ED Secreterion line!",
+      "atlas0HtInt": 9,
+      "atlas1HtAvgInt": 4.8,
+      "atlas2HtAvgInt": 3.5,
+      "atlasMetaEV": 6.28,
+      "atlasEdDraws": 6,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon + The Fallen & The Virtuous + Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Ecclesia and the Dark Dragon + Dracotail Horn + Blazing Cartesia, the Virtuous",
+      "atlasV0Path": [
+        "Ketu → Search Lukias",
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "NS Lukias → Search Faimena",
+        "Link Arthalion + Lukias → Verte Anaconda",
+        "Rahu → Gulamel (Faimena + Urgula Deck)",
+        "Verte → Send Branded Fusion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "harmonia",
+        "unitId": "ss_walbaz_albion_cartesia",
+        "unitLabel": "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "drop": 6.5
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "ash",
+            "imperm",
+            "impulse"
+          ],
+          "label": "Ash Blossom = Imperm / Veiler / Mourner = Dominus Impulse",
+          "nextNodeId": 110267,
+          "surviving0HtInt": 5
+        },
+        {
+          "hts": [
+            "fuwalos"
+          ],
+          "label": "Mulcharmy Fuwalos",
+          "nextNodeId": 110268,
+          "surviving0HtInt": 7
+        },
+        {
+          "hts": [
+            "harmonia"
+          ],
+          "label": "Fydraulis Harmonia (Malong/Packbit)",
+          "nextNodeId": 110269,
+          "surviving0HtInt": 3
+        },
+        {
+          "hts": [
+            "maxx_c"
+          ],
+          "label": "Maxx \"C\"",
+          "nextNodeId": 110270,
+          "surviving0HtInt": 7
+        },
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110271,
+          "surviving0HtInt": 6
+        },
+        {
+          "hts": [
+            "purulia"
+          ],
+          "label": "Mulcharmy Purulia",
+          "nextNodeId": 110272,
+          "surviving0HtInt": 7
+        },
+        {
+          "hts": [
+            "izuna"
+          ],
+          "label": "K9-17 Izuna (Ripper / N.As.H.)",
+          "nextNodeId": 110273,
+          "surviving0HtInt": 4
+        }
+      ],
+      "lookupMs": 0.715
+    },
+    {
+      "name": "Walbaz + Dracotail Faimena (+ Monster) [No Phryxul/Sanctifire!]",
+      "hand": [
+        "Fallen of the White Dragon",
+        "Dracotail Faimena",
+        "Effect Veiler"
+      ],
+      "whyNew": "Replaces MDM's Phryxul+Sanctifire combo with a 100% legal 7-INT Dawnstar line (Mirrorjade + Gulamel + Ecclesia&DD + Fallen&Virtuous + Faimena + Flame)!",
+      "atlas0HtInt": 7,
+      "atlas1HtAvgInt": 3.8,
+      "atlas2HtAvgInt": 2.2,
+      "atlasMetaEV": 4.98,
+      "atlasEdDraws": 6,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon + The Fallen & The Virtuous + Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Ecclesia and the Dark Dragon",
+      "atlasV0Path": [
+        "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "Link Arthalion + Cartesia → Verte Anaconda",
+        "Rahu → Gulamel (Faimena + Urgula Deck)",
+        "Verte → Send Branded Fusion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "ash",
+        "unitId": "ss_walbaz_albion_cartesia",
+        "unitLabel": "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+        "drop": 5.68
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "ash",
+            "imperm",
+            "impulse"
+          ],
+          "label": "Ash Blossom = Imperm / Veiler / Mourner = Dominus Impulse",
+          "nextNodeId": 110323,
+          "surviving0HtInt": 2
+        },
+        {
+          "hts": [
+            "fuwalos"
+          ],
+          "label": "Mulcharmy Fuwalos",
+          "nextNodeId": 110324,
+          "surviving0HtInt": 6
+        },
+        {
+          "hts": [
+            "harmonia"
+          ],
+          "label": "Fydraulis Harmonia (Malong/Packbit)",
+          "nextNodeId": 110325,
+          "surviving0HtInt": 3
+        },
+        {
+          "hts": [
+            "maxx_c"
+          ],
+          "label": "Maxx \"C\"",
+          "nextNodeId": 110326,
+          "surviving0HtInt": 6
+        },
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110327,
+          "surviving0HtInt": 3
+        },
+        {
+          "hts": [
+            "purulia"
+          ],
+          "label": "Mulcharmy Purulia",
+          "nextNodeId": 110328,
+          "surviving0HtInt": 4
+        },
+        {
+          "hts": [
+            "izuna"
+          ],
+          "label": "K9-17 Izuna (Ripper / N.As.H.)",
+          "nextNodeId": 110329,
+          "surviving0HtInt": 3
+        }
+      ],
+      "lookupMs": 0.502
+    },
+    {
+      "name": "Incredible Ecclesia + Dracotail Faimena (+ Monster) [No Phryxul/Sanctifire!]",
+      "hand": [
+        "Incredible Ecclesia, the Virtuous",
+        "Dracotail Faimena",
+        "Effect Veiler"
+      ],
+      "whyNew": "Replaces MDM's unplayable Sanctifire combo with a legal 7-INT Dawnstar line using Ecclesia -> Walbaz -> Cartesia -> Arthalion bounce Walbaz -> SS Walbaz -> Verte -> Rahu Gulamel -> Mirrorjade!",
+      "atlas0HtInt": 7,
+      "atlas1HtAvgInt": 3.3,
+      "atlas2HtAvgInt": 1.2,
+      "atlasMetaEV": 4.09,
+      "atlasEdDraws": 7,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon + The Fallen & The Virtuous + Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Ecclesia and the Dark Dragon",
+      "atlasV0Path": [
+        "NS Ecclesia → SS Walbaz → Cartesia",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "SS Walbaz (send Dogma) → Anti-HT Safe Loop",
+        "Link Arthalion + Cartesia → Verte Anaconda",
+        "Rahu → Gulamel (Faimena + Urgula Deck)",
+        "Verte → Send Branded Fusion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "nibiru",
+        "unitId": "ns_ecclesia_walbaz_cartesia",
+        "unitLabel": "NS Ecclesia → SS Walbaz → Cartesia",
+        "drop": 7.25
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "ash",
+            "impulse"
+          ],
+          "label": "Ash Blossom = Dominus Impulse",
+          "nextNodeId": 110381,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "imperm"
+          ],
+          "label": "Imperm / Veiler / Mourner",
+          "nextNodeId": 110382,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "fuwalos"
+          ],
+          "label": "Mulcharmy Fuwalos",
+          "nextNodeId": 110383,
+          "surviving0HtInt": 6
+        },
+        {
+          "hts": [
+            "harmonia"
+          ],
+          "label": "Fydraulis Harmonia (Malong/Packbit)",
+          "nextNodeId": 110384,
+          "surviving0HtInt": 2
+        },
+        {
+          "hts": [
+            "maxx_c"
+          ],
+          "label": "Maxx \"C\"",
+          "nextNodeId": 110385,
+          "surviving0HtInt": 6
+        },
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110386,
+          "surviving0HtInt": 3
+        },
+        {
+          "hts": [
+            "purulia"
+          ],
+          "label": "Mulcharmy Purulia",
+          "nextNodeId": 110387,
+          "surviving0HtInt": 3
+        },
+        {
+          "hts": [
+            "nibiru"
+          ],
+          "label": "Nibiru",
+          "nextNodeId": 110388,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "meowls"
+          ],
+          "label": "Mulcharmy Meowls",
+          "nextNodeId": 110389,
+          "surviving0HtInt": 3
+        }
+      ],
+      "lookupMs": 0.186
+    },
+    {
+      "name": "Incredible Ecclesia + Dracotail Lukias (+ Monster)",
+      "hand": [
+        "Incredible Ecclesia, the Virtuous",
+        "Dracotail Lukias",
+        "Effect Veiler"
+      ],
+      "whyNew": "Not on MDM! Turns Ecclesia + Lukias into a massive multi-engine board without Phryxul or Sanctifire!",
+      "atlas0HtInt": 4,
+      "atlas1HtAvgInt": 1.4,
+      "atlas2HtAvgInt": 0,
+      "atlasMetaEV": 2.21,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Dracotail Horn",
+      "atlasV0Path": [
+        "NS Lukias → Search Faimena",
+        "Faimena → Fuse Arthalion (Low-to-Ground)",
+        "Rahu → Gulamel (Faimena + Urgula Deck)"
+      ],
+      "worstChokepoint": {
+        "ht": "ash",
+        "unitId": "ns_lukias_faimena",
+        "unitLabel": "NS Lukias → Search Faimena",
+        "drop": 5.5
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "ash",
+            "imperm",
+            "purge"
+          ],
+          "label": "Ash Blossom = Imperm / Veiler / Mourner = Dominus Purge",
+          "nextNodeId": 110415,
+          "surviving0HtInt": 0
+        },
+        {
+          "hts": [
+            "droll"
+          ],
+          "label": "Droll & Lock Bird",
+          "nextNodeId": 110420,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "harmonia",
+            "ogre"
+          ],
+          "label": "Fydraulis Harmonia (Malong/Packbit) = Ghost Ogre",
+          "nextNodeId": 110421,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110422,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "purulia"
+          ],
+          "label": "Mulcharmy Purulia",
+          "nextNodeId": 110423,
+          "surviving0HtInt": 1
+        }
+      ],
+      "lookupMs": 0.756
+    },
+    {
+      "name": "Incredible Ecclesia + Dracotail Mululu (+ Monster)",
+      "hand": [
+        "Incredible Ecclesia, the Virtuous",
+        "Dracotail Mululu",
+        "Effect Veiler"
+      ],
+      "whyNew": "Not on MDM! Links Ecclesia -> Cartesia -> Secreterion -> Mululu -> full Dracotail combo!",
+      "atlas0HtInt": 6,
+      "atlas1HtAvgInt": 2.3,
+      "atlas2HtAvgInt": 0.2,
+      "atlasMetaEV": 2.74,
+      "atlasEdDraws": 7,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon + The Fallen & The Virtuous + Dracotail Gulamel + Dracotail Flame + Ecclesia and the Dark Dragon",
+      "atlasV0Path": [
+        "NS Ecclesia → SS Walbaz → Cartesia",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "SS Walbaz (send Dogma) → Anti-HT Safe Loop",
+        "Link Arthalion + Cartesia → Verte Anaconda",
+        "Rahu → Gulamel (Mululu + Urgula Deck)",
+        "Verte → Send Branded Fusion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "nibiru",
+        "unitId": "ns_ecclesia_walbaz_cartesia",
+        "unitLabel": "NS Ecclesia → SS Walbaz → Cartesia",
+        "drop": 7.25
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "ash",
+            "impulse"
+          ],
+          "label": "Ash Blossom = Dominus Impulse",
+          "nextNodeId": 110406,
+          "surviving0HtInt": 0
+        },
+        {
+          "hts": [
+            "imperm"
+          ],
+          "label": "Imperm / Veiler / Mourner",
+          "nextNodeId": 110407,
+          "surviving0HtInt": 0
+        },
+        {
+          "hts": [
+            "fuwalos"
+          ],
+          "label": "Mulcharmy Fuwalos",
+          "nextNodeId": 110408,
+          "surviving0HtInt": 5
+        },
+        {
+          "hts": [
+            "harmonia"
+          ],
+          "label": "Fydraulis Harmonia (Malong/Packbit)",
+          "nextNodeId": 110409,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "maxx_c"
+          ],
+          "label": "Maxx \"C\"",
+          "nextNodeId": 110410,
+          "surviving0HtInt": 5
+        },
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110411,
+          "surviving0HtInt": 2
+        },
+        {
+          "hts": [
+            "purulia"
+          ],
+          "label": "Mulcharmy Purulia",
+          "nextNodeId": 110412,
+          "surviving0HtInt": 2
+        },
+        {
+          "hts": [
+            "nibiru"
+          ],
+          "label": "Nibiru",
+          "nextNodeId": 110413,
+          "surviving0HtInt": 0
+        },
+        {
+          "hts": [
+            "meowls"
+          ],
+          "label": "Mulcharmy Meowls",
+          "nextNodeId": 110414,
+          "surviving0HtInt": 2
+        }
+      ],
+      "lookupMs": 0.478
+    },
+    {
+      "name": "Albion the Shrouded + Blazing Cartesia + Dracotail Mululu",
+      "hand": [
+        "Albion the Shrouded Dragon",
+        "Blazing Cartesia, the Virtuous",
+        "Dracotail Mululu"
+      ],
+      "whyNew": "Not on MDM! Turns Shrouded + Cartesia + Mululu into 4-5 INT Mirrorjade + Gulamel + Flame!",
+      "atlas0HtInt": 4,
+      "atlas1HtAvgInt": 2,
+      "atlas2HtAvgInt": 1.3,
+      "atlasMetaEV": 2.51,
+      "atlasEdDraws": 4,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon + Dracotail Gulamel + Dracotail Flame",
+      "atlasV0Path": [
+        "NS Blazing Cartesia (Spellcaster Fusion Engine)",
+        "Cartesia → Fuse Dracotail + Monster → Arthalion",
+        "Link Arthalion + Cartesia → Verte Anaconda",
+        "Rahu → Gulamel (Mululu + Urgula Deck)",
+        "Verte → Send Branded Fusion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "griffoh",
+        "unitId": "ns_cartesia",
+        "unitLabel": "NS Blazing Cartesia (Spellcaster Fusion Engine)",
+        "drop": 4.53
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110129,
+          "surviving0HtInt": 0
+        },
+        {
+          "hts": [
+            "purulia"
+          ],
+          "label": "Mulcharmy Purulia",
+          "nextNodeId": 110130,
+          "surviving0HtInt": 1
+        }
+      ],
+      "lookupMs": 1.296
+    },
+    {
+      "name": "Branded Fusion + Dracotail Mululu (+ Monster)",
+      "hand": [
+        "Branded Fusion",
+        "Dracotail Mululu",
+        "Effect Veiler"
+      ],
+      "whyNew": "Not on MDM! Combines Dracotail engine + Branded Fusion cleanly under Fusion Lock for 4+ INT!",
+      "atlas0HtInt": 4,
+      "atlas1HtAvgInt": 3,
+      "atlas2HtAvgInt": 2.6,
+      "atlasMetaEV": 3.48,
+      "atlasEdDraws": 3,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon + Dracotail Gulamel + Dracotail Flame",
+      "atlasV0Path": [
+        "NS Mululu → Fuse Arthalion (Zero Searches!)",
+        "Rahu → Gulamel (Mululu + Urgula Deck)",
+        "Branded Fusion → Lubellion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "maxx_c",
+        "unitId": "branded_fusion_mirrorjade",
+        "unitLabel": "Branded Fusion → Lubellion → Mirrorjade",
+        "drop": 3.4
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "ash",
+            "impulse"
+          ],
+          "label": "Ash Blossom = Dominus Impulse",
+          "nextNodeId": 110455,
+          "surviving0HtInt": 2
+        },
+        {
+          "hts": [
+            "fuwalos"
+          ],
+          "label": "Mulcharmy Fuwalos",
+          "nextNodeId": 110456,
+          "surviving0HtInt": 4
+        },
+        {
+          "hts": [
+            "maxx_c"
+          ],
+          "label": "Maxx \"C\"",
+          "nextNodeId": 110457,
+          "surviving0HtInt": 4
+        },
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110458,
+          "surviving0HtInt": 2
+        }
+      ],
+      "lookupMs": 0.417
+    },
+    {
+      "name": "Branded Fusion + Dracotail Lukias (+ Monster)",
+      "hand": [
+        "Branded Fusion",
+        "Dracotail Lukias",
+        "Effect Veiler"
+      ],
+      "whyNew": "Not on MDM! Sequences Dracotail engine + Branded Fusion into 6 INT (Mirrorjade + Gulamel + Faimena + 2 Traps) with 1-HT resilience!",
+      "atlas0HtInt": 6,
+      "atlas1HtAvgInt": 3.3,
+      "atlas2HtAvgInt": 2,
+      "atlasMetaEV": 4.15,
+      "atlasEdDraws": 3,
+      "atlasEndSummary": "Mirrorjade the Iceblade Dragon + Dracotail Faimena + Dracotail Gulamel + Dracotail Flame + Dracotail Horn",
+      "atlasV0Path": [
+        "NS Lukias → Search Faimena",
+        "Faimena → Fuse Arthalion (Low-to-Ground)",
+        "Rahu → Gulamel (Faimena + Urgula Deck)",
+        "Branded Fusion → Lubellion → Mirrorjade"
+      ],
+      "worstChokepoint": {
+        "ht": "purulia",
+        "unitId": "ns_lukias_faimena",
+        "unitLabel": "NS Lukias → Search Faimena",
+        "drop": 4.93
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "ash",
+            "impulse"
+          ],
+          "label": "Ash Blossom = Dominus Impulse",
+          "nextNodeId": 110472,
+          "surviving0HtInt": 4
+        },
+        {
+          "hts": [
+            "fuwalos"
+          ],
+          "label": "Mulcharmy Fuwalos",
+          "nextNodeId": 110473,
+          "surviving0HtInt": 6
+        },
+        {
+          "hts": [
+            "maxx_c"
+          ],
+          "label": "Maxx \"C\"",
+          "nextNodeId": 110474,
+          "surviving0HtInt": 6
+        },
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110475,
+          "surviving0HtInt": 4
+        }
+      ],
+      "lookupMs": 0.471
+    },
+    {
+      "name": "Rahu Dracotail + Dracotail Lukias (+ Monster)",
+      "hand": [
+        "Rahu Dracotail",
+        "Dracotail Lukias",
+        "Effect Veiler"
+      ],
+      "whyNew": "Not on MDM! Opening both Rahu + Lukias saves Ketu for Pan/Faimena and plays cleanly through Ash/Imperm!",
+      "atlas0HtInt": 5,
+      "atlas1HtAvgInt": 2.2,
+      "atlas2HtAvgInt": 1,
+      "atlasMetaEV": 3.62,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "Secreterion Dragon + Dracotail Faimena + Dracotail Flame + Dracotail Horn + Dracotail Mululu",
+      "atlasV0Path": [
+        "Rahu → Arthalion (Monster + Faimena Deck)",
+        "NS Lukias → Search Mululu",
+        "Faimena → Secreterion (Lukias + Mululu/Pan)",
+        "Ketu → Search Faimena",
+        "Secreterion → Shuffle Spellcaster, SS Mululu"
+      ],
+      "worstChokepoint": {
+        "ht": "imperm",
+        "unitId": "ns_lukias_faimena",
+        "unitLabel": "NS Lukias → Search Faimena",
+        "drop": 3.7
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "ash",
+            "imperm",
+            "purge"
+          ],
+          "label": "Ash Blossom = Imperm / Veiler / Mourner = Dominus Purge",
+          "nextNodeId": 110480,
+          "surviving0HtInt": 1
+        },
+        {
+          "hts": [
+            "droll"
+          ],
+          "label": "Droll & Lock Bird",
+          "nextNodeId": 110485,
+          "surviving0HtInt": 2
+        },
+        {
+          "hts": [
+            "harmonia",
+            "ogre"
+          ],
+          "label": "Fydraulis Harmonia (Malong/Packbit) = Ghost Ogre",
+          "nextNodeId": 110486,
+          "surviving0HtInt": 2
+        },
+        {
+          "hts": [
+            "griffoh"
+          ],
+          "label": "Griffoh → Mind Shuffle → BLS Banish",
+          "nextNodeId": 110487,
+          "surviving0HtInt": 3
+        },
+        {
+          "hts": [
+            "purulia"
+          ],
+          "label": "Mulcharmy Purulia",
+          "nextNodeId": 110488,
+          "surviving0HtInt": 2
+        }
+      ],
+      "lookupMs": 0.731
+    },
+    {
+      "name": "Dracotail Lukias + Dracotail Urgula + Ketu (Your Live Solo Hand!)",
+      "hand": [
+        "Dracotail Lukias",
+        "Dracotail Urgula",
+        "Ketu Dracotail",
+        "Maxx \"C\"",
+        "Nibiru, the Primal Being"
+      ],
+      "whyNew": "Proves Ketu-first (baits Ash & shields Lukias vs Imperm) beats NS Lukias-first in real MDM usage EV while hitting 6 INT in only 2 Fuwalos draws!",
+      "atlas0HtInt": 6,
+      "atlas1HtAvgInt": 4.5,
+      "atlas2HtAvgInt": 2.4,
+      "atlasMetaEV": 5.6,
+      "atlasEdDraws": 2,
+      "atlasEndSummary": "Dracotail Faimena + Secreterion Dragon + Dracotail Flame + Dracotail Horn + Dracotail Sting + Dracotail Mululu",
+      "atlasV0Path": [
+        "NS Lukias → Search Faimena",
+        "Ketu → Search Pan",
+        "Faimena → Fuse Secreterion Dragon",
+        "Urgula GY → Return Faimena to Hand",
+        "Rahu → Arthalion (Faimena + Pan + Mululu)",
+        "Secreterion → Shuffle Spellcaster, SS Mululu"
+      ],
+      "worstChokepoint": {
+        "ht": "droll",
+        "unitId": "ketu_search_faimena",
+        "unitLabel": "Ketu → Search Faimena",
+        "drop": 4.1
+      },
+      "mergedHtGroups": [
+        {
+          "hts": [
+            "ash",
+            "purge"
+          ],
+          "label": "Ash Blossom = Dominus Purge",
+          "nextNodeId": 1144,
+          "surviving0HtInt": 6
+        },
+        {
+          "hts": [
+            "droll"
+          ],
+          "label": "Droll & Lock Bird",
+          "nextNodeId": 110557,
+          "surviving0HtInt": 3
+        }
+      ],
+      "lookupMs": 1.253
+    }
+  ]
+}

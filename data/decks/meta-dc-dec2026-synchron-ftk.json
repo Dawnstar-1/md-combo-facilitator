@@ -1,0 +1,381 @@
+{
+  "id": "meta-dc-dec2026-synchron-ftk",
+  "name": "DC Dec 2026 #48 Synchron FTK",
+  "source": "masterduelmeta-dc-dec2026-rank48",
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 49036338,
+      "name": "PSY-Frame Driver",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "49036338.jpg",
+      "hasLua": false
+    },
+    {
+      "id": 38814750,
+      "name": "PSY-Framegear Gamma",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "38814750.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 74203495,
+      "name": "PSY-Framegear Delta",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "74203495.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 9742784,
+      "name": "Jet Synchron",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "9742784.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 74644400,
+      "name": "Psi-Reflector",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "74644400.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 16449363,
+      "name": "Scrap Synchron",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "16449363.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 17201951,
+      "name": "Full-Speed Warrior",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "17201951.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 77202120,
+      "name": "Assault Synchron",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "77202120.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 18711696,
+      "name": "Assault Sonic Warrior",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "18711696.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 91215724,
+      "name": "Junk Armor",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "91215724.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 63977008,
+      "name": "Junk Synchron",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "63977008.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 13021682,
+      "name": "Starjunk Synchron",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "13021682.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 37799519,
+      "name": "Stardust Synchron",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "37799519.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 73218792,
+      "name": "Junk Meister",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "73218792.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 60283232,
+      "name": "Wheel Synchron",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 5,
+      "artFile": "60283232.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "94145021.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "59438930.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 43834302,
+      "name": "Synchro Fellowship",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "43834302.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 32807846,
+      "name": "Reinforcement of the Army",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "32807846.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 67723438,
+      "name": "Emergency Teleport",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "67723438.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 26387390,
+      "name": "Junk Signal",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "26387390.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 91002901,
+      "name": "Duel Evolution - Assault Zone",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "91002901.jpg",
+      "hasLua": true
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 15123983,
+      "name": "THE Star Ham",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 3,
+      "artFile": "15123983.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 42711820,
+      "name": "Scrap Warrior",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 3,
+      "artFile": "42711820.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 79606837,
+      "name": "Herald of the Arc Light",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 4,
+      "artFile": "79606837.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 37474917,
+      "name": "Catapult Warrior",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 5,
+      "artFile": "37474917.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 95040215,
+      "name": "Blackwing - Nothung the Starlight",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 6,
+      "artFile": "95040215.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 77075360,
+      "name": "Junk Speeder",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 5,
+      "artFile": "77075360.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 32646477,
+      "name": "Dark Strike Fighter",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 7,
+      "artFile": "32646477.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 16327715,
+      "name": "Junk Warrior Extreme",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "16327715.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 80666118,
+      "name": "Scarlight Red Dragon Archfiend",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "80666118.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 30983281,
+      "name": "Accel Synchro Stardust Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "30983281.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 84664085,
+      "name": "Satellite Warrior",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 10,
+      "artFile": "84664085.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 84815190,
+      "name": "Baronne de Fleur",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 10,
+      "artFile": "84815190.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 27572350,
+      "name": "Bystial Dis Pater",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 10,
+      "artFile": "27572350.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 63436931,
+      "name": "Crimson Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "63436931.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 65541655,
+      "name": "Red Nova Dragon - Burning Soul",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "65541655.jpg",
+      "hasLua": true
+    }
+  ],
+  "updatedAt": "2026-12-28T14:15:35.975Z"
+}

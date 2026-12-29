@@ -1,0 +1,310 @@
+{
+  "id": "blue-eyes-primite-ydk",
+  "name": "Blue-Eyes Primite (YDK)",
+  "source": "ydk",
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 89631139,
+      "name": "Blue-Eyes White Dragon",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 8,
+      "artFile": "89631139.jpg",
+      "hasLua": false
+    },
+    {
+      "id": 8240199,
+      "name": "Sage with Eyes of Blue",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "8240199.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 17947697,
+      "name": "Maiden of White",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "17947697.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 54332792,
+      "name": "Neo Kaiser Sea Horse",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "54332792.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 80326401,
+      "name": "Wishes for Eyes of Blue",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "80326401.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 17725109,
+      "name": "Roar of the Blue-Eyed Dragons",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "17725109.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 24382602,
+      "name": "Mausoleum of White",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "24382602.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 62089826,
+      "name": "True Light",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "62089826.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 43219114,
+      "name": "Majesty of the White Dragons",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "43219114.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 63198739,
+      "name": "Primite Dragon Ether Beryl",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "63198739.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 56506740,
+      "name": "Primite Lordly Lode",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "56506740.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 29095457,
+      "name": "Primite Drillbeam",
+      "count": 2,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "29095457.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "97268402.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 24224830,
+      "name": "Called by the Grave",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "24224830.jpg",
+      "hasLua": true
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 42097666,
+      "name": "Spirit with Eyes of Blue",
+      "count": 2,
+      "cardType": "Link",
+      "level": 1,
+      "artFile": "42097666.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 24361622,
+      "name": "Hieratic Seal of the Heavenly Spheres",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "24361622.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "29301450.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 59822133,
+      "name": "Blue-Eyes Spirit Dragon",
+      "count": 3,
+      "cardType": "Synchro",
+      "level": 9,
+      "artFile": "59822133.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 89604813,
+      "name": "Blue-Eyes Ultimate Spirit Dragon",
+      "count": 2,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "89604813.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 63436931,
+      "name": "Crimson Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "63436931.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 26268488,
+      "name": "Stardust Sifr Divine Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "26268488.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 21123811,
+      "name": "Cosmic Blazar Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "21123811.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 10515412,
+      "name": "Lightstorm Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 9,
+      "artFile": "10515412.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 25862681,
+      "name": "Ancient Fairy Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 7,
+      "artFile": "25862681.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 11443677,
+      "name": "Blue-Eyes Tyrant Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "11443677.jpg",
+      "hasLua": true
+    }
+  ],
+  "ocgSummary": {
+    "bossCount": 7,
+    "bosses": [
+      "Hieratic Seal of the Heavenly Spheres",
+      "S:P Little Knight",
+      "Blue-Eyes Spirit Dragon",
+      "Blue-Eyes Ultimate Spirit Dragon",
+      "Crimson Dragon",
+      "Stardust Sifr Divine Dragon",
+      "Cosmic Blazar Dragon"
+    ],
+    "settableDisruptions": [
+      "True Light",
+      "Majesty of the White Dragons",
+      "Primite Drillbeam",
+      "Infinite Impermanence",
+      "Called by the Grave"
+    ],
+    "gyDisruptions": [
+      "Majesty of the White Dragons"
+    ],
+    "defensiveNegates": [
+      "Blue-Eyes Spirit Dragon",
+      "Blue-Eyes Ultimate Spirit Dragon",
+      "Stardust Sifr Divine Dragon",
+      "Cosmic Blazar Dragon"
+    ],
+    "handtraps": [
+      "Ash Blossom & Joyous Spring",
+      "Maxx \"C\"",
+      "Mulcharmy Fuwalos",
+      "Effect Veiler",
+      "Infinite Impermanence",
+      "Called by the Grave"
+    ],
+    "relatedTokenCount": 1
+  },
+  "updatedAt": "2026-12-06T07:57:17.955Z"
+}

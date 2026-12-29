@@ -1,0 +1,387 @@
+{
+  "deckId": "synchron-emergency",
+  "deckName": "Synchron Emergency (Dec 2026 Non-Elfnote)",
+  "stats": {
+    "totalNodes": 210000,
+    "tier1CleanNodes": 110000,
+    "cleanNodes": 110000,
+    "recoveryNodes": 100000,
+    "totalEdges": 250161,
+    "rawCardHtTransitions": 354322,
+    "rawBucketHtTransitions": 272410,
+    "mergedHtTransitions": 201356,
+    "cardLevelHtSavingsPct": 43.2,
+    "stateLevelHtSavingsPct": 26.1,
+    "canonicalRootsMapped": 900,
+    "totalCanonicalClassesInDeck": 28079,
+    "openingHandCoveragePct": 52.82,
+    "totalPossibleOpeningHands": 850668,
+    "playableProbabilityPct": 56.3,
+    "weightedAvgMetaEV": 2.29,
+    "weightedAvg0HtInt": 3.92,
+    "weightedAvg1HtInt": 1.34,
+    "weightedAvg2HtInt": 0.86
+  },
+  "topLines": [
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Emergency Teleport",
+        "Junk Meister",
+        "Junk Signal",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.089,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 3.3,
+      "twoHtAvgInt": 2.6,
+      "metaEV": 4.69,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "PROTECTED Junk Speeder (Backed by Junk Signal!) → Summon 4 Synchrons + Search 2nd Signal!",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Assault Sonic Warrior",
+        "Emergency Teleport",
+        "Junk Meister",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.089,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 3.3,
+      "twoHtAvgInt": 2.3,
+      "metaEV": 4.51,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "Raw Junk Speeder (Lv3 Synchron + Lv2) → Summon 4 Synchrons + Search Signal",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Duel Evolution - Assault Zone",
+        "Junk Meister",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.096,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 3.2,
+      "twoHtAvgInt": 2.2,
+      "metaEV": 4.37,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "Raw Junk Speeder (Lv3 Synchron + Lv2) → Summon 4 Synchrons + Search Signal",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Emergency Teleport",
+        "Junk Meister",
+        "Junk Synchron",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.044,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 3.1,
+      "twoHtAvgInt": 1.9,
+      "metaEV": 4.27,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "SS Junk Meister (0 NS!) → Search Junk Signal (Speeder Shield!)",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "PROTECTED Junk Speeder (Backed by Junk Signal!) → Summon 4 Synchrons + Search 2nd Signal!",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Junk Signal",
+        "Synchro Emergency",
+        "Synchro Fellowship"
+      ],
+      "probPct": 0.064,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 2.6,
+      "twoHtAvgInt": 2,
+      "metaEV": 4.25,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "Synchro Fellowship → Search Junk Synchron + Auto-SS Junk Armor!",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "PROTECTED Junk Speeder (Backed by Junk Signal!) → Summon 4 Synchrons + Search 2nd Signal!",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Emergency Teleport",
+        "Junk Meister",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.289,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 3.2,
+      "twoHtAvgInt": 2,
+      "metaEV": 4.22,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "Raw Junk Speeder (Lv3 Synchron + Lv2) → Summon 4 Synchrons + Search Signal",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Junk Meister",
+        "Junk Signal",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.193,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 2.6,
+      "twoHtAvgInt": 2,
+      "metaEV": 4.21,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "PROTECTED Junk Speeder (Backed by Junk Signal!) → Summon 4 Synchrons + Search 2nd Signal!",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Junk Meister",
+        "Synchro Emergency",
+        "Synchro Fellowship"
+      ],
+      "probPct": 0.096,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 2.6,
+      "twoHtAvgInt": 2,
+      "metaEV": 4.21,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "Raw Junk Speeder (Lv3 Synchron + Lv2) → Summon 4 Synchrons + Search Signal",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Junk Signal",
+        "Reinforcement of the Army",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.064,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 2.6,
+      "twoHtAvgInt": 2,
+      "metaEV": 4.21,
+      "fuwalosEdDraws": 7,
+      "endboard": "Stardust Dragon - Victim Sanctuary + Kewl Tune B2B + Synchro Emergency + Junk Signal",
+      "path": [
+        "ROTA → Search Junk Meister",
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "PROTECTED Junk Speeder (Backed by Junk Signal!) → Summon 4 Synchrons + Search 2nd Signal!",
+        "Synchro Lv10 Kewl Tune B2B (Speeder 5 + Wheel 5 -> 2x Opp-Turn Quick Synchro!)",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Emergency Teleport",
+        "Reinforcement of the Army",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.096,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 3,
+      "twoHtAvgInt": 1.8,
+      "metaEV": 4.19,
+      "fuwalosEdDraws": 7,
+      "endboard": "Stardust Dragon - Victim Sanctuary + Kewl Tune B2B + Synchro Emergency + Junk Signal",
+      "path": [
+        "ROTA → Search Junk Meister",
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "Raw Junk Speeder (Lv3 Synchron + Lv2) → Summon 4 Synchrons + Search Signal",
+        "Synchro Lv10 Kewl Tune B2B (Speeder 5 + Wheel 5 -> 2x Opp-Turn Quick Synchro!)",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Junk Meister",
+        "Reinforcement of the Army",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.096,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 2.5,
+      "twoHtAvgInt": 1.8,
+      "metaEV": 4.09,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "Raw Junk Speeder (Lv3 Synchron + Lv2) → Summon 4 Synchrons + Search Signal",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Full-Speed Warrior",
+        "Junk Meister",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.096,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 2.3,
+      "twoHtAvgInt": 2,
+      "metaEV": 4.05,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "Raw Junk Speeder (Lv3 Synchron + Lv2) → Summon 4 Synchrons + Search Signal",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Full-Speed Warrior",
+        "Junk Signal",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.064,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 2.3,
+      "twoHtAvgInt": 2,
+      "metaEV": 4.01,
+      "fuwalosEdDraws": 8,
+      "endboard": "Stardust Dragon - Victim Sanctuary + Kewl Tune B2B + Synchro Emergency + Junk Signal",
+      "path": [
+        "NS Full-Speed Warrior → Search Synchro Fellowship",
+        "Synchro Fellowship → Search Junk Synchron + Auto-SS Junk Armor!",
+        "Tribute Junk Armor → SS Starjunk Synchron from Deck (Droll-Proof!)",
+        "PROTECTED Junk Speeder (Backed by Junk Signal!) → Summon 4 Synchrons + Search 2nd Signal!",
+        "Synchro Lv10 Kewl Tune B2B (Speeder 5 + Wheel 5 -> 2x Opp-Turn Quick Synchro!)",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Assault Sonic Warrior",
+        "Junk Meister",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.193,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 2.3,
+      "twoHtAvgInt": 1.5,
+      "metaEV": 4,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "Raw Junk Speeder (Lv3 Synchron + Lv2) → Summon 4 Synchrons + Search Signal",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Junk Meister",
+        "Psi-Reflector",
+        "Synchro Emergency"
+      ],
+      "probPct": 0.096,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 2.6,
+      "twoHtAvgInt": 1.6,
+      "metaEV": 3.98,
+      "fuwalosEdDraws": 9,
+      "endboard": "Cosmic Blazar Dragon + Stardust Dragon - Victim Sanctuary + Synchro Emergency + Junk Signal",
+      "path": [
+        "SS Junk Meister (0 NS!) → Search Junk Synchron",
+        "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+        "Raw Junk Speeder (Lv3 Synchron + Lv2) → Summon 4 Synchrons + Search Signal",
+        "Synchro Lv8 Accel Synchro Stardust → Revive Assault Synchron",
+        "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Nov 2026 2-INT Boss!)",
+        "Assault Synchron (GY Banish) → Revive Accel (8) + Stardust (4) → Crimson Dragon → Cosmic Blazar!"
+      ]
+    }
+  ]
+}

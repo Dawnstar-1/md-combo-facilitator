@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-08T07:33:26.807Z",
+  "metaSource": "DMC Meta Weekly #259 & #260 (Branded, Maliss, Ryzeal, Blue-Eyes Primite, Synchron)",
+  "metaHandtrapRates": {
+    "none": 0.24,
+    "ash": 0.16,
+    "fuwalos": 0.14,
+    "imperm": 0.12,
+    "droll": 0.1,
+    "maxx_c": 0.08,
+    "ogre": 0.06,
+    "nibiru": 0.04,
+    "purulia": 0.02,
+    "ash+imperm": 0.015,
+    "fuwalos+ash": 0.015,
+    "ash+droll": 0.01
+  },
+  "empiricalMatrix": {
+    "1": {
+      "0": 60,
+      "1": 40,
+      "2": 20,
+      "3": 40
+    },
+    "2": {
+      "0": 60,
+      "1": 60,
+      "2": 0,
+      "3": 20
+    },
+    "3": {
+      "0": 60,
+      "1": 80,
+      "2": 80,
+      "3": 60
+    },
+    "4": {
+      "0": 60,
+      "1": 60,
+      "2": 40,
+      "3": 80
+    },
+    "5": {
+      "0": 80,
+      "1": 80,
+      "2": 80,
+      "3": 100
+    }
+  },
+  "avgWinDropPerOppDrawPct": 4,
+  "avgWinGainPerIntPct": 11.3,
+  "calibratedFuwalosDrawTax": 0.85
+}

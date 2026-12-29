@@ -1,0 +1,2439 @@
+{
+  "deckId": "synchron-emergency",
+  "archetype": "Synchron Emergency (Dec 2026 Non-Elfnote)",
+  "description": "Tournament-legal atomic micro-play units for Dec 2026 Master Duel Non-Elfnote Synchrons (3x Junk Meister, 3x Emergency Teleport, 3x Synchro Emergency, Starjunk Synchron, Scrap Warrior, Junk Signal, Kewl Tune B2B, Victim Sanctuary, Crimson Dragon -> Cosmic Blazar / Shooting Majestic).",
+  "interruptionValues": {
+    "Cosmic Blazar Dragon": { "score": 2.65, "count": 1, "type": "Unstoppable Omni-Negate / Summon Negate (Banish Dodge)", "zone": "field" },
+    "Shooting Majestic Star Dragon": { "score": 2.60, "count": 1, "type": "Clean Omni-Negate + Banish + Monster Negate (2 Negates w/ Assault Synchron in GY!)", "zone": "field" },
+    "Kewl Tune B2B": { "score": 2.35, "count": 2, "type": "2x/Turn Opp-Turn Quick Revive Tuner + Immediate Black Rose Board Wipe!", "zone": "field" },
+    "Baronne de Fleur": { "score": 2.15, "count": 1, "type": "Clean Omni-Negate + Pop", "zone": "field" },
+    "Herald of the Arc Light": { "score": 2.05, "count": 1, "type": "Clean Omni-Negate + Macro Cosmos Floodgate", "zone": "field" },
+    "Bystial Dis Pater": { "score": 1.95, "count": 1, "type": "Monster Negate / Destroy + Revives Banished Tuner", "zone": "field" },
+    "Synchro Emergency (Set)": { "score": 1.35, "count": 1, "type": "0-Draw Pivot: Opp-Turn Quick SS + GY Quick Synchro (Black Rose Board Wipe!)", "zone": "st" },
+    "Stardust Dragon - Victim Sanctuary": { "score": 0.75, "count": 0, "type": "Insulator (Response Negate Only — NOT a standalone interruption; climbs or banishes from GY for free Lv8 Stardust!)", "zone": "field" },
+    "Junk Signal (Set)": { "score": 0.45, "count": 0, "type": "Insulator Only (Protects Synchro activations — NOT an interruption!)", "zone": "st" },
+    "Crimson Dragon": { "score": 0.70, "count": 0, "type": "Tag-Out Bridge into Bystial Dis Pater / Shooting Majestic Star Dragon", "zone": "field" },
+    "Accel Synchro Stardust Dragon": { "score": 0.65, "count": 0, "type": "Synchro Climber (Tribute -> Stardust Dragon + Immediate Synchro!)", "zone": "field" },
+    "Scrap Warrior": { "score": 0.35, "count": 0, "type": "Passive Protection: Warrior Synchros Unnegatable", "zone": "field" },
+    "Junk Armor": { "score": 0.20, "count": 0, "type": "Passive Protection: Warrior/Stardust Synchros Untargetable", "zone": "field" }
+  },
+  "units": [
+    {
+      "id": "etele_psi_sonic",
+      "label": "Emergency Teleport (Draw Phase!) → Psi-Reflector → Search Assault Sonic Warrior",
+      "instruction": "Activate Emergency Teleport (in Draw Phase to dodge Droll!) → SS Psi-Reflector → Search Assault Sonic Warrior.",
+      "card": "Emergency Teleport",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["psi_search"],
+      "requires": { "hand": ["Emergency Teleport"], "deck": ["Psi-Reflector", "Assault Sonic Warrior"] },
+      "effects": { "consumeCard": ["Emergency Teleport"], "deckToField": ["Psi-Reflector"], "deckToHand": ["Assault Sonic Warrior"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Emergency Teleport"], "consumeHopt": ["psi_search"] },
+        "imperm": { "consumeCard": ["Emergency Teleport"], "deckToField": ["Psi-Reflector"], "consumeHopt": ["psi_search"] },
+        "impulse": { "consumeCard": ["Emergency Teleport"], "consumeHopt": ["psi_search"] },
+        "droll": { "consumeCard": ["Emergency Teleport"], "deckToField": ["Psi-Reflector"], "deckToHand": ["Assault Sonic Warrior"], "consumeHopt": ["psi_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "duel_evo_search_psi",
+      "label": "Duel Evolution - Assault Zone → Search Psi-Reflector",
+      "instruction": "Activate Duel Evolution - Assault Zone → Search Psi-Reflector (sets up Assault Sonic + Scrap Warrior!).",
+      "card": "Duel Evolution - Assault Zone",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["duel_evo_act"],
+      "requires": { "hand": ["Duel Evolution - Assault Zone"], "deck": ["Psi-Reflector"], "notInHand": ["Psi-Reflector"] },
+      "effects": { "consumeCard": ["Duel Evolution - Assault Zone"], "deckToHand": ["Psi-Reflector"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Duel Evolution - Assault Zone"], "consumeHopt": ["duel_evo_act"] },
+        "droll": { "consumeCard": ["Duel Evolution - Assault Zone"], "deckToHand": ["Psi-Reflector"], "consumeHopt": ["duel_evo_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "duel_evo_search_sonic",
+      "label": "Duel Evolution - Assault Zone → Search Assault Sonic Warrior",
+      "instruction": "Activate Duel Evolution - Assault Zone → Search Assault Sonic Warrior.",
+      "card": "Duel Evolution - Assault Zone",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["duel_evo_act"],
+      "requires": { "hand": ["Duel Evolution - Assault Zone"], "deck": ["Assault Sonic Warrior"], "notInHand": ["Assault Sonic Warrior"] },
+      "effects": { "consumeCard": ["Duel Evolution - Assault Zone"], "deckToHand": ["Assault Sonic Warrior"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Duel Evolution - Assault Zone"], "consumeHopt": ["duel_evo_act"] },
+        "droll": { "consumeCard": ["Duel Evolution - Assault Zone"], "deckToHand": ["Assault Sonic Warrior"], "consumeHopt": ["duel_evo_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "rota_search_meister",
+      "label": "ROTA → Search Junk Meister",
+      "instruction": "Activate Reinforcement of the Army → Search Junk Meister (0-NS 1-card starter!).",
+      "card": "Reinforcement of the Army",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["rota_used"],
+      "requires": { "hand": ["Reinforcement of the Army"], "deck": ["Junk Meister"], "notInHand": ["Junk Meister"] },
+      "effects": { "consumeCard": ["Reinforcement of the Army"], "deckToHand": ["Junk Meister"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Reinforcement of the Army"], "consumeHopt": ["rota_used"] },
+        "droll": { "consumeCard": ["Reinforcement of the Army"], "deckToHand": ["Junk Meister"], "consumeHopt": ["rota_used"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "rota_search_sonic",
+      "label": "ROTA → Search Assault Sonic Warrior",
+      "instruction": "Activate Reinforcement of the Army → Search Assault Sonic Warrior (Scrap Warrior anti-HT line!).",
+      "card": "Reinforcement of the Army",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["rota_used"],
+      "requires": { "hand": ["Reinforcement of the Army"], "deck": ["Assault Sonic Warrior"], "notInHand": ["Assault Sonic Warrior"] },
+      "effects": { "consumeCard": ["Reinforcement of the Army"], "deckToHand": ["Assault Sonic Warrior"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Reinforcement of the Army"], "consumeHopt": ["rota_used"] },
+        "droll": { "consumeCard": ["Reinforcement of the Army"], "deckToHand": ["Assault Sonic Warrior"], "consumeHopt": ["rota_used"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ns_psi_search_sonic",
+      "label": "NS Psi-Reflector → Search Assault Sonic Warrior",
+      "instruction": "Normal Summon Psi-Reflector (0 SS!) → Search Assault Sonic Warrior.",
+      "card": "Psi-Reflector",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["psi_search"],
+      "requires": { "hand": ["Psi-Reflector"], "deck": ["Assault Sonic Warrior"] },
+      "effects": { "handToField": ["Psi-Reflector"], "deckToHand": ["Assault Sonic Warrior"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Psi-Reflector"], "consumeHopt": ["psi_search"], "consumeNS": true },
+        "imperm": { "handToField": ["Psi-Reflector"], "consumeHopt": ["psi_search"], "consumeNS": true },
+        "droll": { "handToField": ["Psi-Reflector"], "deckToHand": ["Assault Sonic Warrior"], "consumeHopt": ["psi_search"], "consumeNS": true, "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ss_sonic_search_scrap",
+      "label": "SS Assault Sonic Warrior → Search Scrap Synchron",
+      "instruction": "SS Assault Sonic Warrior from hand (control Psi-Reflector/Junk/Full-Speed) → Search Scrap Synchron (Synchros from hand!).",
+      "card": "Assault Sonic Warrior",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["sonic_ss", "sonic_search"],
+      "requires": {
+        "hand": ["Assault Sonic Warrior"],
+        "anyField": ["Psi-Reflector", "Full-Speed Warrior", "Scrap Warrior", "Starjunk Synchron"],
+        "deck": ["Scrap Synchron"]
+      },
+      "effects": { "handToField": ["Assault Sonic Warrior"], "deckToHand": ["Scrap Synchron"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Assault Sonic Warrior"], "consumeHopt": ["sonic_ss", "sonic_search"] },
+        "imperm": { "handToField": ["Assault Sonic Warrior"], "consumeHopt": ["sonic_ss", "sonic_search"] },
+        "droll": { "handToField": ["Assault Sonic Warrior"], "deckToHand": ["Scrap Synchron"], "consumeHopt": ["sonic_ss", "sonic_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ss_sonic_already_drew_scrap",
+      "label": "SS Assault Sonic Warrior (Scrap Synchron already in Hand!)",
+      "instruction": "Already drew 1-of Scrap Synchron! SS Assault Sonic Warrior from hand (0 search needed, Droll-proof!) -> immediately Hand-Synchro Scrap Warrior!",
+      "card": "Assault Sonic Warrior",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["sonic_ss"],
+      "requires": {
+        "hand": ["Assault Sonic Warrior", "Scrap Synchron"],
+        "anyField": ["Psi-Reflector", "Full-Speed Warrior", "Scrap Warrior", "Starjunk Synchron"]
+      },
+      "effects": { "handToField": ["Assault Sonic Warrior"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "ns_sonic_already_drew_scrap",
+      "label": "NS Assault Sonic Warrior (Scrap Synchron already in Hand!)",
+      "instruction": "Already drew Scrap Synchron! NS Assault Sonic Warrior (0 SS, Droll-proof!) -> immediately Hand-Synchro Scrap Warrior!",
+      "card": "Assault Sonic Warrior",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": [],
+      "requires": { "hand": ["Assault Sonic Warrior", "Scrap Synchron"] },
+      "effects": { "handToField": ["Assault Sonic Warrior"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "ns_sonic_search_scrap",
+      "label": "NS Assault Sonic Warrior → Search Scrap Synchron",
+      "instruction": "Normal Summon Assault Sonic Warrior (0 SS!) → Search Scrap Synchron (instant hand-Synchro into Scrap Warrior!).",
+      "card": "Assault Sonic Warrior",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["sonic_search"],
+      "requires": { "hand": ["Assault Sonic Warrior"], "deck": ["Scrap Synchron"] },
+      "effects": { "handToField": ["Assault Sonic Warrior"], "deckToHand": ["Scrap Synchron"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Assault Sonic Warrior"], "consumeHopt": ["sonic_search"], "consumeNS": true },
+        "imperm": { "handToField": ["Assault Sonic Warrior"], "consumeHopt": ["sonic_search"], "consumeNS": true },
+        "droll": { "handToField": ["Assault Sonic Warrior"], "deckToHand": ["Scrap Synchron"], "consumeHopt": ["sonic_search"], "consumeNS": true, "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "synchro_scrap_warrior_hand",
+      "label": "Hand-Synchro Lv3 Scrap Warrior → Search Synchro Fellowship (Speeder Unnegatable!)",
+      "instruction": "Synchro Lv3 Scrap Warrior using Assault Sonic (field) + Scrap Synchron (HAND!) → Add Synchro Fellowship (makes Junk Speeder UNNEGATABLE!).",
+      "card": "Scrap Warrior",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["scrap_warrior_search"],
+      "requires": {
+        "field": ["Assault Sonic Warrior"],
+        "hand": ["Scrap Synchron"],
+        "extra": ["Scrap Warrior"],
+        "deck": ["Synchro Fellowship"]
+      },
+      "effects": {
+        "fieldToGy": ["Assault Sonic Warrior"],
+        "handToGy": ["Scrap Synchron"],
+        "extraToField": ["Scrap Warrior"],
+        "deckToHand": ["Synchro Fellowship"]
+      },
+      "onHandtrap": {
+        "ash": { "fieldToGy": ["Assault Sonic Warrior"], "handToGy": ["Scrap Synchron"], "extraToField": ["Scrap Warrior"], "consumeHopt": ["scrap_warrior_search"] },
+        "imperm": { "fieldToGy": ["Assault Sonic Warrior"], "handToGy": ["Scrap Synchron"], "extraToField": ["Scrap Warrior"], "consumeHopt": ["scrap_warrior_search"] },
+        "droll": { "fieldToGy": ["Assault Sonic Warrior"], "handToGy": ["Scrap Synchron"], "extraToField": ["Scrap Warrior"], "deckToHand": ["Synchro Fellowship"], "consumeHopt": ["scrap_warrior_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "synchro_scrap_warrior_search_starjunk",
+      "label": "Hand-Synchro Lv3 Scrap Warrior → Search Starjunk Synchron (0-NS Speeder!)",
+      "instruction": "Hand-Synchro Scrap Warrior (Assault Sonic + Scrap Synchron) → Add Starjunk Synchron (mentions Junk Warrior!) → Starjunk SS + Revive Assault Sonic = Protected Junk Speeder!",
+      "card": "Scrap Warrior",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["scrap_warrior_search"],
+      "requires": {
+        "field": ["Assault Sonic Warrior"],
+        "hand": ["Scrap Synchron"],
+        "extra": ["Scrap Warrior"],
+        "deck": ["Starjunk Synchron"]
+      },
+      "effects": {
+        "fieldToGy": ["Assault Sonic Warrior"],
+        "handToGy": ["Scrap Synchron"],
+        "extraToField": ["Scrap Warrior"],
+        "deckToHand": ["Starjunk Synchron"]
+      },
+      "onHandtrap": {
+        "ash": { "fieldToGy": ["Assault Sonic Warrior"], "handToGy": ["Scrap Synchron"], "extraToField": ["Scrap Warrior"], "consumeHopt": ["scrap_warrior_search"] },
+        "imperm": { "fieldToGy": ["Assault Sonic Warrior"], "handToGy": ["Scrap Synchron"], "extraToField": ["Scrap Warrior"], "consumeHopt": ["scrap_warrior_search"] }
+      }
+    },
+    {
+      "id": "ns_junk_armor_1cc_meister_starjunk",
+      "label": "NS Junk Armor (1-Card Combo!) → Tribute → SS Junk Meister → Search Starjunk Synchron (0-NS Speeder!)",
+      "instruction": "Junk Armor 1cc: NS Junk Armor → Tribute self → SS Junk Meister from Deck → Search Starjunk Synchron → Starjunk SS self + Revive Junk Armor = 5-Tuner Junk Speeder!",
+      "card": "Junk Armor",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["armor_tribute", "meister_search"],
+      "requires": { "hand": ["Junk Armor"], "deck": ["Junk Meister", "Starjunk Synchron"] },
+      "effects": { "handToGy": ["Junk Armor"], "deckToField": ["Junk Meister"], "deckToHand": ["Starjunk Synchron"] },
+      "onHandtrap": {
+        "ash": { "handToGy": ["Junk Armor"], "consumeHopt": ["armor_tribute"], "consumeNS": true },
+        "imperm": { "handToGy": ["Junk Armor"], "deckToField": ["Junk Meister"], "consumeHopt": ["armor_tribute", "meister_search"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "ns_junk_armor_1cc_meister",
+      "label": "NS Junk Armor (1-Card Combo!) → Tribute → SS Junk Meister → Search Junk Synchron",
+      "instruction": "Junk Armor 1cc: NS Junk Armor → Tribute self → SS Junk Meister from Deck → Search Junk Synchron (or Starjunk) -> instant Speeder!",
+      "card": "Junk Armor",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["armor_tribute", "meister_search"],
+      "requires": { "hand": ["Junk Armor"], "deck": ["Junk Meister", "Junk Synchron"] },
+      "effects": { "handToGy": ["Junk Armor"], "deckToField": ["Junk Meister"], "deckToHand": ["Junk Synchron"] },
+      "onHandtrap": {
+        "ash": { "handToGy": ["Junk Armor"], "consumeHopt": ["armor_tribute"], "consumeNS": true },
+        "imperm": { "handToGy": ["Junk Armor"], "deckToField": ["Junk Meister"], "consumeHopt": ["armor_tribute", "meister_search"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "ns_junk_armor_1cc_stardust",
+      "label": "NS Junk Armor (1cc) → Tribute → SS Stardust Synchron → Search Fellowship",
+      "instruction": "Junk Armor 1cc: NS Junk Armor → Tribute self → SS Stardust Synchron (Synchron!) → Search Synchro Fellowship (or Junk Signal)!",
+      "card": "Junk Armor",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["armor_tribute", "stardust_sync_search"],
+      "requires": { "hand": ["Junk Armor"], "deck": ["Stardust Synchron", "Synchro Fellowship"] },
+      "effects": { "handToGy": ["Junk Armor"], "deckToField": ["Stardust Synchron"], "deckToHand": ["Synchro Fellowship"] },
+      "onHandtrap": {
+        "ash": { "handToGy": ["Junk Armor"], "consumeHopt": ["armor_tribute"], "consumeNS": true },
+        "imperm": { "handToGy": ["Junk Armor"], "deckToField": ["Stardust Synchron"], "consumeHopt": ["armor_tribute", "stardust_sync_search"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "synchro_scrap_warrior_droll_mill",
+      "label": "Hand-Synchro Lv3 Scrap Warrior → Mill Full-Speed Warrior (Droll-Proof!)",
+      "instruction": "Under Droll: Hand-Synchro Scrap Warrior (Assault Sonic + Scrap Synchron) → MILL Full-Speed Warrior to GY (0 searches! Unlocks Starjunk/Junk Synchron!).",
+      "card": "Scrap Warrior",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["scrap_warrior_search"],
+      "requires": {
+        "field": ["Assault Sonic Warrior"],
+        "hand": ["Scrap Synchron"],
+        "extra": ["Scrap Warrior"],
+        "deck": ["Full-Speed Warrior"]
+      },
+      "effects": {
+        "fieldToGy": ["Assault Sonic Warrior"],
+        "handToGy": ["Scrap Synchron"],
+        "extraToField": ["Scrap Warrior"],
+        "deckToGy": ["Full-Speed Warrior"]
+      },
+      "onHandtrap": {
+        "ash": { "fieldToGy": ["Assault Sonic Warrior"], "handToGy": ["Scrap Synchron"], "extraToField": ["Scrap Warrior"], "consumeHopt": ["scrap_warrior_search"] },
+        "imperm": { "fieldToGy": ["Assault Sonic Warrior"], "handToGy": ["Scrap Synchron"], "extraToField": ["Scrap Warrior"], "consumeHopt": ["scrap_warrior_search"] }
+      }
+    },
+    {
+      "id": "synchro_herald_psi_scrap",
+      "label": "Synchro Lv4 Herald of the Arc Light (Pre-Speeder Omni-Negate!)",
+      "instruction": "Synchro Scrap Warrior (Lv3) + Psi-Reflector (Lv1 Tuner) → Herald of the Arc Light (Protects Junk Speeder from Nibiru/Ash/Imperm/Harmonia!).",
+      "card": "Herald of the Arc Light",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Scrap Warrior", "Psi-Reflector"],
+        "notUsedHopt": ["fellowship_gy"],
+        "extra": ["Herald of the Arc Light"]
+      },
+      "effects": {
+        "fieldToGy": ["Scrap Warrior", "Psi-Reflector"],
+        "extraToField": ["Herald of the Arc Light"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "meister_ss_armor",
+      "label": "SS Junk Meister (0 NS!) → Search & Auto-SS Junk Armor",
+      "instruction": "Reveal Stardust Dragon in ED → SS Junk Meister (Synchro lock, 0 NS!) → Search Junk Armor → Junk Armor auto-SS's from hand (Target Immunity!).",
+      "card": "Junk Meister",
+      "category": "starter",
+      "appliesSynchroLock": true,
+      "usesSearch": true,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 0,
+      "handSummons": 2,
+      "hopt": ["meister_ss", "meister_search", "armor_ss"],
+      "requires": { "hand": ["Junk Meister"], "deck": ["Junk Armor"] },
+      "effects": { "handToField": ["Junk Meister"], "deckToField": ["Junk Armor"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Junk Meister"], "consumeHopt": ["meister_ss", "meister_search"] },
+        "imperm": { "handToField": ["Junk Meister"], "consumeHopt": ["meister_ss", "meister_search"] },
+        "droll": { "handToField": ["Junk Meister"], "deckToField": ["Junk Armor"], "consumeHopt": ["meister_ss", "meister_search", "armor_ss"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "meister_ss_signal",
+      "label": "SS Junk Meister (0 NS!) → Search Junk Signal (Speeder Shield!)",
+      "instruction": "Reveal Stardust Dragon → SS Junk Meister → Search Junk Signal (shields Junk Speeder from Ash/Imperm/Veiler/Ogre/Harmonia!).",
+      "card": "Junk Meister",
+      "category": "starter",
+      "appliesSynchroLock": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["meister_ss", "meister_search"],
+      "requires": { "hand": ["Junk Meister"], "deck": ["Junk Signal"] },
+      "effects": { "handToField": ["Junk Meister"], "deckToHand": ["Junk Signal"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Junk Meister"], "consumeHopt": ["meister_ss", "meister_search"] },
+        "imperm": { "handToField": ["Junk Meister"], "consumeHopt": ["meister_ss", "meister_search"] },
+        "droll": { "handToField": ["Junk Meister"], "deckToHand": ["Junk Signal"], "consumeHopt": ["meister_ss", "meister_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "meister_ss_junk_sync",
+      "label": "SS Junk Meister (0 NS!) → Search Junk Synchron",
+      "instruction": "Reveal Stardust Dragon → SS Junk Meister (reduce Lv 4->2!) → Search Junk Synchron (NS Junk Synchron + Meister Lv2 = Junk Speeder!).",
+      "card": "Junk Meister",
+      "category": "starter",
+      "appliesSynchroLock": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["meister_ss", "meister_search"],
+      "requires": { "hand": ["Junk Meister"], "deck": ["Junk Synchron"], "notInHand": ["Junk Synchron"] },
+      "effects": { "handToField": ["Junk Meister"], "deckToHand": ["Junk Synchron"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Junk Meister"], "consumeHopt": ["meister_ss", "meister_search"] },
+        "imperm": { "handToField": ["Junk Meister"], "consumeHopt": ["meister_ss", "meister_search"] },
+        "droll": { "handToField": ["Junk Meister"], "deckToHand": ["Junk Synchron"], "consumeHopt": ["meister_ss", "meister_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ns_meister_search_armor",
+      "label": "NS Junk Meister (0 SS!) → Search & Auto-SS Junk Armor",
+      "instruction": "Normal Summon Junk Meister (dodges Purulia/no Synchro lock!) → Search & Auto-SS Junk Armor.",
+      "card": "Junk Meister",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 2,
+      "hopt": ["meister_search", "armor_ss"],
+      "requires": { "hand": ["Junk Meister"], "deck": ["Junk Armor"] },
+      "effects": { "handToField": ["Junk Meister"], "deckToField": ["Junk Armor"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Junk Meister"], "consumeHopt": ["meister_search"], "consumeNS": true },
+        "imperm": { "handToField": ["Junk Meister"], "consumeHopt": ["meister_search"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "armor_tribute_ss_starjunk",
+      "label": "Tribute Junk Armor → SS Starjunk Synchron from Deck (Droll-Proof!)",
+      "instruction": "Tribute Junk Armor on field → SS Starjunk Synchron (Lv3 Tuner) from Deck (0 searches! Instant Lv5 Speeder w/ Lv2 Meister!).",
+      "card": "Starjunk Synchron",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["armor_tribute"],
+      "requires": { "field": ["Junk Armor"], "deck": ["Starjunk Synchron"] },
+      "effects": { "fieldToGy": ["Junk Armor"], "deckToField": ["Starjunk Synchron"] },
+      "onHandtrap": {
+        "ash": { "fieldToGy": ["Junk Armor"], "consumeHopt": ["armor_tribute"] },
+        "impulse": { "fieldToGy": ["Junk Armor"], "consumeHopt": ["armor_tribute"] }
+      }
+    },
+    {
+      "id": "armor_tribute_ss_junk_sync",
+      "label": "Tribute Junk Armor → SS Junk Synchron from Deck (Droll-Proof!)",
+      "instruction": "Tribute Junk Armor on field → SS Junk Synchron (Lv3 Tuner) from Deck (0 searches! Junk Meister Lv2 + Junk Synchron Lv3 = Junk Speeder!).",
+      "card": "Junk Synchron",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["armor_tribute"],
+      "requires": { "field": ["Junk Armor"], "deck": ["Junk Synchron"] },
+      "effects": { "fieldToGy": ["Junk Armor"], "deckToField": ["Junk Synchron"] },
+      "onHandtrap": {
+        "ash": { "fieldToGy": ["Junk Armor"], "consumeHopt": ["armor_tribute"] },
+        "impulse": { "fieldToGy": ["Junk Armor"], "consumeHopt": ["armor_tribute"] }
+      }
+    },
+    {
+      "id": "armor_tribute_ss_stardust_signal",
+      "label": "Tribute Junk Armor → SS Stardust Synchron → Search Junk Signal",
+      "instruction": "Tribute Junk Armor → SS Stardust Synchron from Deck → Search Junk Signal (protects Junk Speeder from Ash/Imperm/Ogre/Harmonia!).",
+      "card": "Stardust Synchron",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["armor_tribute", "stardust_sync_search"],
+      "requires": { "field": ["Junk Armor"], "deck": ["Stardust Synchron", "Junk Signal"] },
+      "effects": { "fieldToGy": ["Junk Armor"], "deckToField": ["Stardust Synchron"], "deckToHand": ["Junk Signal"] },
+      "onHandtrap": {
+        "ash": { "fieldToGy": ["Junk Armor"], "consumeHopt": ["armor_tribute"] },
+        "imperm": { "fieldToGy": ["Junk Armor"], "deckToField": ["Stardust Synchron"], "consumeHopt": ["armor_tribute", "stardust_sync_search"] }
+      }
+    },
+    {
+      "id": "ns_junk_armor_tribute_starjunk",
+      "label": "NS Junk Armor → Tribute → SS Starjunk Synchron",
+      "instruction": "Normal Summon Junk Armor → Tribute self → SS Starjunk Synchron from Deck (0 searches, Droll-safe!).",
+      "card": "Junk Armor",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "handSummons": 1,
+      "hopt": ["armor_tribute"],
+      "requires": { "hand": ["Junk Armor"], "deck": ["Starjunk Synchron"] },
+      "effects": { "handToGy": ["Junk Armor"], "deckToField": ["Starjunk Synchron"] },
+      "onHandtrap": {
+        "ash": { "handToGy": ["Junk Armor"], "consumeHopt": ["armor_tribute"], "consumeNS": true },
+        "impulse": { "handToGy": ["Junk Armor"], "consumeHopt": ["armor_tribute"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "ns_full_speed_search_fellowship",
+      "label": "NS Full-Speed Warrior → Search Synchro Fellowship",
+      "instruction": "Normal Summon Full-Speed Warrior (0 SS!) → Search Synchro Fellowship.",
+      "card": "Full-Speed Warrior",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["fullspeed_search"],
+      "requires": { "hand": ["Full-Speed Warrior"], "deck": ["Synchro Fellowship"] },
+      "effects": { "handToField": ["Full-Speed Warrior"], "deckToHand": ["Synchro Fellowship"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Full-Speed Warrior"], "consumeHopt": ["fullspeed_search"], "consumeNS": true },
+        "imperm": { "handToField": ["Full-Speed Warrior"], "consumeHopt": ["fullspeed_search"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "ns_full_speed_search_signal",
+      "label": "NS Full-Speed Warrior → Search Junk Signal",
+      "instruction": "Normal Summon Full-Speed Warrior → Search Junk Signal (Speeder shield!).",
+      "card": "Full-Speed Warrior",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["fullspeed_search"],
+      "requires": { "hand": ["Full-Speed Warrior"], "deck": ["Junk Signal"] },
+      "effects": { "handToField": ["Full-Speed Warrior"], "deckToHand": ["Junk Signal"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Full-Speed Warrior"], "consumeHopt": ["fullspeed_search"], "consumeNS": true },
+        "imperm": { "handToField": ["Full-Speed Warrior"], "consumeHopt": ["fullspeed_search"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "fellowship_search_junk_fullspeed",
+      "label": "Synchro Fellowship → Search Junk Synchron + Full-Speed Warrior (Discard 1)",
+      "instruction": "Activate Synchro Fellowship → Add Junk Synchron + Full-Speed Warrior, discard 1 (GY Fellowship grants Extra Synchron NS!).",
+      "card": "Synchro Fellowship",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["fellowship_act"],
+      "requires": { "hand": ["Synchro Fellowship"], "deck": ["Junk Synchron", "Full-Speed Warrior"] },
+      "effects": { "consumeCard": ["Synchro Fellowship"], "deckToHand": ["Junk Synchron", "Full-Speed Warrior"], "smartDiscard": 1 },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Synchro Fellowship"], "consumeHopt": ["fellowship_act"] },
+        "droll": { "consumeCard": ["Synchro Fellowship"], "deckToHand": ["Junk Synchron", "Full-Speed Warrior"], "consumeHopt": ["fellowship_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "fellowship_search_junk_stardust",
+      "label": "Synchro Fellowship → Search Junk Synchron + Stardust Synchron (Discard 1)",
+      "instruction": "Activate Synchro Fellowship → Add Junk Synchron + Stardust Synchron (mentions Stardust Dragon!), then discard 1.",
+      "card": "Synchro Fellowship",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["fellowship_act"],
+      "requires": { "hand": ["Synchro Fellowship"], "deck": ["Junk Synchron", "Stardust Synchron"] },
+      "effects": { "consumeCard": ["Synchro Fellowship"], "deckToHand": ["Junk Synchron", "Stardust Synchron"], "smartDiscard": 1 },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Synchro Fellowship"], "consumeHopt": ["fellowship_act"] },
+        "droll": { "consumeCard": ["Synchro Fellowship"], "deckToHand": ["Junk Synchron", "Stardust Synchron"], "consumeHopt": ["fellowship_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "fellowship_gy_extra_ns_junk_sync",
+      "label": "Synchro Fellowship (GY Banish) → Extra NS Junk Synchron + Revive Lv2",
+      "instruction": "Banish Synchro Fellowship from GY → Reduce a Synchro's Lv by 1 + Extra Normal Summon Junk Synchron → Revive Lv2 from GY (0 Fuwalos draws!).",
+      "card": "Junk Synchron",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "gySummons": 1,
+      "hopt": ["fellowship_gy"],
+      "requires": {
+        "gy": ["Synchro Fellowship"],
+        "hand": ["Junk Synchron"],
+        "anyField": ["Baronne de Fleur", "Bystial Dis Pater", "Kewl Tune B2B", "Herald of the Arc Light", "Scrap Warrior", "THE Star Ham"],
+        "anyGy": ["Assault Sonic Warrior", "Scrap Synchron", "Full-Speed Warrior", "Junk Armor", "Jet Synchron", "Assault Synchron", "Psi-Reflector"]
+      },
+      "effects": {
+        "gyToBanish": ["Synchro Fellowship"],
+        "handToField": ["Junk Synchron"],
+        "anyGyToField": ["Assault Sonic Warrior", "Scrap Synchron", "Full-Speed Warrior", "Junk Armor", "Jet Synchron", "Assault Synchron", "Psi-Reflector"]
+      },
+      "onHandtrap": {
+        "imperm": { "gyToBanish": ["Synchro Fellowship"], "handToField": ["Junk Synchron"], "consumeHopt": ["fellowship_gy"] },
+        "bystial": { "gyToBanish": ["Synchro Fellowship"], "handToField": ["Junk Synchron"], "consumeHopt": ["fellowship_gy"] }
+      }
+    },
+    {
+      "id": "ns_junk_sync_revive_lv2",
+      "label": "NS Junk Synchron → Revive Lv2 or Lower from GY",
+      "instruction": "Normal Summon Junk Synchron → Revive Scrap Synchron / Full-Speed / Junk Armor / Assault Sonic from GY (instant Lv5 Junk Speeder!).",
+      "card": "Junk Synchron",
+      "category": "extender",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "gySummons": 1,
+      "hopt": ["junk_sync_revive"],
+      "requires": {
+        "hand": ["Junk Synchron"],
+        "anyGy": ["Full-Speed Warrior", "Junk Armor", "Assault Sonic Warrior", "Scrap Synchron", "Jet Synchron", "Assault Synchron"]
+      },
+      "effects": { "handToField": ["Junk Synchron"], "anyGyToField": ["Full-Speed Warrior", "Junk Armor", "Assault Sonic Warrior", "Scrap Synchron", "Jet Synchron", "Assault Synchron"] },
+      "onHandtrap": {
+        "imperm": { "handToField": ["Junk Synchron"], "consumeHopt": ["junk_sync_revive"], "consumeNS": true },
+        "bystial": { "handToField": ["Junk Synchron"], "consumeHopt": ["junk_sync_revive"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "ns_junk_sync_raw",
+      "label": "NS Junk Synchron (With Lv2 on Field → Junk Speeder!)",
+      "instruction": "Normal Summon Junk Synchron (pairs with Junk Meister Lv2 or Full-Speed Warrior or Junk Armor on field for Lv5 Junk Speeder!).",
+      "card": "Junk Synchron",
+      "category": "extender",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": [],
+      "requires": {
+        "hand": ["Junk Synchron"],
+        "anyField": ["Junk Meister", "Full-Speed Warrior", "Junk Armor", "Assault Sonic Warrior"]
+      },
+      "effects": { "handToField": ["Junk Synchron"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "starjunk_ss_revive_lv2",
+      "label": "SS Starjunk Synchron (0 NS!) + Revive Lv2/1 from GY (Nov 2026 MVP!)",
+      "instruction": "Activate Starjunk Synchron in hand → SS self + Revive Lv2 or lower from GY (0 NS, 0 Fuwalos ED draws! Instant Junk Speeder OR Pre-Speeder Herald!).",
+      "card": "Starjunk Synchron",
+      "category": "extender",
+      "appliesSynchroLock": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "gySummons": 1,
+      "hopt": ["starjunk_ss"],
+      "requires": {
+        "hand": ["Starjunk Synchron"],
+        "anyGy": ["Full-Speed Warrior", "Junk Armor", "Assault Sonic Warrior", "Scrap Synchron", "Jet Synchron", "Psi-Reflector", "Assault Synchron"]
+      },
+      "effects": { "handToField": ["Starjunk Synchron"], "anyGyToField": ["Full-Speed Warrior", "Junk Armor", "Assault Sonic Warrior", "Scrap Synchron", "Jet Synchron", "Psi-Reflector", "Assault Synchron"] },
+      "onHandtrap": {
+        "bystial": { "consumeHopt": ["starjunk_ss"] },
+        "izuna": { "consumeHopt": ["starjunk_ss"] }
+      }
+    },
+    {
+      "id": "assault_sync_ss_hand",
+      "label": "SS Assault Synchron from Hand (Free Lv2 Tuner!)",
+      "instruction": "Special Summon Assault Synchron from hand (take 700 LP; free Lv2 Tuner extender!).",
+      "card": "Assault Synchron",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["assault_sync_ss"],
+      "requires": { "hand": ["Assault Synchron"] },
+      "effects": { "handToField": ["Assault Synchron"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "junk_signal_tribute_ss_fullspeed",
+      "label": "Junk Signal → Tribute 1 → SS Full-Speed Warrior → Search Fellowship",
+      "instruction": "Activate Junk Signal → Tribute 1 monster → SS Full-Speed Warrior from Deck → Search Synchro Fellowship (recovers through Ash/Imperm!).",
+      "card": "Junk Signal",
+      "category": "extender",
+      "appliesSynchroLock": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["junk_signal_act", "fullspeed_search"],
+      "requires": {
+        "hand": ["Junk Signal"],
+        "minFieldMonsters": 1,
+        "deck": ["Full-Speed Warrior", "Synchro Fellowship"]
+      },
+      "effects": {
+        "consumeCard": ["Junk Signal"],
+        "fieldAnyToGy": 1,
+        "deckToField": ["Full-Speed Warrior"],
+        "deckToHand": ["Synchro Fellowship"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "consumeHopt": ["junk_signal_act"] },
+        "impulse": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "consumeHopt": ["junk_signal_act"] }
+      }
+    },
+    {
+      "id": "synchro_herald_meister_tuner",
+      "label": "Pre-Speeder Lv4 Herald of the Arc Light (Meister Lv3 + Lv1 Tuner!)",
+      "instruction": "Junk Meister (reduce Lv 4->3) + Jet/Scrap/Psi Lv1 Tuner → Herald of the Arc Light (Omni-Negate shield BEFORE Junk Speeder!).",
+      "card": "Herald of the Arc Light",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Junk Meister"],
+        "anyField": ["Psi-Reflector", "Scrap Synchron", "Jet Synchron"],
+        "extra": ["Herald of the Arc Light"]
+      },
+      "effects": {
+        "fieldToGy": ["Junk Meister"],
+        "fieldAnyToGy": 1,
+        "extraToField": ["Herald of the Arc Light"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_speeder_behind_herald",
+      "label": "PROTECTED Junk Speeder (Behind Herald of the Arc Light!) → Summon 4 Synchrons!",
+      "instruction": "Synchro Lv5 Junk Speeder (Lv3 Synchron Tuner + Lv2 non-Tuner) PROTECTED by Herald of the Arc Light! → SS Wheel + Stardust + Steam + Assault!",
+      "card": "Junk Speeder",
+      "category": "fusion",
+      "appliesSynchroLock": true,
+      "usesSearch": true,
+      "summons": 5,
+      "specialSummons": 5,
+      "edDeckSummons": 5,
+      "hopt": ["junk_speeder_ss"],
+      "requires": {
+        "field": ["Herald of the Arc Light"],
+        "anyField": ["Junk Synchron", "Starjunk Synchron"],
+        "anyField2": ["Assault Sonic Warrior", "Full-Speed Warrior", "Junk Armor", "Junk Meister"],
+        "extra": ["Junk Speeder"],
+        "anyDeck": ["Wheel Synchron", "Stardust Synchron", "Steam Synchron", "Assault Synchron", "Jet Synchron"]
+      },
+      "effects": {
+        "fieldAnyToGy": 2,
+        "extraToField": ["Junk Speeder"],
+        "deckToField": ["Wheel Synchron", "Stardust Synchron", "Steam Synchron", "Assault Synchron", "Jet Synchron"]
+      },
+      "onHandtrap": {
+        "nibiru": { "fieldAnyToGy": 2, "extraToField": ["Junk Speeder"], "deckToField": ["Wheel Synchron", "Stardust Synchron", "Steam Synchron", "Assault Synchron", "Jet Synchron"], "consumeHopt": ["junk_speeder_ss"] }
+      }
+    },
+    {
+      "id": "synchro_speeder_behind_scrap",
+      "label": "PROTECTED Junk Speeder (Behind Scrap Warrior — UNNEGATABLE!) → Summon 4 Synchrons!",
+      "instruction": "Synchro Lv5 Junk Speeder (Lv3 Synchron Tuner + Lv2 non-Tuner) with Scrap Warrior on field! (Warrior Synchros CANNOT have activated effects negated!) → SS Wheel + Stardust + Steam + Assault!",
+      "card": "Junk Speeder",
+      "category": "fusion",
+      "appliesSynchroLock": true,
+      "usesSearch": false,
+      "summons": 5,
+      "specialSummons": 5,
+      "edDeckSummons": 5,
+      "hopt": ["junk_speeder_ss"],
+      "requires": {
+        "field": ["Scrap Warrior"],
+        "anyField": ["Junk Synchron", "Starjunk Synchron"],
+        "anyField2": ["Assault Sonic Warrior", "Full-Speed Warrior", "Junk Armor", "Junk Meister"],
+        "extra": ["Junk Speeder"],
+        "anyDeck": ["Wheel Synchron", "Stardust Synchron", "Steam Synchron", "Assault Synchron", "Jet Synchron"]
+      },
+      "effects": {
+        "fieldAnyToGy": 2,
+        "extraToField": ["Junk Speeder"],
+        "deckToField": ["Wheel Synchron", "Stardust Synchron", "Steam Synchron", "Assault Synchron", "Jet Synchron"]
+      },
+      "onHandtrap": {
+        "nibiru": { "nibiruWipe": true, "consumeHopt": ["junk_speeder_ss"] }
+      }
+    },
+    {
+      "id": "synchro_speeder_protected_signal",
+      "label": "PROTECTED Junk Speeder (Backed by Junk Signal!) → Summon 5 Synchrons!",
+      "instruction": "Synchro Lv5 Junk Speeder (Lv3 Synchron Tuner + Lv2 non-Tuner) with Junk Signal in hand (shields Speeder from Ash/Imperm/Ogre/Harmonia!) → SS Wheel + Stardust + Steam + Assault + Jet!",
+      "card": "Junk Speeder",
+      "category": "fusion",
+      "appliesSynchroLock": true,
+      "usesSearch": false,
+      "summons": 5,
+      "specialSummons": 5,
+      "edDeckSummons": 5,
+      "hopt": ["junk_speeder_ss", "junk_signal_act"],
+      "requires": {
+        "hand": ["Junk Signal"],
+        "anyField": ["Junk Synchron", "Starjunk Synchron"],
+        "anyField2": ["Assault Sonic Warrior", "Full-Speed Warrior", "Junk Armor", "Junk Meister"],
+        "extra": ["Junk Speeder"],
+        "anyDeck": ["Wheel Synchron", "Stardust Synchron", "Steam Synchron", "Assault Synchron", "Jet Synchron"]
+      },
+      "effects": {
+        "consumeCard": ["Junk Signal"],
+        "fieldAnyToGy": 2,
+        "extraToField": ["Junk Speeder"],
+        "deckToField": ["Wheel Synchron", "Stardust Synchron", "Steam Synchron", "Assault Synchron", "Jet Synchron"]
+      },
+      "onHandtrap": {
+        "nibiru": { "nibiruWipe": true, "consumeCard": ["Junk Signal"], "consumeHopt": ["junk_speeder_ss", "junk_signal_act"] }
+      }
+    },
+    {
+      "id": "synchro_speeder_raw",
+      "label": "Raw Junk Speeder (Lv3 Synchron + Lv2 non-Tuner) → Summon 5 Synchrons!",
+      "instruction": "Synchro Lv5 Junk Speeder (Junk Synchron/Starjunk + Lv2/Meister Lv4→2) → SS Wheel + Stardust + Steam + Assault + Jet!",
+      "card": "Junk Speeder",
+      "category": "fusion",
+      "appliesSynchroLock": true,
+      "usesSearch": false,
+      "summons": 5,
+      "specialSummons": 5,
+      "edDeckSummons": 5,
+      "hopt": ["junk_speeder_ss"],
+      "requires": {
+        "anyField": ["Junk Synchron", "Starjunk Synchron"],
+        "anyField2": ["Assault Sonic Warrior", "Full-Speed Warrior", "Junk Armor", "Junk Meister"],
+        "extra": ["Junk Speeder"],
+        "anyDeck": ["Wheel Synchron", "Stardust Synchron", "Steam Synchron", "Assault Synchron", "Jet Synchron"]
+      },
+      "effects": {
+        "fieldAnyToGy": 2,
+        "extraToField": ["Junk Speeder"],
+        "deckToField": ["Wheel Synchron", "Stardust Synchron", "Steam Synchron", "Assault Synchron", "Jet Synchron"]
+      },
+      "onHandtrap": {
+        "ash": { "fieldAnyToGy": 2, "extraToField": ["Junk Speeder"], "consumeHopt": ["junk_speeder_ss"] },
+        "imperm": { "fieldAnyToGy": 2, "extraToField": ["Junk Speeder"], "consumeHopt": ["junk_speeder_ss"] },
+        "impulse": { "fieldAnyToGy": 2, "extraToField": ["Junk Speeder"], "consumeHopt": ["junk_speeder_ss"] },
+        "ogre": { "fieldAnyToGy": 2, "extraToGy": ["Junk Speeder"], "consumeHopt": ["junk_speeder_ss"] },
+        "harmonia": { "fieldAnyToGy": 2, "extraToGy": ["Junk Speeder"], "consumeHopt": ["junk_speeder_ss"] },
+        "nibiru": { "nibiruWipe": true, "consumeHopt": ["junk_speeder_ss"] }
+      }
+    },
+    {
+      "id": "synchro_speeder_low_fuwalos",
+      "label": "Anti-Fuwalos Compact Speeder (2 Summons Only!) → Stardust + Assault",
+      "instruction": "Under Fuwalos/Maxx C: Junk Speeder summons ONLY Stardust Synchron + Assault Synchron (cuts opp draws in half!).",
+      "card": "Junk Speeder",
+      "category": "fusion",
+      "appliesSynchroLock": true,
+      "usesSearch": false,
+      "summons": 3,
+      "specialSummons": 3,
+      "edDeckSummons": 3,
+      "hopt": ["junk_speeder_ss"],
+      "requires": {
+        "anyField": ["Junk Synchron", "Starjunk Synchron"],
+        "anyField2": ["Assault Sonic Warrior", "Full-Speed Warrior", "Junk Armor", "Junk Meister"],
+        "extra": ["Junk Speeder"],
+        "anyDeck": ["Stardust Synchron", "Assault Synchron", "Steam Synchron", "Wheel Synchron"]
+      },
+      "effects": {
+        "fieldAnyToGy": 2,
+        "extraToField": ["Junk Speeder"],
+        "deckToField": ["Stardust Synchron", "Assault Synchron"]
+      },
+      "onHandtrap": {
+        "ash": { "fieldAnyToGy": 2, "extraToField": ["Junk Speeder"], "consumeHopt": ["junk_speeder_ss"] },
+        "imperm": { "fieldAnyToGy": 2, "extraToField": ["Junk Speeder"], "consumeHopt": ["junk_speeder_ss"] },
+        "impulse": { "fieldAnyToGy": 2, "extraToField": ["Junk Speeder"], "consumeHopt": ["junk_speeder_ss"] },
+        "ogre": { "fieldAnyToGy": 2, "extraToGy": ["Junk Speeder"], "consumeHopt": ["junk_speeder_ss"] }
+      }
+    },
+    {
+      "id": "synchro_kewl_tune_b2b",
+      "label": "Synchro Lv10 Kewl Tune B2B (Speeder 5 + Wheel 5 -> 2x Opp-Turn Quick Synchro!)",
+      "instruction": "Synchro Junk Speeder (Lv5) + Wheel Synchron (Lv5 Tuner) → Kewl Tune B2B (2 INT: 2x/turn Quick revive Tuner + Opp-Turn Synchro into Black Rose nuke!).",
+      "card": "Kewl Tune B2B",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Junk Speeder", "Wheel Synchron"],
+        "extra": ["Kewl Tune B2B"]
+      },
+      "effects": {
+        "fieldToGy": ["Junk Speeder", "Wheel Synchron"],
+        "extraToField": ["Kewl Tune B2B"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_accel_from_speeder_steam",
+      "label": "Synchro Lv8 Accel Synchro Stardust (Speeder 5 + Steam 3) → Revive Lv2/1 Tuner!",
+      "instruction": "Synchro Junk Speeder (Lv5 non-Tuner) + Steam Synchron (Lv3 Tuner) → Accel Synchro Stardust Dragon → Revive Scrap/Jet/Assault Synchron (Lv2/1 Tuner) from GY!",
+      "card": "Accel Synchro Stardust Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "gySummons": 1,
+      "hopt": ["accel_revive"],
+      "requires": {
+        "field": ["Junk Speeder", "Steam Synchron"],
+        "anyGy": ["Scrap Synchron", "Jet Synchron", "Assault Synchron", "Psi-Reflector"],
+        "extra": ["Accel Synchro Stardust Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Junk Speeder", "Steam Synchron"],
+        "extraToField": ["Accel Synchro Stardust Dragon"],
+        "anyGyToField": ["Scrap Synchron", "Jet Synchron", "Assault Synchron", "Psi-Reflector"]
+      },
+      "onHandtrap": {
+        "imperm": { "fieldToGy": ["Junk Speeder", "Steam Synchron"], "extraToField": ["Accel Synchro Stardust Dragon"], "consumeHopt": ["accel_revive"] },
+        "bystial": { "fieldToGy": ["Junk Speeder", "Steam Synchron"], "extraToField": ["Accel Synchro Stardust Dragon"], "consumeHopt": ["accel_revive"] }
+      }
+    },
+    {
+      "id": "synchro_accel_from_wheel_steam",
+      "label": "Synchro Lv8 Accel Synchro Stardust (Wheel 5 NT + Steam 3 T) → Revive Lv2/1 Tuner!",
+      "instruction": "Synchro Wheel Synchron (Lv5 treated as non-Tuner!) + Steam Synchron (Lv3 Tuner) → Accel Synchro Stardust Dragon → Revive Scrap/Jet/Assault Synchron from GY!",
+      "card": "Accel Synchro Stardust Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "gySummons": 1,
+      "hopt": ["accel_revive"],
+      "requires": {
+        "field": ["Wheel Synchron", "Steam Synchron"],
+        "anyGy": ["Scrap Synchron", "Jet Synchron", "Assault Synchron", "Psi-Reflector"],
+        "extra": ["Accel Synchro Stardust Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Wheel Synchron", "Steam Synchron"],
+        "extraToField": ["Accel Synchro Stardust Dragon"],
+        "anyGyToField": ["Scrap Synchron", "Jet Synchron", "Assault Synchron", "Psi-Reflector"]
+      },
+      "onHandtrap": {
+        "imperm": { "fieldToGy": ["Wheel Synchron", "Steam Synchron"], "extraToField": ["Accel Synchro Stardust Dragon"], "consumeHopt": ["accel_revive"] },
+        "bystial": { "fieldToGy": ["Wheel Synchron", "Steam Synchron"], "extraToField": ["Accel Synchro Stardust Dragon"], "consumeHopt": ["accel_revive"] }
+      }
+    },
+    {
+      "id": "synchro_accel_from_speeder_steam_raw",
+      "label": "Synchro Lv8 Accel Synchro Stardust (Speeder 5 + Steam 3, No GY Tuner)",
+      "instruction": "Synchro Junk Speeder (Lv5 non-Tuner) + Steam Synchron (Lv3 Tuner) → Accel Synchro Stardust Dragon (Lv8 Dragon Synchro for Baronne / Dis Pater!).",
+      "card": "Accel Synchro Stardust Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Junk Speeder", "Steam Synchron"],
+        "extra": ["Accel Synchro Stardust Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Junk Speeder", "Steam Synchron"],
+        "extraToField": ["Accel Synchro Stardust Dragon"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_baronne_from_accel",
+      "label": "Synchro Lv10 Baronne de Fleur (Accel 8 + Assault 2 = Omni-Negate!)",
+      "instruction": "Synchro Accel Synchro Stardust (Lv8) + Assault Synchron (Lv2 Tuner) → Baronne de Fleur (Omni-Negate + Pop! Also fuels Assault Synchron GY revive!).",
+      "card": "Baronne de Fleur",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Accel Synchro Stardust Dragon", "Assault Synchron"],
+        "extra": ["Baronne de Fleur"]
+      },
+      "effects": {
+        "fieldToGy": ["Accel Synchro Stardust Dragon", "Assault Synchron"],
+        "extraToField": ["Baronne de Fleur"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_dis_pater_from_accel",
+      "label": "Synchro Lv10 Bystial Dis Pater (Accel 8 Dragon + Assault 2 = Monster Negate/Pop!)",
+      "instruction": "Synchro Accel Synchro Stardust (Lv8 Dragon) + Assault Synchron (Lv2 Tuner) → Bystial Dis Pater (Monster Negate/Destroy + Revives banished Tuner!).",
+      "card": "Bystial Dis Pater",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Accel Synchro Stardust Dragon", "Assault Synchron"],
+        "extra": ["Bystial Dis Pater"]
+      },
+      "effects": {
+        "fieldToGy": ["Accel Synchro Stardust Dragon", "Assault Synchron"],
+        "extraToField": ["Bystial Dis Pater"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_victim_from_wheel_steam",
+      "label": "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Wheel 5 NT + Steam 3 T = 2 INT!)",
+      "instruction": "Synchro Wheel Synchron (Lv5 treated as non-Tuner!) + Steam Synchron (Lv3 Tuner) → Stardust Dragon - Victim Sanctuary (2-INT Response Omni-Negate + Tag!).",
+      "card": "Stardust Dragon - Victim Sanctuary",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Wheel Synchron", "Steam Synchron"],
+        "extra": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "effects": {
+        "fieldToGy": ["Wheel Synchron", "Steam Synchron"],
+        "extraToField": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_victim_from_speeder_junk_sync",
+      "label": "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Speeder 5 + Junk/Starjunk 3 T = 2 INT!)",
+      "instruction": "Synchro Junk Speeder (Lv5 non-Tuner) + Junk/Starjunk Synchron (Lv3 Tuner) → Stardust Dragon - Victim Sanctuary (2-INT Response Omni-Negate + Tag!).",
+      "card": "Stardust Dragon - Victim Sanctuary",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Junk Speeder"],
+        "anyField": ["Junk Synchron", "Starjunk Synchron"],
+        "extra": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "effects": {
+        "fieldToGy": ["Junk Speeder"],
+        "fieldAnyToGy": 1,
+        "extraToField": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_victim_from_wheel_junk_sync",
+      "label": "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Wheel 5 NT + Junk/Starjunk 3 T = 2 INT!)",
+      "instruction": "Synchro Wheel Synchron (Lv5 treated as non-Tuner!) + Junk/Starjunk Synchron (Lv3 Tuner) → Stardust Dragon - Victim Sanctuary (2-INT Response Omni-Negate + Tag!).",
+      "card": "Stardust Dragon - Victim Sanctuary",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Wheel Synchron"],
+        "anyField": ["Junk Synchron", "Starjunk Synchron"],
+        "extra": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "effects": {
+        "fieldToGy": ["Wheel Synchron"],
+        "fieldAnyToGy": 1,
+        "extraToField": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_victim_sanctuary_direct",
+      "label": "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Stardust 4 + Meister 4 = 2 INT!)",
+      "instruction": "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Stardust Synchron Lv4 Tuner + Junk Meister Lv4) → Response Omni-Negate + Tribute Tag into Stardust Synchro!",
+      "card": "Stardust Dragon - Victim Sanctuary",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Stardust Synchron", "Junk Meister"],
+        "extra": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "effects": {
+        "fieldToGy": ["Stardust Synchron", "Junk Meister"],
+        "extraToField": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_victim_wheel_scrap",
+      "label": "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Wheel 5 + Scrap Warrior 3 = 2 INT!)",
+      "instruction": "Synchro Wheel Synchron (Lv5 Tuner) + Scrap Warrior (Lv3 non-Tuner) → Stardust Dragon - Victim Sanctuary (2-INT Response Omni-Negate + Tag!).",
+      "card": "Stardust Dragon - Victim Sanctuary",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Wheel Synchron", "Scrap Warrior"],
+        "notUsedHopt": ["fellowship_gy"],
+        "extra": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "effects": {
+        "fieldToGy": ["Wheel Synchron", "Scrap Warrior"],
+        "extraToField": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_malong_speeder_jet",
+      "label": "Synchro Lv6 Golden Cloud Beast - Malong (Speeder 5 + Jet 1 = Synchro Tuner!)",
+      "instruction": "Synchro Junk Speeder (Lv5 non-Tuner) + Jet Synchron (Lv1 Tuner) → Golden Cloud Beast - Malong (Lv6 Synchro Tuner -> Cosmic Blazar Bridge!).",
+      "card": "Golden Cloud Beast - Malong",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Junk Speeder", "Jet Synchron"],
+        "extra": ["Golden Cloud Beast - Malong"]
+      },
+      "effects": {
+        "fieldToGy": ["Junk Speeder", "Jet Synchron"],
+        "extraToField": ["Golden Cloud Beast - Malong"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_malong_wheel_jet",
+      "label": "Synchro Lv6 Golden Cloud Beast - Malong (Wheel 5 NT + Lv1 Tuner = Blazar Bridge!)",
+      "instruction": "Synchro Wheel Synchron (Lv5 non-Tuner!) + Jet/Scrap Synchron or Psi-Reflector (Lv1 Tuner) → Golden Cloud Beast - Malong (Lv6 Synchro Tuner + puts Wheel in GY for Cosmic Blazar!).",
+      "card": "Golden Cloud Beast - Malong",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Wheel Synchron"],
+        "anyField": ["Jet Synchron", "Scrap Synchron", "Psi-Reflector"],
+        "extra": ["Golden Cloud Beast - Malong"]
+      },
+      "effects": {
+        "fieldToGy": ["Wheel Synchron"],
+        "fieldAnyToGy": 1,
+        "extraToField": ["Golden Cloud Beast - Malong"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_star_ham_lv3",
+      "label": "Synchro Lv3 THE Star Ham (Lv2 non-Tuner + Lv1 Tuner -> Cosmic Blazar Bridge!)",
+      "instruction": "Synchro Lv2 non-Tuner + Jet/Scrap Synchron (Lv1 Tuner) on field → THE Star Ham (Lv3 Synchro: Malong 6 + Scrap Warrior 3 + Star Ham 3 = Cosmic Blazar!).",
+      "card": "THE Star Ham",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "anyField": ["Jet Synchron", "Scrap Synchron"],
+        "anyField2": ["Assault Sonic Warrior", "Full-Speed Warrior", "Junk Armor"],
+        "extra": ["THE Star Ham"]
+      },
+      "effects": {
+        "fieldAnyToGy": 2,
+        "extraToField": ["THE Star Ham"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_blazar_exact_malong_scrap_ham",
+      "label": "EXACT Lv12 Cosmic Blazar Dragon (Malong 6 + Scrap Warrior 3 + Star Ham 3 = 2 INT!)",
+      "instruction": "Synchro Golden Cloud Beast - Malong (Lv6 Synchro Tuner) + Scrap Warrior (Lv3 Synchro) + THE Star Ham (Lv3 Synchro) = EXACT Lv12 COSMIC BLAZAR DRAGON (Unstoppable 2-INT Omni-Negate!).",
+      "card": "Cosmic Blazar Dragon",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Golden Cloud Beast - Malong", "Scrap Warrior", "THE Star Ham"],
+        "notUsedHopt": ["fellowship_gy"],
+        "extra": ["Cosmic Blazar Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Golden Cloud Beast - Malong", "Scrap Warrior", "THE Star Ham"],
+        "extraToField": ["Cosmic Blazar Dragon"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_crimson_dis_pater_from_accel_stardust",
+      "label": "Synchro Lv12 Crimson Dragon (Accel 8 + Stardust 4) → Tag Lv10 → Bystial Dis Pater!",
+      "instruction": "Synchro Accel Synchro Stardust (Lv8) + Stardust Synchron (Lv4 Tuner) → Crimson Dragon (Lv12) targeting Baronne/Kewl Tune (Lv10) → Bystial Dis Pater (100% legal Crimson Tag!).",
+      "card": "Bystial Dis Pater",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 2,
+      "gySummons": 0,
+      "hopt": ["crimson_tag"],
+      "requires": {
+        "field": ["Accel Synchro Stardust Dragon", "Stardust Synchron"],
+        "anyField": ["Baronne de Fleur", "Kewl Tune B2B"],
+        "extra": ["Crimson Dragon", "Bystial Dis Pater"]
+      },
+      "effects": {
+        "fieldToGy": ["Accel Synchro Stardust Dragon", "Stardust Synchron"],
+        "extraToField": ["Bystial Dis Pater"]
+      },
+      "onHandtrap": {
+        "imperm": { "fieldToGy": ["Accel Synchro Stardust Dragon", "Stardust Synchron"], "extraToField": ["Crimson Dragon"], "consumeHopt": ["crimson_tag"] }
+      }
+    },
+    {
+      "id": "dis_pater_revive_assault_sync",
+      "label": "Bystial Dis Pater → Special Summon Banished Assault Synchron (Lv2 Tuner!)",
+      "instruction": "Activate Bystial Dis Pater → Special Summon banished Assault Synchron (Lv2 Tuner) back to field for another Synchro boss!",
+      "card": "Bystial Dis Pater",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "gySummons": 1,
+      "hopt": ["dis_pater_revive"],
+      "requires": {
+        "field": ["Bystial Dis Pater"],
+        "banished": ["Assault Synchron"]
+      },
+      "effects": {
+        "banishedToField": ["Assault Synchron"]
+      },
+      "onHandtrap": {}
+    },
+    {
+      "id": "jet_gy_revive_herald",
+      "label": "Jet Synchron (GY Revive, 0 Fuwalos!) → Synchro Lv4 Herald of the Arc Light",
+      "instruction": "Discard 1 → Revive Jet Synchron (Lv1 Tuner, 0 Fuwalos draws!) + Scrap Warrior / THE Star Ham (Lv3 non-Tuner) → Herald of the Arc Light (2 INT Omni-Negate + Macro Floodgate!).",
+      "card": "Herald of the Arc Light",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "gySummons": 1,
+      "hopt": ["jet_gy_revive"],
+      "requires": {
+        "gy": ["Jet Synchron"],
+        "anyField": ["Scrap Warrior", "THE Star Ham"],
+        "notOnField": ["Herald of the Arc Light"],
+        "notUsedHopt": ["fellowship_gy"],
+        "extra": ["Herald of the Arc Light"]
+      },
+      "effects": {
+        "gyToBanish": ["Jet Synchron"],
+        "fieldAnyToGy": 1,
+        "extraToField": ["Herald of the Arc Light"],
+        "smartDiscard": 1
+      },
+      "onHandtrap": {
+        "bystial": { "gyToBanish": ["Jet Synchron"], "consumeHopt": ["jet_gy_revive"] }
+      }
+    },
+    {
+      "id": "set_synchro_emergency",
+      "label": "Set Synchro Emergency (0-Draw Anti-Fuwalos/Maxx C Pivot -> Opp-Turn Black Rose!)",
+      "instruction": "Set Synchro Emergency (0 summons, 0 Fuwalos/Maxx C draws! Opp-turn Quick SS + GY Banish Quick Synchro into Black Rose Dragon field wipe or Herald!).",
+      "card": "Synchro Emergency",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["set_synchro_emergency"],
+      "requires": { "hand": ["Synchro Emergency"] },
+      "effects": { "handToSet": ["Synchro Emergency"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "set_junk_signal",
+      "label": "Set Junk Signal (+1 INT Synchro Response Negate / Quick Tribute SS!)",
+      "instruction": "Set Junk Signal (0 summons! Protects your Synchros from opp responses OR Quick Tributes into Stardust/Full-Speed!).",
+      "card": "Junk Signal",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["set_junk_signal"],
+      "requires": { "hand": ["Junk Signal"] },
+      "effects": { "handToSet": ["Junk Signal"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "ns_starjunk_raw",
+      "label": "NS Starjunk Synchron (Lv3 Tuner! Unlocks Assault Sonic SS & Speeder!)",
+      "instruction": "Normal Summon Starjunk Synchron (mentions Junk Warrior -> unlocks Assault Sonic Warrior free SS from hand & pairs with any Lv2 for Junk Speeder!).",
+      "card": "Starjunk Synchron",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": [],
+      "requires": { "hand": ["Starjunk Synchron"] },
+      "effects": { "handToField": ["Starjunk Synchron"] },
+      "onHandtrap": {}
+    },
+    {
+      "id": "synchro_scrap_warrior_search_junk_sync",
+      "label": "Hand-Synchro Lv3 Scrap Warrior → Search Junk Synchron",
+      "instruction": "Hand-Synchro Scrap Warrior (Assault Sonic + Scrap Synchron) → Add Junk Synchron directly from Deck!",
+      "card": "Scrap Warrior",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["scrap_warrior_search"],
+      "requires": {
+        "field": ["Assault Sonic Warrior"],
+        "hand": ["Scrap Synchron"],
+        "extra": ["Scrap Warrior"],
+        "deck": ["Junk Synchron"]
+      },
+      "effects": {
+        "fieldToGy": ["Assault Sonic Warrior"],
+        "handToGy": ["Scrap Synchron"],
+        "extraToField": ["Scrap Warrior"],
+        "deckToHand": ["Junk Synchron"]
+      },
+      "onHandtrap": {
+        "ash": { "fieldToGy": ["Assault Sonic Warrior"], "handToGy": ["Scrap Synchron"], "extraToField": ["Scrap Warrior"], "consumeHopt": ["scrap_warrior_search"] },
+        "imperm": { "fieldToGy": ["Assault Sonic Warrior"], "handToGy": ["Scrap Synchron"], "extraToField": ["Scrap Warrior"], "consumeHopt": ["scrap_warrior_search"] }
+      }
+    },
+    {
+      "id": "fellowship_gy_extra_ns_starjunk",
+      "label": "Synchro Fellowship (GY Banish) → Extra NS Starjunk Synchron",
+      "instruction": "Banish Synchro Fellowship from GY → Reduce Synchro Lv by 1 + Extra Normal Summon Starjunk Synchron (instant protected Junk Speeder!).",
+      "card": "Starjunk Synchron",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["fellowship_gy"],
+      "requires": {
+        "gy": ["Synchro Fellowship"],
+        "hand": ["Starjunk Synchron"],
+        "anyField": ["Herald of the Arc Light", "Scrap Warrior", "THE Star Ham"]
+      },
+      "effects": {
+        "gyToBanish": ["Synchro Fellowship"],
+        "handToField": ["Starjunk Synchron"]
+      },
+      "onHandtrap": {}
+    },
+    {
+      "id": "synchro_kewl_tune_from_speeder_scrap_assault",
+      "label": "Synchro Lv10 Kewl Tune B2B (Speeder 5 + Scrap 3 + Assault 2 = 2 INT!)",
+      "instruction": "Synchro Junk Speeder (Lv5 Synchro) + Scrap Warrior (Lv3 Synchro) + Assault Synchron (Lv2 Tuner) → Kewl Tune B2B (2x/turn Quick revive Tuner + Opp-Turn Black Rose Nuke!).",
+      "card": "Kewl Tune B2B",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Junk Speeder", "Scrap Warrior", "Assault Synchron"],
+        "notUsedHopt": ["fellowship_gy"],
+        "extra": ["Kewl Tune B2B"]
+      },
+      "effects": {
+        "fieldToGy": ["Junk Speeder", "Scrap Warrior", "Assault Synchron"],
+        "extraToField": ["Kewl Tune B2B"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "stardust_gy_revive_into_crimson_dis_pater",
+      "label": "Stardust Synchron (GY Revive) + Lv8 Synchro → Crimson Dragon → Tag into Baronne/Dis Pater!",
+      "instruction": "Tribute 1 spare body → GY Revive Stardust Synchron (4) + Lv8 Synchro → Crimson Dragon (12) targeting Lv10 Synchro → Bystial Dis Pater (100% legal Crimson Tag!).",
+      "card": "Bystial Dis Pater",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 3,
+      "specialSummons": 3,
+      "edDeckSummons": 2,
+      "gySummons": 1,
+      "hopt": ["stardust_gy_revive", "crimson_tag"],
+      "requires": {
+        "gy": ["Stardust Synchron"],
+        "field": ["Accel Synchro Stardust Dragon"],
+        "anyField": ["Baronne de Fleur", "Kewl Tune B2B"],
+        "minFieldMonsters": 3,
+        "extra": ["Crimson Dragon", "Bystial Dis Pater"]
+      },
+      "effects": {
+        "gyToBanish": ["Stardust Synchron"],
+        "fieldToGy": ["Accel Synchro Stardust Dragon"],
+        "fieldAnyToGy": 1,
+        "extraToField": ["Bystial Dis Pater"]
+      },
+      "onHandtrap": {
+        "bystial": { "gyToBanish": ["Stardust Synchron"], "consumeHopt": ["stardust_gy_revive"] }
+      }
+    },
+    {
+      "id": "ns_stardust_search_signal",
+      "label": "NS Stardust Synchron → Search Junk Signal (1-Card Full Speeder Combo!)",
+      "instruction": "Normal Summon Stardust Synchron (0 SS!) → Search Junk Signal (mentions Stardust Dragon) → Tribute Stardust Synchron via Junk Signal to SS Assault Sonic Warrior from Deck!",
+      "card": "Stardust Synchron",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["stardust_sync_search"],
+      "requires": { "hand": ["Stardust Synchron"], "deck": ["Junk Signal"] },
+      "effects": { "handToField": ["Stardust Synchron"], "deckToHand": ["Junk Signal"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Stardust Synchron"], "consumeHopt": ["stardust_sync_search"], "consumeNS": true },
+        "imperm": { "handToField": ["Stardust Synchron"], "consumeHopt": ["stardust_sync_search"], "consumeNS": true },
+        "droll": { "handToField": ["Stardust Synchron"], "deckToHand": ["Junk Signal"], "consumeHopt": ["stardust_sync_search"], "consumeNS": true, "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ns_stardust_search_fellowship",
+      "label": "NS Stardust Synchron → Search Synchro Fellowship",
+      "instruction": "Normal Summon Stardust Synchron (0 SS!) → Search Synchro Fellowship (mentions Stardust Dragon) → Search Junk Synchron + Starjunk/Armor!",
+      "card": "Stardust Synchron",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["stardust_sync_search"],
+      "requires": { "hand": ["Stardust Synchron"], "deck": ["Synchro Fellowship"] },
+      "effects": { "handToField": ["Stardust Synchron"], "deckToHand": ["Synchro Fellowship"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Stardust Synchron"], "consumeHopt": ["stardust_sync_search"], "consumeNS": true },
+        "imperm": { "handToField": ["Stardust Synchron"], "consumeHopt": ["stardust_sync_search"], "consumeNS": true },
+        "droll": { "handToField": ["Stardust Synchron"], "deckToHand": ["Synchro Fellowship"], "consumeHopt": ["stardust_sync_search"], "consumeNS": true, "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "stardust_hand_tribute_ss_signal",
+      "label": "Stardust Synchron (Hand Tribute) → SS Self → Search Junk Signal",
+      "instruction": "Tribute 1 monster on field → SS Stardust Synchron from hand → Search Junk Signal (0 NS, recovers through Ash/Imperm!).",
+      "card": "Stardust Synchron",
+      "category": "extender",
+      "appliesSynchroLock": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["stardust_gy_revive", "stardust_sync_search"],
+      "requires": { "hand": ["Stardust Synchron"], "minFieldMonsters": 1, "deck": ["Junk Signal"] },
+      "effects": { "fieldAnyToGy": 1, "handToField": ["Stardust Synchron"], "deckToHand": ["Junk Signal"] },
+      "onHandtrap": {
+        "ash": { "fieldAnyToGy": 1, "handToField": ["Stardust Synchron"], "consumeHopt": ["stardust_gy_revive", "stardust_sync_search"] },
+        "imperm": { "fieldAnyToGy": 1, "handToField": ["Stardust Synchron"], "consumeHopt": ["stardust_gy_revive", "stardust_sync_search"] }
+      }
+    },
+    {
+      "id": "stardust_field_search_signal",
+      "label": "Stardust Synchron (On Field Trigger) → Search Junk Signal (+1 INT!)",
+      "instruction": "Trigger Stardust Synchron summoned from Deck → Add Junk Signal (mentions Stardust Dragon) for free +1 INT Synchro negate or Tribute extender!",
+      "card": "Stardust Synchron",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["stardust_sync_search"],
+      "requires": { "field": ["Stardust Synchron"], "deck": ["Junk Signal"] },
+      "effects": { "deckToHand": ["Junk Signal"] },
+      "onHandtrap": {
+        "ash": { "consumeHopt": ["stardust_sync_search"] },
+        "droll": { "deckToHand": ["Junk Signal"], "consumeHopt": ["stardust_sync_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "junk_signal_tribute_ss_sonic",
+      "label": "Junk Signal → Tribute 1 → SS Assault Sonic Warrior → Search Scrap Synchron!",
+      "instruction": "Activate Junk Signal → Tribute 1 monster (e.g. Stardust Synchron) → SS Assault Sonic Warrior from Deck (mentions Junk Warrior!) → Search Scrap Synchron -> Hand-Synchro Scrap Warrior!",
+      "card": "Junk Signal",
+      "category": "extender",
+      "appliesSynchroLock": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["junk_signal_act", "sonic_search"],
+      "requires": {
+        "hand": ["Junk Signal"],
+        "minFieldMonsters": 1,
+        "deck": ["Assault Sonic Warrior", "Scrap Synchron"]
+      },
+      "effects": {
+        "consumeCard": ["Junk Signal"],
+        "fieldAnyToGy": 1,
+        "deckToField": ["Assault Sonic Warrior"],
+        "deckToHand": ["Scrap Synchron"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "consumeHopt": ["junk_signal_act"] },
+        "impulse": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "consumeHopt": ["junk_signal_act"] },
+        "imperm": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "deckToField": ["Assault Sonic Warrior"], "consumeHopt": ["junk_signal_act", "sonic_search"] },
+        "droll": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "deckToField": ["Assault Sonic Warrior"], "deckToHand": ["Scrap Synchron"], "consumeHopt": ["junk_signal_act", "sonic_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "junk_signal_tribute_ss_sonic_already_scrap",
+      "label": "Junk Signal → Tribute 1 → SS Assault Sonic Warrior (Scrap Already in Hand!)",
+      "instruction": "Activate Junk Signal → Tribute 1 monster → SS Assault Sonic Warrior from Deck (Scrap Synchron already in hand -> Droll-proof Hand-Synchro Scrap Warrior!).",
+      "card": "Junk Signal",
+      "category": "extender",
+      "appliesSynchroLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["junk_signal_act"],
+      "requires": {
+        "hand": ["Junk Signal", "Scrap Synchron"],
+        "minFieldMonsters": 1,
+        "deck": ["Assault Sonic Warrior"]
+      },
+      "effects": {
+        "consumeCard": ["Junk Signal"],
+        "fieldAnyToGy": 1,
+        "deckToField": ["Assault Sonic Warrior"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "consumeHopt": ["junk_signal_act"] },
+        "impulse": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "consumeHopt": ["junk_signal_act"] }
+      }
+    },
+    {
+      "id": "junk_signal_tribute_ss_stardust_fellowship",
+      "label": "Junk Signal → Tribute 1 → SS Stardust Synchron → Search Synchro Fellowship",
+      "instruction": "Activate Junk Signal → Tribute 1 monster → SS Stardust Synchron from Deck (mentions Stardust Dragon!) → Search Synchro Fellowship!",
+      "card": "Junk Signal",
+      "category": "extender",
+      "appliesSynchroLock": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["junk_signal_act", "stardust_sync_search"],
+      "requires": {
+        "hand": ["Junk Signal"],
+        "minFieldMonsters": 1,
+        "deck": ["Stardust Synchron", "Synchro Fellowship"]
+      },
+      "effects": {
+        "consumeCard": ["Junk Signal"],
+        "fieldAnyToGy": 1,
+        "deckToField": ["Stardust Synchron"],
+        "deckToHand": ["Synchro Fellowship"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "consumeHopt": ["junk_signal_act"] },
+        "impulse": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "consumeHopt": ["junk_signal_act"] },
+        "imperm": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "deckToField": ["Stardust Synchron"], "consumeHopt": ["junk_signal_act", "stardust_sync_search"] }
+      }
+    },
+    {
+      "id": "junk_signal_tribute_ss_starjunk",
+      "label": "Junk Signal → Tribute 1 → SS Starjunk Synchron from Deck (Droll-Proof!)",
+      "instruction": "Activate Junk Signal → Tribute 1 monster → SS Starjunk Synchron (Lv3 Tuner, mentions Junk Warrior!) from Deck (0 searches!).",
+      "card": "Junk Signal",
+      "category": "extender",
+      "appliesSynchroLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["junk_signal_act"],
+      "requires": {
+        "hand": ["Junk Signal"],
+        "minFieldMonsters": 1,
+        "deck": ["Starjunk Synchron"]
+      },
+      "effects": {
+        "consumeCard": ["Junk Signal"],
+        "fieldAnyToGy": 1,
+        "deckToField": ["Starjunk Synchron"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "consumeHopt": ["junk_signal_act"] },
+        "impulse": { "consumeCard": ["Junk Signal"], "fieldAnyToGy": 1, "consumeHopt": ["junk_signal_act"] }
+      }
+    },
+    {
+      "id": "fellowship_search_junk_starjunk",
+      "label": "Synchro Fellowship → Search Junk Synchron + Starjunk Synchron (0-NS Speeder!)",
+      "instruction": "Activate Synchro Fellowship → Add Junk Synchron + Starjunk Synchron (mentions Junk Warrior!), discard 1 → Starjunk SS self + Revive Lv2 from GY = Instant Protected Junk Speeder WITHOUT Normal Summon!",
+      "card": "Synchro Fellowship",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["fellowship_act"],
+      "requires": { "hand": ["Synchro Fellowship"], "deck": ["Junk Synchron", "Starjunk Synchron"] },
+      "effects": { "consumeCard": ["Synchro Fellowship"], "deckToHand": ["Junk Synchron", "Starjunk Synchron"], "smartDiscard": 1 },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Synchro Fellowship"], "consumeHopt": ["fellowship_act"] },
+        "droll": { "consumeCard": ["Synchro Fellowship"], "deckToHand": ["Junk Synchron", "Starjunk Synchron"], "consumeHopt": ["fellowship_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "fellowship_search_junk_sonic",
+      "label": "Synchro Fellowship → Search Junk Synchron + Assault Sonic Warrior (Discard 1)",
+      "instruction": "Activate Synchro Fellowship → Add Junk Synchron + Assault Sonic Warrior (mentions Junk Warrior!), discard 1.",
+      "card": "Synchro Fellowship",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["fellowship_act"],
+      "requires": { "hand": ["Synchro Fellowship"], "deck": ["Junk Synchron", "Assault Sonic Warrior"] },
+      "effects": { "consumeCard": ["Synchro Fellowship"], "deckToHand": ["Junk Synchron", "Assault Sonic Warrior"], "smartDiscard": 1 },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Synchro Fellowship"], "consumeHopt": ["fellowship_act"] },
+        "droll": { "consumeCard": ["Synchro Fellowship"], "deckToHand": ["Junk Synchron", "Assault Sonic Warrior"], "consumeHopt": ["fellowship_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "meister_ss_starjunk",
+      "label": "SS Junk Meister (0 NS!) → Search Starjunk Synchron",
+      "instruction": "Reveal Stardust Dragon → SS Junk Meister → Search Starjunk Synchron (0-NS GY revive into Junk Speeder!).",
+      "card": "Junk Meister",
+      "category": "starter",
+      "appliesSynchroLock": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["meister_ss", "meister_search"],
+      "requires": { "hand": ["Junk Meister"], "deck": ["Starjunk Synchron"], "notInHand": ["Starjunk Synchron"] },
+      "effects": { "handToField": ["Junk Meister"], "deckToHand": ["Starjunk Synchron"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Junk Meister"], "consumeHopt": ["meister_ss", "meister_search"] },
+        "imperm": { "handToField": ["Junk Meister"], "consumeHopt": ["meister_ss", "meister_search"] },
+        "droll": { "handToField": ["Junk Meister"], "deckToHand": ["Starjunk Synchron"], "consumeHopt": ["meister_ss", "meister_search"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ns_full_speed_search_junk_sync",
+      "label": "NS Full-Speed Warrior → Search Junk Synchron",
+      "instruction": "Normal Summon Full-Speed Warrior (0 SS!) → Search Junk Synchron.",
+      "card": "Full-Speed Warrior",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "hopt": ["fullspeed_search"],
+      "requires": { "hand": ["Full-Speed Warrior"], "deck": ["Junk Synchron"] },
+      "effects": { "handToField": ["Full-Speed Warrior"], "deckToHand": ["Junk Synchron"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Full-Speed Warrior"], "consumeHopt": ["fullspeed_search"], "consumeNS": true },
+        "imperm": { "handToField": ["Full-Speed Warrior"], "consumeHopt": ["fullspeed_search"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "synchro_scrap_warrior_search_signal",
+      "label": "Hand-Synchro Lv3 Scrap Warrior → Search Junk Signal",
+      "instruction": "Hand-Synchro Scrap Warrior (Assault Sonic + Scrap Synchron) → Add Junk Signal (mentions Junk Warrior!).",
+      "card": "Scrap Warrior",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["scrap_warrior_search"],
+      "requires": {
+        "field": ["Assault Sonic Warrior"],
+        "hand": ["Scrap Synchron"],
+        "extra": ["Scrap Warrior"],
+        "deck": ["Junk Signal"]
+      },
+      "effects": {
+        "fieldToGy": ["Assault Sonic Warrior"],
+        "handToGy": ["Scrap Synchron"],
+        "extraToField": ["Scrap Warrior"],
+        "deckToHand": ["Junk Signal"]
+      },
+      "onHandtrap": {
+        "ash": { "fieldToGy": ["Assault Sonic Warrior"], "handToGy": ["Scrap Synchron"], "extraToField": ["Scrap Warrior"], "consumeHopt": ["scrap_warrior_search"] },
+        "imperm": { "fieldToGy": ["Assault Sonic Warrior"], "handToGy": ["Scrap Synchron"], "extraToField": ["Scrap Warrior"], "consumeHopt": ["scrap_warrior_search"] }
+      }
+    },
+    {
+      "id": "synchro_herald_scrap_lv1_tuner",
+      "label": "Synchro Lv4 Herald of the Arc Light (Scrap Warrior 3 + Lv1 Tuner = 2 INT!)",
+      "instruction": "Synchro Scrap Warrior (Lv3 non-Tuner) + Jet/Scrap Synchron or Psi-Reflector (Lv1 Tuner) → Herald of the Arc Light (2 INT Omni-Negate + Macro Floodgate!).",
+      "card": "Herald of the Arc Light",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Scrap Warrior"],
+        "anyField": ["Scrap Synchron", "Jet Synchron", "Psi-Reflector"],
+        "notUsedHopt": ["fellowship_gy"],
+        "extra": ["Herald of the Arc Light"]
+      },
+      "effects": {
+        "fieldToGy": ["Scrap Warrior"],
+        "fieldAnyToGy": 1,
+        "extraToField": ["Herald of the Arc Light"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_victim_from_speeder_steam",
+      "label": "Synchro Lv8 Stardust Dragon - Victim Sanctuary (Speeder 5 + Steam 3 = 2 INT!)",
+      "instruction": "Synchro Junk Speeder (Lv5 non-Tuner) + Steam Synchron (Lv3 Tuner) → Stardust Dragon - Victim Sanctuary (2-INT Response Omni-Negate + Tag!).",
+      "card": "Stardust Dragon - Victim Sanctuary",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Junk Speeder", "Steam Synchron"],
+        "extra": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "effects": {
+        "fieldToGy": ["Junk Speeder", "Steam Synchron"],
+        "extraToField": ["Stardust Dragon - Victim Sanctuary"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_kewl_tune_from_speeder_scrap2_steam",
+      "label": "Synchro Lv10 Kewl Tune B2B (Speeder 5 + Scrap Lv2 + Steam 3 = 2 INT!)",
+      "instruction": "Synchro Junk Speeder (Lv5 Synchro) + Scrap Warrior (Lv2 after Fellowship GY!) + Steam Synchron (Lv3 Tuner) → Kewl Tune B2B (2 INT!).",
+      "card": "Kewl Tune B2B",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Junk Speeder", "Scrap Warrior", "Steam Synchron"],
+        "usedHopt": ["fellowship_gy"],
+        "extra": ["Kewl Tune B2B"]
+      },
+      "effects": {
+        "fieldToGy": ["Junk Speeder", "Scrap Warrior", "Steam Synchron"],
+        "extraToField": ["Kewl Tune B2B"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_baronne_from_speeder_scrap_assault",
+      "label": "Synchro Lv10 Baronne de Fleur (Speeder 5 + Scrap 3 + Assault 2 = Omni!)",
+      "instruction": "Synchro Junk Speeder (Lv5) + Scrap Warrior (Lv3) + Assault Synchron (Lv2 Tuner) → Baronne de Fleur (Omni-Negate + Pop!).",
+      "card": "Baronne de Fleur",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Junk Speeder", "Scrap Warrior", "Assault Synchron"],
+        "notUsedHopt": ["fellowship_gy"],
+        "extra": ["Baronne de Fleur"]
+      },
+      "effects": {
+        "fieldToGy": ["Junk Speeder", "Scrap Warrior", "Assault Synchron"],
+        "extraToField": ["Baronne de Fleur"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_baronne_from_victim_assault",
+      "label": "Synchro Lv10 Baronne de Fleur (Victim Sanctuary 8 + Assault 2 = Clean Omni!)",
+      "instruction": "Synchro Stardust Dragon - Victim Sanctuary (Lv8) + Assault Synchron (Lv2 Tuner) → Baronne de Fleur (Clean Omni-Negate + Pop! Puts Victim Sanctuary in GY for free Lv8 Stardust!).",
+      "card": "Baronne de Fleur",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Stardust Dragon - Victim Sanctuary", "Assault Synchron"],
+        "extra": ["Baronne de Fleur"]
+      },
+      "effects": {
+        "fieldToGy": ["Stardust Dragon - Victim Sanctuary", "Assault Synchron"],
+        "extraToField": ["Baronne de Fleur"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_dis_pater_from_victim_assault",
+      "label": "Synchro Lv10 Bystial Dis Pater (Victim Sanctuary 8 Dragon + Assault 2 = Monster Negate/Pop!)",
+      "instruction": "Synchro Stardust Dragon - Victim Sanctuary (Lv8 Dragon) + Assault Synchron (Lv2 Tuner) → Bystial Dis Pater (Monster Negate/Pop + Puts Victim Sanctuary in GY!).",
+      "card": "Bystial Dis Pater",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Stardust Dragon - Victim Sanctuary", "Assault Synchron"],
+        "extra": ["Bystial Dis Pater"]
+      },
+      "effects": {
+        "fieldToGy": ["Stardust Dragon - Victim Sanctuary", "Assault Synchron"],
+        "extraToField": ["Bystial Dis Pater"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_kewl_tune_from_victim_assault",
+      "label": "Synchro Lv10 Kewl Tune B2B (Victim Sanctuary 8 + Assault 2 = 2x Black Rose Nuke!)",
+      "instruction": "Synchro Stardust Dragon - Victim Sanctuary (Lv8 Synchro) + Assault Synchron (Lv2 Tuner) → Kewl Tune B2B (2x Opp-Turn Quick Revive Tuner + Black Rose Board Wipe!).",
+      "card": "Kewl Tune B2B",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Stardust Dragon - Victim Sanctuary", "Assault Synchron"],
+        "extra": ["Kewl Tune B2B"]
+      },
+      "effects": {
+        "fieldToGy": ["Stardust Dragon - Victim Sanctuary", "Assault Synchron"],
+        "extraToField": ["Kewl Tune B2B"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_kewl_tune_from_accel_assault",
+      "label": "Synchro Lv10 Kewl Tune B2B (Accel 8 + Assault 2 = 2x Black Rose Nuke!)",
+      "instruction": "Synchro Accel Synchro Stardust (Lv8 Synchro) + Assault Synchron (Lv2 Tuner) → Kewl Tune B2B (2x Opp-Turn Quick Synchro -> Black Rose Board Wipe!).",
+      "card": "Kewl Tune B2B",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Accel Synchro Stardust Dragon", "Assault Synchron"],
+        "extra": ["Kewl Tune B2B"]
+      },
+      "effects": {
+        "fieldToGy": ["Accel Synchro Stardust Dragon", "Assault Synchron"],
+        "extraToField": ["Kewl Tune B2B"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_baronne_from_stardust_assault",
+      "label": "Synchro Lv10 Baronne de Fleur (Stardust Dragon 8 + Assault 2 = Clean Omni!)",
+      "instruction": "Synchro Stardust Dragon (Lv8) + Assault Synchron (Lv2 Tuner) → Baronne de Fleur (Clean Omni-Negate + Pop!).",
+      "card": "Baronne de Fleur",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Stardust Dragon", "Assault Synchron"],
+        "extra": ["Baronne de Fleur"]
+      },
+      "effects": {
+        "fieldToGy": ["Stardust Dragon", "Assault Synchron"],
+        "extraToField": ["Baronne de Fleur"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_dis_pater_from_stardust_assault",
+      "label": "Synchro Lv10 Bystial Dis Pater (Stardust Dragon 8 + Assault 2 = Monster Negate/Pop!)",
+      "instruction": "Synchro Stardust Dragon (Lv8 Dragon) + Assault Synchron (Lv2 Tuner) → Bystial Dis Pater (Monster Negate / Pop!).",
+      "card": "Bystial Dis Pater",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Stardust Dragon", "Assault Synchron"],
+        "extra": ["Bystial Dis Pater"]
+      },
+      "effects": {
+        "fieldToGy": ["Stardust Dragon", "Assault Synchron"],
+        "extraToField": ["Bystial Dis Pater"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_kewl_tune_from_stardust_assault",
+      "label": "Synchro Lv10 Kewl Tune B2B (Stardust Dragon 8 + Assault 2 = 2x Black Rose Nuke!)",
+      "instruction": "Synchro Stardust Dragon (Lv8 Synchro) + Assault Synchron (Lv2 Tuner) → Kewl Tune B2B (2x Opp-Turn Quick Synchro -> Black Rose Board Wipe!).",
+      "card": "Kewl Tune B2B",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Stardust Dragon", "Assault Synchron"],
+        "extra": ["Kewl Tune B2B"]
+      },
+      "effects": {
+        "fieldToGy": ["Stardust Dragon", "Assault Synchron"],
+        "extraToField": ["Kewl Tune B2B"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_malong_speeder_scrap_sync",
+      "label": "Synchro Lv6 Golden Cloud Beast - Malong (Speeder 5 + Scrap Synchron 1 = Blazar Bridge!)",
+      "instruction": "Synchro Junk Speeder (Lv5 non-Tuner) + Scrap Synchron (Lv1 Tuner) → Golden Cloud Beast - Malong (Lv6 Synchro Tuner -> Cosmic Blazar Bridge!).",
+      "card": "Golden Cloud Beast - Malong",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Junk Speeder", "Scrap Synchron"],
+        "extra": ["Golden Cloud Beast - Malong"]
+      },
+      "effects": {
+        "fieldToGy": ["Junk Speeder", "Scrap Synchron"],
+        "extraToField": ["Golden Cloud Beast - Malong"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_accel_from_scrap_wheel",
+      "label": "Synchro Lv8 Accel Synchro Stardust (Scrap 3 + Wheel 5) → Revive Lv2/1 Tuner!",
+      "instruction": "Synchro Scrap Warrior (Lv3 non-Tuner) + Wheel Synchron (Lv5 Tuner) → Accel Synchro Stardust Dragon → Revive Scrap/Jet/Assault Synchron from GY!",
+      "card": "Accel Synchro Stardust Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "gySummons": 1,
+      "hopt": ["accel_revive"],
+      "requires": {
+        "field": ["Scrap Warrior", "Wheel Synchron"],
+        "notUsedHopt": ["fellowship_gy"],
+        "anyGy": ["Scrap Synchron", "Jet Synchron", "Assault Synchron", "Psi-Reflector"],
+        "extra": ["Accel Synchro Stardust Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Scrap Warrior", "Wheel Synchron"],
+        "extraToField": ["Accel Synchro Stardust Dragon"],
+        "anyGyToField": ["Scrap Synchron", "Jet Synchron", "Assault Synchron", "Psi-Reflector"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "accel_tribute_ss_stardust_synchro_baronne",
+      "label": "Accel Stardust Quick Tribute → SS Stardust Dragon + Synchro Unaffected Baronne de Fleur!",
+      "instruction": "Activate Accel Synchro Stardust Dragon Quick Effect (Tribute self!) → SS Stardust Dragon (Lv8) + Assault Synchron (Lv2) → Baronne de Fleur (UNAFFECTED! Also unlocks Victim Sanctuary GY!).",
+      "card": "Baronne de Fleur",
+      "category": "finisher",
+      "marksTribute": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 2,
+      "hopt": ["accel_tribute"],
+      "requires": {
+        "field": ["Accel Synchro Stardust Dragon", "Assault Synchron"],
+        "extra": ["Stardust Dragon", "Baronne de Fleur"]
+      },
+      "effects": {
+        "fieldToGy": ["Accel Synchro Stardust Dragon", "Assault Synchron"],
+        "extraToGy": ["Stardust Dragon"],
+        "extraToField": ["Baronne de Fleur"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "accel_tribute_ss_stardust_synchro_dis_pater",
+      "label": "Accel Stardust Quick Tribute → SS Stardust Dragon + Synchro Unaffected Bystial Dis Pater!",
+      "instruction": "Activate Accel Synchro Stardust Dragon Quick Effect (Tribute self!) → SS Stardust Dragon (Lv8) + Assault Synchron (Lv2) → Bystial Dis Pater (UNAFFECTED! Unlocks Victim Sanctuary GY!).",
+      "card": "Bystial Dis Pater",
+      "category": "finisher",
+      "marksTribute": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 2,
+      "hopt": ["accel_tribute"],
+      "requires": {
+        "field": ["Accel Synchro Stardust Dragon", "Assault Synchron"],
+        "extra": ["Stardust Dragon", "Bystial Dis Pater"]
+      },
+      "effects": {
+        "fieldToGy": ["Accel Synchro Stardust Dragon", "Assault Synchron"],
+        "extraToGy": ["Stardust Dragon"],
+        "extraToField": ["Bystial Dis Pater"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "accel_tribute_ss_stardust_synchro_crimson",
+      "label": "Accel Quick Tribute → SS Stardust Dragon + Stardust Sync → Crimson Dragon!",
+      "instruction": "Activate Accel Stardust Quick Tribute → SS Stardust Dragon (8) + Stardust Synchron (4) → Crimson Dragon (12 -> tags into Dis Pater or Shooting Majestic!).",
+      "card": "Crimson Dragon",
+      "category": "extender",
+      "marksTribute": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 2,
+      "hopt": ["accel_tribute"],
+      "requires": {
+        "field": ["Accel Synchro Stardust Dragon", "Stardust Synchron"],
+        "extra": ["Stardust Dragon", "Crimson Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Accel Synchro Stardust Dragon", "Stardust Synchron"],
+        "extraToGy": ["Stardust Dragon"],
+        "extraToField": ["Crimson Dragon"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "accel_tribute_ss_stardust_crimson_assault_revive",
+      "label": "Accel Quick Tribute → Stardust + Stardust Sync → Crimson Dragon + Assault GY Revives Accel!",
+      "instruction": "Activate properly Synchro-Summoned Accel Stardust Quick Tribute → SS Stardust Dragon (8) + Stardust Synchron (4) → Crimson Dragon (12) AND Assault Synchron in GY revives Accel Stardust (8) FREE!",
+      "card": "Crimson Dragon",
+      "category": "extender",
+      "marksTribute": true,
+      "usesSearch": false,
+      "summons": 3,
+      "specialSummons": 3,
+      "edDeckSummons": 2,
+      "gySummons": 1,
+      "hopt": ["accel_tribute", "assault_gy_revive"],
+      "requires": {
+        "field": ["Accel Synchro Stardust Dragon", "Stardust Synchron"],
+        "gy": ["Assault Synchron"],
+        "notUsedHopt": ["accel_from_victim_gy"],
+        "maxFieldMonsters": 5,
+        "extra": ["Stardust Dragon", "Crimson Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Stardust Synchron"],
+        "gyToBanish": ["Assault Synchron"],
+        "extraToGy": ["Stardust Dragon"],
+        "extraToField": ["Crimson Dragon"]
+      },
+      "onHandtrap": { "bystial": { "gyToBanish": ["Assault Synchron"], "consumeHopt": ["assault_gy_revive"] } }
+    },
+    {
+      "id": "victim_gy_banish_ss_accel_stardust",
+      "label": "Victim Sanctuary (GY Banish after Tribute!) → FREE Accel Synchro Stardust Dragon!",
+      "instruction": "A monster was Tributed this turn! Banish Stardust Dragon - Victim Sanctuary from GY → Special Summon Accel Synchro Stardust Dragon (Lv8 Dragon) FREE from Extra Deck!",
+      "card": "Accel Synchro Stardust Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["victim_gy_ss"],
+      "requires": {
+        "gy": ["Stardust Dragon - Victim Sanctuary"],
+        "requiresTribute": true,
+        "maxFieldMonsters": 5,
+        "extra": ["Accel Synchro Stardust Dragon"]
+      },
+      "effects": {
+        "gyToBanish": ["Stardust Dragon - Victim Sanctuary"],
+        "extraToField": ["Accel Synchro Stardust Dragon"],
+        "markHopt": ["accel_from_victim_gy"]
+      },
+      "onHandtrap": { "bystial": { "gyToBanish": ["Stardust Dragon - Victim Sanctuary"], "consumeHopt": ["victim_gy_ss"] } }
+    },
+    {
+      "id": "victim_gy_banish_ss_stardust_dragon",
+      "label": "Victim Sanctuary (GY Banish after Tribute!) → FREE Stardust Dragon (Lv8)!",
+      "instruction": "A monster was Tributed this turn! Banish Stardust Dragon - Victim Sanctuary from GY → Special Summon Stardust Dragon (Lv8 Dragon) FREE from Extra Deck!",
+      "card": "Stardust Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["victim_gy_ss"],
+      "requires": {
+        "gy": ["Stardust Dragon - Victim Sanctuary"],
+        "requiresTribute": true,
+        "maxFieldMonsters": 5,
+        "extra": ["Stardust Dragon"]
+      },
+      "effects": {
+        "gyToBanish": ["Stardust Dragon - Victim Sanctuary"],
+        "extraToField": ["Stardust Dragon"]
+      },
+      "onHandtrap": { "bystial": { "gyToBanish": ["Stardust Dragon - Victim Sanctuary"], "consumeHopt": ["victim_gy_ss"] } }
+    },
+    {
+      "id": "synchro_crimson_from_victim_stardust",
+      "label": "Synchro Lv12 Crimson Dragon (Victim Sanctuary 8 + Stardust Synchron 4)",
+      "instruction": "Synchro Stardust Dragon - Victim Sanctuary (Lv8) + Stardust Synchron (Lv4 Tuner) → Crimson Dragon (Lv12 -> tags into Dis Pater or Shooting Majestic!).",
+      "card": "Crimson Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Stardust Dragon - Victim Sanctuary", "Stardust Synchron"],
+        "extra": ["Crimson Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Stardust Dragon - Victim Sanctuary", "Stardust Synchron"],
+        "extraToField": ["Crimson Dragon"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_crimson_from_stardust_dragon_stardust",
+      "label": "Synchro Lv12 Crimson Dragon (Stardust Dragon 8 + Stardust Synchron 4)",
+      "instruction": "Synchro Stardust Dragon (Lv8) + Stardust Synchron (Lv4 Tuner) → Crimson Dragon (Lv12 -> tags into Dis Pater or Shooting Majestic!).",
+      "card": "Crimson Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Stardust Dragon", "Stardust Synchron"],
+        "extra": ["Crimson Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Stardust Dragon", "Stardust Synchron"],
+        "extraToField": ["Crimson Dragon"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "synchro_crimson_from_accel_stardust",
+      "label": "Synchro Lv12 Crimson Dragon (Accel Stardust 8 + Stardust Synchron 4)",
+      "instruction": "Synchro Accel Synchro Stardust Dragon (Lv8) + Stardust Synchron (Lv4 Tuner) → Crimson Dragon (Lv12 -> tags into Dis Pater or Shooting Majestic!).",
+      "card": "Crimson Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Accel Synchro Stardust Dragon", "Stardust Synchron"],
+        "extra": ["Crimson Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Accel Synchro Stardust Dragon", "Stardust Synchron"],
+        "extraToField": ["Crimson Dragon"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "crimson_tag_lv10_to_dis_pater",
+      "label": "Crimson Dragon → Target Lv10 Synchro → Summon Bystial Dis Pater!",
+      "instruction": "Activate Crimson Dragon targeting Baronne de Fleur or Kewl Tune B2B (Lv10) → Return Crimson Dragon to ED → Synchro Summon Bystial Dis Pater!",
+      "card": "Bystial Dis Pater",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["crimson_tag"],
+      "requires": {
+        "field": ["Crimson Dragon"],
+        "anyField": ["Baronne de Fleur", "Kewl Tune B2B"],
+        "extra": ["Bystial Dis Pater"]
+      },
+      "effects": {
+        "fieldToExtra": ["Crimson Dragon"],
+        "extraToField": ["Bystial Dis Pater"]
+      },
+      "onHandtrap": { "imperm": { "consumeHopt": ["crimson_tag"] } }
+    },
+    {
+      "id": "synchro_blazar_wheel_gy_reduce_speeder",
+      "label": "Wheel GY (Speeder 5→3) → EXACT Lv12 Cosmic Blazar Dragon (Malong 6 + Scrap 3 + Speeder 3)!",
+      "instruction": "Banish Wheel Synchron from GY → Reduce Junk Speeder (Lv5 → Lv3) → Synchro Malong (6) + Scrap Warrior (3) + Junk Speeder (3) = COSMIC BLAZAR DRAGON (Unstoppable Omni-Negate!).",
+      "card": "Cosmic Blazar Dragon",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["wheel_gy_lv"],
+      "requires": {
+        "field": ["Golden Cloud Beast - Malong", "Scrap Warrior", "Junk Speeder"],
+        "gy": ["Wheel Synchron"],
+        "notUsedHopt": ["fellowship_gy"],
+        "extra": ["Cosmic Blazar Dragon"]
+      },
+      "effects": {
+        "gyToBanish": ["Wheel Synchron"],
+        "fieldToGy": ["Golden Cloud Beast - Malong", "Scrap Warrior", "Junk Speeder"],
+        "extraToField": ["Cosmic Blazar Dragon"]
+      },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "crimson_tag_blazar_wheel_gy_to_shooting_majestic",
+      "label": "Wheel GY (Blazar 12→11) + Crimson Dragon → Shooting Majestic Star Dragon!",
+      "instruction": "Banish Wheel Synchron from GY → Reduce Cosmic Blazar Dragon (Lv12 → Lv11) → Crimson Dragon targets Blazar (Lv11) → SYNCHRO SUMMON Shooting Majestic Star Dragon (Clean Omni + Banish, 2 Negates w/ Assault GY!)!",
+      "card": "Shooting Majestic Star Dragon",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["wheel_gy_lv", "crimson_tag"],
+      "requires": {
+        "field": ["Crimson Dragon", "Cosmic Blazar Dragon"],
+        "gy": ["Wheel Synchron"],
+        "extra": ["Shooting Majestic Star Dragon"]
+      },
+      "effects": {
+        "gyToBanish": ["Wheel Synchron"],
+        "fieldToExtra": ["Crimson Dragon"],
+        "extraToField": ["Shooting Majestic Star Dragon"]
+      },
+      "onHandtrap": { "imperm": { "gyToBanish": ["Wheel Synchron"], "consumeHopt": ["wheel_gy_lv", "crimson_tag"] } }
+    },
+    {
+      "id": "crimson_tag_blazar_fellowship_gy_to_shooting_majestic",
+      "label": "Fellowship GY (Blazar 12→11) + Crimson Dragon → Shooting Majestic Star Dragon!",
+      "instruction": "Banish Synchro Fellowship from GY → Reduce Cosmic Blazar Dragon (Lv12 → Lv11) → Crimson Dragon targets Blazar (Lv11) → SYNCHRO SUMMON Shooting Majestic Star Dragon (Clean Omni + Banish, 2 Negates w/ Assault GY!)!",
+      "card": "Shooting Majestic Star Dragon",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["fellowship_gy", "crimson_tag"],
+      "requires": {
+        "field": ["Crimson Dragon", "Cosmic Blazar Dragon"],
+        "gy": ["Synchro Fellowship"],
+        "extra": ["Shooting Majestic Star Dragon"]
+      },
+      "effects": {
+        "gyToBanish": ["Synchro Fellowship"],
+        "fieldToExtra": ["Crimson Dragon"],
+        "extraToField": ["Shooting Majestic Star Dragon"]
+      },
+      "onHandtrap": { "imperm": { "gyToBanish": ["Synchro Fellowship"], "consumeHopt": ["fellowship_gy", "crimson_tag"] } }
+    },
+    {
+      "id": "wheel_field_extra_ns_junk_sync_revive",
+      "label": "Wheel Synchron (Extra NS!) → NS Junk Synchron + Revive Lv2/1 from GY!",
+      "instruction": "Activate Wheel Synchron on field → Extra Normal Summon Junk Synchron → Revive Lv2/1 from GY (saves Synchro Fellowship GY for Blazar Lv12→11!).",
+      "card": "Junk Synchron",
+      "category": "extender",
+      "appliesSynchroLock": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "handSummons": 1,
+      "gySummons": 1,
+      "hopt": ["wheel_extra_ns", "junk_sync_revive"],
+      "requires": {
+        "field": ["Wheel Synchron"],
+        "hand": ["Junk Synchron"],
+        "maxFieldMonsters": 3,
+        "anyGy": ["Assault Sonic Warrior", "Scrap Synchron", "Full-Speed Warrior", "Junk Armor", "Jet Synchron", "Assault Synchron", "Psi-Reflector"]
+      },
+      "effects": {
+        "handToField": ["Junk Synchron"],
+        "anyGyToField": ["Assault Sonic Warrior", "Scrap Synchron", "Full-Speed Warrior", "Junk Armor", "Jet Synchron", "Assault Synchron", "Psi-Reflector"]
+      },
+      "onHandtrap": { "imperm": { "handToField": ["Junk Synchron"], "consumeHopt": ["wheel_extra_ns", "junk_sync_revive"] } }
+    },
+    {
+      "id": "stardust_gy_revive_tribute_body",
+      "label": "Stardust Synchron (GY Revive!) → Tribute 1 Body → SS Stardust Synchron (Lv4 Tuner!)",
+      "instruction": "Tribute 1 spare monster → Special Summon Stardust Synchron (Lv4 Tuner) from GY (also unlocks Victim Sanctuary GY Banish!).",
+      "card": "Stardust Synchron",
+      "category": "extender",
+      "marksTribute": true,
+      "appliesSynchroLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "gySummons": 1,
+      "hopt": ["stardust_gy_revive"],
+      "requires": {
+        "gy": ["Stardust Synchron"],
+        "anyField": ["Assault Sonic Warrior", "Full-Speed Warrior", "Junk Armor", "Scrap Synchron", "Psi-Reflector", "Jet Synchron", "Junk Synchron", "Starjunk Synchron"]
+      },
+      "effects": {
+        "fieldAnyToGy": 1,
+        "gyToField": ["Stardust Synchron"]
+      },
+      "onHandtrap": { "bystial": { "gyToBanish": ["Stardust Synchron"], "consumeHopt": ["stardust_gy_revive"] } }
+    },
+    {
+      "id": "jet_gy_revive_tuner",
+      "label": "Jet Synchron (GY Revive, Discard 1) → SS Lv1 Tuner!",
+      "instruction": "Discard 1 → Special Summon Jet Synchron (Lv1 Tuner) from GY (climbs into Herald / Malong / THE Star Ham! Must run BEFORE Herald of the Arc Light).",
+      "card": "Jet Synchron",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "gySummons": 1,
+      "hopt": ["jet_gy_revive"],
+      "requires": {
+        "gy": ["Jet Synchron"],
+        "notOnField": ["Herald of the Arc Light"],
+        "maxFieldMonsters": 4
+      },
+      "effects": {
+        "gyToField": ["Jet Synchron"],
+        "smartDiscard": 1
+      },
+      "onHandtrap": { "bystial": { "gyToBanish": ["Jet Synchron"], "consumeHopt": ["jet_gy_revive"] } }
+    }
+  ]
+}

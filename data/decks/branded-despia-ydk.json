@@ -1,0 +1,324 @@
+{
+  "id": "branded-despia-ydk",
+  "name": "Branded Despia (YDK)",
+  "source": "ydk",
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 62962630,
+      "name": "Aluber the Jester of Despia",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "62962630.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 68468459,
+      "name": "Fallen of Albaz",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "68468459.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 36577931,
+      "name": "Despian Tragedy",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "36577931.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 95515789,
+      "name": "Blazing Cartesia, the Virtuous",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "95515789.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 45883110,
+      "name": "Guiding Quem, the Virtuous",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "45883110.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 45484331,
+      "name": "Springans Kitt",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "45484331.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 19096726,
+      "name": "Tri-Brigade Mercourier",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "19096726.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 32731036,
+      "name": "The Bystial Lubellion",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 8,
+      "artFile": "32731036.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 60242223,
+      "name": "Bystial Saronir",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "60242223.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 44362883,
+      "name": "Branded Fusion",
+      "count": 2,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "44362883.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 36637374,
+      "name": "Branded Opening",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "36637374.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 6498706,
+      "name": "Fusion Deployment",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "6498706.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 82738008,
+      "name": "Branded in Red",
+      "count": 2,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "82738008.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 18973184,
+      "name": "Branded Lost",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "18973184.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 6763530,
+      "name": "Branded Banishment",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "6763530.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 24224830,
+      "name": "Called by the Grave",
+      "count": 2,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "24224830.jpg",
+      "hasLua": true
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 44146295,
+      "name": "Mirrorjade the Iceblade Dragon",
+      "count": 2,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "44146295.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 87746184,
+      "name": "Albion the Branded Dragon",
+      "count": 2,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "87746184.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 70534340,
+      "name": "Lubellion the Searing Dragon",
+      "count": 2,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "70534340.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 41373230,
+      "name": "Titaniklad the Ash Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "41373230.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 24915933,
+      "name": "Granguignol the Dusk Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "24915933.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 51409648,
+      "name": "Rindbrumm the Striking Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "51409648.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 38811586,
+      "name": "Albion the Sanctifire Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "38811586.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 11321089,
+      "name": "Guardian Chimera",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 9,
+      "artFile": "11321089.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 6855503,
+      "name": "Masquerade the Blazing Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "6855503.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 69946549,
+      "name": "Predaplant Dragostapelia",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "69946549.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 72272462,
+      "name": "Despian Quaeritis",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "72272462.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 11765832,
+      "name": "Garura, Wings of Resonant Life",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 6,
+      "artFile": "11765832.jpg",
+      "hasLua": true
+    }
+  ],
+  "ocgSummary": {
+    "bossCount": 6,
+    "bosses": [
+      "Blazing Cartesia, the Virtuous",
+      "Tri-Brigade Mercourier",
+      "Mirrorjade the Iceblade Dragon",
+      "Granguignol the Dusk Dragon",
+      "Rindbrumm the Striking Dragon",
+      "Albion the Sanctifire Dragon"
+    ],
+    "settableDisruptions": [
+      "Branded in Red",
+      "Branded Banishment",
+      "Infinite Impermanence",
+      "Called by the Grave"
+    ],
+    "gyDisruptions": [
+      "Aluber the Jester of Despia",
+      "Rindbrumm the Striking Dragon"
+    ],
+    "defensiveNegates": [
+      "Tri-Brigade Mercourier",
+      "Rindbrumm the Striking Dragon"
+    ],
+    "handtraps": [
+      "Tri-Brigade Mercourier",
+      "Ash Blossom & Joyous Spring",
+      "Maxx \"C\"",
+      "Infinite Impermanence",
+      "Called by the Grave"
+    ],
+    "relatedTokenCount": 1
+  },
+  "updatedAt": "2026-12-06T08:08:09.846Z"
+}

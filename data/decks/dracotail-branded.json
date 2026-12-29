@@ -1,0 +1,616 @@
+{
+  "id": "dracotail-branded",
+  "name": "Dracotail Branded (Dawnstar)",
+  "archetype": "Dracotail Branded",
+  "source": "ILoveSpechan Master I + Dawnstar Master Duel Build",
+  "updatedAt": "2026-12-02",
+  "mainDeck": [
+    {
+      "name": "Effect Veiler",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 1,
+      "tags": [
+        "HANDTRAP",
+        "SPELLCASTER",
+        "LIGHT"
+      ],
+      "id": 97268402,
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "archetype": null,
+      "artFile": "97268402.jpg"
+    },
+    {
+      "name": "Droll & Lock Bird",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "tags": [
+        "HANDTRAP",
+        "SPELLCASTER",
+        "WIND"
+      ],
+      "id": 94145021,
+      "race": "Spellcaster",
+      "attribute": "WIND",
+      "archetype": null,
+      "artFile": "94145021.jpg"
+    },
+    {
+      "name": "Maxx \"C\"",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "tags": [
+        "HANDTRAP",
+        "EARTH",
+        "\"C\""
+      ],
+      "id": 23434538,
+      "race": "Insect",
+      "attribute": "EARTH",
+      "archetype": "\"C\"",
+      "artFile": "23434538.jpg"
+    },
+    {
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "tags": [
+        "HANDTRAP",
+        "FIRE",
+        "YO-KAI GIRL"
+      ],
+      "id": 14558127,
+      "race": "Zombie",
+      "attribute": "FIRE",
+      "archetype": "Yo-kai Girl",
+      "artFile": "14558127.jpg"
+    },
+    {
+      "name": "Dracotail Mululu",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 3,
+      "tags": [
+        "DRACOTAIL",
+        "DRAGON",
+        "DARK"
+      ],
+      "id": 7375867,
+      "race": "Dragon",
+      "attribute": "DARK",
+      "archetype": "Dracotail",
+      "artFile": "7375867.jpg"
+    },
+    {
+      "name": "Fallen of Albaz",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "tags": [
+        "BRANDED",
+        "DRAGON",
+        "DARK",
+        "DOGMATIKA"
+      ],
+      "id": 68468459,
+      "race": "Dragon",
+      "attribute": "DARK",
+      "archetype": "Dogmatika",
+      "artFile": "68468459.jpg"
+    },
+    {
+      "name": "Incredible Ecclesia, the Virtuous",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "tags": [
+        "BRANDED",
+        "SPELLCASTER",
+        "LIGHT"
+      ],
+      "id": 55273560,
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "archetype": null,
+      "artFile": "55273560.jpg"
+    },
+    {
+      "name": "Blazing Cartesia, the Virtuous",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 4,
+      "tags": [
+        "BRANDED",
+        "SPELLCASTER",
+        "LIGHT"
+      ],
+      "id": 95515789,
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "archetype": null,
+      "artFile": "95515789.jpg"
+    },
+    {
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "tags": [
+        "HANDTRAP",
+        "WIND",
+        "MULCHARMY"
+      ],
+      "id": 42141493,
+      "race": "Winged Beast",
+      "attribute": "WIND",
+      "archetype": "Mulcharmy",
+      "artFile": "42141493.jpg"
+    },
+    {
+      "name": "Dracotail Lukias",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "tags": [
+        "DRACOTAIL",
+        "SPELLCASTER",
+        "EARTH"
+      ],
+      "id": 75003700,
+      "race": "Spellcaster",
+      "attribute": "EARTH",
+      "archetype": "Dracotail",
+      "artFile": "75003700.jpg"
+    },
+    {
+      "name": "Fallen of the White Dragon",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 4,
+      "tags": [
+        "BRANDED",
+        "DRAGON",
+        "LIGHT",
+        "DARK"
+      ],
+      "id": 73819701,
+      "race": "Dragon",
+      "attribute": "DARK",
+      "archetype": null,
+      "artFile": "73819701.jpg"
+    },
+    {
+      "name": "Dracotail Faimena",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 5,
+      "tags": [
+        "DRACOTAIL",
+        "SPELLCASTER",
+        "WATER"
+      ],
+      "id": 1498449,
+      "race": "Spellcaster",
+      "attribute": "WATER",
+      "archetype": "Dracotail",
+      "artFile": "1498449.jpg"
+    },
+    {
+      "name": "Bystial Magnamhut",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "tags": [
+        "HANDTRAP",
+        "DRAGON",
+        "DARK",
+        "BYSTIAL"
+      ],
+      "id": 33854624,
+      "race": "Dragon",
+      "attribute": "DARK",
+      "archetype": "Bystial",
+      "artFile": "33854624.jpg"
+    },
+    {
+      "name": "Dracotail Urgula",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 6,
+      "tags": [
+        "DRACOTAIL",
+        "DRAGON",
+        "FIRE"
+      ],
+      "id": 70871153,
+      "race": "Dragon",
+      "attribute": "FIRE",
+      "archetype": "Dracotail",
+      "artFile": "70871153.jpg"
+    },
+    {
+      "name": "Dracotail Pan",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 7,
+      "tags": [
+        "DRACOTAIL",
+        "DRAGON",
+        "WIND"
+      ],
+      "id": 44482554,
+      "race": "Dragon",
+      "attribute": "WIND",
+      "archetype": "Dracotail",
+      "artFile": "44482554.jpg"
+    },
+    {
+      "name": "Albion the Shrouded Dragon",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 8,
+      "tags": [
+        "BRANDED",
+        "DRAGON",
+        "DARK"
+      ],
+      "id": 25451383,
+      "race": "Dragon",
+      "attribute": "DARK",
+      "archetype": null,
+      "artFile": "25451383.jpg"
+    },
+    {
+      "name": "Nibiru, the Primal Being",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 11,
+      "tags": [
+        "HANDTRAP",
+        "LIGHT"
+      ],
+      "id": 27204311,
+      "race": "Rock",
+      "attribute": "LIGHT",
+      "archetype": null,
+      "artFile": "27204311.jpg"
+    },
+    {
+      "name": "Branded Fusion",
+      "count": 1,
+      "cardType": "Spell",
+      "tags": [
+        "BRANDED"
+      ],
+      "id": 44362883,
+      "race": "Normal",
+      "attribute": null,
+      "archetype": "Branded",
+      "level": null,
+      "artFile": "44362883.jpg"
+    },
+    {
+      "name": "Ketu Dracotail",
+      "count": 2,
+      "cardType": "Spell",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "id": 6153210,
+      "race": "Normal",
+      "attribute": null,
+      "archetype": "Dracotail",
+      "level": null,
+      "artFile": "6153210.jpg"
+    },
+    {
+      "name": "Rahu Dracotail",
+      "count": 1,
+      "cardType": "Spell",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "id": 32548318,
+      "race": "Normal",
+      "attribute": null,
+      "archetype": "Dracotail",
+      "level": null,
+      "artFile": "32548318.jpg"
+    },
+    {
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "tags": [
+        "DEFENSIVE"
+      ],
+      "id": 65681983,
+      "race": "Quick-Play",
+      "attribute": null,
+      "archetype": null,
+      "level": null,
+      "artFile": "65681983.jpg"
+    },
+    {
+      "name": "The Fallen & The Virtuous",
+      "count": 2,
+      "cardType": "Spell",
+      "tags": [
+        "BRANDED"
+      ],
+      "id": 30271097,
+      "race": "Quick-Play",
+      "attribute": null,
+      "archetype": "Branded",
+      "level": null,
+      "artFile": "30271097.jpg"
+    },
+    {
+      "name": "Dracotail Horn",
+      "count": 1,
+      "cardType": "Trap",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "id": 69932023,
+      "race": "Normal",
+      "attribute": null,
+      "archetype": "Dracotail",
+      "level": null,
+      "artFile": "69932023.jpg"
+    },
+    {
+      "name": "Dracotail Flame",
+      "count": 1,
+      "cardType": "Trap",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "id": 5431722,
+      "race": "Normal",
+      "attribute": null,
+      "archetype": "Dracotail",
+      "level": null,
+      "artFile": "5431722.jpg"
+    },
+    {
+      "name": "Dracotail Sting",
+      "count": 1,
+      "cardType": "Trap",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "id": 80208225,
+      "race": "Normal",
+      "attribute": null,
+      "archetype": "Dracotail",
+      "level": null,
+      "artFile": "80208225.jpg"
+    }
+  ],
+  "extraDeck": [
+    {
+      "name": "Dracotail Gulamel",
+      "count": 1,
+      "cardType": "Fusion",
+      "id": 79755671,
+      "race": "Spellcaster",
+      "attribute": "WATER",
+      "archetype": "Dracotail",
+      "level": 7,
+      "tags": [
+        "SPELLCASTER",
+        "WATER",
+        "DRACOTAIL"
+      ],
+      "artFile": "79755671.jpg"
+    },
+    {
+      "name": "Titaniklad the Ash Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "id": 41373230,
+      "race": "Dragon",
+      "attribute": "DARK",
+      "archetype": null,
+      "level": 8,
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BRANDED"
+      ],
+      "artFile": "41373230.jpg"
+    },
+    {
+      "name": "Albion the Branded Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "id": 87746184,
+      "race": "Dragon",
+      "attribute": "DARK",
+      "archetype": "Branded",
+      "level": 8,
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BRANDED"
+      ],
+      "artFile": "87746184.jpg"
+    },
+    {
+      "name": "Lubellion the Searing Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "id": 70534340,
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "archetype": "Albaz Dragon",
+      "level": 8,
+      "tags": [
+        "DRAGON",
+        "LIGHT",
+        "ALBAZ DRAGON",
+        "BRANDED"
+      ],
+      "artFile": "70534340.jpg"
+    },
+    {
+      "name": "Mirrorjade the Iceblade Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "id": 44146295,
+      "race": "Wyrm",
+      "attribute": "DARK",
+      "archetype": "Albaz Dragon",
+      "level": 8,
+      "tags": [
+        "DARK",
+        "ALBAZ DRAGON",
+        "BRANDED"
+      ],
+      "artFile": "44146295.jpg"
+    },
+    {
+      "name": "Rindbrumm the Striking Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "id": 51409648,
+      "race": "Winged Beast",
+      "attribute": "DARK",
+      "archetype": "Albaz Dragon",
+      "level": 8,
+      "tags": [
+        "DARK",
+        "ALBAZ DRAGON",
+        "BRANDED"
+      ],
+      "artFile": "51409648.jpg"
+    },
+    {
+      "name": "Khaos Starsource Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "id": 72578374,
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "archetype": null,
+      "level": 8,
+      "tags": [
+        "DRAGON",
+        "LIGHT"
+      ],
+      "artFile": "72578374.jpg"
+    },
+    {
+      "name": "Dracotail Arthalion",
+      "count": 2,
+      "cardType": "Fusion",
+      "id": 33760966,
+      "race": "Dragon",
+      "attribute": "EARTH",
+      "archetype": "Dracotail",
+      "level": 8,
+      "tags": [
+        "DRAGON",
+        "EARTH",
+        "DRACOTAIL"
+      ],
+      "artFile": "33760966.jpg"
+    },
+    {
+      "name": "Secreterion Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "id": 89851827,
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "archetype": null,
+      "level": 8,
+      "tags": [
+        "DRAGON",
+        "LIGHT"
+      ],
+      "artFile": "89851827.jpg"
+    },
+    {
+      "name": "The Dragon that Devours the Dogma",
+      "count": 1,
+      "cardType": "Fusion",
+      "id": 76666602,
+      "race": "Beast",
+      "attribute": "DARK",
+      "archetype": "Albaz Dragon",
+      "level": 8,
+      "tags": [
+        "DARK",
+        "ALBAZ DRAGON"
+      ],
+      "artFile": "76666602.jpg"
+    },
+    {
+      "name": "Mixousia the Confounder",
+      "count": 1,
+      "cardType": "Fusion",
+      "id": 80843006,
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "archetype": null,
+      "level": 8,
+      "tags": [
+        "SPELLCASTER",
+        "DARK"
+      ],
+      "artFile": "80843006.jpg"
+    },
+    {
+      "name": "Ecclesia and the Dark Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "id": 78397661,
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "archetype": "Ecclesia",
+      "level": 8,
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "ECCLESIA",
+        "BRANDED"
+      ],
+      "artFile": "78397661.jpg"
+    },
+    {
+      "name": "Predaplant Verte Anaconda",
+      "count": 1,
+      "cardType": "Link",
+      "id": 70369116,
+      "race": "Plant",
+      "attribute": "DARK",
+      "archetype": "Predaplant",
+      "level": 2,
+      "tags": [
+        "DARK",
+        "PREDAPLANT"
+      ],
+      "artFile": "70369116.jpg"
+    },
+    {
+      "name": "S:P Little Knight",
+      "count": 1,
+      "cardType": "Link",
+      "id": 29301450,
+      "race": "Warrior",
+      "attribute": "DARK",
+      "archetype": null,
+      "level": 2,
+      "tags": [
+        "DARK"
+      ],
+      "artFile": "29301450.jpg"
+    }
+  ]
+}

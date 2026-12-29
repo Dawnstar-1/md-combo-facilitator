@@ -1,0 +1,682 @@
+{
+  "id": "synchron-emergency",
+  "name": "Synchron Emergency (Dec 2026 Non-Elfnote)",
+  "source": "text",
+  "updatedAt": "2026-12-02",
+  "mainDeck": [
+    {
+      "id": 73218792,
+      "name": "Junk Meister",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "level": 4,
+      "archetype": "Junk",
+      "tags": [
+        "EARTH",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73218792.jpg",
+      "count": 3,
+      "artFile": "73218792.jpg"
+    },
+    {
+      "id": 67723438,
+      "name": "Emergency Teleport",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/67723438.jpg",
+      "count": 3,
+      "artFile": "67723438.jpg"
+    },
+    {
+      "id": 49415281,
+      "name": "Synchro Emergency",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Synchro",
+      "tags": [
+        "SYNCHRO"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/49415281.jpg",
+      "count": 3,
+      "artFile": "49415281.jpg"
+    },
+    {
+      "id": 18711696,
+      "name": "Assault Sonic Warrior",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 2,
+      "archetype": "Warrior",
+      "tags": [
+        "WIND",
+        "WARRIOR"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/18711696.jpg",
+      "count": 2,
+      "artFile": "18711696.jpg"
+    },
+    {
+      "id": 37799519,
+      "name": "Stardust Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Stardust",
+      "tags": [
+        "LIGHT",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/37799519.jpg",
+      "count": 1,
+      "artFile": "37799519.jpg"
+    },
+    {
+      "id": 26387390,
+      "name": "Junk Signal",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Junk",
+      "tags": [
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/26387390.jpg",
+      "count": 2,
+      "artFile": "26387390.jpg"
+    },
+    {
+      "id": 13021682,
+      "name": "Starjunk Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Warrior",
+      "attribute": "DARK",
+      "level": 3,
+      "archetype": "Junk",
+      "tags": [
+        "DARK",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/13021682.jpg",
+      "count": 1,
+      "artFile": "13021682.jpg"
+    },
+    {
+      "id": 74644400,
+      "name": "Psi-Reflector",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Psychic",
+      "attribute": "DARK",
+      "level": 1,
+      "archetype": "Assault Mode",
+      "tags": [
+        "DARK",
+        "ASSAULT MODE"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/74644400.jpg",
+      "count": 1,
+      "artFile": "74644400.jpg"
+    },
+    {
+      "id": 16449363,
+      "name": "Scrap Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "EARTH",
+      "level": 1,
+      "archetype": "Scrap",
+      "tags": [
+        "EARTH",
+        "SCRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/16449363.jpg",
+      "count": 1,
+      "artFile": "16449363.jpg"
+    },
+    {
+      "id": 17201951,
+      "name": "Full-Speed Warrior",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 2,
+      "archetype": "Warrior",
+      "tags": [
+        "WIND",
+        "WARRIOR"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/17201951.jpg",
+      "count": 1,
+      "artFile": "17201951.jpg"
+    },
+    {
+      "id": 91215724,
+      "name": "Junk Armor",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": "Junk",
+      "tags": [
+        "EARTH",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/91215724.jpg",
+      "count": 1,
+      "artFile": "91215724.jpg"
+    },
+    {
+      "id": 63977008,
+      "name": "Junk Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Warrior",
+      "attribute": "DARK",
+      "level": 3,
+      "archetype": "Junk",
+      "tags": [
+        "DARK",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/63977008.jpg",
+      "count": 1,
+      "artFile": "63977008.jpg"
+    },
+    {
+      "id": 9742784,
+      "name": "Jet Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "FIRE",
+      "level": 1,
+      "archetype": "Junk",
+      "tags": [
+        "FIRE",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/9742784.jpg",
+      "count": 1,
+      "artFile": "9742784.jpg"
+    },
+    {
+      "id": 77202120,
+      "name": "Assault Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": "Synchron",
+      "tags": [
+        "DARK",
+        "SYNCHRON"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/77202120.jpg",
+      "count": 1,
+      "artFile": "77202120.jpg"
+    },
+    {
+      "id": 83295594,
+      "name": "Steam Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "WATER",
+      "level": 3,
+      "archetype": "Synchron",
+      "tags": [
+        "WATER",
+        "SYNCHRON"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/83295594.jpg",
+      "count": 1,
+      "artFile": "83295594.jpg"
+    },
+    {
+      "id": 60283232,
+      "name": "Wheel Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "LIGHT",
+      "level": 5,
+      "archetype": "Synchro",
+      "tags": [
+        "LIGHT",
+        "SYNCHRO"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/60283232.jpg",
+      "count": 1,
+      "artFile": "60283232.jpg"
+    },
+    {
+      "id": 43834302,
+      "name": "Synchro Fellowship",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Synchro",
+      "tags": [
+        "SYNCHRO"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/43834302.jpg",
+      "count": 1,
+      "artFile": "43834302.jpg"
+    },
+    {
+      "id": 32807846,
+      "name": "Reinforcement of the Army",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/32807846.jpg",
+      "count": 1,
+      "artFile": "32807846.jpg"
+    },
+    {
+      "id": 91002901,
+      "name": "Duel Evolution - Assault Zone",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Field",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/91002901.jpg",
+      "count": 1,
+      "artFile": "91002901.jpg"
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/65681983.jpg",
+      "count": 1,
+      "artFile": "65681983.jpg"
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Zombie",
+      "attribute": "FIRE",
+      "level": 3,
+      "archetype": "Yo-kai Girl",
+      "tags": [
+        "FIRE",
+        "YO-KAI GIRL",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/14558127.jpg",
+      "count": 3,
+      "artFile": "14558127.jpg"
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Winged Beast",
+      "attribute": "WIND",
+      "level": 4,
+      "archetype": "Mulcharmy",
+      "tags": [
+        "WIND",
+        "MULCHARMY",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/42141493.jpg",
+      "count": 3,
+      "artFile": "42141493.jpg"
+    },
+    {
+      "id": 84192580,
+      "name": "Mulcharmy Purulia",
+      "artFile": "84192580.jpg",
+      "cardType": "Effect Monster",
+      "count": 2,
+      "tags": []
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WIND",
+      "level": 1,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "WIND",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/94145021.jpg",
+      "count": 2,
+      "artFile": "94145021.jpg"
+    },
+    {
+      "id": 70088809,
+      "name": "Fydraulis Harmonia",
+      "artFile": "70088809.jpg",
+      "cardType": "Tuner Monster",
+      "count": 2,
+      "tags": []
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Insect",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": "\"C\"",
+      "tags": [
+        "EARTH",
+        "\"C\"",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/23434538.jpg",
+      "count": 1,
+      "artFile": "23434538.jpg"
+    },
+    {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "artFile": "59438930.jpg",
+      "cardType": "Tuner Monster",
+      "count": 1,
+      "tags": []
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 15123983,
+      "name": "THE Star Ham",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Beast",
+      "attribute": "LIGHT",
+      "level": 3,
+      "archetype": null,
+      "tags": [
+        "LIGHT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/15123983.jpg",
+      "count": 1,
+      "artFile": "15123983.jpg"
+    },
+    {
+      "id": 42711820,
+      "name": "Scrap Warrior",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "level": 3,
+      "archetype": "Scrap",
+      "tags": [
+        "EARTH",
+        "SCRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/42711820.jpg",
+      "count": 1,
+      "artFile": "42711820.jpg"
+    },
+    {
+      "id": 79606837,
+      "name": "Herald of the Arc Light",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Fairy",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Herald",
+      "tags": [
+        "LIGHT",
+        "HERALD"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/79606837.jpg",
+      "count": 1,
+      "artFile": "79606837.jpg"
+    },
+    {
+      "id": 77075360,
+      "name": "Junk Speeder",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 5,
+      "archetype": null,
+      "tags": [
+        "WIND"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/77075360.jpg",
+      "count": 1,
+      "artFile": "77075360.jpg"
+    },
+    {
+      "id": 93125329,
+      "name": "Golden Cloud Beast - Malong",
+      "artFile": "93125329.jpg",
+      "cardType": "Synchro Tuner Monster",
+      "count": 1,
+      "tags": []
+    },
+    {
+      "id": 73580471,
+      "name": "Black Rose Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "FIRE",
+      "level": 7,
+      "archetype": "Rose Dragon",
+      "tags": [
+        "DRAGON",
+        "FIRE",
+        "ROSE DRAGON"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73580471.jpg",
+      "count": 1,
+      "artFile": "73580471.jpg"
+    },
+    {
+      "id": 44508094,
+      "name": "Stardust Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 8,
+      "archetype": "Stardust",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/44508094.jpg",
+      "count": 1,
+      "artFile": "44508094.jpg"
+    },
+    {
+      "id": 30983281,
+      "name": "Accel Synchro Stardust Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 8,
+      "archetype": "Stardust",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/30983281.jpg",
+      "count": 1,
+      "artFile": "30983281.jpg"
+    },
+    {
+      "id": 76636978,
+      "name": "Stardust Dragon - Victim Sanctuary",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 8,
+      "archetype": "Stardust",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/76636978.jpg",
+      "count": 1,
+      "artFile": "76636978.jpg"
+    },
+    {
+      "id": 84815190,
+      "name": "Baronne de Fleur",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 10,
+      "archetype": "Fleur",
+      "tags": [
+        "WIND",
+        "FLEUR"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/84815190.jpg",
+      "count": 1,
+      "artFile": "84815190.jpg"
+    },
+    {
+      "id": 27572350,
+      "name": "Bystial Dis Pater",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 10,
+      "archetype": "Bystial",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BYSTIAL",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/27572350.jpg",
+      "count": 1,
+      "artFile": "27572350.jpg"
+    },
+    {
+      "id": 65961304,
+      "name": "Kewl Tune B2B",
+      "cardType": "Synchro",
+      "type": "Synchro Tuner Monster",
+      "race": "Fiend",
+      "attribute": "DARK",
+      "level": 10,
+      "archetype": "Kewl Tune",
+      "tags": [
+        "DARK",
+        "KEWL TUNE"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/65961304.jpg",
+      "count": 1,
+      "artFile": "65961304.jpg"
+    },
+    {
+      "id": 63436931,
+      "name": "Crimson Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "LIGHT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/63436931.jpg",
+      "count": 1,
+      "artFile": "63436931.jpg"
+    },
+    {
+      "id": 21123811,
+      "name": "Cosmic Blazar Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "WIND"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/21123811.jpg",
+      "count": 1,
+      "artFile": "21123811.jpg"
+    },
+    {
+      "id": 40939228,
+      "name": "Shooting Majestic Star Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 11,
+      "archetype": "Majestic",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "MAJESTIC"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/40939228.jpg",
+      "count": 1,
+      "artFile": "40939228.jpg"
+    }
+  ]
+}

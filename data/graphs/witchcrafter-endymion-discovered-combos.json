@@ -1,0 +1,377 @@
+{
+  "deckId": "witchcrafter-endymion",
+  "deckName": "Witchcrafter Endymion DM (Custom 57)",
+  "stats": {
+    "totalNodes": 210000,
+    "tier1CleanNodes": 110000,
+    "cleanNodes": 110000,
+    "recoveryNodes": 100000,
+    "totalEdges": 234484,
+    "rawCardHtTransitions": 221083,
+    "rawBucketHtTransitions": 193325,
+    "mergedHtTransitions": 152391,
+    "cardLevelHtSavingsPct": 31.1,
+    "stateLevelHtSavingsPct": 21.2,
+    "canonicalRootsMapped": 700,
+    "totalCanonicalClassesInDeck": 131220,
+    "openingHandCoveragePct": 20.54,
+    "totalPossibleOpeningHands": 4187106,
+    "playableProbabilityPct": 47.3,
+    "weightedAvgMetaEV": 3.57,
+    "weightedAvg0HtInt": 4.75,
+    "weightedAvg1HtInt": 2.61,
+    "weightedAvg2HtInt": 1.41
+  },
+  "topLines": [
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Verre Magic - Lacrima of Light",
+        "Witchcrafter Celebration",
+        "Witchcrafter Marka"
+      ],
+      "probPct": 0.034,
+      "zeroHtInt": 8,
+      "oneHtAvgInt": 5.4,
+      "twoHtAvgInt": 3.2,
+      "metaEV": 6.75,
+      "fuwalosEdDraws": 2,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Witchcrafter Madame Verre + Verre Magic - Lacrima of Light + Witchcrafter Marka",
+      "path": [
+        "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+        "Walpurgis (Field) → Search Schmietta + Discard 1 (0-Cost Tag-Out!)",
+        "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Madame Verre!",
+        "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)",
+        "Vice-Madame Recycle → Recover & Set Witchcrafter Distortion (Counter Omni!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Forbidden Crown",
+        "Witchcrafter Celebration",
+        "Witchcrafter Marka"
+      ],
+      "probPct": 0.034,
+      "zeroHtInt": 8,
+      "oneHtAvgInt": 5.3,
+      "twoHtAvgInt": 3.1,
+      "metaEV": 6.67,
+      "fuwalosEdDraws": 2,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Witchcrafter Madame Verre + Forbidden Crown + Witchcrafter Marka",
+      "path": [
+        "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+        "Walpurgis (Field) → Search Schmietta + Discard 1 (0-Cost Tag-Out!)",
+        "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Madame Verre!",
+        "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)",
+        "Vice-Madame Recycle → Recover & Set Witchcrafter Distortion (Counter Omni!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Witchcrafter Celebration",
+        "Witchcrafter Creation",
+        "Witchcrafter Marka"
+      ],
+      "probPct": 0.034,
+      "zeroHtInt": 7,
+      "oneHtAvgInt": 5.4,
+      "twoHtAvgInt": 4.2,
+      "metaEV": 6.6,
+      "fuwalosEdDraws": 2,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Witchcrafter Madame Verre + Witchcrafter Marka",
+      "path": [
+        "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+        "Walpurgis (Field) → Search Schmietta + Discard 1 (0-Cost Tag-Out!)",
+        "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Madame Verre!",
+        "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)",
+        "Vice-Madame Recycle → Recover & Set Witchcrafter Distortion (Counter Omni!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Witchcrafter Celebration",
+        "Witchcrafter Marka",
+        "Witchcrafter Walpurgis"
+      ],
+      "probPct": 0.034,
+      "zeroHtInt": 7,
+      "oneHtAvgInt": 5.4,
+      "twoHtAvgInt": 3.8,
+      "metaEV": 6.38,
+      "fuwalosEdDraws": 2,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Witchcrafter Madame Verre + Witchcrafter Marka",
+      "path": [
+        "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+        "Walpurgis (Field) → Search Schmietta + Discard 1 (0-Cost Tag-Out!)",
+        "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Madame Verre!",
+        "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)",
+        "Vice-Madame Recycle → Recover & Set Witchcrafter Distortion (Counter Omni!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Regulus, the Prince of Endymion",
+        "Witchcrafter Celebration",
+        "Witchcrafter Marka"
+      ],
+      "probPct": 0.034,
+      "zeroHtInt": 7,
+      "oneHtAvgInt": 5.2,
+      "twoHtAvgInt": 3.5,
+      "metaEV": 6.28,
+      "fuwalosEdDraws": 2,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Witchcrafter Madame Verre + Witchcrafter Marka",
+      "path": [
+        "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+        "Walpurgis (Field) → Search Schmietta + Discard 1 (0-Cost Tag-Out!)",
+        "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Madame Verre!",
+        "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)",
+        "Vice-Madame Recycle → Recover & Set Witchcrafter Distortion (Counter Omni!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Forbidden Crown",
+        "Verre Magic - Lacrima of Light",
+        "Witchcrafter Creation"
+      ],
+      "probPct": 0.05,
+      "zeroHtInt": 7,
+      "oneHtAvgInt": 4.2,
+      "twoHtAvgInt": 2.8,
+      "metaEV": 6.16,
+      "fuwalosEdDraws": 2,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Forbidden Crown + Verre Magic - Lacrima of Light + Witchcrafter Marka",
+      "path": [
+        "Creation → Search Witchcrafter Marka (→ Walpurgis + GY Disruption!)",
+        "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+        "Walpurgis (Field) → Search Schmietta + Discard 1 (0-Cost Tag-Out!)",
+        "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Verre, the Maid!",
+        "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)",
+        "Vice-Madame Recycle → Recover & Set Witchcrafter Distortion (Counter Omni!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Verre Magic - Lacrima of Light",
+        "Witchcrafter Creation",
+        "Witchcrafter Marka"
+      ],
+      "probPct": 0.05,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 4.7,
+      "twoHtAvgInt": 3.6,
+      "metaEV": 6.05,
+      "fuwalosEdDraws": 1,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Verre Magic - Lacrima of Light + Witchcrafter Marka",
+      "path": [
+        "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+        "Walpurgis (Field) → Search Verre, the Maid + Discard 1",
+        "SS Verre, the Maid → Search & Set Witchcrafter Distortion (Counter Omni-Negate!)",
+        "Creation → Search Witchcrafter Terracottan",
+        "Terracottan (Hand Recover + SS) → Built-In Fusion Vice-Madame (WC ED Lock!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Forbidden Crown",
+        "Verre Magic - Lacrima of Light",
+        "Witchcrafter Marka"
+      ],
+      "probPct": 0.05,
+      "zeroHtInt": 7,
+      "oneHtAvgInt": 4.2,
+      "twoHtAvgInt": 2.7,
+      "metaEV": 6.01,
+      "fuwalosEdDraws": 2,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Forbidden Crown + Verre Magic - Lacrima of Light + Witchcrafter Marka",
+      "path": [
+        "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+        "Walpurgis (Field) → Search Schmietta + Discard 1 (0-Cost Tag-Out!)",
+        "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Verre, the Maid!",
+        "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)",
+        "Vice-Madame Recycle → Recover & Set Witchcrafter Distortion (Counter Omni!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Forbidden Crown",
+        "Witchcrafter Creation",
+        "Witchcrafter Walpurgis"
+      ],
+      "probPct": 0.05,
+      "zeroHtInt": 7,
+      "oneHtAvgInt": 4.4,
+      "twoHtAvgInt": 2.6,
+      "metaEV": 5.92,
+      "fuwalosEdDraws": 4,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Forbidden Crown + S:P Little Knight + Witchcrafter Marka",
+      "path": [
+        "Walpurgis (Field) → Search Schmietta + Discard 1 (0-Cost Tag-Out!)",
+        "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Verre, the Maid!",
+        "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)",
+        "Vice-Madame Trigger → SS Lv6 Marka (Contact DM of Destruction -> Dragoon!)",
+        "Vice-Madame Recycle → Recover & Set Witchcrafter Distortion (Counter Omni!)",
+        "Link-2 → S:P Little Knight"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Verre Magic - Lacrima of Light",
+        "Witchcrafter Celebration",
+        "Witchcrafter Creation"
+      ],
+      "probPct": 0.034,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 4.7,
+      "twoHtAvgInt": 3.1,
+      "metaEV": 5.89,
+      "fuwalosEdDraws": 1,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Verre Magic - Lacrima of Light + Witchcrafter Marka",
+      "path": [
+        "Creation → Search Witchcrafter Marka (→ Walpurgis + GY Disruption!)",
+        "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+        "Walpurgis (Field) → Search Verre, the Maid + Discard 1",
+        "SS Verre, the Maid → Search & Set Witchcrafter Distortion (Counter Omni-Negate!)",
+        "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Verre Magic - Lacrima of Light",
+        "Verre, the Maid of Endymion",
+        "Witchcrafter Creation"
+      ],
+      "probPct": 0.017,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 4.5,
+      "twoHtAvgInt": 3.1,
+      "metaEV": 5.81,
+      "fuwalosEdDraws": 1,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Verre Magic - Lacrima of Light + Witchcrafter Marka",
+      "path": [
+        "Creation → Search Witchcrafter Marka (→ Walpurgis + GY Disruption!)",
+        "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+        "Walpurgis (Field) → Search Terracottan (Built-In Fusion!)",
+        "SS Verre, the Maid → Search & Set Witchcrafter Distortion (Counter Omni-Negate!)",
+        "Terracottan (Hand Recover + SS) → Built-In Fusion Vice-Madame (WC ED Lock!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Forbidden Crown",
+        "Verre Magic - Lacrima of Light",
+        "Witchcrafter Walpurgis"
+      ],
+      "probPct": 0.05,
+      "zeroHtInt": 8,
+      "oneHtAvgInt": 3.5,
+      "twoHtAvgInt": 2.1,
+      "metaEV": 5.66,
+      "fuwalosEdDraws": 4,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Forbidden Crown + Verre Magic - Lacrima of Light + S:P Little Knight + Witchcrafter Marka",
+      "path": [
+        "Walpurgis (Field) → Search Schmietta + Discard 1 (0-Cost Tag-Out!)",
+        "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Verre, the Maid!",
+        "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)",
+        "Vice-Madame Trigger → SS Lv6 Marka (Contact DM of Destruction -> Dragoon!)",
+        "Vice-Madame Recycle → Recover & Set Witchcrafter Distortion (Counter Omni!)",
+        "Link-2 → S:P Little Knight"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Forbidden Crown",
+        "Witchcrafter Creation",
+        "Witchcrafter Marka"
+      ],
+      "probPct": 0.05,
+      "zeroHtInt": 6,
+      "oneHtAvgInt": 4.4,
+      "twoHtAvgInt": 2.6,
+      "metaEV": 5.65,
+      "fuwalosEdDraws": 1,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Forbidden Crown + Witchcrafter Marka",
+      "path": [
+        "Tribute Marka (Hand) → Search Witchcrafter Walpurgis (+GY Disruption!)",
+        "Walpurgis (Field) → Search Verre, the Maid + Discard 1",
+        "SS Verre, the Maid → Search & Set Witchcrafter Distortion (Counter Omni-Negate!)",
+        "Creation → Search Witchcrafter Terracottan",
+        "Terracottan (Hand Recover + SS) → Built-In Fusion Vice-Madame (WC ED Lock!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Forbidden Crown",
+        "Witchcrafter Celebration",
+        "Witchcrafter Creation"
+      ],
+      "probPct": 0.034,
+      "zeroHtInt": 7,
+      "oneHtAvgInt": 4.5,
+      "twoHtAvgInt": 2.7,
+      "metaEV": 5.64,
+      "fuwalosEdDraws": 2,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Witchcrafter Madame Verre + Forbidden Crown",
+      "path": [
+        "Creation → Search Verre, the Maid of Endymion",
+        "SS Verre, the Maid → Search Witchcrafter Walpurgis!",
+        "Walpurgis (Field) → Search Schmietta + Discard 1 (0-Cost Tag-Out!)",
+        "Walpurgis 0-Cost Tag: NS Low WC → Foolish Distortion → SS Madame Verre!",
+        "Witchcrafter Celebration → Fuse Vice-Madame (GY/Banish Shuffle!)",
+        "Vice-Madame Recycle → Recover & Set Witchcrafter Distortion (Counter Omni!)"
+      ]
+    },
+    {
+      "hand": [
+        "Ash Blossom & Joyous Spring",
+        "Ash Blossom & Joyous Spring",
+        "Verre Magic - Lacrima of Light",
+        "Witchcrafter Creation",
+        "Witchcrafter Walpurgis"
+      ],
+      "probPct": 0.05,
+      "zeroHtInt": 7,
+      "oneHtAvgInt": 4.1,
+      "twoHtAvgInt": 3.1,
+      "metaEV": 5.57,
+      "fuwalosEdDraws": 3,
+      "endboard": "Witchcrafter Distortion + Witchcrafter Vice-Madame + Witchcrafter Madame Verre + Verre Magic - Lacrima of Light",
+      "path": [
+        "Walpurgis (Field) → Search Verre, the Maid + Discard 1",
+        "SS Verre, the Maid → Search & Set Witchcrafter Distortion (Counter Omni-Negate!)",
+        "Creation → Search Witchcrafter Terracottan",
+        "Terracottan (Hand Recover + SS) → Built-In Fusion Vice-Madame (WC ED Lock!)",
+        "Vice-Madame Trigger → SS Genni, the Maid (→ Madame Verre!)",
+        "Genni, the Maid (Field) → Banish → SS Madame Verre!"
+      ]
+    }
+  ]
+}

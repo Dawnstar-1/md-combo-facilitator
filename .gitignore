@@ -1,0 +1,29 @@
+# Dependencies & runtime noise
+node_modules/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Large regenerated databases & art assets
+data/ocg-cards.json
+data/ocg-scripts.json
+data/synergy-graph.json
+data/universal-opponent-pool.json
+data/art/
+data/replays/
+data/backups/
+data/archive/
+
+# Large model checkpoints, replay buffers & temporary smoke runs
+data/models/*.jsonl
+data/models/*.json
+data/models/*-smoke*
+data/decks/*-smoke*
+data/decks/*-smoke-*
+
+# Native binaries, debug symbols & Lean build artifacts
+native/*.exe
+native/*.dll
+native/*.pdb
+proofs/.lake/

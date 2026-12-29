@@ -1,0 +1,296 @@
+// Phases 3 & 4 Verification Suite: Multi-Island MAP-Elites Strategy Assembly + Macro-Operators + LCB Selector
+// Tests:
+//   1. Unchained 7-card seed core -> >= 3 legal strategy islands (pure-counter 40-42c w/ Dominus Impulse, Prison,
+//      searchable trap Escape/Chamber; compact-engine 40-42c; ftk-lock w/ Knightmare Gryphon)
+//   2. Synchron seed core -> legal 40-42c ftk-lock island containing Burn FTK suite + E-Tele->Psi-Reflector->Assault Zone->Assault Sonic Warrior
+//   3. buildCompressedDeck macro-operator on unchained-brew-v3-optimized-v5.json (49M/15E -> 40c, legal, target-closure intact,
+//      coreLockedMin respected, Maxx "C" & Fiendsmith's Sanct preserved)
+//   4. LCB finalist selector math check (prefers +1.1 / SE=0.40 over noisy +2.2 / SE=3.50)
+//
+// Usage: node scripts/verify-islands.mjs
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  parseSeedCore,
+  analyzeSeedCoreDna,
+  discoverRelatedAndBridgeCards,
+  getModularEnginePackages,
+  getSynergisticExtraDeckPool,
+  getDefaultStaplePool,
+  assembleCandidateShells,
+  buildCompressedDeck,
+} from "../src/engine-catalog.mjs";
+import { loadBanlist, validateDeckLegality } from "../src/md-banlist.mjs";
+import { checkTargetClosure, isActiveEngineStarter, getRelevantStratumCardIds } from "../src/deck-invariants.mjs";
+import { loadEngineIndex, DEFAULT_INDEX_PATH } from "../src/autonomous-engine-miner.mjs";
+import { G1WorkerPool } from "../src/solver-pool.mjs";
+import { buildMergedSolverProfile } from "../src/universal-deck-profiler.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const ocgCards = JSON.parse(fs.readFileSync(path.join(ROOT, "data/ocg-cards.json"), "utf8")).cards || {};
+const ocgScripts = JSON.parse(fs.readFileSync(path.join(ROOT, "data/ocg-scripts.json"), "utf8")) || {};
+const banlist = loadBanlist({ ocgCards });
+const engineIndex = loadEngineIndex(DEFAULT_INDEX_PATH, ocgCards, ocgScripts, banlist);
+const staples = getDefaultStaplePool(ocgCards, ocgScripts, banlist);
+
+let passed = 0, failed = 0;
+function assert(label, cond, detail = "") {
+  if (cond) { passed++; console.log(`  PASS  ${label}${detail ? " — " + detail : ""}`); }
+  else { failed++; console.log(`  FAIL  ${label}${detail ? " — " + detail : ""}`); }
+}
+
+const t0 = Date.now();
+
+// --- 1. UNCHAINED 7-CARD CORE ---
+console.log("=== 1. UNCHAINED 7-CARD CORE (MULTI-ISLAND ASSEMBLY) ===");
+const uncCore = parseSeedCore(
+  "Unchained Soul of Shyama:2+,Unchained Twins - Sarama:1+,Unchained Twins - Rakea:1+,Unchained Twins - Aruha:1+,Unchained Soul Lord of Yama:1+,D/D/D Wave High King Caesar:1+,Reincarnation of the Unchained:2+",
+  "", ocgCards, ocgScripts, banlist
+);
+const uncDna = analyzeSeedCoreDna(uncCore, ocgCards, ocgScripts);
+const uncArch = discoverRelatedAndBridgeCards(uncDna, uncCore, ocgCards, ocgScripts, banlist);
+const uncPkgs = getModularEnginePackages(ocgCards, ocgScripts, banlist, { engineIndex });
+const uncEd = getSynergisticExtraDeckPool(uncDna, ocgCards, ocgScripts, banlist, uncCore);
+const uncBuilt = assembleCandidateShells(uncCore, uncDna, uncArch, uncPkgs, uncEd, staples, banlist, ocgCards, ocgScripts, {
+  maxShells: 8, minSize: 40, maxSize: 60, synergyMode: "strict",
+});
+const uncIslands = new Set(uncBuilt.shells.map((s) => s.deck.island));
+assert("Unchained produces >= 3 strategy islands", uncIslands.size >= 3, `islands=[${[...uncIslands].join(", ")}]`);
+assert("All Unchained shells are banlist-legal", uncBuilt.shells.every((s) => s.legality.legal),
+  uncBuilt.shells.filter((s) => !s.legality.legal).map((s) => `${s.deck.name}: ${s.legality.violations.join(";")}`).join(" | "));
+
+const uncPureCounter = uncBuilt.shells.find((s) => s.deck.island === "pure-counter" && s.deck.mainDeck.some((c) => c.name === "Dominus Impulse"));
+const uncPureNames = new Set((uncPureCounter?.deck.mainDeck || []).map((c) => c.name));
+assert("Unchained pure-counter island exists (40-42c) w/ Dominus Impulse",
+  Boolean(uncPureCounter && uncPureCounter.deck.mainCount >= 40 && uncPureCounter.deck.mainCount <= 42),
+  uncPureCounter ? `${uncPureCounter.deck.name} (${uncPureCounter.deck.mainCount}M/${uncPureCounter.deck.extraCount}E)` : "none");
+assert("Unchained pure-counter includes Abomination's Prison",
+  uncPureNames.has("Abomination's Prison"),
+  uncPureCounter ? `main=[${[...uncPureNames].slice(0, 12).join(", ")}...]` : "no island");
+assert("Unchained pure-counter includes searchable trap (Escape or Chamber)",
+  uncPureNames.has("Escape of the Unchained") || uncPureNames.has("Abominable Chamber of the Unchained"),
+  uncPureCounter ? `traps=[${[...uncPureNames].filter((n) => /escape|chamber|reincarnation|dominus/i.test(n)).join(", ")}]` : "no island");
+
+const uncCompact = uncBuilt.shells.find((s) => s.deck.island === "compact-engine");
+assert("Unchained compact-engine island is 40-42c",
+  Boolean(uncCompact && uncCompact.deck.mainCount >= 40 && uncCompact.deck.mainCount <= 42),
+  uncCompact ? `${uncCompact.deck.name} (${uncCompact.deck.mainCount}M/${uncCompact.deck.extraCount}E)` : "none");
+const uncFiendsmithSolo = uncBuilt.shells.find((s) => s.deck.island === "compact-engine" && s.deck.packagesUsed?.includes("fiendsmith") && s.deck.mainCount >= 40 && s.deck.mainCount <= 42);
+assert("Unchained maxShells=8 includes solo compact-engine Core + Fiendsmith (40-42c)",
+  Boolean(uncFiendsmithSolo),
+  uncFiendsmithSolo ? `${uncFiendsmithSolo.deck.name} (${uncFiendsmithSolo.deck.mainCount}M/${uncFiendsmithSolo.deck.extraCount}E)` : `compact=[${uncBuilt.shells.filter((s) => s.deck.island === "compact-engine").map((s) => s.deck.name).join(" | ")}]`);
+
+const uncLock = uncBuilt.shells.find((s) => s.deck.island === "ftk-lock");
+const uncLockEd = new Set((uncLock?.deck.extraDeck || []).map((c) => c.name));
+const uncGoalNames = new Set((uncBuilt.goalPackages || []).map((g) => g.label));
+assert("Unchained goalPackages includes Knightmare Gryphon & ftk-lock mounts a legal ED floodgate",
+  [...uncGoalNames].some((l) => /Knightmare Gryphon/i.test(l))
+    && (!uncLock || (uncLock.deck.mainCount >= 40 && uncLock.deck.mainCount <= 42 && (uncLock.deck.goalPackagesUsed || []).some((id) => id.startsWith("floodgate-")))),
+  uncLock ? `${uncLock.deck.name} goals=[${(uncLock.deck.goalPackagesUsed || []).join(",")}]` : "no lock island");
+const ddLeaks = (uncArch.mainCandidates || []).filter((c) => /^D\/D(\/D)?\s/i.test(c.name)).map((c) => c.name);
+assert("Unchained arch.mainCandidates has 0 D/D leaks from splashed Caesar", ddLeaks.length === 0, `leaks=[${ddLeaks.join(", ")}]`);
+const caesarMulti = uncBuilt.shells
+  .map((s) => ({ name: s.deck.name, cnt: s.deck.extraDeck.find((c) => c.name === "D/D/D Wave High King Caesar")?.count || 0 }))
+  .filter((x) => x.cnt > 1);
+assert("No Unchained shell duplicates D/D/D Wave High King Caesar (> 1x)",
+  caesarMulti.length === 0,
+  caesarMulti.map((x) => `${x.name}:${x.cnt}x`).join(" | "));
+
+// --- 2. SYNCHRON CORE (AUTO FTK-LOCK ISLAND) ---
+console.log("\n=== 2. SYNCHRON CORE (AUTO FTK-LOCK ISLAND) ===");
+const syncCore = parseSeedCore(
+  "Junk Synchron:3,Junk Converter:3,Synchron Carrier:1,Junk Speeder:1,Assault Synchron:3",
+  "", ocgCards, ocgScripts, banlist
+);
+const syncDna = analyzeSeedCoreDna(syncCore, ocgCards, ocgScripts);
+const syncArch = discoverRelatedAndBridgeCards(syncDna, syncCore, ocgCards, ocgScripts, banlist);
+const syncPkgs = getModularEnginePackages(ocgCards, ocgScripts, banlist, { engineIndex });
+const syncEd = getSynergisticExtraDeckPool(syncDna, ocgCards, ocgScripts, banlist, syncCore);
+const syncBuilt = assembleCandidateShells(syncCore, syncDna, syncArch, syncPkgs, syncEd, staples, banlist, ocgCards, ocgScripts, {
+  maxShells: 8, minSize: 40, maxSize: 60, synergyMode: "strict",
+});
+const syncFtk = syncBuilt.shells.find((s) => s.deck.island === "ftk-lock");
+const syncFtkMain = new Set((syncFtk?.deck.mainDeck || []).map((c) => c.name));
+const syncFtkEd = new Set((syncFtk?.deck.extraDeck || []).map((c) => c.name));
+assert("Synchron produces legal 40-42c ftk-lock island",
+  Boolean(syncFtk && syncFtk.legality.legal && syncFtk.deck.mainCount >= 40 && syncFtk.deck.mainCount <= 42),
+  syncFtk ? `${syncFtk.deck.name} (${syncFtk.deck.mainCount}M/${syncFtk.deck.extraCount}E, legal=${syncFtk.legality.legal})` : "none");
+for (const reqEd of ["Catapult Warrior", "Dark Strike Fighter", "Scarlight Red Dragon Archfiend", "Satellite Warrior"]) {
+  assert(`Synchron ftk-lock ED contains ${reqEd}`, syncFtkEd.has(reqEd), `ED=[${[...syncFtkEd].join(", ")}]`);
+}
+for (const reqM of ["Emergency Teleport", "Psi-Reflector", "Duel Evolution - Assault Zone", "Assault Sonic Warrior"]) {
+  assert(`Synchron ftk-lock Main contains ${reqM}`, syncFtkMain.has(reqM), `Main bridge missing ${reqM}`);
+}
+assert("Synchron ftk-lock ED excludes Link-4 Salamangreat Pyro Phoenix",
+  !syncFtkEd.has("Salamangreat Pyro Phoenix"),
+  `ED=[${[...syncFtkEd].join(", ")}]`);
+const syncLowSynchros = (syncFtk?.deck.extraDeck || []).filter((c) => {
+  const co = ocgCards[String(c.id)];
+  return co && (Number(co.t || 0) & 0x2000) !== 0 && (Number(co.lv || 0) & 0xff) <= 6;
+});
+const syncLowTotal = syncLowSynchros.reduce((a, c) => a + (c.count || 1), 0);
+assert("Synchron ftk-lock ED has balanced Synchro ladder (>= 2 Synchros Lv <= 6)",
+  syncLowTotal >= 2,
+  `lv<=6=[${syncLowSynchros.map((c) => `${c.count}x ${c.name}`).join(", ")}]`);
+
+// --- 3. COMPRESS TO 40c MACRO-OPERATOR ---
+console.log("\n=== 3. COMPRESS TO 40c MACRO-OPERATOR (unchained-brew-v3-optimized-v5) ===");
+const v5Path = path.join(ROOT, "data/decks/unchained-brew-v3-optimized-v5.json");
+const v5Deck = JSON.parse(fs.readFileSync(v5Path, "utf8"));
+const v5Locked = new Map([
+  ["unchained soul of shyama", 2],
+  ["unchained twins - sarama", 1],
+  ["unchained twins - rakea", 1],
+  ["unchained twins - aruha", 1],
+  ["unchained soul lord of yama", 1],
+  ["d/d/d wave high king caesar", 1],
+  ["reincarnation of the unchained", 2],
+]);
+const v5Victims = [
+  "Unchained - Wailing of the Unchained Souls",
+  "Wailing of the Unchained Souls",
+  "Forbidden Droplet",
+  "Ghost Ogre & Snow Rabbit",
+  "Effect Veiler",
+  "Ash Blossom & Joyous Spring",
+  "Mulcharmy Fuwalos",
+  "Infinite Impermanence",
+  ...v5Deck.mainDeck
+    .filter((c) => !/maxx|sanct/i.test(c.name) && !isActiveEngineStarter(c.id, ocgCards, ocgScripts))
+    .map((c) => c.name),
+];
+const comp = buildCompressedDeck(v5Deck, 40, v5Victims, v5Locked, ocgCards, ocgScripts);
+const compLeg = validateDeckLegality(comp.deck, banlist, ocgCards);
+const compTc = checkTargetClosure(v5Deck, comp.deck, ocgCards, ocgScripts);
+let lockOk = true;
+for (const [k, minC] of v5Locked.entries()) {
+  const mC = comp.deck.mainDeck.find((c) => c.name.toLowerCase() === k)?.count || 0;
+  const eC = comp.deck.extraDeck.find((c) => c.name.toLowerCase() === k)?.count || 0;
+  if (mC + eC < minC) lockOk = false;
+}
+assert("Compresses v5 (49c) -> 40c atomically", comp.startCount >= 45 && comp.endCount === 40, `${comp.startCount}c -> ${comp.endCount}c (-${comp.cutNames.length})`);
+const ghostEntries = comp.deck.mainDeck.filter((c) => Number(c.count ?? 1) <= 0);
+const exactMainSum = comp.deck.mainDeck.reduce((a, c) => a + Number(c.count ?? 1), 0);
+assert("Compressed deck has 0 ghost (count<=0) entries & exact sum === 40",
+  ghostEntries.length === 0 && exactMainSum === 40,
+  `ghosts=${ghostEntries.length} sum=${exactMainSum}`);
+assert("Compressed deck is banlist-legal", compLeg.legal, compLeg.violations.join("; "));
+assert("Compressed deck passes checkTargetClosure()", compTc.valid, (compTc.violations || []).map((v) => v.sourceName).join("; "));
+assert("Compressed deck respects coreLockedMin", lockOk);
+assert("Compressed deck preserves Maxx \"C\"", comp.deck.mainDeck.some((c) => c.name === "Maxx \"C\""));
+assert("Compressed deck preserves Fiendsmith's Sanct", comp.deck.mainDeck.some((c) => c.name === "Fiendsmith's Sanct"));
+
+// --- 4. LCB FINALIST SELECTOR MATH ---
+console.log("\n=== 4. LCB FINALIST SELECTOR MATH ===");
+const lcb = (delta, se) => +(delta - 0.5 * se).toFixed(3);
+const stableCand = { delta: 1.1, se: 0.40, tVal: 2.75, lcb: lcb(1.1, 0.40) };
+const noisyCand = { delta: 2.2, se: 3.50, tVal: 0.63, lcb: lcb(2.2, 3.50) };
+assert("LCB prefers stable (+1.1, SE=0.40) over noisy (+2.2, SE=3.50)",
+  stableCand.lcb > noisyCand.lcb,
+  `stable.lcb=${stableCand.lcb} vs noisy.lcb=${noisyCand.lcb}`);
+
+// --- 5. STEP 1 REGRESSIONS (:1+ STARTER AUTO-SCALING, MEKLORD FILTER, GARNET-SAFE TWO-STRATUM, PARALLEL POOL) ---
+console.log("\n=== 5. STEP 1 REGRESSIONS (STARTER SCALING, FOREIGN FILTER, GARNET STRATUM, WORKER POOL) ===");
+const syncFlexCore = parseSeedCore(
+  "Junk Synchron:1+,Junk Meister:1+,Synchro Fellowship:1+,Assault Synchron:1+,Junk Speeder:1+",
+  "", ocgCards, ocgScripts, banlist
+);
+const syncFlexDna = analyzeSeedCoreDna(syncFlexCore, ocgCards, ocgScripts);
+const syncFlexArch = discoverRelatedAndBridgeCards(syncFlexDna, syncFlexCore, ocgCards, ocgScripts, banlist);
+const syncFlexPkgs = getModularEnginePackages(ocgCards, ocgScripts, banlist, { engineIndex });
+const syncFlexEd = getSynergisticExtraDeckPool(syncFlexDna, ocgCards, ocgScripts, banlist, syncFlexCore);
+const syncFlexBuilt = assembleCandidateShells(syncFlexCore, syncFlexDna, syncFlexArch, syncFlexPkgs, syncFlexEd, staples, banlist, ocgCards, ocgScripts, {
+  maxShells: 6, minSize: 40, maxSize: 60, synergyMode: "strict",
+});
+const sfPure = syncFlexBuilt.shells[0].deck;
+const sfCount = (nm) => sfPure.mainDeck.find((c) => c.name === nm)?.count || 0;
+assert("Flexible :1+ active starters (Junk Meister, Synchro Fellowship) auto-scale to 3x",
+  sfCount("Junk Meister") === 3 && sfCount("Synchro Fellowship") === 3,
+  `Meister=${sfCount("Junk Meister")} Fellowship=${sfCount("Synchro Fellowship")}`);
+assert("Flexible :1+ non-starter (Assault Synchron) stays at 1x initially",
+  sfCount("Assault Synchron") === 1,
+  `AssaultSynchron=${sfCount("Assault Synchron")}`);
+const meklordLeaks = (syncFlexArch.mainCandidates || []).filter((c) => /meklord/i.test(c.name)).map((c) => c.name);
+assert("Synchron arch.mainCandidates has 0 Meklord reactive-monster leaks",
+  meklordLeaks.length === 0,
+  `leaks=[${meklordLeaks.join(", ")}]`);
+
+// Garnet-Safe Two-Stratum check: Gaze of Timaeus (1->0) & Mind Shuffle (2->1)
+const findId = (nm) => {
+  for (const [idStr, co] of Object.entries(ocgCards)) {
+    if (co?.n && co.n.toLowerCase() === nm.toLowerCase()) return Number(idStr);
+  }
+  return 0;
+};
+const gazeId = findId("The Gaze of Timaeus");
+const dmServantId = findId("Dark Magician, the Pharaoh's Servant");
+const wcBase = {
+  mainDeck: [
+    { id: dmServantId, name: "Dark Magician, the Pharaoh's Servant", count: 1 },
+    { id: gazeId, name: "The Gaze of Timaeus", count: 1 },
+  ],
+  extraDeck: [],
+};
+const wcCut = {
+  mainDeck: [{ id: dmServantId, name: "Dark Magician, the Pharaoh's Servant", count: 1 }],
+  extraDeck: [],
+};
+const { relevantIds: wcRel } = getRelevantStratumCardIds(wcBase, wcCut, ocgCards, ocgScripts);
+assert("Two-Stratum garnet check (Gaze of Timaeus 1->0) includes Gaze AND DM Pharaoh's Servant",
+  wcRel.has(gazeId) && wcRel.has(dmServantId),
+  `relSize=${wcRel.size} hasGaze=${wcRel.has(gazeId)} hasDMServant=${wcRel.has(dmServantId)}`);
+
+const mindShuffleId = findId("Mind Shuffle");
+const griffohId = findId("Griffoh");
+const crBase = {
+  mainDeck: [
+    ...(griffohId ? [{ id: griffohId, name: "Griffoh", count: 3 }] : []),
+    { id: mindShuffleId, name: "Mind Shuffle", count: 2 },
+  ],
+  extraDeck: [],
+};
+const crCut = {
+  mainDeck: [
+    ...(griffohId ? [{ id: griffohId, name: "Griffoh", count: 3 }] : []),
+    { id: mindShuffleId, name: "Mind Shuffle", count: 1 },
+  ],
+  extraDeck: [],
+};
+const { relevantIds: crRel } = getRelevantStratumCardIds(crBase, crCut, ocgCards, ocgScripts);
+assert("Two-Stratum garnet check (Mind Shuffle 2->1) includes Mind Shuffle AND setter query sources",
+  mindShuffleId > 0 && crRel.has(mindShuffleId) && (!griffohId || crRel.has(griffohId)),
+  `relSize=${crRel.size} hasMindShuffle=${crRel.has(mindShuffleId)} hasGriffoh=${griffohId ? crRel.has(griffohId) : "n/a"}`);
+
+// Parallel G1WorkerPool batch smoke test (2 concurrent 1-thread workers, exact order, clean shutdown)
+const g1Exe = path.join(ROOT, "native", "ocg_live_solver_v4_5.exe");
+if (fs.existsSync(g1Exe)) {
+  const pool = new G1WorkerPool({ exePath: g1Exe, rootDir: ROOT, threads: 2, workers: 2, fuwalosTax: 0.85 });
+  try {
+    const testDeck = JSON.parse(fs.readFileSync(path.join(ROOT, "data/decks/meta-dc-dec2026-unchained-fiendsmith.json"), "utf8"));
+    const mainIds = [], extraIds = [];
+    for (const c of testDeck.mainDeck) for (let i = 0; i < (c.count || 1); i++) mainIds.push(c.id);
+    for (const c of testDeck.extraDeck) for (let i = 0; i < (c.count || 1); i++) extraIds.push(c.id);
+    const { deckProfile } = buildMergedSolverProfile(mainIds, extraIds, ocgCards, ocgScripts);
+    const cardsSubset = {}, scriptsSubset = {};
+    for (const id of new Set([...mainIds, ...extraIds, ...(deckProfile.relatedIds || [])])) {
+      if (ocgCards[String(id)]) cardsSubset[String(id)] = ocgCards[String(id)];
+      if (ocgScripts[`c${id}.lua`]) scriptsSubset[`c${id}.lua`] = ocgScripts[`c${id}.lua`];
+    }
+    const reqBase = { mainDeck: mainIds, extraDeck: extraIds, azModelPath: "", cardsSubset, scriptsSubset, deckProfile };
+    const snaps = await pool.solveBatch([
+      { reqBase, handIds: mainIds.slice(0, 5), worldHandtraps: [[]], maxMs: 2500, seed: 101, deckSeeds: [102, 103] },
+      { reqBase, handIds: mainIds.slice(5, 10), worldHandtraps: [[]], maxMs: 2500, seed: 201, deckSeeds: [202, 203] },
+    ]);
+    assert("G1WorkerPool solves 2 hands in parallel (order preserved, rollouts > 0)",
+      snaps.length === 2 && Number(snaps[0]?.rollouts || 0) > 0 && Number(snaps[1]?.rollouts || 0) > 0,
+      `r0=${snaps[0]?.rollouts || 0} r1=${snaps[1]?.rollouts || 0}`);
+  } finally {
+    pool.close();
+  }
+}
+
+console.log(`\n=== VERIFY-ISLANDS: ${passed} passed, ${failed} failed (${((Date.now() - t0) / 1000).toFixed(1)}s) ===`);
+process.exit(failed > 0 ? 1 : 0);

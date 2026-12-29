@@ -1,0 +1,398 @@
+{
+  "id": "unchained-brew-brew",
+  "name": "unchained-brew (Brew-Zero)",
+  "source": "brew-zero",
+  "packagesUsed": [
+    "fiendsmith"
+  ],
+  "mainCount": 42,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 88554436,
+      "name": "Unchained Soul of Shyama",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "88554436.jpg",
+      "hasLua": true,
+      "minCount": 2,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 31588572,
+      "name": "Unchained Twins - Sarama",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "31588572.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 53624265,
+      "name": "Unchained Twins - Rakea",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "53624265.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 26236560,
+      "name": "Unchained Twins - Aruha",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "26236560.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 67803035,
+      "name": "Reincarnation of the Unchained",
+      "count": 2,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "67803035.jpg",
+      "hasLua": true,
+      "minCount": 2,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 60764609,
+      "name": "Fiendsmith Engraver",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "60764609.jpg",
+      "hasLua": true,
+      "pkg": "fiendsmith"
+    },
+    {
+      "id": 35552985,
+      "name": "Fiendsmith's Sanct",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "35552985.jpg",
+      "hasLua": true,
+      "pkg": "fiendsmith"
+    },
+    {
+      "id": 28803166,
+      "name": "Lacrima the Crimson Tears",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "28803166.jpg",
+      "hasLua": true,
+      "pkg": "fiendsmith"
+    },
+    {
+      "id": 41165831,
+      "name": "Unchained Soul of Sharvara",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "41165831.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 80801743,
+      "name": "Abominable Chamber of the Unchained",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "80801743.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 54807656,
+      "name": "Wailing of the Unchained Souls",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "54807656.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 31531914,
+      "name": "Unchained Ogre Shma",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "31531914.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 53417695,
+      "name": "Escape of the Unchained",
+      "count": 2,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "53417695.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 93898740,
+      "name": "Unchained Syncretism",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "93898740.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 89019964,
+      "name": "Unchained Soul of Disaster",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 8,
+      "artFile": "89019964.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 100
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 99
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 95
+    },
+    {
+      "id": 24224830,
+      "name": "Called by the Grave",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "24224830.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 92
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 90
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 88
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "94145021.jpg",
+      "hasLua": true,
+      "limit": 2,
+      "prio": 85
+    },
+    {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 1
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 24269961,
+      "name": "Unchained Soul Lord of Yama",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "24269961.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 79559912,
+      "name": "D/D/D Wave High King Caesar",
+      "count": 2,
+      "cardType": "XYZ",
+      "level": 6,
+      "artFile": "79559912.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 2463794,
+      "name": "Fiendsmith's Requiem",
+      "count": 1,
+      "cardType": "Link",
+      "level": 1,
+      "artFile": "2463794.jpg",
+      "hasLua": true,
+      "pkg": "fiendsmith"
+    },
+    {
+      "id": 49867899,
+      "name": "Fiendsmith's Sequence",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "49867899.jpg",
+      "hasLua": true,
+      "pkg": "fiendsmith"
+    },
+    {
+      "id": 46640168,
+      "name": "Fiendsmith's Lacrima",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 6,
+      "artFile": "46640168.jpg",
+      "hasLua": true,
+      "pkg": "fiendsmith"
+    },
+    {
+      "id": 71818935,
+      "name": "Moon of the Closed Heaven",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "71818935.jpg",
+      "hasLua": true,
+      "pkg": "fiendsmith"
+    },
+    {
+      "id": 21419436,
+      "name": "Unchained Soul Rage Abominator",
+      "count": 1,
+      "cardType": "Link",
+      "level": 3,
+      "artFile": "21419436.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 93084621,
+      "name": "Unchained Soul of Anguish",
+      "count": 1,
+      "cardType": "Link",
+      "level": 3,
+      "artFile": "93084621.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 94014327,
+      "name": "Unchained Enma Lord Yama",
+      "count": 1,
+      "cardType": "Link",
+      "level": 4,
+      "artFile": "94014327.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 29479265,
+      "name": "Unchained Abomination",
+      "count": 1,
+      "cardType": "Link",
+      "level": 4,
+      "artFile": "29479265.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 9024198,
+      "name": "D/D/D Abyss King Gilgamesh",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "9024198.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "29301450.jpg",
+      "hasLua": true,
+      "score": 50
+    },
+    {
+      "id": 71607202,
+      "name": "Muckraker From the Underworld",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "71607202.jpg",
+      "hasLua": true,
+      "score": 46
+    },
+    {
+      "id": 65741786,
+      "name": "I:P Masquerena",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "65741786.jpg",
+      "hasLua": true,
+      "score": 42
+    }
+  ],
+  "updatedAt": "2026-12-20T07:22:19.755Z"
+}

@@ -1,0 +1,797 @@
+{
+  "deckId": "dracotail-branded",
+  "archetype": "Dracotail Branded",
+  "source": "https://www.masterduelmeta.com/spreadsheet/6ab54b80cf2cf431de94bba6",
+  "hoptCatalog": [
+    { "id": "lukias_search", "label": "Lukias (Search)", "card": "Dracotail Lukias" },
+    { "id": "lukias_set", "label": "Lukias (GY Set)", "card": "Dracotail Lukias" },
+    { "id": "urgula_set", "label": "Urgula (GY Set)", "card": "Dracotail Urgula" },
+    { "id": "urgula_return", "label": "Urgula (GY Add)", "card": "Dracotail Urgula" },
+    { "id": "faimena_fuse", "label": "Faimena (Fuse)", "card": "Dracotail Faimena" },
+    { "id": "faimena_set", "label": "Faimena (GY Set)", "card": "Dracotail Faimena" },
+    { "id": "mululu_fuse", "label": "Mululu (Fuse)", "card": "Dracotail Mululu" },
+    { "id": "mululu_set", "label": "Mululu (GY Set)", "card": "Dracotail Mululu" },
+    { "id": "pan_set", "label": "Pan (GY Set)", "card": "Dracotail Pan" },
+    { "id": "ketu_act", "label": "Ketu Dracotail", "card": "Ketu Dracotail" },
+    { "id": "rahu_act", "label": "Rahu Dracotail", "card": "Rahu Dracotail" },
+    { "id": "secreterion_ss", "label": "Secreterion (SS)", "card": "Secreterion Dragon" },
+    { "id": "arthalion_bounce", "label": "Arthalion (Return)", "card": "Dracotail Arthalion" },
+    { "id": "walbaz_ss", "label": "Walbaz (SS)", "card": "Fallen of the White Dragon" },
+    { "id": "cartesia_fuse", "label": "Cartesia (Fuse)", "card": "Blazing Cartesia, the Virtuous" },
+    { "id": "bf_act", "label": "Branded Fusion", "card": "Branded Fusion" },
+    { "id": "verte_act", "label": "Verte Anaconda", "card": "Predaplant Verte Anaconda" }
+  ],
+  "combos": [
+    {
+      "id": "lukias_faimena_sp",
+      "name": "Lukias + Faimena / Urgula / Ketu (S:P Ceiling)",
+      "openingPlay": { "id": "ns_lukias", "label": "NS Dracotail Lukias", "card": "Dracotail Lukias" },
+      "branchLabel": "Search Urgula/Faimena → S:P Ceiling",
+      "branchTrigger": "Search missing Urgula/Faimena → Link S:P Little Knight",
+      "author": "dominick",
+      "tier": "A+",
+      "starterSlots": [
+        { "label": "Dracotail Lukias", "anyOf": ["Dracotail Lukias"] },
+        { "label": "Faimena / Urgula / Ketu", "anyOf": ["Dracotail Faimena", "Dracotail Urgula", "Ketu Dracotail"] }
+      ],
+      "requiredCards": ["Secreterion Dragon", "S:P Little Knight", "Dracotail Arthalion", "Dracotail Mululu", "Dracotail Pan", "Ketu Dracotail", "Rahu Dracotail", "Dracotail Flame", "Dracotail Horn", "Dracotail Sting"],
+      "hoptRequired": ["lukias_search", "lukias_set", "urgula_set", "urgula_return", "faimena_fuse", "ketu_act", "rahu_act", "secreterion_ss", "arthalion_bounce"],
+      "interruptionCards": ["S:P Little Knight", "Dracotail Faimena", "Dracotail Flame"],
+      "interruptions": {
+        "count": 5,
+        "summary": "S:P Banish + Faimena Quick-Fusion + Flame + Horn + Sting",
+        "items": [
+          { "source": "S:P Little Knight", "type": "Banish / Dodge", "detail": "Quick-Effect temporary banish 2 monsters" },
+          { "source": "Dracotail Faimena + Pan (Hand)", "type": "Quick Fusion + Pop", "detail": "Fuse on opp turn into Gulamel/Arthalion + Pan pop" },
+          { "source": "Dracotail Flame (Set)", "type": "Spell Negate + Draw", "detail": "Negate face-up Spell & recycle/draw" },
+          { "source": "Dracotail Horn (Set)", "type": "Monster Bounce + Draw", "detail": "Return Attack Position monster to hand" },
+          { "source": "Dracotail Sting (Set)", "type": "GY Banish + Draw", "detail": "Banish up to 2 cards from opp GY" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Super Polymerization", "Ash Blossom", "Infinite Impermanence", "Effect Veiler"],
+        "weakTo": ["Maxx \"C\"", "Mulcharmy Fuwalos", "Nibiru, the Primal Being"],
+        "notes": "All 3 Dracotail Traps + S:P + Faimena/Pan in hand; dodges Super Poly & Imperm on Verte."
+      },
+      "endboard": ["S:P Little Knight", "Dracotail Arthalion", "Dracotail Faimena + Pan (Hand)", "Dracotail Flame + Horn + Sting (Set)"],
+      "steps": [
+        "NS Dracotail Lukias -> Search missing piece (Faimena if holding Urgula, or Urgula if holding Faimena).",
+        "Activate Dracotail Faimena from hand -> Fuse Lukias + Urgula into Secreterion Dragon.",
+        "CL1 Lukias + CL2 Urgula -> Set Ketu Dracotail & Rahu Dracotail.",
+        "Activate Ketu Dracotail -> Search Dracotail Pan.",
+        "Secreterion Dragon effect -> Shuffle Lukias to Deck, Special Summon Urgula from GY.",
+        "Link Secreterion Dragon + Dracotail Urgula -> S:P Little Knight (before Rahu Fusion lock).",
+        "Dracotail Urgula GY -> Place on bottom of Deck to add Dracotail Faimena to hand.",
+        "Activate Rahu Dracotail -> Fuse Faimena (hand) + Pan (hand) + Mululu (Deck) -> Dracotail Arthalion.",
+        "CL1 Arthalion (return Faimena & Pan to hand) + CL2 Faimena + CL3 Pan + CL4 Mululu -> Set Flame, Horn & Sting."
+      ],
+      "stepHopt": [
+        ["lukias_search"],
+        ["faimena_fuse"],
+        ["lukias_set", "urgula_set"],
+        ["ketu_act"],
+        ["secreterion_ss"],
+        [],
+        ["urgula_return"],
+        ["rahu_act"],
+        ["arthalion_bounce", "faimena_set", "pan_set", "mululu_set"]
+      ]
+    },
+    {
+      "id": "lukias_faimena_verte_mirrorjade",
+      "name": "Lukias + Faimena / Urgula / Ketu (Verte → Mirrorjade)",
+      "openingPlay": { "id": "ns_lukias", "label": "NS Dracotail Lukias", "card": "Dracotail Lukias" },
+      "branchLabel": "Search Urgula/Faimena → Verte Mirrorjade",
+      "branchTrigger": "Search missing Urgula/Faimena → Link Verte → Mirrorjade",
+      "author": "dominick",
+      "tier": "A+",
+      "starterSlots": [
+        { "label": "Dracotail Lukias", "anyOf": ["Dracotail Lukias"] },
+        { "label": "Faimena / Urgula / Ketu", "anyOf": ["Dracotail Faimena", "Dracotail Urgula", "Ketu Dracotail"] }
+      ],
+      "requiredCards": ["Secreterion Dragon", "Predaplant Verte Anaconda", "Branded Fusion", "Fallen of Albaz", "Mirrorjade the Iceblade Dragon", "Dracotail Arthalion", "Dracotail Mululu", "Dracotail Pan"],
+      "hoptRequired": ["lukias_search", "lukias_set", "urgula_set", "urgula_return", "faimena_fuse", "ketu_act", "rahu_act", "secreterion_ss", "arthalion_bounce", "verte_act"],
+      "interruptionCards": ["Mirrorjade the Iceblade Dragon", "Dracotail Faimena", "Dracotail Horn"],
+      "interruptions": {
+        "count": 6,
+        "summary": "Mirrorjade Non-Target Banish + Albion/Rindbrumm Follow-up + Faimena + 3 Traps",
+        "items": [
+          { "source": "Mirrorjade the Iceblade Dragon", "type": "Non-Target Banish", "detail": "Send Albion/Rindbrumm to banish 1 monster" },
+          { "source": "Mirrorjade (Albion/Rindbrumm GY)", "type": "EP Board / Follow-up", "detail": "Albion sets Fallen & Virtuous or Rindbrumm revives Albaz" },
+          { "source": "Dracotail Faimena + Pan (Hand)", "type": "Quick Fusion + Pop", "detail": "Quick-Fusion into Gulamel/Arthalion on opp turn" },
+          { "source": "Dracotail Flame (Set)", "type": "Spell Negate", "detail": "Negate Spell + recycle/draw" },
+          { "source": "Dracotail Horn (Set)", "type": "Monster Bounce", "detail": "Bounce Attack Position monster" },
+          { "source": "Dracotail Sting (Set)", "type": "GY Banish", "detail": "Banish up to 2 cards from opp GY" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Ash Blossom", "Bystial Magnamhut"],
+        "weakTo": ["Infinite Impermanence", "Effect Veiler", "Nibiru, the Primal Being", "Maxx \"C\"", "Mulcharmy Fuwalos"],
+        "notes": "Maximum interruption ceiling (Mirrorjade + 3 Traps + Faimena/Pan). Weaker to Imperm/Veiler on Verte."
+      },
+      "endboard": ["Mirrorjade the Iceblade Dragon", "Predaplant Verte Anaconda", "Dracotail Arthalion", "Dracotail Faimena + Pan (Hand)", "Dracotail Flame + Horn + Sting (Set)"],
+      "steps": [
+        "NS Dracotail Lukias -> Search missing piece (Faimena if holding Urgula, or Urgula if holding Faimena).",
+        "Activate Dracotail Faimena from hand -> Fuse Lukias + Urgula into Secreterion Dragon.",
+        "CL1 Lukias + CL2 Urgula -> Set Ketu Dracotail & Rahu Dracotail.",
+        "Activate Ketu Dracotail -> Search Dracotail Pan.",
+        "Secreterion Dragon effect -> Shuffle Lukias to Deck, Special Summon Urgula from GY.",
+        "Link Secreterion Dragon + Dracotail Urgula -> Predaplant Verte Anaconda (before Rahu Fusion lock).",
+        "Dracotail Urgula GY -> Place on bottom of Deck to add Dracotail Faimena to hand.",
+        "Activate Rahu Dracotail -> Fuse Faimena (hand) + Pan (hand) + Mululu (Deck) -> Dracotail Arthalion.",
+        "CL1 Arthalion (return Faimena & Pan to hand) + CL2 Faimena + CL3 Pan + CL4 Mululu -> Set Flame, Horn & Sting.",
+        "Verte Anaconda (pay 2000 LP, send Branded Fusion) -> Fuse Fallen of Albaz + DARK/Dragon from Deck -> Mirrorjade the Iceblade Dragon."
+      ],
+      "stepHopt": [
+        ["lukias_search"],
+        ["faimena_fuse"],
+        ["lukias_set", "urgula_set"],
+        ["ketu_act"],
+        ["secreterion_ss"],
+        [],
+        ["urgula_return"],
+        ["rahu_act"],
+        ["arthalion_bounce", "faimena_set", "pan_set", "mululu_set"],
+        ["verte_act"]
+      ]
+    },
+    {
+      "id": "lukias_anti_maxx_low",
+      "name": "Lukias + Any Monster (Anti-Maxx \"C\" / No-Ketu Pivot)",
+      "openingPlay": { "id": "ns_lukias", "label": "NS Dracotail Lukias", "card": "Dracotail Lukias" },
+      "branchLabel": "Search Faimena → Low-to-Ground (2 SS)",
+      "branchTrigger": "Search Faimena → Fuse Arthalion → Rahu Gulamel (No Ketu needed!)",
+      "author": "Dkayed",
+      "tier": "A",
+      "starterSlots": [
+        { "label": "Dracotail Lukias", "anyOf": ["Dracotail Lukias"] },
+        { "label": "Any Monster", "tag": "ANY_MONSTER" }
+      ],
+      "requiredCards": ["Dracotail Lukias", "Dracotail Faimena", "Dracotail Arthalion", "Dracotail Gulamel", "Dracotail Urgula", "Rahu Dracotail"],
+      "hoptRequired": ["lukias_search", "lukias_set", "faimena_fuse", "arthalion_bounce", "rahu_act", "urgula_set", "urgula_return"],
+      "interruptionCards": ["Dracotail Gulamel", "Dracotail Faimena", "Dracotail Flame"],
+      "interruptions": {
+        "count": 4,
+        "summary": "Gulamel Pop + Faimena Quick-Fusion + Flame + Horn/Sting (only 2 SS!)",
+        "items": [
+          { "source": "Dracotail Gulamel", "type": "Card Pop", "detail": "Destroy 1 card when a Dracotail effect activates" },
+          { "source": "Dracotail Faimena (Hand)", "type": "Quick Fusion", "detail": "Fuse on opp turn (triggers Gulamel pop)" },
+          { "source": "Dracotail Flame (Set)", "type": "Spell Negate", "detail": "Negate Spell + triggers Gulamel" },
+          { "source": "Dracotail Horn or Sting (Set)", "type": "Bounce / GY Banish", "detail": "2nd Trap + triggers Gulamel" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Maxx \"C\"", "Mulcharmy Fuwalos", "Nibiru, the Primal Being"],
+        "weakTo": ["Ash Blossom", "Droll & Lock Bird"],
+        "notes": "Only 2 Special Summons AND doesn't need Ketu Dracotail — great pivot if Ketu got Ash'd or opp drops Maxx \"C\"/Fuwalos!"
+      },
+      "endboard": ["Dracotail Gulamel", "Dracotail Arthalion", "Dracotail Faimena (Hand)", "Dracotail Flame + Horn/Sting (Set)"],
+      "steps": [
+        "NS Dracotail Lukias -> Search Dracotail Faimena.",
+        "Activate Dracotail Faimena from hand -> Fuse Lukias (field) + Any Monster (hand) into Dracotail Arthalion.",
+        "CL1 Arthalion (return Faimena to hand) + CL2 Lukias -> Set Rahu Dracotail.",
+        "Activate Rahu Dracotail -> Fuse Faimena (hand) + Urgula (Deck) -> Dracotail Gulamel.",
+        "CL1 Faimena + CL2 Urgula -> Set Dracotail Flame & Horn/Sting.",
+        "Dracotail Urgula GY -> Return Dracotail Faimena to hand."
+      ],
+      "stepHopt": [
+        ["lukias_search"],
+        ["faimena_fuse"],
+        ["arthalion_bounce", "lukias_set"],
+        ["rahu_act"],
+        ["faimena_set", "urgula_set"],
+        ["urgula_return"]
+      ]
+    },
+    {
+      "id": "ketu_bait_ash_faimena",
+      "name": "Ketu Dracotail + Lukias/Urgula (Bait Ash → Keep NS Live)",
+      "openingPlay": { "id": "act_ketu", "label": "Activate Ketu Dracotail", "card": "Ketu Dracotail" },
+      "branchLabel": "Ketu Search Faimena → Secreterion + S:P",
+      "branchTrigger": "Search Faimena (baits Ash/Droll before committing Normal Summon!)",
+      "author": "dominick",
+      "tier": "A+",
+      "starterSlots": [
+        { "label": "Ketu Dracotail", "anyOf": ["Ketu Dracotail"] },
+        { "label": "Lukias or Urgula", "anyOf": ["Dracotail Lukias", "Dracotail Urgula"] }
+      ],
+      "requiredCards": ["Ketu Dracotail", "Dracotail Lukias", "Dracotail Urgula", "Dracotail Faimena", "Dracotail Pan", "Secreterion Dragon", "S:P Little Knight", "Dracotail Arthalion", "Rahu Dracotail"],
+      "hoptRequired": ["ketu_act", "lukias_search", "lukias_set", "urgula_set", "urgula_return", "faimena_fuse", "secreterion_ss", "rahu_act", "arthalion_bounce"],
+      "interruptionCards": ["S:P Little Knight", "Dracotail Faimena", "Dracotail Flame"],
+      "interruptions": {
+        "count": 5,
+        "summary": "S:P Banish + Faimena Quick-Fusion + Flame + Horn + Sting",
+        "items": [
+          { "source": "S:P Little Knight", "type": "Banish / Dodge", "detail": "Quick-Effect banish 2 monsters" },
+          { "source": "Dracotail Faimena + Pan (Hand)", "type": "Quick Fusion + Pop", "detail": "Opp-turn quick fusion + Pan pop" },
+          { "source": "Dracotail Flame (Set)", "type": "Spell Negate", "detail": "Spell negate + draw" },
+          { "source": "Dracotail Horn (Set)", "type": "Monster Bounce", "detail": "Bounce Attack Position monster" },
+          { "source": "Dracotail Sting (Set)", "type": "GY Banish", "detail": "Banish 2 from opp GY" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Effect Veiler", "Infinite Impermanence", "Super Polymerization"],
+        "weakTo": ["Droll & Lock Bird", "Maxx \"C\"", "Mulcharmy Fuwalos", "Nibiru, the Primal Being"],
+        "notes": "Opens Ketu BEFORE Normal Summoning Lukias: if Lukias gets Veiler'd/Imperm'd you STILL have Faimena + Urgula live to fuse!"
+      },
+      "endboard": ["S:P Little Knight", "Dracotail Arthalion", "Dracotail Faimena + Pan (Hand)", "Dracotail Flame + Horn + Sting (Set)"],
+      "steps": [
+        "Activate Ketu Dracotail -> Search Dracotail Faimena (or Lukias if missing Lukias).",
+        "NS Dracotail Lukias -> Search Dracotail Pan (if holding Urgula, otherwise search Urgula).",
+        "Activate Dracotail Faimena -> Fuse Lukias + Urgula -> Secreterion Dragon.",
+        "CL1 Lukias + CL2 Urgula -> Set Rahu Dracotail & Dracotail Flame.",
+        "Secreterion Dragon -> Shuffle Lukias to Deck, Special Summon Urgula from GY.",
+        "Link Secreterion + Urgula -> S:P Little Knight; Urgula GY returns Faimena to hand.",
+        "Activate Rahu Dracotail -> Fuse Faimena + Pan + Mululu (Deck) -> Dracotail Arthalion.",
+        "CL1 Arthalion (return Faimena & Pan) + CL2 Faimena + CL3 Pan + CL4 Mululu -> Set Horn & Sting."
+      ],
+      "stepHopt": [
+        ["ketu_act"],
+        ["lukias_search"],
+        ["faimena_fuse"],
+        ["lukias_set", "urgula_set"],
+        ["secreterion_ss"],
+        ["urgula_return"],
+        ["rahu_act"],
+        ["arthalion_bounce", "faimena_set", "pan_set", "mululu_set"]
+      ]
+    },
+    {
+      "id": "ketu_lukias_anti_maxx",
+      "name": "Ketu Dracotail + Any Monster (Anti-Maxx \"C\" / Fuwalos)",
+      "openingPlay": { "id": "act_ketu", "label": "Activate Ketu Dracotail", "card": "Ketu Dracotail" },
+      "branchLabel": "Ketu Search Lukias → Low-to-Ground (2 SS)",
+      "branchTrigger": "Search Lukias → Faimena → Arthalion + Gulamel",
+      "author": "Dkayed",
+      "tier": "A",
+      "starterSlots": [
+        { "label": "Ketu Dracotail", "anyOf": ["Ketu Dracotail"] },
+        { "label": "Any Monster", "tag": "ANY_MONSTER" }
+      ],
+      "requiredCards": ["Ketu Dracotail", "Dracotail Lukias", "Dracotail Faimena", "Dracotail Arthalion", "Dracotail Gulamel", "Dracotail Urgula", "Rahu Dracotail"],
+      "hoptRequired": ["ketu_act", "lukias_search", "lukias_set", "faimena_fuse", "arthalion_bounce", "rahu_act", "urgula_set", "urgula_return"],
+      "interruptionCards": ["Dracotail Gulamel", "Dracotail Faimena", "Dracotail Horn"],
+      "interruptions": {
+        "count": 4,
+        "summary": "Gulamel Pop + Faimena Quick-Fusion + Flame + Horn/Sting (2 SS)",
+        "items": [
+          { "source": "Dracotail Gulamel", "type": "Card Pop", "detail": "Destroy 1 card when Dracotail effect activates" },
+          { "source": "Dracotail Faimena (Hand)", "type": "Quick Fusion", "detail": "Fuse on opp turn (triggers Gulamel)" },
+          { "source": "Dracotail Flame (Set)", "type": "Spell Negate", "detail": "Spell negate + draw" },
+          { "source": "Dracotail Horn or Sting (Set)", "type": "Bounce / GY Banish", "detail": "2nd Trap interruption" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Maxx \"C\"", "Mulcharmy Fuwalos", "Nibiru, the Primal Being"],
+        "weakTo": ["Droll & Lock Bird", "Ash Blossom"],
+        "notes": "Low-to-ground 2-summon line from Ketu + any monster."
+      },
+      "endboard": ["Dracotail Gulamel", "Dracotail Arthalion", "Dracotail Faimena (Hand)", "Dracotail Flame + Horn/Sting (Set)"],
+      "steps": [
+        "Activate Ketu Dracotail -> Search Dracotail Lukias -> NS Lukias -> Search Dracotail Faimena.",
+        "Activate Dracotail Faimena -> Fuse Lukias (field) + Any Monster (hand) -> Dracotail Arthalion.",
+        "CL1 Arthalion (return Faimena) + CL2 Lukias -> Set Rahu Dracotail.",
+        "Activate Rahu Dracotail -> Fuse Faimena + Urgula (Deck) -> Dracotail Gulamel -> Set 2 Traps.",
+        "Dracotail Urgula GY -> Return Faimena to hand."
+      ],
+      "stepHopt": [
+        ["ketu_act", "lukias_search"],
+        ["faimena_fuse"],
+        ["arthalion_bounce", "lukias_set"],
+        ["rahu_act", "faimena_set", "urgula_set"],
+        ["urgula_return"]
+      ]
+    },
+    {
+      "id": "mululu_any_monster",
+      "name": "Mululu + Any Monster (Anti-Droll / Anti-Nibiru)",
+      "openingPlay": { "id": "ns_mululu", "label": "NS Dracotail Mululu", "card": "Dracotail Mululu" },
+      "branchLabel": "Mululu Safe 2-Summon Line (Zero Searches)",
+      "branchTrigger": "Direct Fuse Arthalion → Rahu Gulamel (Zero Deck-to-Hand Searches!)",
+      "author": "Terra",
+      "tier": "B+",
+      "starterSlots": [
+        { "label": "Dracotail Mululu", "anyOf": ["Dracotail Mululu"] },
+        { "label": "Any Monster", "tag": "ANY_MONSTER" }
+      ],
+      "requiredCards": ["Dracotail Mululu", "Dracotail Arthalion", "Dracotail Gulamel", "Dracotail Urgula", "Rahu Dracotail", "Dracotail Flame"],
+      "hoptRequired": ["mululu_fuse", "mululu_set", "arthalion_bounce", "rahu_act", "urgula_set"],
+      "interruptionCards": ["Dracotail Gulamel", "Dracotail Flame", "Dracotail Arthalion"],
+      "interruptions": {
+        "count": 3,
+        "summary": "Gulamel Pop + Flame Spell Negate + Arthalion Recurrence",
+        "items": [
+          { "source": "Dracotail Gulamel", "type": "Card Pop", "detail": "Destroy 1 card when Flame activates" },
+          { "source": "Dracotail Flame (Set)", "type": "Spell Negate", "detail": "Negates face-up Spell & recycles" },
+          { "source": "Dracotail Arthalion", "type": "GY Recurrence", "detail": "Re-summons when 2+ monsters go to GY" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Droll & Lock Bird", "Nibiru, the Primal Being", "Maxx \"C\"", "Mulcharmy Fuwalos"],
+        "weakTo": ["Effect Veiler", "Infinite Impermanence", "Ash Blossom"],
+        "notes": "Zero searches (100% immune to Droll) and only 2 Special Summons (beats Nibiru/Maxx \"C\"/Fuwalos)."
+      },
+      "endboard": ["Dracotail Arthalion", "Dracotail Gulamel", "Dracotail Flame (Set)"],
+      "steps": [
+        "NS Dracotail Mululu -> Activate Mululu effect: fuse Mululu (field) + Any Monster (hand) -> Dracotail Arthalion.",
+        "CL1 Arthalion (return Mululu to hand) + CL2 Mululu -> Set Rahu Dracotail.",
+        "Activate Rahu Dracotail -> Fuse Mululu (hand) + Urgula (Deck) -> Dracotail Gulamel.",
+        "Urgula GY -> Set Dracotail Flame."
+      ],
+      "stepHopt": [
+        ["mululu_fuse"],
+        ["arthalion_bounce", "mululu_set"],
+        ["rahu_act"],
+        ["urgula_set"]
+      ]
+    },
+    {
+      "id": "rahu_any_monster",
+      "name": "Rahu Dracotail + Any Monster",
+      "openingPlay": { "id": "act_rahu", "label": "Activate Rahu Dracotail", "card": "Rahu Dracotail" },
+      "branchLabel": "Rahu Direct Fusion (Saves NS)",
+      "branchTrigger": "Fuse Faimena (Deck) → Arthalion → Ketu → Lukias → Gulamel",
+      "author": "Dkayed",
+      "tier": "A",
+      "starterSlots": [
+        { "label": "Rahu Dracotail", "anyOf": ["Rahu Dracotail"] },
+        { "label": "Any Monster", "tag": "ANY_MONSTER" }
+      ],
+      "requiredCards": ["Rahu Dracotail", "Dracotail Arthalion", "Dracotail Faimena", "Ketu Dracotail", "Dracotail Lukias", "Dracotail Urgula", "Dracotail Gulamel"],
+      "hoptRequired": ["rahu_act", "arthalion_bounce", "faimena_set", "ketu_act", "lukias_search", "faimena_fuse", "lukias_set", "urgula_set", "urgula_return"],
+      "interruptionCards": ["Dracotail Gulamel", "Dracotail Faimena", "Dracotail Flame"],
+      "interruptions": {
+        "count": 4,
+        "summary": "Gulamel Pop + Faimena Quick-Fusion + Flame + Horn/Sting",
+        "items": [
+          { "source": "Dracotail Gulamel", "type": "Card Pop", "detail": "Destroy 1 card when Dracotail activates" },
+          { "source": "Dracotail Faimena (Hand)", "type": "Quick Fusion", "detail": "Opp-turn Quick-Fusion" },
+          { "source": "Dracotail Flame (Set)", "type": "Spell Negate", "detail": "Spell negate + draw" },
+          { "source": "Dracotail Horn or Sting (Set)", "type": "Bounce / GY Banish", "detail": "2nd Trap" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Nibiru, the Primal Being", "Maxx \"C\"", "Mulcharmy Fuwalos"],
+        "weakTo": ["Ash Blossom", "Droll & Lock Bird"],
+        "notes": "Only 2 Special Summons total; keeps Normal Summon open until after Arthalion resolves."
+      },
+      "endboard": ["Dracotail Arthalion", "Dracotail Gulamel", "Dracotail Faimena (Hand)", "Dracotail Flame + Horn/Sting (Set)"],
+      "steps": [
+        "Activate Rahu Dracotail -> Fuse Any Monster (hand) + Dracotail Faimena (Deck) -> Dracotail Arthalion.",
+        "CL1 Arthalion (return Faimena to hand) + CL2 Faimena -> Set Ketu Dracotail.",
+        "Activate Ketu Dracotail -> Search Dracotail Lukias -> NS Lukias -> Search Dracotail Urgula.",
+        "Activate Dracotail Faimena -> Fuse Lukias (field) + Urgula (hand) -> Dracotail Gulamel.",
+        "CL1 Lukias + CL2 Urgula -> Set Dracotail Flame + Horn/Sting.",
+        "Dracotail Urgula GY -> Return Dracotail Faimena to hand."
+      ],
+      "stepHopt": [
+        ["rahu_act"],
+        ["arthalion_bounce", "faimena_set"],
+        ["ketu_act", "lukias_search"],
+        ["faimena_fuse"],
+        ["lukias_set", "urgula_set"],
+        ["urgula_return"]
+      ]
+    },
+    {
+      "id": "walbaz_ss_lukias_ketu",
+      "name": "Walbaz (SS) + Lukias / Ketu (7-INT Ceiling)",
+      "openingPlay": { "id": "ss_walbaz", "label": "SS Fallen of the White Dragon", "card": "Fallen of the White Dragon" },
+      "branchLabel": "Send Albion → Cartesia + Lukias (7 INT Ceiling)",
+      "branchTrigger": "Send Albion → Tag Cartesia → NS Lukias search Urgula",
+      "author": "Cyden",
+      "tier": "S",
+      "starterSlots": [
+        { "label": "Fallen of the White Dragon", "anyOf": ["Fallen of the White Dragon"] },
+        { "label": "Dracotail Lukias or Ketu", "anyOf": ["Dracotail Lukias", "Ketu Dracotail"] }
+      ],
+      "requiredCards": ["Fallen of the White Dragon", "Albion the Branded Dragon", "Incredible Ecclesia, the Virtuous", "Ecclesia and the Dark Dragon", "Blazing Cartesia, the Virtuous", "Secreterion Dragon", "Dracotail Lukias", "Dracotail Urgula", "Rahu Dracotail", "Dracotail Mululu", "Dracotail Arthalion", "The Fallen & The Virtuous"],
+      "hoptRequired": ["walbaz_ss", "cartesia_fuse", "lukias_search", "lukias_set", "urgula_set", "urgula_return", "rahu_act", "arthalion_bounce", "mululu_set", "secreterion_ss"],
+      "interruptionCards": ["Secreterion Dragon", "Ecclesia and the Dark Dragon", "The Fallen & The Virtuous"],
+      "interruptions": {
+        "count": 7,
+        "summary": "Secreterion Lock + Cartesia + Mululu + Ecclesia/Dark Dragon + Fallen & Virtuous + 2 Traps",
+        "items": [
+          { "source": "Secreterion Dragon", "type": "Floodgate", "detail": "Locks opp SS'd Dragon/Spellcaster effects" },
+          { "source": "Blazing Cartesia (Field)", "type": "Quick Fusion", "detail": "Opp-turn Quick-Fusion" },
+          { "source": "Dracotail Mululu (Field)", "type": "Quick Fusion", "detail": "Opp-turn Dracotail Quick-Fusion" },
+          { "source": "The Fallen & The Virtuous (Set)", "type": "Quick-Play Pop", "detail": "Send Rindbrumm/Albion to destroy 1 face-up card" },
+          { "source": "Ecclesia and the Dark Dragon", "type": "Quick Tag-Out", "detail": "Tags out into Albaz/Cartesia on opp turn" },
+          { "source": "Dracotail Flame (Set)", "type": "Spell Negate", "detail": "Spell negate + draw" },
+          { "source": "Dracotail Sting (Set)", "type": "GY Banish", "detail": "Banish 2 from opp GY" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Mulcharmy Fuwalos", "Effect Veiler"],
+        "weakTo": ["Nibiru, the Primal Being", "Maxx \"C\"", "Droll & Lock Bird"],
+        "notes": "Highest playable ceiling (7 INT) in Dawnstar's exact 40+15 build."
+      },
+      "endboard": ["The Fallen & The Virtuous (Set)", "Ecclesia and the Dark Dragon", "Secreterion Dragon", "Blazing Cartesia", "Dracotail Mululu", "Dracotail Arthalion", "Dracotail Flame + Sting (Set)"],
+      "steps": [
+        "SS Fallen of the White Dragon (send Albion the Branded Dragon to GY) -> Effect SS Incredible Ecclesia, the Virtuous.",
+        "Synchro/Contact into Ecclesia and the Dark Dragon -> Tag out into Blazing Cartesia, the Virtuous.",
+        "NS Dracotail Lukias (search via Ketu if needed) -> Search Dracotail Urgula.",
+        "Cartesia effect -> Fuse Lukias + Urgula -> Secreterion Dragon.",
+        "CL1 Lukias + CL2 Urgula -> Set Rahu Dracotail & Dracotail Flame.",
+        "Dracotail Urgula GY -> Return Lukias to hand.",
+        "Activate Rahu Dracotail -> Fuse Lukias (hand) + Mululu (Deck) -> Dracotail Arthalion.",
+        "CL1 Arthalion (return Walbaz/Faimena) + CL2 Mululu -> Set Dracotail Sting.",
+        "Secreterion effect -> Shuffle back Lukias -> SS Dracotail Mululu from GY.",
+        "End Phase: Albion GY -> Set The Fallen & The Virtuous; Ecclesia returns to hand; Ecclesia and the Dark Dragon returns."
+      ],
+      "stepHopt": [
+        ["walbaz_ss"],
+        [],
+        ["lukias_search"],
+        ["cartesia_fuse"],
+        ["lukias_set", "urgula_set"],
+        ["urgula_return"],
+        ["rahu_act"],
+        ["arthalion_bounce", "mululu_set"],
+        ["secreterion_ss"],
+        []
+      ]
+    },
+    {
+      "id": "walbaz_ss_mululu",
+      "name": "Walbaz (SS) + Mululu (Secreterion Lock)",
+      "openingPlay": { "id": "ss_walbaz", "label": "SS Fallen of the White Dragon", "card": "Fallen of the White Dragon" },
+      "branchLabel": "Send Albion → Cartesia + Mululu (6 INT)",
+      "branchTrigger": "Send Albion → Tag Cartesia → Fuse Cartesia + Mululu",
+      "author": "Cyden",
+      "tier": "S",
+      "starterSlots": [
+        { "label": "Fallen of the White Dragon", "anyOf": ["Fallen of the White Dragon"] },
+        { "label": "Dracotail Mululu", "anyOf": ["Dracotail Mululu"] }
+      ],
+      "requiredCards": ["Fallen of the White Dragon", "Albion the Branded Dragon", "Incredible Ecclesia, the Virtuous", "Ecclesia and the Dark Dragon", "Blazing Cartesia, the Virtuous", "Secreterion Dragon", "Dracotail Mululu", "Ketu Dracotail", "Dracotail Lukias", "Dracotail Faimena", "Dracotail Arthalion", "The Fallen & The Virtuous"],
+      "hoptRequired": ["walbaz_ss", "cartesia_fuse", "mululu_set", "secreterion_ss", "ketu_act", "lukias_search", "mululu_fuse", "arthalion_bounce"],
+      "interruptionCards": ["Secreterion Dragon", "Dracotail Mululu", "The Fallen & The Virtuous"],
+      "interruptions": {
+        "count": 6,
+        "summary": "Secreterion Lock + Fallen & Virtuous + Ecclesia/Dark Dragon + Mululu + Faimena + 2 Traps",
+        "items": [
+          { "source": "Secreterion Dragon", "type": "Floodgate", "detail": "Locks opp SS'd Dragon/Spellcaster effects" },
+          { "source": "The Fallen & The Virtuous (Set)", "type": "Quick-Play Pop", "detail": "Destroy 1 face-up card" },
+          { "source": "Ecclesia and the Dark Dragon", "type": "Quick Tag-Out", "detail": "Tags out on opp turn" },
+          { "source": "Dracotail Mululu (Field)", "type": "Quick Fusion", "detail": "Opp-turn Quick-Fusion into Gulamel" },
+          { "source": "Dracotail Faimena (Hand)", "type": "Quick Fusion", "detail": "Extra Quick-Fusion from hand" },
+          { "source": "Dracotail Flame + Sting (Set)", "type": "2 Traps", "detail": "Spell negate + GY banish" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Mulcharmy Fuwalos", "Nibiru, the Primal Being"],
+        "weakTo": ["Ash Blossom", "Bystial Magnamhut", "Droll & Lock Bird"],
+        "notes": "Monster-heavy Secreterion lock board with Branded End Phase loop."
+      },
+      "endboard": ["The Fallen & The Virtuous (Set)", "Ecclesia and the Dark Dragon", "Secreterion Dragon", "Dracotail Mululu", "Dracotail Arthalion", "Dracotail Faimena (Hand)", "Dracotail Flame + Sting (Set)"],
+      "steps": [
+        "SS Fallen of the White Dragon (send Albion the Branded Dragon to GY) -> Effect SS Incredible Ecclesia, the Virtuous.",
+        "Synchro/Contact into Ecclesia and the Dark Dragon -> Tag out into Blazing Cartesia, the Virtuous.",
+        "Cartesia effect -> Fuse Cartesia + Dracotail Mululu -> Secreterion Dragon.",
+        "Mululu GY -> Set Ketu Dracotail.",
+        "Secreterion effect -> Shuffle back Incredible Ecclesia -> SS Dracotail Mululu from GY.",
+        "Activate Ketu Dracotail -> Search Dracotail Lukias -> NS Lukias -> Search Dracotail Faimena.",
+        "Mululu effect -> Fuse Lukias + Faimena (+ optional monster) -> Dracotail Arthalion.",
+        "CL1 Arthalion + CL2 Lukias + CL3 Faimena -> Set Flame & Sting, return Faimena to hand.",
+        "End Phase: Albion GY -> Set The Fallen & The Virtuous; Ecclesia and the Dark Dragon returns."
+      ],
+      "stepHopt": [
+        ["walbaz_ss"],
+        [],
+        ["cartesia_fuse"],
+        ["mululu_set"],
+        ["secreterion_ss"],
+        ["ketu_act", "lukias_search"],
+        ["mululu_fuse"],
+        ["arthalion_bounce", "lukias_set", "faimena_set"],
+        []
+      ]
+    },
+    {
+      "id": "walbaz_ss_urgula_pan_1",
+      "name": "Walbaz (SS) + Urgula/Pan + Monster (Double Arthalion)",
+      "openingPlay": { "id": "ss_walbaz", "label": "SS Fallen of the White Dragon", "card": "Fallen of the White Dragon" },
+      "branchLabel": "Send Albion → Urgula/Pan (Double Arthalion, 6 INT)",
+      "branchTrigger": "Send Albion → Cartesia + Urgula/Pan → Double Arthalion",
+      "author": "Cyden",
+      "tier": "A+",
+      "starterSlots": [
+        { "label": "Fallen of the White Dragon", "anyOf": ["Fallen of the White Dragon"] },
+        { "label": "Urgula or Pan", "anyOf": ["Dracotail Urgula", "Dracotail Pan"] },
+        { "label": "Any Monster", "tag": "ANY_MONSTER" }
+      ],
+      "requiredCards": ["Fallen of the White Dragon", "Albion the Branded Dragon", "Incredible Ecclesia, the Virtuous", "Ecclesia and the Dark Dragon", "Blazing Cartesia, the Virtuous", "Secreterion Dragon", "Dracotail Arthalion", "Rahu Dracotail", "Ketu Dracotail", "Dracotail Lukias", "Dracotail Mululu", "Dracotail Faimena"],
+      "hoptRequired": ["walbaz_ss", "cartesia_fuse", "rahu_act", "arthalion_bounce", "faimena_set", "ketu_act", "lukias_search", "faimena_fuse", "secreterion_ss"],
+      "interruptionCards": ["Secreterion Dragon", "Dracotail Mululu", "Dracotail Flame"],
+      "interruptions": {
+        "count": 6,
+        "summary": "Secreterion + Mululu + Fallen & Virtuous + Ecclesia/Dark Dragon + 2 Traps",
+        "items": [
+          { "source": "Secreterion Dragon", "type": "Floodgate", "detail": "Locks SS'd Dragon/Spellcaster effects" },
+          { "source": "Dracotail Mululu (Field)", "type": "Quick Fusion", "detail": "Opp-turn Quick-Fusion" },
+          { "source": "The Fallen & The Virtuous (Set)", "type": "Quick-Play Pop", "detail": "Destroy 1 face-up card" },
+          { "source": "Ecclesia and the Dark Dragon", "type": "Quick Tag-Out", "detail": "Returns in EP" },
+          { "source": "Dracotail Flame (Set)", "type": "Spell Negate", "detail": "Spell negate + draw" },
+          { "source": "Dracotail Sting (Set)", "type": "GY Banish", "detail": "GY banish + draw" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Effect Veiler", "Infinite Impermanence"],
+        "weakTo": ["Nibiru, the Primal Being", "Maxx \"C\"", "Droll & Lock Bird"],
+        "notes": "Turns bricky Urgula/Pan hands into 6 interruptions using both copies of Arthalion."
+      },
+      "endboard": ["The Fallen & The Virtuous (Set)", "Ecclesia and the Dark Dragon", "Secreterion Dragon", "Dracotail Mululu", "Dracotail Arthalion", "Dracotail Flame + Sting (Set)"],
+      "steps": [
+        "SS Fallen of the White Dragon (send Albion the Branded Dragon to GY) -> Effect SS Incredible Ecclesia, the Virtuous.",
+        "Synchro/Contact into Ecclesia and the Dark Dragon -> Tag out into Blazing Cartesia, the Virtuous.",
+        "Cartesia effect -> Fuse Cartesia + Urgula/Pan -> Secreterion Dragon -> Set Rahu Dracotail.",
+        "Activate Rahu Dracotail -> Fuse Any Monster + Faimena (Deck) -> Dracotail Arthalion #1.",
+        "CL1 Arthalion (return Faimena) + CL2 Faimena -> Set Ketu Dracotail.",
+        "Activate Ketu Dracotail -> Search Lukias -> NS Lukias -> Search Mululu.",
+        "Activate Faimena -> Fuse Lukias + Mululu -> Dracotail Arthalion #2 -> Set Flame & Sting.",
+        "Secreterion effect -> Shuffle back Lukias -> SS Dracotail Mululu.",
+        "End Phase: Albion GY -> Set The Fallen & The Virtuous; Cartesia & Ecclesia return to hand; Ecclesia and the Dark Dragon returns."
+      ],
+      "stepHopt": [
+        ["walbaz_ss"],
+        [],
+        ["cartesia_fuse"],
+        ["rahu_act"],
+        ["arthalion_bounce", "faimena_set"],
+        ["ketu_act", "lukias_search"],
+        ["faimena_fuse", "lukias_set", "mululu_set"],
+        ["secreterion_ss"],
+        []
+      ]
+    },
+    {
+      "id": "walbaz_1cc",
+      "name": "Fallen of the White Dragon (1cc Safe Anti-Nib/Droll)",
+      "openingPlay": { "id": "ss_walbaz", "label": "SS Fallen of the White Dragon", "card": "Fallen of the White Dragon" },
+      "branchLabel": "Send Dogma Dragon → Safe 1cc (3 SS, Anti-Nib)",
+      "branchTrigger": "Send Dogma Dragon (plays around Nibiru & Droll!)",
+      "author": "dominick",
+      "tier": "B+",
+      "starterSlots": [
+        { "label": "Fallen of the White Dragon", "anyOf": ["Fallen of the White Dragon"] }
+      ],
+      "requiredCards": ["Fallen of the White Dragon", "The Dragon that Devours the Dogma", "Incredible Ecclesia, the Virtuous", "Ecclesia and the Dark Dragon", "Blazing Cartesia, the Virtuous", "Albion the Branded Dragon", "The Fallen & The Virtuous"],
+      "hoptRequired": ["walbaz_ss"],
+      "interruptionCards": ["The Fallen & The Virtuous", "Ecclesia and the Dark Dragon", "Mirrorjade the Iceblade Dragon"],
+      "interruptions": {
+        "count": 3,
+        "summary": "The Fallen & The Virtuous Pop + Ecclesia/Dark Dragon + Rindbrumm → Albaz",
+        "items": [
+          { "source": "The Fallen & The Virtuous (Set)", "type": "Quick-Play Pop", "detail": "Send Rindbrumm to pop 1 face-up card -> revives Albaz" },
+          { "source": "Ecclesia and the Dark Dragon", "type": "Quick Tag-Out", "detail": "Opp-turn tag-out into Albaz/Cartesia" },
+          { "source": "Rindbrumm GY -> Albaz", "type": "Opp-Turn Fusion", "detail": "Fuse opp monster into Mirrorjade" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Nibiru, the Primal Being", "Droll & Lock Bird", "Maxx \"C\""],
+        "weakTo": ["Ash Blossom", "Bystial Magnamhut"],
+        "notes": "Clean 1-card Branded line under Nibiru and completely ignores Droll."
+      },
+      "endboard": ["Ecclesia and the Dark Dragon", "The Fallen & The Virtuous (Set)", "Blazing Cartesia (Hand)", "Incredible Ecclesia (Hand)"],
+      "steps": [
+        "SS Fallen of the White Dragon (send The Dragon that Devours the Dogma to GY) -> Effect SS Incredible Ecclesia, the Virtuous.",
+        "Synchro/Contact into Ecclesia and the Dark Dragon -> Tag out into Blazing Cartesia, the Virtuous.",
+        "End Phase: Dogma Dragon GY -> Add The Fallen & The Virtuous -> Activate sending Albion to destroy Cartesia.",
+        "Albion GY -> Set 2nd The Fallen & The Virtuous; Cartesia & Ecclesia return to hand; Ecclesia and the Dark Dragon returns."
+      ],
+      "stepHopt": [["walbaz_ss"], [], [], []]
+    },
+    {
+      "id": "walbaz_vs_handtrap",
+      "name": "Fallen of the White Dragon (Handtrapped Backup)",
+      "openingPlay": { "id": "ss_walbaz", "label": "SS Fallen of the White Dragon", "card": "Fallen of the White Dragon" },
+      "branchLabel": "Send Dogma Dragon → Handtrapped Pivot (1 SS!)",
+      "branchTrigger": "If Walbaz gets Ash/Imperm/Veiler/Belle'd → Dogma EP Loop",
+      "author": "dominick",
+      "tier": "B",
+      "starterSlots": [
+        { "label": "Fallen of the White Dragon", "anyOf": ["Fallen of the White Dragon"] },
+        { "label": "Any Card (discard)", "tag": "ANY_CARD" }
+      ],
+      "requiredCards": ["Fallen of the White Dragon", "The Dragon that Devours the Dogma", "Albion the Branded Dragon", "The Fallen & The Virtuous", "Rindbrumm the Striking Dragon", "Fallen of Albaz", "Mirrorjade the Iceblade Dragon"],
+      "hoptRequired": [],
+      "interruptionCards": ["The Fallen & The Virtuous", "Rindbrumm the Striking Dragon", "Mirrorjade the Iceblade Dragon"],
+      "interruptions": {
+        "count": 3,
+        "summary": "The Fallen & The Virtuous Pop + Rindbrumm → Albaz → Mirrorjade Banish",
+        "items": [
+          { "source": "The Fallen & The Virtuous (Set)", "type": "Quick-Play Pop", "detail": "Send Rindbrumm to pop 1 opp card" },
+          { "source": "Rindbrumm GY -> Walbaz -> Albaz", "type": "Super-Poly Fuse", "detail": "Fuse opp monster into Mirrorjade" },
+          { "source": "Mirrorjade the Iceblade Dragon", "type": "Non-Target Banish", "detail": "Banish another opp monster" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Ash Blossom", "Ghost Belle & Haunted Mansion", "Effect Veiler", "Infinite Impermanence", "Nibiru, the Primal Being", "Droll & Lock Bird", "Maxx \"C\""],
+        "weakTo": ["Bystial Magnamhut", "Called by the Grave"],
+        "notes": "Zero extra OPTs needed! Pivot here immediately if Walbaz gets handtrapped — Dogma Dragon still builds 3 interruptions!"
+      },
+      "endboard": ["The Fallen & The Virtuous (Set)", "Rindbrumm + Walbaz setup -> Opp-Turn Mirrorjade"],
+      "steps": [
+        "SS Fallen of the White Dragon (send The Dragon that Devours the Dogma to GY); Walbaz gets handtrapped.",
+        "End Phase: Dogma Dragon GY -> Add The Fallen & The Virtuous -> Activate sending Albion to destroy Walbaz.",
+        "Albion GY -> Set 2nd The Fallen & The Virtuous.",
+        "Opp Turn: Fallen & Virtuous sends Rindbrumm to pop opp card -> Banish Rindbrumm to SS Walbaz -> SS Ecclesia -> Albaz -> Mirrorjade."
+      ],
+      "stepHopt": [[], [], [], []]
+    },
+    {
+      "id": "walbaz_live_faimena",
+      "name": "Live Faimena + Walbaz (Verte → Mirrorjade, 7 INT)",
+      "openingPlay": { "id": "act_faimena", "label": "Activate Dracotail Faimena", "card": "Dracotail Faimena" },
+      "branchLabel": "Faimena First → Verte Mirrorjade (7 INT)",
+      "branchTrigger": "Fuse Arthalion from hand first → Link Verte → Walbaz → Mirrorjade",
+      "author": "Cyden",
+      "tier": "S",
+      "starterSlots": [
+        { "label": "Fallen of the White Dragon", "anyOf": ["Fallen of the White Dragon"] },
+        { "label": "Dracotail Faimena", "anyOf": ["Dracotail Faimena"] },
+        { "label": "Any Dracotail Monster", "tag": "ANY_DRACOTAIL_MONSTER" },
+        { "label": "Any Monster", "tag": "ANY_MONSTER" }
+      ],
+      "requiredCards": ["Fallen of the White Dragon", "Dracotail Faimena", "Dracotail Arthalion", "Ketu Dracotail", "Dracotail Lukias", "Dracotail Urgula", "Predaplant Verte Anaconda", "Secreterion Dragon", "Branded Fusion", "Mirrorjade the Iceblade Dragon", "The Fallen & The Virtuous"],
+      "hoptRequired": ["faimena_fuse", "arthalion_bounce", "ketu_act", "lukias_search", "walbaz_ss", "cartesia_fuse", "urgula_return", "verte_act"],
+      "interruptionCards": ["Mirrorjade the Iceblade Dragon", "Ecclesia and the Dark Dragon", "Dracotail Faimena"],
+      "interruptions": {
+        "count": 7,
+        "summary": "Mirrorjade + Ecclesia/Dark Dragon + Fallen & Virtuous + Faimena + Cartesia + 2 Traps",
+        "items": [
+          { "source": "Mirrorjade the Iceblade Dragon", "type": "Non-Target Banish", "detail": "Banish 1 monster + send Rindbrumm/Albion" },
+          { "source": "The Fallen & The Virtuous (Set)", "type": "Quick-Play Pop", "detail": "Destroy 1 face-up card" },
+          { "source": "Ecclesia and the Dark Dragon", "type": "Quick Tag-Out", "detail": "Opp-turn Albaz/Cartesia summon" },
+          { "source": "Dracotail Faimena (Hand)", "type": "Quick Fusion", "detail": "Opp-turn Quick-Fusion" },
+          { "source": "Blazing Cartesia (Hand)", "type": "Follow-up", "detail": "Returns to hand in EP" },
+          { "source": "Dracotail Flame + Sting (Set)", "type": "2 Traps", "detail": "Spell negate + GY banish" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Mulcharmy Fuwalos", "Super Polymerization"],
+        "weakTo": ["Nibiru, the Primal Being", "Droll & Lock Bird", "Infinite Impermanence"],
+        "notes": "God-hand ceiling line playable in Dawnstar's exact 40+15 build."
+      },
+      "endboard": ["Ecclesia and the Dark Dragon", "Mirrorjade the Iceblade Dragon", "The Fallen & The Virtuous (Set)", "Dracotail Faimena + Cartesia (Hand)", "Dracotail Flame + Sting (Set)"],
+      "steps": [
+        "Activate Dracotail Faimena from hand -> Fuse Dracotail Name + Any Monster -> Dracotail Arthalion.",
+        "CL1 Arthalion (return Faimena & Dracotail Name; leave Urgula in GY) + CL2 Dracotail Name -> Set Ketu Dracotail.",
+        "Activate Ketu Dracotail -> Search Dracotail Lukias -> NS Lukias -> Search Dracotail Urgula.",
+        "Link Arthalion + Lukias -> Predaplant Verte Anaconda.",
+        "SS Fallen of the White Dragon (send Albion) -> SS Incredible Ecclesia -> Ecclesia and the Dark Dragon -> Cartesia.",
+        "Cartesia effect -> Fuse Faimena + Urgula -> Secreterion Dragon -> Set Flame & Sting.",
+        "Dracotail Urgula GY -> Return Faimena to hand.",
+        "Verte Anaconda (send Branded Fusion) -> Fuse Walbaz + Secreterion -> Mirrorjade.",
+        "End Phase: Albion GY -> Set The Fallen & The Virtuous; Cartesia & Ecclesia to hand; Ecclesia and the Dark Dragon returns."
+      ],
+      "stepHopt": [
+        ["faimena_fuse"],
+        ["arthalion_bounce"],
+        ["ketu_act", "lukias_search"],
+        [],
+        ["walbaz_ss"],
+        ["cartesia_fuse", "faimena_set", "urgula_set"],
+        ["urgula_return"],
+        ["verte_act"],
+        []
+      ]
+    },
+    {
+      "id": "branded_fusion_dawnstar_1cc",
+      "name": "Branded Fusion (1cc Mirrorjade — No Phryxul)",
+      "openingPlay": { "id": "act_bf", "label": "Activate Branded Fusion", "card": "Branded Fusion" },
+      "branchLabel": "Standard Branded → Mirrorjade (2 SS, Anti-Nib/Droll)",
+      "branchTrigger": "Send Albaz + DARK/LIGHT → Lubellion/Albion → Mirrorjade",
+      "author": "Dawnstar Build",
+      "tier": "A",
+      "starterSlots": [
+        { "label": "Branded Fusion", "anyOf": ["Branded Fusion"] }
+      ],
+      "requiredCards": ["Branded Fusion", "Fallen of Albaz", "Lubellion the Searing Dragon", "Mirrorjade the Iceblade Dragon", "Albion the Branded Dragon"],
+      "hoptRequired": ["bf_act"],
+      "interruptionCards": ["Mirrorjade the Iceblade Dragon", "The Fallen & The Virtuous", "Rindbrumm the Striking Dragon"],
+      "interruptions": {
+        "count": 3,
+        "summary": "Mirrorjade Non-Target Banish + The Fallen & The Virtuous + EP Wipe Threat",
+        "items": [
+          { "source": "Mirrorjade the Iceblade Dragon", "type": "Non-Target Banish", "detail": "Send Albion/Rindbrumm to banish 1 opp monster" },
+          { "source": "The Fallen & The Virtuous (Set)", "type": "Quick-Play Pop", "detail": "Set via Albion GY in End Phase" },
+          { "source": "Mirrorjade Leave-Field Wipe", "type": "Board Clear Threat", "detail": "Destroys all opp monsters in EP if removed" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Nibiru, the Primal Being", "Droll & Lock Bird", "Maxx \"C\"", "Mulcharmy Fuwalos"],
+        "weakTo": ["Ash Blossom", "Infinite Impermanence", "Effect Veiler"],
+        "notes": "Playable immediately with Dawnstar's Extra Deck (uses Lubellion the Searing Dragon, zero Phryxul needed)."
+      },
+      "endboard": ["Mirrorjade the Iceblade Dragon", "The Fallen & The Virtuous (Set, via Albion EP)"],
+      "steps": [
+        "Activate Branded Fusion -> Send Fallen of Albaz + DARK/LIGHT monster -> Lubellion the Searing Dragon (or Albion the Branded Dragon).",
+        "Lubellion effect (discard 1) -> Shuffle Albaz + Lubellion -> Mirrorjade the Iceblade Dragon.",
+        "Opponent's Turn: Mirrorjade sends Albion/Rindbrumm to non-target banish + set follow-up."
+      ],
+      "stepHopt": [["bf_act"], [], []]
+    },
+    {
+      "id": "branded_fusion_1cc",
+      "name": "Branded Fusion (1cc Phryxul Ceiling)",
+      "openingPlay": { "id": "act_bf", "label": "Activate Branded Fusion", "card": "Branded Fusion" },
+      "branchLabel": "Send Phryxul + Walbaz → Secreterion + Arthalion (5 INT)",
+      "branchTrigger": "Send Phryxul + Walbaz (requires Phryxul)",
+      "author": "karli",
+      "tier": "A+",
+      "starterSlots": [
+        { "label": "Branded Fusion", "anyOf": ["Branded Fusion"] }
+      ],
+      "requiredCards": ["Branded Fusion", "Dracotail Phryxul", "Fallen of the White Dragon", "Albion the Branded Dragon", "Secreterion Dragon", "Dracotail Arthalion"],
+      "hoptRequired": ["bf_act", "ketu_act", "lukias_search", "faimena_fuse", "secreterion_ss", "rahu_act", "arthalion_bounce", "walbaz_ss"],
+      "interruptionCards": ["Secreterion Dragon", "Dracotail Faimena", "The Fallen & The Virtuous"],
+      "interruptions": {
+        "count": 5,
+        "summary": "Secreterion + Arthalion + Fallen & Virtuous + Faimena + 2 Traps",
+        "items": [
+          { "source": "Secreterion Dragon", "type": "Floodgate", "detail": "Locks SS'd Dragon/Spellcaster" },
+          { "source": "The Fallen & The Virtuous (Set)", "type": "Quick-Play Pop", "detail": "Destroy 1 face-up card" },
+          { "source": "Dracotail Faimena (Hand)", "type": "Quick Fusion", "detail": "Opp-turn Quick-Fusion" },
+          { "source": "Dracotail Flame + Sting/Horn (Set)", "type": "2 Traps", "detail": "Spell negate + GY banish/bounce" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Effect Veiler"],
+        "weakTo": ["Ash Blossom", "Nibiru, the Primal Being", "Super Polymerization"],
+        "notes": "Requires Dracotail Phryxul in Main Deck."
+      },
+      "endboard": ["Secreterion Dragon", "Dracotail Arthalion", "Walbaz + Incredible Ecclesia", "The Fallen & The Virtuous (Set)", "Dracotail Faimena (Hand)", "Dracotail Flame + Sting/Horn (Set)"],
+      "steps": [
+        "Activate Branded Fusion -> Send Dracotail Phryxul + Fallen of the White Dragon -> Albion the Branded Dragon (do not activate Albion).",
+        "Phryxul GY -> Set Ketu Dracotail -> Search Lukias -> NS Lukias -> Search Faimena.",
+        "Faimena fuses Lukias + Albion -> Secreterion -> Lukias sets Rahu.",
+        "Secreterion returns Albion -> SS Phryxul -> bounce Faimena to hand.",
+        "Rahu fuses Faimena + Urgula (Deck) -> Arthalion -> Return Walbaz, set Flame + Sting/Horn.",
+        "SS Walbaz (send Albion) -> SS Incredible Ecclesia; Urgula returns Faimena; EP Albion sets Fallen & Virtuous."
+      ],
+      "stepHopt": [["bf_act"], ["ketu_act", "lukias_search"], ["faimena_fuse", "lukias_set"], ["secreterion_ss"], ["rahu_act", "arthalion_bounce"], ["walbaz_ss", "urgula_return"]]
+    },
+    {
+      "id": "branded_fusion_anti_spoly",
+      "name": "Branded Fusion (Anti-Super Poly — Alba-Lenatus)",
+      "openingPlay": { "id": "act_bf", "label": "Activate Branded Fusion", "card": "Branded Fusion" },
+      "branchLabel": "Send Phryxul → Alba-Lenatus (Anti-Spoly, 5 INT)",
+      "branchTrigger": "Contact-fuse Alba-Lenatus at end (beats Super Poly)",
+      "author": "Cyden",
+      "tier": "A",
+      "starterSlots": [
+        { "label": "Branded Fusion", "anyOf": ["Branded Fusion"] }
+      ],
+      "requiredCards": ["Branded Fusion", "Dracotail Phryxul", "Alba-Lenatus the Abyss Dragon", "Secreterion Dragon", "Dracotail Arthalion"],
+      "hoptRequired": ["bf_act", "ketu_act", "lukias_search", "faimena_fuse", "secreterion_ss", "rahu_act", "arthalion_bounce", "walbaz_ss"],
+      "interruptionCards": ["Secreterion Dragon", "Alba-Lenatus the Abyss Dragon", "Dracotail Faimena"],
+      "interruptions": {
+        "count": 5,
+        "summary": "Secreterion + Alba-Lenatus + Fallen & Virtuous + Faimena + 2 Traps",
+        "items": [
+          { "source": "Secreterion Dragon", "type": "Floodgate", "detail": "Locks SS'd Dragon/Spellcaster" },
+          { "source": "Alba-Lenatus", "type": "Anti-Spoly", "detail": "Cannot be used as Fusion Material" },
+          { "source": "The Fallen & The Virtuous (Set)", "type": "Quick-Play Pop", "detail": "Destroy 1 face-up card" },
+          { "source": "Dracotail Faimena (Hand)", "type": "Quick Fusion", "detail": "Opp-turn Quick-Fusion" },
+          { "source": "Dracotail Flame + Sting/Horn (Set)", "type": "2 Traps", "detail": "2 Dracotail Traps" }
+        ]
+      },
+      "handtraps": {
+        "playsAround": ["Super Polymerization", "Effect Veiler"],
+        "weakTo": ["Ash Blossom", "Nibiru, the Primal Being"],
+        "notes": "Requires Dracotail Phryxul + Alba-Lenatus the Abyss Dragon."
+      },
+      "endboard": ["The Fallen & The Virtuous (Set)", "Secreterion Dragon", "Alba-Lenatus the Abyss Dragon", "Dracotail Faimena (Hand)", "Dracotail Flame + Sting/Horn (Set)"],
+      "steps": [
+        "Activate Branded Fusion -> Send Dracotail Phryxul + Fallen of the White Dragon -> Albion (don't activate) -> Phryxul sets Ketu.",
+        "Ketu -> Lukias -> Faimena -> Secreterion -> Rahu -> Arthalion.",
+        "SS Walbaz (send Albion) -> Contact fuse Walbaz + Arthalion -> Alba-Lenatus the Abyss Dragon.",
+        "End Phase: Albion sets The Fallen & The Virtuous."
+      ],
+      "stepHopt": [["bf_act"], ["ketu_act", "lukias_search", "faimena_fuse", "secreterion_ss", "rahu_act", "arthalion_bounce"], ["walbaz_ss"], []]
+    }
+  ]
+}

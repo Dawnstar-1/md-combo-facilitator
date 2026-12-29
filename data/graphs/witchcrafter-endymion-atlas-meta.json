@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "deckId": "witchcrafter-endymion",
+  "builtAt": "2026-12-02T22:18:20.492Z",
+  "elapsedMs": 266545,
+  "uncompressedMB": 201.01,
+  "compressedMB": 9.85,
+  "stats": {
+    "totalNodes": 210000,
+    "tier1CleanNodes": 110000,
+    "cleanNodes": 110000,
+    "recoveryNodes": 100000,
+    "totalEdges": 234484,
+    "rawCardHtTransitions": 221083,
+    "rawBucketHtTransitions": 193325,
+    "mergedHtTransitions": 152391,
+    "cardLevelHtSavingsPct": 31.1,
+    "stateLevelHtSavingsPct": 21.2,
+    "canonicalRootsMapped": 700,
+    "totalCanonicalClassesInDeck": 131220,
+    "openingHandCoveragePct": 20.54,
+    "totalPossibleOpeningHands": 4187106,
+    "playableProbabilityPct": 47.3,
+    "weightedAvgMetaEV": 3.57,
+    "weightedAvg0HtInt": 4.75,
+    "weightedAvg1HtInt": 2.61,
+    "weightedAvg2HtInt": 1.41
+  }
+}

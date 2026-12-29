@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "deckId": "dracotail-branded",
+  "builtAt": "2026-12-02T10:48:42.689Z",
+  "elapsedMs": 130998,
+  "uncompressedMB": 243.61,
+  "compressedMB": 13.96,
+  "stats": {
+    "totalNodes": 210000,
+    "tier1CleanNodes": 24039,
+    "cleanNodes": 110000,
+    "recoveryNodes": 100000,
+    "totalEdges": 254461,
+    "rawCardHtTransitions": 242976,
+    "rawBucketHtTransitions": 215686,
+    "mergedHtTransitions": 167140,
+    "cardLevelHtSavingsPct": 31.2,
+    "stateLevelHtSavingsPct": 22.5,
+    "canonicalRootsMapped": 1100,
+    "totalCanonicalClassesInDeck": 6490,
+    "openingHandCoveragePct": 84.19,
+    "totalPossibleOpeningHands": 658008,
+    "playableProbabilityPct": 85.8,
+    "weightedAvgMetaEV": 4.03,
+    "weightedAvg0HtInt": 5.04,
+    "weightedAvg1HtInt": 3.04,
+    "weightedAvg2HtInt": 2.04
+  }
+}

@@ -1,0 +1,334 @@
+{
+  "id": "ryzeal-ydk",
+  "name": "Ryzeal (YDK)",
+  "source": "ydk",
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 8633261,
+      "name": "Ice Ryzeal",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "8633261.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 34022970,
+      "name": "Ext Ryzeal",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "34022970.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 35844557,
+      "name": "Sword Ryzeal",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "35844557.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 72238166,
+      "name": "Node Ryzeal",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "72238166.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 61116514,
+      "name": "Palm Ryzeal",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "61116514.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 6798031,
+      "name": "Ryzeal Cross",
+      "count": 2,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "6798031.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 60394026,
+      "name": "Ryzeal Plugin",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "60394026.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 33787730,
+      "name": "Ryzeal Plasma Hole",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "33787730.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 85106525,
+      "name": "Bonfire",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "85106525.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 7477101,
+      "name": "Seventh Tachyon",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "7477101.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 89558743,
+      "name": "Small World",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "89558743.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "94145021.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "97268402.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 24224830,
+      "name": "Called by the Grave",
+      "count": 2,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "24224830.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 34909328,
+      "name": "Ryzeal Detonator",
+      "count": 2,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "34909328.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 7511613,
+      "name": "Ryzeal Duo Drive",
+      "count": 2,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "7511613.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 9940036,
+      "name": "Mereologic Aggregator",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 9,
+      "artFile": "9940036.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 46772449,
+      "name": "Evilswarm Exciton Knight",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "46772449.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 21044178,
+      "name": "Abyss Dweller",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "21044178.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 90590303,
+      "name": "Number 41: Bagooska the Terribly Tired Tapir",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "90590303.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 6983839,
+      "name": "Tornado Dragon",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "6983839.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 55285840,
+      "name": "Time Thief Redoer",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "55285840.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 6511113,
+      "name": "Traptrix Rafflesia",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "6511113.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 66011101,
+      "name": "Number 60: Dugares the Timeless",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "66011101.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 29423048,
+      "name": "Infernal Flame Banshee",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "29423048.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 90448279,
+      "name": "Divine Arsenal AA-ZEUS - Sky Thunder",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 12,
+      "artFile": "90448279.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 93039339,
+      "name": "Super Starslayer TY-PHON - Sky Crisis",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 12,
+      "artFile": "93039339.jpg",
+      "hasLua": true
+    }
+  ],
+  "ocgSummary": {
+    "bossCount": 8,
+    "bosses": [
+      "Ryzeal Detonator",
+      "Evilswarm Exciton Knight",
+      "Abyss Dweller",
+      "Number 41: Bagooska the Terribly Tired Tapir",
+      "Tornado Dragon",
+      "Time Thief Redoer",
+      "Divine Arsenal AA-ZEUS - Sky Thunder",
+      "Super Starslayer TY-PHON - Sky Crisis"
+    ],
+    "settableDisruptions": [
+      "Ryzeal Plasma Hole",
+      "Infinite Impermanence",
+      "Called by the Grave",
+      "Crossout Designator"
+    ],
+    "gyDisruptions": [
+      "Ryzeal Plasma Hole"
+    ],
+    "defensiveNegates": [],
+    "handtraps": [
+      "Ash Blossom & Joyous Spring",
+      "Maxx \"C\"",
+      "Mulcharmy Fuwalos",
+      "Droll & Lock Bird",
+      "Effect Veiler",
+      "Infinite Impermanence",
+      "Called by the Grave",
+      "Crossout Designator"
+    ],
+    "relatedTokenCount": 0
+  },
+  "updatedAt": "2026-12-06T07:56:52.397Z"
+}

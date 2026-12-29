@@ -1,0 +1,388 @@
+{
+  "id": "shell-bystial",
+  "name": "Core + Bystial (compat=76,p=-6.71)",
+  "source": "brew-zero",
+  "island": "compact-engine",
+  "goalPackagesUsed": [],
+  "packagesUsed": [
+    "bystial"
+  ],
+  "mainCount": 42,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 63977008,
+      "name": "Junk Synchron",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "63977008.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 73218792,
+      "name": "Junk Meister",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "73218792.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 43834302,
+      "name": "Synchro Fellowship",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "43834302.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 77202120,
+      "name": "Assault Synchron",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "77202120.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 33854624,
+      "name": "Bystial Magnamhut",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "33854624.jpg",
+      "hasLua": true,
+      "pkg": "bystial"
+    },
+    {
+      "id": 6637331,
+      "name": "Bystial Druiswurm",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "6637331.jpg",
+      "hasLua": true,
+      "pkg": "bystial"
+    },
+    {
+      "id": 72656408,
+      "name": "Bystial Baldrake",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "72656408.jpg",
+      "hasLua": true,
+      "pkg": "bystial"
+    },
+    {
+      "id": 60242223,
+      "name": "Bystial Saronir",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "60242223.jpg",
+      "hasLua": true,
+      "pkg": "bystial"
+    },
+    {
+      "id": 1003840,
+      "name": "Starlight Junktion",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "1003840.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 26387390,
+      "name": "Junk Signal",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "26387390.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 49415281,
+      "name": "Synchro Emergency",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "49415281.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 89932017,
+      "name": "One-Way Synchro",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "89932017.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 78058681,
+      "name": "Kewl Tune Synchro",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "78058681.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 9742784,
+      "name": "Jet Synchron",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "9742784.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 11069680,
+      "name": "Junk Converter",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "11069680.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 37799519,
+      "name": "Stardust Synchron",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "37799519.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 30221870,
+      "name": "Meklord Emperor Wisel - Synchro Absorption",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "30221870.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 38491199,
+      "name": "Junkuriboh",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "38491199.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 100
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 99
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 95
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 90
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 88
+    },
+    {
+      "id": 24299458,
+      "name": "Forbidden Droplet",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 77075360,
+      "name": "Junk Speeder",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 5,
+      "artFile": "77075360.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 22850702,
+      "name": "Chaos Angel",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 10,
+      "artFile": "22850702.jpg",
+      "hasLua": true,
+      "pkg": "bystial"
+    },
+    {
+      "id": 54603525,
+      "name": "Clear Wing Synchro Dragon of the Four Heavenly Dragons",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 7,
+      "artFile": "54603525.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 48654267,
+      "name": "Supreme King Z-ARC - Synchro Universe",
+      "count": 2,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "48654267.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 50954680,
+      "name": "Crystal Wing Synchro Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "50954680.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 82044279,
+      "name": "Clear Wing Synchro Dragon",
+      "count": 2,
+      "cardType": "Synchro",
+      "level": 7,
+      "artFile": "82044279.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 42711820,
+      "name": "Scrap Warrior",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 3,
+      "artFile": "42711820.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 37675907,
+      "name": "Accel Synchron",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 5,
+      "artFile": "37675907.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "29301450.jpg",
+      "hasLua": true,
+      "score": 44
+    },
+    {
+      "id": 65741786,
+      "name": "I:P Masquerena",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "65741786.jpg",
+      "hasLua": true,
+      "score": 24
+    },
+    {
+      "id": 90953320,
+      "name": "T.G. Hyper Librarian",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 5,
+      "artFile": "90953320.jpg",
+      "hasLua": true,
+      "score": 24
+    },
+    {
+      "id": 79606837,
+      "name": "Herald of the Arc Light",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 4,
+      "artFile": "79606837.jpg",
+      "hasLua": true,
+      "score": 22
+    },
+    {
+      "id": 93039339,
+      "name": "Super Starslayer TY-PHON - Sky Crisis",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 12,
+      "artFile": "93039339.jpg",
+      "hasLua": true,
+      "score": 18
+    }
+  ],
+  "updatedAt": "2026-12-29T06:54:09.880Z"
+}

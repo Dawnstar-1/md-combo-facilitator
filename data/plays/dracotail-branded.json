@@ -1,0 +1,1228 @@
+{
+  "deckId": "dracotail-branded",
+  "archetype": "Dracotail Branded",
+  "description": "Tournament-legal atomic micro-play units calibrated against Master Duel Meta Dec 2026 usage rates & proven combos.",
+  "interruptionValues": {
+    "S:P Little Knight": { "score": 1.35, "count": 1, "type": "Banish / Dodge", "zone": "field" },
+    "Mirrorjade the Iceblade Dragon": { "score": 2.1, "count": 2, "type": "Non-Target Banish + EP Follow-up", "zone": "field" },
+    "Secreterion Dragon": { "score": 1.35, "count": 1, "type": "Dragon/Spellcaster Floodgate", "zone": "field" },
+    "Dracotail Gulamel": { "score": 1.3, "count": 1, "type": "Card Pop on Dracotail", "zone": "field" },
+    "Ecclesia and the Dark Dragon": { "score": 1.15, "count": 1, "type": "Opp-Turn Tag-Out", "zone": "field" },
+    "Blazing Cartesia, the Virtuous": { "score": 0.95, "count": 1, "type": "Quick Fusion", "zone": "field" },
+    "Dracotail Mululu": { "score": 1.0, "count": 1, "type": "Quick Fusion", "zone": "field" },
+    "Dracotail Arthalion": { "score": 0.45, "count": 0, "type": "3000 ATK + GY Recurrence", "zone": "field" },
+    "Dracotail Faimena": { "score": 1.35, "count": 1, "type": "Hand Quick-Fusion", "zone": "hand" },
+    "Dracotail Flame (Set)": { "score": 1.25, "count": 1, "type": "Spell Negate + Draw", "zone": "st" },
+    "Dracotail Horn (Set)": { "score": 1.15, "count": 1, "type": "Monster Bounce + Draw", "zone": "st" },
+    "Dracotail Sting (Set)": { "score": 1.1, "count": 1, "type": "GY Banish + Draw", "zone": "st" },
+    "The Fallen & The Virtuous (Set)": { "score": 1.45, "count": 1, "type": "Quick-Play Pop + Rindbrumm Loop", "zone": "st" },
+    "Albion the Sanctifire Dragon": { "score": 1.55, "count": 1, "type": "Opp-Turn Revive Lock / Disruption", "zone": "field" }
+  },
+  "units": [
+    {
+      "id": "ns_lukias_urgula",
+      "label": "NS Lukias → Search Urgula",
+      "instruction": "Normal Summon Dracotail Lukias → Search Dracotail Urgula from Deck.",
+      "card": "Dracotail Lukias",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["lukias_search"],
+      "requires": { "hand": ["Dracotail Lukias"], "deck": ["Dracotail Urgula"], "notInHand": ["Dracotail Urgula"] },
+      "effects": { "handToField": ["Dracotail Lukias"], "deckToHand": ["Dracotail Urgula"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Dracotail Lukias"], "consumeHopt": ["lukias_search"], "consumeNS": true, "note": "Lukias stays on field as Spellcaster body; search negated." },
+        "imperm": { "handToField": ["Dracotail Lukias"], "consumeHopt": ["lukias_search"], "consumeNS": true, "note": "Lukias negated on field — still usable as Spellcaster Fusion/Link material!" },
+        "droll": { "handToField": ["Dracotail Lukias"], "deckToHand": ["Dracotail Urgula"], "consumeHopt": ["lukias_search"], "consumeNS": true, "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ns_lukias_faimena",
+      "label": "NS Lukias → Search Faimena",
+      "instruction": "Normal Summon Dracotail Lukias → Search Dracotail Faimena from Deck.",
+      "card": "Dracotail Lukias",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["lukias_search"],
+      "requires": { "hand": ["Dracotail Lukias"], "deck": ["Dracotail Faimena"], "notInHand": ["Dracotail Faimena"] },
+      "effects": { "handToField": ["Dracotail Lukias"], "deckToHand": ["Dracotail Faimena"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Dracotail Lukias"], "consumeHopt": ["lukias_search"], "consumeNS": true },
+        "imperm": { "handToField": ["Dracotail Lukias"], "consumeHopt": ["lukias_search"], "consumeNS": true },
+        "droll": { "handToField": ["Dracotail Lukias"], "deckToHand": ["Dracotail Faimena"], "consumeHopt": ["lukias_search"], "consumeNS": true, "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ns_lukias_pan",
+      "label": "NS Lukias → Search Pan",
+      "instruction": "Normal Summon Dracotail Lukias → Search Dracotail Pan from Deck (already hold Faimena + Urgula).",
+      "card": "Dracotail Lukias",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["lukias_search"],
+      "requires": { "hand": ["Dracotail Lukias", "Dracotail Faimena", "Dracotail Urgula"], "deck": ["Dracotail Pan"], "notInHand": ["Dracotail Pan"] },
+      "effects": { "handToField": ["Dracotail Lukias"], "deckToHand": ["Dracotail Pan"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Dracotail Lukias"], "consumeHopt": ["lukias_search"], "consumeNS": true },
+        "imperm": { "handToField": ["Dracotail Lukias"], "consumeHopt": ["lukias_search"], "consumeNS": true },
+        "droll": { "handToField": ["Dracotail Lukias"], "deckToHand": ["Dracotail Pan"], "consumeHopt": ["lukias_search"], "consumeNS": true, "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ketu_search_lukias",
+      "label": "Ketu → Search Lukias",
+      "instruction": "Activate Ketu Dracotail → Search Dracotail Lukias from Deck.",
+      "card": "Ketu Dracotail",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["ketu_act"],
+      "requires": { "handOrSet": ["Ketu Dracotail"], "deck": ["Dracotail Lukias"], "notInHand": ["Dracotail Lukias"] },
+      "effects": { "consumeCard": ["Ketu Dracotail"], "deckToHand": ["Dracotail Lukias"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Ketu Dracotail"], "consumeHopt": ["ketu_act"], "note": "Ketu negated — Normal Summon still available!" },
+        "droll": { "consumeCard": ["Ketu Dracotail"], "deckToHand": ["Dracotail Lukias"], "consumeHopt": ["ketu_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ketu_search_faimena",
+      "label": "Ketu → Search Faimena",
+      "instruction": "Activate Ketu Dracotail → Search Dracotail Faimena (baits Ash & shields Lukias vs Imperm/Veiler!).",
+      "card": "Ketu Dracotail",
+      "category": "starter",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["ketu_act"],
+      "requires": { "handOrSet": ["Ketu Dracotail"], "deck": ["Dracotail Faimena"], "notInHand": ["Dracotail Faimena"] },
+      "effects": { "consumeCard": ["Ketu Dracotail"], "deckToHand": ["Dracotail Faimena"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Ketu Dracotail"], "consumeHopt": ["ketu_act"], "note": "Ketu ate Ash! Normal Summon Lukias is now safe from Ash." },
+        "droll": { "consumeCard": ["Ketu Dracotail"], "deckToHand": ["Dracotail Faimena"], "consumeHopt": ["ketu_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ketu_search_pan",
+      "label": "Ketu → Search Pan",
+      "instruction": "Activate Ketu Dracotail → Search Dracotail Pan (3rd material for Arthalion + extra Trap Set!).",
+      "card": "Ketu Dracotail",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["ketu_act"],
+      "requires": { "handOrSet": ["Ketu Dracotail"], "deck": ["Dracotail Pan"], "notInHand": ["Dracotail Pan"] },
+      "effects": { "consumeCard": ["Ketu Dracotail"], "deckToHand": ["Dracotail Pan"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Ketu Dracotail"], "consumeHopt": ["ketu_act"], "note": "Ketu Ash'd — finish Rahu -> Arthalion without Pan." },
+        "droll": { "consumeCard": ["Ketu Dracotail"], "deckToHand": ["Dracotail Pan"], "consumeHopt": ["ketu_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "faimena_secreterion",
+      "label": "Faimena → Fuse Secreterion Dragon",
+      "instruction": "Activate Dracotail Faimena → Fuse Lukias (field/hand) + Urgula (hand) → Secreterion Dragon; CL1 Lukias + CL2 Urgula set Ketu & Rahu (or Flame).",
+      "card": "Secreterion Dragon",
+      "category": "fusion",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["faimena_fuse"],
+      "requires": {
+        "hand": ["Dracotail Faimena", "Dracotail Urgula"],
+        "fieldOrHand": ["Dracotail Lukias"],
+        "extra": ["Secreterion Dragon"]
+      },
+      "effects": {
+        "handToGy": ["Dracotail Faimena", "Dracotail Urgula"],
+        "fieldOrHandToGy": ["Dracotail Lukias"],
+        "extraToField": ["Secreterion Dragon"],
+        "autoSetDracotail": 2,
+        "markHopt": ["lukias_set", "urgula_set"]
+      },
+      "onHandtrap": {
+        "bystial": { "handToGy": ["Dracotail Faimena", "Dracotail Urgula"], "fieldOrHandToGy": ["Dracotail Lukias"], "extraToField": ["Secreterion Dragon"], "consumeHopt": ["faimena_fuse"] }
+      }
+    },
+    {
+      "id": "faimena_gulamel",
+      "label": "Faimena → Fuse Gulamel (Lukias + Urgula)",
+      "instruction": "Activate Dracotail Faimena → Fuse Lukias (field) + Urgula (hand) → Dracotail Gulamel; CL1 Lukias + CL2 Urgula set 2 Traps, then Urgula GY returns Faimena!",
+      "card": "Dracotail Gulamel",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["faimena_fuse"],
+      "requires": {
+        "hand": ["Dracotail Faimena", "Dracotail Urgula"],
+        "fieldOrHand": ["Dracotail Lukias"],
+        "extra": ["Dracotail Gulamel"]
+      },
+      "effects": {
+        "handToGy": ["Dracotail Faimena", "Dracotail Urgula"],
+        "fieldOrHandToGy": ["Dracotail Lukias"],
+        "extraToField": ["Dracotail Gulamel"],
+        "autoSetTraps": 2,
+        "markHopt": ["lukias_set", "urgula_set"]
+      },
+      "onHandtrap": {}
+    },
+    {
+      "id": "faimena_arthalion_low",
+      "label": "Faimena → Fuse Arthalion (Low-to-Ground)",
+      "instruction": "Activate Dracotail Faimena → Fuse Lukias (field) + Any Monster (hand) → Dracotail Arthalion; CL1 Arthalion returns Faimena (chain-blocked!), CL2 Lukias sets Rahu.",
+      "card": "Dracotail Arthalion",
+      "category": "fusion",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["faimena_fuse", "arthalion_bounce"],
+      "requires": {
+        "hand": ["Dracotail Faimena", "TAG:ANY_MONSTER"],
+        "field": ["Dracotail Lukias"],
+        "extra": ["Dracotail Arthalion"]
+      },
+      "effects": {
+        "handToGy": ["TAG:ANY_MONSTER"],
+        "fieldToGy": ["Dracotail Lukias"],
+        "extraToField": ["Dracotail Arthalion"],
+        "keepInHand": ["Dracotail Faimena"],
+        "autoSetDracotail": 1,
+        "markHopt": ["lukias_set"]
+      },
+      "onHandtrap": {
+        "imperm": { "handToGy": ["Dracotail Faimena", "TAG:ANY_MONSTER"], "fieldToGy": ["Dracotail Lukias"], "extraToField": ["Dracotail Arthalion"], "autoSetDracotail": 1, "consumeHopt": ["faimena_fuse", "arthalion_bounce", "lukias_set"], "note": "Arthalion bounce negated, but Lukias still sets Rahu!" }
+      }
+    },
+    {
+      "id": "faimena_arthalion_hand",
+      "label": "Faimena → Fuse Arthalion (Hand Dracotail + Monster)",
+      "instruction": "Activate Dracotail Faimena → Fuse Dracotail Monster + Any Monster (both hand) → Dracotail Arthalion; CL1 Arthalion returns Faimena, CL2 Dracotail sets Ketu/Rahu!",
+      "card": "Dracotail Arthalion",
+      "category": "fusion",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["faimena_fuse", "arthalion_bounce"],
+      "requires": {
+        "hand": ["Dracotail Faimena", "TAG:ANY_DRACOTAIL_MONSTER", "TAG:ANY_MONSTER"],
+        "extra": ["Dracotail Arthalion"]
+      },
+      "effects": {
+        "handToGy": ["TAG:ANY_DRACOTAIL_MONSTER", "TAG:ANY_MONSTER"],
+        "extraToField": ["Dracotail Arthalion"],
+        "keepInHand": ["Dracotail Faimena"],
+        "autoSetDracotail": 1
+      },
+      "onHandtrap": {
+        "imperm": { "handToGy": ["Dracotail Faimena", "TAG:ANY_DRACOTAIL_MONSTER", "TAG:ANY_MONSTER"], "extraToField": ["Dracotail Arthalion"], "autoSetDracotail": 1, "consumeHopt": ["faimena_fuse", "arthalion_bounce"] }
+      }
+    },
+    {
+      "id": "secreterion_revive_urgula",
+      "label": "Secreterion → Shuffle Lukias, SS Urgula",
+      "instruction": "Activate Secreterion Dragon → Shuffle Lukias (GY) to Deck, Special Summon Dracotail Urgula from GY (0 draws under Fuwalos!).",
+      "card": "Secreterion Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "hopt": ["secreterion_ss"],
+      "requires": { "field": ["Secreterion Dragon"], "gy": ["Dracotail Lukias", "Dracotail Urgula"] },
+      "effects": { "gyToDeck": ["Dracotail Lukias"], "gyToField": ["Dracotail Urgula"] },
+      "onHandtrap": {
+        "imperm": { "consumeHopt": ["secreterion_ss"], "note": "Secreterion negated — keep body & pivot to Urgula GY + Rahu!" },
+        "bystial": { "gyToBanish": ["Dracotail Urgula"], "consumeHopt": ["secreterion_ss"], "note": "Urgula banished — activate Rahu directly!" }
+      }
+    },
+    {
+      "id": "secreterion_revive_mululu",
+      "label": "Secreterion → Shuffle Spellcaster, SS Mululu",
+      "instruction": "Activate Secreterion Dragon → Shuffle Incredible Ecclesia/Lukias (GY) to Deck, Special Summon Dracotail Mululu from GY (0 draws under Fuwalos!).",
+      "card": "Secreterion Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "hopt": ["secreterion_ss"],
+      "requires": { "field": ["Secreterion Dragon"], "gy": ["Dracotail Mululu", "TAG:ANY_SPELLCASTER"] },
+      "effects": { "gyToDeck": ["TAG:ANY_SPELLCASTER"], "gyToField": ["Dracotail Mululu"] },
+      "onHandtrap": {
+        "imperm": { "consumeHopt": ["secreterion_ss"] },
+        "bystial": { "gyToBanish": ["Dracotail Mululu"], "consumeHopt": ["secreterion_ss"] }
+      }
+    },
+    {
+      "id": "link_sp_little_knight",
+      "label": "Link Secreterion + Urgula → S:P Little Knight",
+      "instruction": "Link Summon S:P Little Knight (EMZ) using Secreterion Dragon + Dracotail Urgula (BEFORE Rahu Fusion lock!).",
+      "card": "S:P Little Knight",
+      "category": "link",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": { "field": ["Secreterion Dragon", "Dracotail Urgula"], "extra": ["S:P Little Knight"] },
+      "effects": { "fieldToGy": ["Secreterion Dragon", "Dracotail Urgula"], "extraToField": ["S:P Little Knight"] },
+      "onHandtrap": {
+        "nibiru": { "nibiruWipe": true, "note": "Nibiru wipes field — Urgula GY + Rahu still rebuilds Arthalion + 3 Traps!" }
+      }
+    },
+    {
+      "id": "link_verte_anaconda",
+      "label": "Link Secreterion + Urgula → Verte Anaconda",
+      "instruction": "Link Summon Predaplant Verte Anaconda (EMZ) using Secreterion Dragon + Dracotail Urgula (sets up Mirrorjade!).",
+      "card": "Predaplant Verte Anaconda",
+      "category": "link",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Secreterion Dragon", "Dracotail Urgula"],
+        "extra": ["Predaplant Verte Anaconda", "Mirrorjade the Iceblade Dragon"],
+        "deck": ["Branded Fusion", "Fallen of Albaz"]
+      },
+      "effects": { "fieldToGy": ["Secreterion Dragon", "Dracotail Urgula"], "extraToField": ["Predaplant Verte Anaconda"] },
+      "onHandtrap": {
+        "nibiru": { "nibiruWipe": true }
+      }
+    },
+    {
+      "id": "urgula_gy_return_faimena",
+      "label": "Urgula GY → Return Faimena to Hand",
+      "instruction": "Activate Dracotail Urgula in GY → Place Urgula on bottom of Deck to add Dracotail Faimena from GY to hand.",
+      "card": "Dracotail Urgula",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["urgula_return"],
+      "requires": { "gy": ["Dracotail Urgula", "Dracotail Faimena"] },
+      "effects": { "gyToDeck": ["Dracotail Urgula"], "gyToHand": ["Dracotail Faimena"] },
+      "onHandtrap": {
+        "bystial": { "gyToBanish": ["Dracotail Faimena"], "consumeHopt": ["urgula_return"] }
+      }
+    },
+    {
+      "id": "urgula_gy_return_lukias",
+      "label": "Urgula GY → Return Lukias to Hand",
+      "instruction": "Activate Dracotail Urgula in GY → Place Urgula on bottom of Deck to add Dracotail Lukias from GY to hand.",
+      "card": "Dracotail Urgula",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["urgula_return"],
+      "requires": { "gy": ["Dracotail Urgula", "Dracotail Lukias"], "notInGy": ["Dracotail Faimena"] },
+      "effects": { "gyToDeck": ["Dracotail Urgula"], "gyToHand": ["Dracotail Lukias"] },
+      "onHandtrap": {
+        "bystial": { "gyToBanish": ["Dracotail Lukias"], "consumeHopt": ["urgula_return"] }
+      }
+    },
+    {
+      "id": "rahu_arthalion_faimena_deck",
+      "label": "Rahu → Arthalion (Monster + Faimena Deck)",
+      "instruction": "Activate Rahu Dracotail → Fuse Any Monster (hand) + Dracotail Faimena (Deck) → Dracotail Arthalion; CL1 Arthalion returns Faimena to hand, CL2 Faimena sets Ketu Dracotail!",
+      "card": "Dracotail Arthalion",
+      "category": "starter",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["rahu_act", "arthalion_bounce", "faimena_set"],
+      "requires": {
+        "handOrSet": ["Rahu Dracotail"],
+        "hand": ["TAG:ANY_MONSTER"],
+        "deck": ["Dracotail Faimena"],
+        "extra": ["Dracotail Arthalion"],
+        "notInHand": ["Dracotail Faimena"]
+      },
+      "effects": {
+        "consumeCard": ["Rahu Dracotail"],
+        "handToGy": ["TAG:ANY_MONSTER"],
+        "deckToHand": ["Dracotail Faimena"],
+        "extraToField": ["Dracotail Arthalion"],
+        "autoSetDracotail": 1
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Rahu Dracotail"], "consumeHopt": ["rahu_act"], "note": "Rahu Ash'd — Normal Summon still available!" },
+        "imperm": { "consumeCard": ["Rahu Dracotail"], "handToGy": ["TAG:ANY_MONSTER"], "deckToGy": ["Dracotail Faimena"], "extraToField": ["Dracotail Arthalion"], "autoSetDracotail": 1, "consumeHopt": ["rahu_act", "arthalion_bounce", "faimena_set"], "note": "Arthalion negated, but Faimena still sets Ketu!" }
+      }
+    },
+    {
+      "id": "rahu_arthalion_full",
+      "label": "Rahu → Arthalion (Faimena + Pan + Mululu)",
+      "instruction": "Activate Rahu Dracotail → Fuse Faimena (hand) + Pan (hand) + Mululu (Deck) → Dracotail Arthalion; CL1 Arthalion returns Faimena & Pan, CL2-4 set Flame, Horn & Sting!",
+      "card": "Dracotail Arthalion",
+      "category": "finisher",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["rahu_act", "arthalion_bounce"],
+      "requires": {
+        "handOrSet": ["Rahu Dracotail"],
+        "hand": ["Dracotail Faimena", "Dracotail Pan"],
+        "deck": ["Dracotail Mululu"],
+        "extra": ["Dracotail Arthalion"]
+      },
+      "effects": {
+        "consumeCard": ["Rahu Dracotail"],
+        "deckToGy": ["Dracotail Mululu"],
+        "extraToField": ["Dracotail Arthalion"],
+        "keepInHand": ["Dracotail Faimena", "Dracotail Pan"],
+        "autoSetTraps": 3,
+        "markHopt": ["faimena_set", "pan_set", "mululu_set"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Rahu Dracotail"], "consumeHopt": ["rahu_act"], "note": "Rahu Ash'd — Faimena + Pan stay live in hand for opp turn!" },
+        "imperm": { "consumeCard": ["Rahu Dracotail"], "handToGy": ["Dracotail Faimena", "Dracotail Pan"], "deckToGy": ["Dracotail Mululu"], "extraToField": ["Dracotail Arthalion"], "autoSetTraps": 3, "consumeHopt": ["rahu_act", "arthalion_bounce"] }
+      }
+    },
+    {
+      "id": "rahu_arthalion_2mat",
+      "label": "Rahu → Arthalion (Monster + Mululu Deck)",
+      "instruction": "Activate Rahu Dracotail → Fuse Monster (hand) + Dracotail Mululu (Deck) → Dracotail Arthalion; CL1 Arthalion returns Monster/Faimena, CL2 Mululu sets Dracotail Trap.",
+      "card": "Dracotail Arthalion",
+      "category": "finisher",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["rahu_act", "arthalion_bounce"],
+      "requires": {
+        "handOrSet": ["Rahu Dracotail"],
+        "hand": ["TAG:ANY_MONSTER"],
+        "deck": ["Dracotail Mululu"],
+        "extra": ["Dracotail Arthalion"]
+      },
+      "effects": {
+        "consumeCard": ["Rahu Dracotail"],
+        "deckToGy": ["Dracotail Mululu"],
+        "extraToField": ["Dracotail Arthalion"],
+        "autoSetTraps": 2,
+        "markHopt": ["mululu_set"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Rahu Dracotail"], "consumeHopt": ["rahu_act"] }
+      }
+    },
+    {
+      "id": "rahu_gulamel",
+      "label": "Rahu → Gulamel (Faimena + Urgula Deck)",
+      "instruction": "Activate Rahu Dracotail → Fuse Faimena (hand) + Urgula (Deck) → Dracotail Gulamel; CL1 Faimena + CL2 Urgula set 2 Traps, then Urgula GY returns Faimena!",
+      "card": "Dracotail Gulamel",
+      "category": "finisher",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["rahu_act", "urgula_set", "urgula_return"],
+      "requires": {
+        "handOrSet": ["Rahu Dracotail"],
+        "hand": ["Dracotail Faimena"],
+        "deck": ["Dracotail Urgula"],
+        "extra": ["Dracotail Gulamel"]
+      },
+      "effects": {
+        "consumeCard": ["Rahu Dracotail"],
+        "deckToGy": ["Dracotail Urgula"],
+        "extraToField": ["Dracotail Gulamel"],
+        "keepInHand": ["Dracotail Faimena"],
+        "autoSetTraps": 2,
+        "markHopt": ["faimena_set", "urgula_set", "urgula_return"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Rahu Dracotail"], "consumeHopt": ["rahu_act"], "note": "Rahu Ash'd — Faimena stays live in hand!" }
+      }
+    },
+    {
+      "id": "verte_mirrorjade",
+      "label": "Verte → Send Branded Fusion → Mirrorjade",
+      "instruction": "Activate Predaplant Verte Anaconda (pay 2000 LP, send Branded Fusion) → Fuse Fallen of Albaz + DARK/Dragon from Deck → Mirrorjade the Iceblade Dragon!",
+      "card": "Mirrorjade the Iceblade Dragon",
+      "category": "finisher",
+      "appliesFusionLock": true,
+      "appliesNoMoreSS": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["verte_act"],
+      "requires": {
+        "field": ["Predaplant Verte Anaconda"],
+        "deck": ["Branded Fusion", "Fallen of Albaz"],
+        "extra": ["Mirrorjade the Iceblade Dragon"]
+      },
+      "effects": {
+        "deckToGy": ["Branded Fusion", "Fallen of Albaz"],
+        "extraToField": ["Mirrorjade the Iceblade Dragon"]
+      },
+      "onHandtrap": {
+        "imperm": { "consumeHopt": ["verte_act"], "note": "Verte negated (Branded Fusion already sent for cost) — end on remaining board." }
+      }
+    },
+    {
+      "id": "ns_mululu_arthalion",
+      "label": "NS Mululu → Fuse Arthalion (Zero Searches!)",
+      "instruction": "Normal Summon Dracotail Mululu → Activate Mululu: fuse Mululu + Any Monster (hand) → Dracotail Arthalion; CL1 Arthalion returns Mululu, CL2 Mululu sets Rahu.",
+      "card": "Dracotail Mululu",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["mululu_fuse", "mululu_set", "arthalion_bounce"],
+      "requires": { "hand": ["Dracotail Mululu", "TAG:ANY_MONSTER"], "extra": ["Dracotail Arthalion"] },
+      "effects": {
+        "handToGy": ["TAG:ANY_MONSTER"],
+        "extraToField": ["Dracotail Arthalion"],
+        "keepInHand": ["Dracotail Mululu"],
+        "autoSetDracotail": 1
+      },
+      "onHandtrap": {
+        "imperm": { "handToField": ["Dracotail Mululu"], "consumeHopt": ["mululu_fuse"], "consumeNS": true, "note": "Mululu negated on field — still a Dragon body for Faimena/Cartesia!" }
+      }
+    },
+    {
+      "id": "mululu_field_arthalion",
+      "label": "Mululu (Field) → Fuse Lukias + Faimena → Arthalion",
+      "instruction": "Activate Dracotail Mululu (on field) → Fuse Lukias (field) + Faimena (hand) → Dracotail Arthalion; CL1 Arthalion returns Faimena, CL2 Lukias + CL3 Faimena set 2 Traps!",
+      "card": "Dracotail Arthalion",
+      "category": "finisher",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["mululu_fuse", "arthalion_bounce"],
+      "requires": {
+        "field": ["Dracotail Mululu", "Dracotail Lukias"],
+        "hand": ["Dracotail Faimena"],
+        "extra": ["Dracotail Arthalion"]
+      },
+      "effects": {
+        "fieldToGy": ["Dracotail Lukias"],
+        "extraToField": ["Dracotail Arthalion"],
+        "keepInHand": ["Dracotail Faimena"],
+        "autoSetTraps": 2,
+        "markHopt": ["lukias_set", "faimena_set"]
+      },
+      "onHandtrap": {
+        "imperm": { "consumeHopt": ["mululu_fuse"] }
+      }
+    },
+    {
+      "id": "rahu_mululu_gulamel",
+      "label": "Rahu → Gulamel (Mululu + Urgula Deck)",
+      "instruction": "Activate Rahu Dracotail → Fuse Mululu (hand) + Urgula (Deck) → Dracotail Gulamel; Urgula GY sets Dracotail Flame!",
+      "card": "Dracotail Gulamel",
+      "category": "finisher",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["rahu_act", "urgula_set"],
+      "requires": {
+        "handOrSet": ["Rahu Dracotail"],
+        "hand": ["Dracotail Mululu"],
+        "deck": ["Dracotail Urgula"],
+        "extra": ["Dracotail Gulamel"]
+      },
+      "effects": {
+        "consumeCard": ["Rahu Dracotail"],
+        "handToGy": ["Dracotail Mululu"],
+        "deckToGy": ["Dracotail Urgula"],
+        "extraToField": ["Dracotail Gulamel"],
+        "autoSetTraps": 1
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Rahu Dracotail"], "consumeHopt": ["rahu_act"] }
+      }
+    },
+    {
+      "id": "ss_walbaz_albion_cartesia",
+      "label": "SS Walbaz (send Albion) → Ecclesia → Cartesia",
+      "instruction": "SS Fallen of the White Dragon (send Albion the Branded Dragon) → SS Incredible Ecclesia → Ecclesia and the Dark Dragon → Tag out into Blazing Cartesia (EP Albion sets Fallen & Virtuous!).",
+      "card": "Fallen of the White Dragon",
+      "category": "starter",
+      "usesSearch": false,
+      "summons": 3,
+      "specialSummons": 3,
+      "edDeckSummons": 2,
+      "hopt": ["walbaz_ss", "walbaz_ecclesia_ss"],
+      "requires": {
+        "hand": ["Fallen of the White Dragon"],
+        "deck": ["Incredible Ecclesia, the Virtuous", "Blazing Cartesia, the Virtuous"],
+        "extra": ["Albion the Branded Dragon", "Ecclesia and the Dark Dragon"]
+      },
+      "effects": {
+        "handToGy": ["Fallen of the White Dragon"],
+        "extraToGy": ["Albion the Branded Dragon"],
+        "deckToGy": ["Incredible Ecclesia, the Virtuous"],
+        "deckToField": ["Blazing Cartesia, the Virtuous"],
+        "extraToField": ["Ecclesia and the Dark Dragon"],
+        "setCard": ["The Fallen & The Virtuous (Set)"]
+      },
+      "onHandtrap": {
+        "ash": { "handToField": ["Fallen of the White Dragon"], "extraToGy": ["Albion the Branded Dragon"], "setCard": ["The Fallen & The Virtuous (Set)"], "consumeHopt": ["walbaz_ss", "walbaz_ecclesia_ss"], "note": "Walbaz Ash'd, BUT Albion sent for cost STILL sets The Fallen & The Virtuous in EP!" },
+        "imperm": { "handToField": ["Fallen of the White Dragon"], "extraToGy": ["Albion the Branded Dragon"], "setCard": ["The Fallen & The Virtuous (Set)"], "consumeHopt": ["walbaz_ss", "walbaz_ecclesia_ss"], "note": "Albion sent for cost STILL sets The Fallen & The Virtuous in EP!" },
+        "impulse": { "handToField": ["Fallen of the White Dragon"], "extraToGy": ["Albion the Branded Dragon"], "setCard": ["The Fallen & The Virtuous (Set)"], "consumeHopt": ["walbaz_ss", "walbaz_ecclesia_ss"], "note": "Impulse negates Ecclesia SS, BUT Albion sent for cost STILL sets The Fallen & The Virtuous in EP!" }
+      }
+    },
+    {
+      "id": "ss_walbaz_dogma_safe",
+      "label": "SS Walbaz (send Dogma) → Anti-HT Safe Loop",
+      "instruction": "SS Fallen of the White Dragon (send Dogma Dragon for cost) → Even if handtrapped, EP Dogma adds Fallen & Virtuous → sends Albion → sets 2nd Fallen & Virtuous!",
+      "card": "The Dragon that Devours the Dogma",
+      "category": "starter",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "hopt": ["walbaz_ss"],
+      "requires": {
+        "hand": ["Fallen of the White Dragon"],
+        "extra": ["The Dragon that Devours the Dogma", "Albion the Branded Dragon"]
+      },
+      "effects": {
+        "handToField": ["Fallen of the White Dragon"],
+        "extraToGy": ["The Dragon that Devours the Dogma"],
+        "setCard": ["The Fallen & The Virtuous (Set)"]
+      },
+      "onHandtrap": {
+        "ash": { "handToField": ["Fallen of the White Dragon"], "extraToGy": ["The Dragon that Devours the Dogma"], "setCard": ["The Fallen & The Virtuous (Set)"], "consumeHopt": ["walbaz_ss"] },
+        "imperm": { "handToField": ["Fallen of the White Dragon"], "extraToGy": ["The Dragon that Devours the Dogma"], "setCard": ["The Fallen & The Virtuous (Set)"], "consumeHopt": ["walbaz_ss"] },
+        "impulse": { "handToField": ["Fallen of the White Dragon"], "extraToGy": ["The Dragon that Devours the Dogma"], "setCard": ["The Fallen & The Virtuous (Set)"], "consumeHopt": ["walbaz_ss"] }
+      }
+    },
+    {
+      "id": "ns_walbaz_ecclesia_cartesia",
+      "label": "NS Walbaz → Ecclesia → Cartesia (Saves SS Walbaz!)",
+      "instruction": "Normal Summon Fallen of the White Dragon (keeps hand-SS!) → SS Incredible Ecclesia → Ecclesia and the Dark Dragon → Tag out into Blazing Cartesia!",
+      "card": "Fallen of the White Dragon",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 4,
+      "specialSummons": 3,
+      "edDeckSummons": 3,
+      "hopt": ["walbaz_ecclesia_ss"],
+      "requires": {
+        "hand": ["Fallen of the White Dragon"],
+        "deck": ["Incredible Ecclesia, the Virtuous", "Blazing Cartesia, the Virtuous"],
+        "extra": ["Ecclesia and the Dark Dragon"]
+      },
+      "effects": {
+        "handToGy": ["Fallen of the White Dragon"],
+        "deckToGy": ["Incredible Ecclesia, the Virtuous"],
+        "deckToField": ["Blazing Cartesia, the Virtuous"],
+        "extraToField": ["Ecclesia and the Dark Dragon"]
+      },
+      "onHandtrap": {
+        "ash": { "handToField": ["Fallen of the White Dragon"], "consumeHopt": ["walbaz_ecclesia_ss"], "consumeNS": true },
+        "imperm": { "handToField": ["Fallen of the White Dragon"], "consumeHopt": ["walbaz_ecclesia_ss"], "consumeNS": true },
+        "impulse": { "handToField": ["Fallen of the White Dragon"], "consumeHopt": ["walbaz_ecclesia_ss"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "ss_walbaz_albion_body",
+      "label": "SS Walbaz (send Albion) → Free Dragon + EP Fallen & Virtuous",
+      "instruction": "Special Summon Fallen of the White Dragon from hand by sending Albion the Branded Dragon to GY (0 ED draws under Fuwalos; EP sets The Fallen & The Virtuous!).",
+      "card": "Fallen of the White Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "hopt": ["walbaz_ss"],
+      "requires": {
+        "hand": ["Fallen of the White Dragon"],
+        "extra": ["Albion the Branded Dragon"],
+        "usedHopt": ["walbaz_ecclesia_ss"]
+      },
+      "effects": {
+        "handToField": ["Fallen of the White Dragon"],
+        "extraToGy": ["Albion the Branded Dragon"],
+        "setCard": ["The Fallen & The Virtuous (Set)"]
+      },
+      "onHandtrap": {}
+    },
+    {
+      "id": "ns_ecclesia_walbaz_cartesia",
+      "label": "NS Ecclesia → SS Walbaz → Cartesia",
+      "instruction": "Normal Summon Incredible Ecclesia → Tribute to SS Fallen of the White Dragon from Deck → SS Ecclesia from GY → Ecclesia and the Dark Dragon → Tag out into Blazing Cartesia!",
+      "card": "Incredible Ecclesia, the Virtuous",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 5,
+      "specialSummons": 4,
+      "edDeckSummons": 3,
+      "hopt": ["ecclesia_ss", "walbaz_ecclesia_ss"],
+      "requires": {
+        "hand": ["Incredible Ecclesia, the Virtuous"],
+        "deck": ["Fallen of the White Dragon", "Blazing Cartesia, the Virtuous"],
+        "extra": ["Ecclesia and the Dark Dragon"]
+      },
+      "effects": {
+        "handToGy": ["Incredible Ecclesia, the Virtuous"],
+        "deckToGy": ["Fallen of the White Dragon"],
+        "deckToField": ["Blazing Cartesia, the Virtuous"],
+        "extraToField": ["Ecclesia and the Dark Dragon"]
+      },
+      "onHandtrap": {
+        "ash": { "handToGy": ["Incredible Ecclesia, the Virtuous"], "consumeHopt": ["ecclesia_ss"], "consumeNS": true, "note": "Ecclesia tributed for cost and Ash'd — play Dracotail extenders!" },
+        "imperm": { "handToField": ["Incredible Ecclesia, the Virtuous"], "consumeHopt": ["ecclesia_ss"], "consumeNS": true, "note": "Ecclesia negated on field — still a Spellcaster body for Faimena!" },
+        "impulse": { "handToGy": ["Incredible Ecclesia, the Virtuous"], "consumeHopt": ["ecclesia_ss"], "consumeNS": true }
+      }
+    },
+    {
+      "id": "ns_cartesia",
+      "label": "NS Blazing Cartesia (Spellcaster Fusion Engine)",
+      "instruction": "Normal Summon Blazing Cartesia, the Virtuous (0 SS / 0 Fuwalos draws; unlocks immediate Fusion into Secreterion/Arthalion!).",
+      "card": "Blazing Cartesia, the Virtuous",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": [],
+      "requires": {
+        "hand": ["Blazing Cartesia, the Virtuous"],
+        "notOnField": ["Blazing Cartesia, the Virtuous"]
+      },
+      "effects": {
+        "handToField": ["Blazing Cartesia, the Virtuous"]
+      },
+      "onHandtrap": {}
+    },
+    {
+      "id": "ss_cartesia_hand",
+      "label": "SS Blazing Cartesia (from Hand, 0 Fuwalos draws)",
+      "instruction": "Special Summon Blazing Cartesia, the Virtuous from hand (Albaz/Walbaz on field or in GY; 0 ED/Deck draws under Fuwalos!).",
+      "card": "Blazing Cartesia, the Virtuous",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 0,
+      "hopt": ["cartesia_ss"],
+      "requires": {
+        "hand": ["Blazing Cartesia, the Virtuous"],
+        "notOnField": ["Blazing Cartesia, the Virtuous"],
+        "anyFieldOrGy": ["Fallen of Albaz", "Fallen of the White Dragon"]
+      },
+      "effects": {
+        "handToField": ["Blazing Cartesia, the Virtuous"]
+      },
+      "onHandtrap": {}
+    },
+    {
+      "id": "cartesia_fuse_arthalion",
+      "label": "Cartesia → Fuse Dracotail + Monster → Arthalion",
+      "instruction": "Activate Blazing Cartesia (stays on field!) → Fuse Dracotail Monster + Any Monster (hand) → Dracotail Arthalion; CL1 Arthalion returns Dracotail, CL2 Dracotail sets Rahu/Ketu!",
+      "card": "Dracotail Arthalion",
+      "category": "fusion",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["cartesia_fuse", "arthalion_bounce"],
+      "requires": {
+        "field": ["Blazing Cartesia, the Virtuous"],
+        "hand": ["TAG:ANY_DRACOTAIL_MONSTER", "TAG:ANY_MONSTER"],
+        "extra": ["Dracotail Arthalion"]
+      },
+      "effects": {
+        "handToGy": ["TAG:ANY_DRACOTAIL_MONSTER", "TAG:ANY_MONSTER"],
+        "extraToField": ["Dracotail Arthalion"],
+        "arthalionReturnGy": {
+          "max": 2,
+          "priority": ["Fallen of the White Dragon", "Dracotail Faimena", "Dracotail Lukias", "Dracotail Mululu", "Dracotail Pan"]
+        },
+        "autoSetDracotail": 1
+      },
+      "onHandtrap": {
+        "imperm": { "consumeHopt": ["cartesia_fuse"], "note": "Cartesia negated — keep Cartesia body & hand monsters!" },
+        "impulse": { "consumeHopt": ["cartesia_fuse"] }
+      }
+    },
+    {
+      "id": "cartesia_albion_mirrorjade",
+      "label": "Cartesia → Albion → Mirrorjade (No Sanctifire Needed!)",
+      "instruction": "Activate Blazing Cartesia → Fuse Cartesia + Walbaz (field) → Albion the Branded Dragon → Albion banishes Walbaz + Albion → Mirrorjade the Iceblade Dragon!",
+      "card": "Mirrorjade the Iceblade Dragon",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 2,
+      "hopt": ["cartesia_fuse", "albion_fuse"],
+      "requires": {
+        "field": ["Blazing Cartesia, the Virtuous", "Fallen of the White Dragon"],
+        "extra": ["Albion the Branded Dragon", "Mirrorjade the Iceblade Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Blazing Cartesia, the Virtuous", "Fallen of the White Dragon"],
+        "extraToBanish": ["Albion the Branded Dragon"],
+        "gyToBanish": ["Fallen of the White Dragon"],
+        "extraToField": ["Mirrorjade the Iceblade Dragon"]
+      },
+      "onHandtrap": {
+        "imperm": { "consumeHopt": ["cartesia_fuse"] },
+        "impulse": { "consumeHopt": ["cartesia_fuse"] }
+      }
+    },
+    {
+      "id": "shrouded_send_albaz",
+      "label": "Albion the Shrouded → Send Albaz to GY (Unlocks Cartesia!)",
+      "instruction": "Activate Albion the Shrouded Dragon in hand → Send Fallen of Albaz from Deck to GY, place Shrouded on bottom of Deck (0 summons, Droll-safe, makes Cartesia live!).",
+      "card": "Albion the Shrouded Dragon",
+      "category": "extender",
+      "usesSearch": false,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["shrouded_act"],
+      "requires": {
+        "hand": ["Albion the Shrouded Dragon"],
+        "deck": ["Fallen of Albaz"],
+        "notInGy": ["Fallen of Albaz"]
+      },
+      "effects": {
+        "handToDeck": ["Albion the Shrouded Dragon"],
+        "deckToGy": ["Fallen of Albaz"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeHopt": ["shrouded_act"] }
+      }
+    },
+    {
+      "id": "ns_lukias_mululu",
+      "label": "NS Lukias → Search Mululu",
+      "instruction": "Normal Summon Dracotail Lukias → Search Dracotail Mululu from Deck.",
+      "card": "Dracotail Lukias",
+      "category": "starter",
+      "needsNormalSummon": true,
+      "usesSearch": true,
+      "summons": 1,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["lukias_search"],
+      "requires": { "hand": ["Dracotail Lukias"], "deck": ["Dracotail Mululu"], "notInHand": ["Dracotail Mululu"] },
+      "effects": { "handToField": ["Dracotail Lukias"], "deckToHand": ["Dracotail Mululu"] },
+      "onHandtrap": {
+        "ash": { "handToField": ["Dracotail Lukias"], "consumeHopt": ["lukias_search"], "consumeNS": true },
+        "imperm": { "handToField": ["Dracotail Lukias"], "consumeHopt": ["lukias_search"], "consumeNS": true },
+        "droll": { "handToField": ["Dracotail Lukias"], "deckToHand": ["Dracotail Mululu"], "consumeHopt": ["lukias_search"], "consumeNS": true, "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ketu_search_urgula",
+      "label": "Ketu → Search Urgula",
+      "instruction": "Activate Ketu Dracotail → Search Dracotail Urgula from Deck.",
+      "card": "Ketu Dracotail",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["ketu_act"],
+      "requires": { "handOrSet": ["Ketu Dracotail"], "deck": ["Dracotail Urgula"], "notInHand": ["Dracotail Urgula"] },
+      "effects": { "consumeCard": ["Ketu Dracotail"], "deckToHand": ["Dracotail Urgula"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Ketu Dracotail"], "consumeHopt": ["ketu_act"] },
+        "droll": { "consumeCard": ["Ketu Dracotail"], "deckToHand": ["Dracotail Urgula"], "consumeHopt": ["ketu_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "ketu_search_mululu",
+      "label": "Ketu → Search Mululu",
+      "instruction": "Activate Ketu Dracotail → Search Dracotail Mululu from Deck.",
+      "card": "Ketu Dracotail",
+      "category": "extender",
+      "usesSearch": true,
+      "summons": 0,
+      "specialSummons": 0,
+      "edDeckSummons": 0,
+      "hopt": ["ketu_act"],
+      "requires": { "handOrSet": ["Ketu Dracotail"], "deck": ["Dracotail Mululu"], "notInHand": ["Dracotail Mululu"] },
+      "effects": { "consumeCard": ["Ketu Dracotail"], "deckToHand": ["Dracotail Mululu"] },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Ketu Dracotail"], "consumeHopt": ["ketu_act"] },
+        "droll": { "consumeCard": ["Ketu Dracotail"], "deckToHand": ["Dracotail Mululu"], "consumeHopt": ["ketu_act"], "setFloodgate": "droll" }
+      }
+    },
+    {
+      "id": "faimena_secreterion_dragon",
+      "label": "Faimena → Secreterion (Lukias + Mululu/Pan)",
+      "instruction": "Activate Dracotail Faimena → Fuse Lukias (field/hand) + Mululu/Pan (hand) → Secreterion Dragon; CL1 Lukias + CL2 Dragon set Ketu & Rahu (or Traps)!",
+      "card": "Secreterion Dragon",
+      "category": "fusion",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["faimena_fuse"],
+      "requires": {
+        "hand": ["Dracotail Faimena", "TAG:ANY_DRAGON_DRACOTAIL"],
+        "fieldOrHand": ["Dracotail Lukias"],
+        "extra": ["Secreterion Dragon"],
+        "notInHand": ["Dracotail Urgula"]
+      },
+      "effects": {
+        "handToGy": ["Dracotail Faimena", "TAG:ANY_DRAGON_DRACOTAIL"],
+        "fieldOrHandToGy": ["Dracotail Lukias"],
+        "extraToField": ["Secreterion Dragon"],
+        "autoSetDracotail": 2,
+        "markHopt": ["lukias_set"]
+      },
+      "onHandtrap": {
+        "bystial": { "handToGy": ["Dracotail Faimena", "TAG:ANY_DRAGON_DRACOTAIL"], "fieldOrHandToGy": ["Dracotail Lukias"], "extraToField": ["Secreterion Dragon"], "consumeHopt": ["faimena_fuse"] }
+      }
+    },
+    {
+      "id": "faimena_arthalion_2nd",
+      "label": "Faimena → 2nd Arthalion (Lukias + Dragon → 2 Traps!)",
+      "instruction": "Activate Dracotail Faimena → Fuse Lukias (field/hand) + Mululu/Urgula/Pan (hand) → 2nd Dracotail Arthalion; CL1 Lukias + CL2 Dragon set 2 Dracotail Traps (unlocks Secreterion revive!).",
+      "card": "Dracotail Arthalion",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["faimena_fuse"],
+      "requires": {
+        "hand": ["Dracotail Faimena", "TAG:ANY_DRAGON_DRACOTAIL"],
+        "fieldOrHand": ["Dracotail Lukias"],
+        "extra": ["Dracotail Arthalion"],
+        "usedHopt": ["arthalion_bounce"]
+      },
+      "effects": {
+        "handToGy": ["Dracotail Faimena", "TAG:ANY_DRAGON_DRACOTAIL"],
+        "fieldOrHandToGy": ["Dracotail Lukias"],
+        "extraToField": ["Dracotail Arthalion"],
+        "autoSetTraps": 2,
+        "markHopt": ["lukias_set"]
+      },
+      "onHandtrap": {}
+    },
+    {
+      "id": "faimena_gulamel_hand",
+      "label": "Faimena → Fuse Gulamel (Hand Dracotail + Monster)",
+      "instruction": "Activate Dracotail Faimena → Fuse Dracotail Monster + Any Monster (hand) → Dracotail Gulamel; GY Dracotail sets Trap(s)!",
+      "card": "Dracotail Gulamel",
+      "category": "finisher",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["faimena_fuse"],
+      "requires": {
+        "hand": ["Dracotail Faimena", "TAG:ANY_DRACOTAIL_MONSTER", "TAG:ANY_MONSTER"],
+        "extra": ["Dracotail Gulamel"]
+      },
+      "effects": {
+        "handToGy": ["Dracotail Faimena", "TAG:ANY_DRACOTAIL_MONSTER", "TAG:ANY_MONSTER"],
+        "extraToField": ["Dracotail Gulamel"],
+        "autoSetTraps": 2
+      },
+      "onHandtrap": {}
+    },
+    {
+      "id": "rahu_arthalion_lukias_mululu",
+      "label": "Rahu → Arthalion (Lukias Hand + Mululu Deck)",
+      "instruction": "Activate Rahu Dracotail → Fuse Lukias (hand) + Mululu (Deck) → Dracotail Arthalion; Mululu sets Trap & leaves Lukias + Mululu in GY for Secreterion revive!",
+      "card": "Dracotail Arthalion",
+      "category": "finisher",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["rahu_act", "arthalion_bounce"],
+      "requires": {
+        "handOrSet": ["Rahu Dracotail"],
+        "hand": ["Dracotail Lukias"],
+        "deck": ["Dracotail Mululu"],
+        "extra": ["Dracotail Arthalion"]
+      },
+      "effects": {
+        "consumeCard": ["Rahu Dracotail"],
+        "handToGy": ["Dracotail Lukias"],
+        "deckToGy": ["Dracotail Mululu"],
+        "extraToField": ["Dracotail Arthalion"],
+        "autoSetTraps": 2,
+        "markHopt": ["lukias_set", "mululu_set"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Rahu Dracotail"], "consumeHopt": ["rahu_act"] },
+        "impulse": { "consumeCard": ["Rahu Dracotail"], "consumeHopt": ["rahu_act"] }
+      }
+    },
+    {
+      "id": "rahu_arthalion_faimena_mululu",
+      "label": "Rahu → Arthalion (Faimena + Mululu Deck → 2 Traps!)",
+      "instruction": "Activate Rahu Dracotail → Fuse Faimena (hand) + Mululu (Deck) → Dracotail Arthalion; CL1 Arthalion returns Faimena, CL2-3 set 2 Dracotail Traps!",
+      "card": "Dracotail Arthalion",
+      "category": "finisher",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["rahu_act", "arthalion_bounce"],
+      "requires": {
+        "handOrSet": ["Rahu Dracotail"],
+        "hand": ["Dracotail Faimena"],
+        "deck": ["Dracotail Mululu"],
+        "extra": ["Dracotail Arthalion"],
+        "notInHand": ["Dracotail Pan"]
+      },
+      "effects": {
+        "consumeCard": ["Rahu Dracotail"],
+        "deckToGy": ["Dracotail Mululu"],
+        "extraToField": ["Dracotail Arthalion"],
+        "keepInHand": ["Dracotail Faimena"],
+        "autoSetTraps": 2,
+        "markHopt": ["faimena_set", "mululu_set"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Rahu Dracotail"], "consumeHopt": ["rahu_act"] },
+        "impulse": { "consumeCard": ["Rahu Dracotail"], "consumeHopt": ["rahu_act"] },
+        "imperm": { "consumeCard": ["Rahu Dracotail"], "handToGy": ["Dracotail Faimena"], "deckToGy": ["Dracotail Mululu"], "extraToField": ["Dracotail Arthalion"], "autoSetTraps": 2, "consumeHopt": ["rahu_act", "arthalion_bounce", "faimena_set", "mululu_set"] }
+      }
+    },
+    {
+      "id": "link_verte_arthalion_lukias",
+      "label": "Link Arthalion + Lukias → Verte Anaconda",
+      "instruction": "Link Summon Predaplant Verte Anaconda (EMZ) using Dracotail Arthalion + Dracotail Lukias (before Fusion lock → unlocks Mirrorjade!).",
+      "card": "Predaplant Verte Anaconda",
+      "category": "link",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Dracotail Arthalion", "Dracotail Lukias"],
+        "extra": ["Predaplant Verte Anaconda", "Mirrorjade the Iceblade Dragon"],
+        "deck": ["Branded Fusion", "Fallen of Albaz"]
+      },
+      "effects": { "fieldToGy": ["Dracotail Arthalion", "Dracotail Lukias"], "extraToField": ["Predaplant Verte Anaconda"] },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "link_sp_arthalion_lukias",
+      "label": "Link Arthalion + Lukias → S:P Little Knight",
+      "instruction": "Link Summon S:P Little Knight (EMZ) using Dracotail Arthalion + Dracotail Lukias (before Fusion lock!).",
+      "card": "S:P Little Knight",
+      "category": "link",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Dracotail Arthalion", "Dracotail Lukias"],
+        "extra": ["S:P Little Knight"]
+      },
+      "effects": { "fieldToGy": ["Dracotail Arthalion", "Dracotail Lukias"], "extraToField": ["S:P Little Knight"] },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "link_verte_arthalion_cartesia",
+      "label": "Link Arthalion + Cartesia → Verte Anaconda",
+      "instruction": "Link Summon Predaplant Verte Anaconda (EMZ) using Dracotail Arthalion + Blazing Cartesia (before Fusion lock → unlocks Mirrorjade!).",
+      "card": "Predaplant Verte Anaconda",
+      "category": "link",
+      "blockedByFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": [],
+      "requires": {
+        "field": ["Dracotail Arthalion", "Blazing Cartesia, the Virtuous"],
+        "extra": ["Predaplant Verte Anaconda", "Mirrorjade the Iceblade Dragon"],
+        "deck": ["Branded Fusion", "Fallen of Albaz"]
+      },
+      "effects": { "fieldToGy": ["Dracotail Arthalion", "Blazing Cartesia, the Virtuous"], "extraToField": ["Predaplant Verte Anaconda"] },
+      "onHandtrap": { "nibiru": { "nibiruWipe": true } }
+    },
+    {
+      "id": "cartesia_self_secreterion",
+      "label": "Cartesia → Fuse Self + Dragon Dracotail → Secreterion",
+      "instruction": "Activate Blazing Cartesia → Fuse Cartesia (field, Spellcaster) + Mululu/Urgula/Pan (hand, Dragon) → Secreterion Dragon; GY Dracotail sets Ketu/Rahu!",
+      "card": "Secreterion Dragon",
+      "category": "fusion",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["cartesia_fuse"],
+      "requires": {
+        "field": ["Blazing Cartesia, the Virtuous"],
+        "hand": ["TAG:ANY_DRAGON_DRACOTAIL"],
+        "extra": ["Secreterion Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Blazing Cartesia, the Virtuous"],
+        "handToGy": ["TAG:ANY_DRAGON_DRACOTAIL"],
+        "extraToField": ["Secreterion Dragon"],
+        "autoSetDracotail": 1
+      },
+      "onHandtrap": {
+        "imperm": { "consumeHopt": ["cartesia_fuse"], "note": "Cartesia negated — keep Cartesia on field." }
+      }
+    },
+    {
+      "id": "cartesia_lukias_secreterion",
+      "label": "Cartesia → Fuse Lukias + Dragon Dracotail → Secreterion",
+      "instruction": "Activate Blazing Cartesia (stays on field!) → Fuse Lukias (field, Spellcaster) + Urgula/Mululu (hand, Dragon) → Secreterion Dragon; CL1 Lukias + CL2 Dragon set 2 Dracotail S/Ts!",
+      "card": "Secreterion Dragon",
+      "category": "fusion",
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["cartesia_fuse"],
+      "requires": {
+        "field": ["Blazing Cartesia, the Virtuous", "Dracotail Lukias"],
+        "hand": ["TAG:ANY_DRAGON_DRACOTAIL"],
+        "extra": ["Secreterion Dragon"]
+      },
+      "effects": {
+        "fieldToGy": ["Dracotail Lukias"],
+        "handToGy": ["TAG:ANY_DRAGON_DRACOTAIL"],
+        "extraToField": ["Secreterion Dragon"],
+        "autoSetDracotail": 2,
+        "markHopt": ["lukias_set"]
+      },
+      "onHandtrap": {
+        "imperm": { "consumeHopt": ["cartesia_fuse"] }
+      }
+    },
+    {
+      "id": "branded_fusion_mirrorjade",
+      "label": "Branded Fusion → Lubellion → Mirrorjade",
+      "instruction": "Activate Branded Fusion → Send Fallen of Albaz + DARK/LIGHT monster → Lubellion the Searing Dragon (or Albion) → Mirrorjade the Iceblade Dragon!",
+      "card": "Mirrorjade the Iceblade Dragon",
+      "category": "starter",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 2,
+      "specialSummons": 2,
+      "edDeckSummons": 1,
+      "hopt": ["bf_act"],
+      "requires": {
+        "hand": ["Branded Fusion"],
+        "deck": ["Fallen of Albaz"],
+        "extra": ["Mirrorjade the Iceblade Dragon"]
+      },
+      "effects": {
+        "consumeCard": ["Branded Fusion"],
+        "deckToGy": ["Fallen of Albaz"],
+        "extraToField": ["Mirrorjade the Iceblade Dragon"]
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Branded Fusion"], "consumeHopt": ["bf_act"], "note": "Branded Fusion Ash'd — Normal Summon & Dracotail plays still open!" },
+        "imperm": { "consumeCard": ["Branded Fusion"], "consumeHopt": ["bf_act"] }
+      }
+    },
+    {
+      "id": "bf_phryxul_albion",
+      "label": "Branded Fusion → Albion (Send Phryxul + Walbaz)",
+      "instruction": "Activate Branded Fusion → Send Dracotail Phryxul + Fallen of the White Dragon → Albion the Branded Dragon; Phryxul GY sets Rahu/Ketu!",
+      "card": "Albion the Branded Dragon",
+      "category": "starter",
+      "appliesFusionLock": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["bf_act", "phryxul_set"],
+      "requires": {
+        "hand": ["Branded Fusion"],
+        "deck": ["Dracotail Phryxul", "Fallen of the White Dragon"],
+        "extra": ["Albion the Branded Dragon"]
+      },
+      "effects": {
+        "consumeCard": ["Branded Fusion"],
+        "deckToGy": ["Dracotail Phryxul", "Fallen of the White Dragon"],
+        "extraToField": ["Albion the Branded Dragon"],
+        "autoSetDracotail": 1
+      },
+      "onHandtrap": {
+        "ash": { "consumeCard": ["Branded Fusion"], "consumeHopt": ["bf_act"] }
+      }
+    },
+    {
+      "id": "verte_sanctifire_phryxul",
+      "label": "Verte → Branded Fusion → Albion the Sanctifire (Phryxul)",
+      "instruction": "Activate Verte Anaconda (send Branded Fusion) → Fuse Fallen of Albaz/Walbaz + Dracotail Phryxul (Deck) → Albion the Sanctifire Dragon; Phryxul sets Trap!",
+      "card": "Albion the Sanctifire Dragon",
+      "category": "finisher",
+      "appliesFusionLock": true,
+      "appliesNoMoreSS": true,
+      "usesSearch": false,
+      "summons": 1,
+      "specialSummons": 1,
+      "edDeckSummons": 1,
+      "hopt": ["verte_act", "phryxul_set"],
+      "requires": {
+        "field": ["Predaplant Verte Anaconda"],
+        "deck": ["Branded Fusion", "Dracotail Phryxul"],
+        "extra": ["Albion the Sanctifire Dragon"]
+      },
+      "effects": {
+        "deckToGy": ["Branded Fusion", "Dracotail Phryxul"],
+        "extraToField": ["Albion the Sanctifire Dragon"],
+        "autoSetTraps": 1
+      },
+      "onHandtrap": {
+        "imperm": { "consumeHopt": ["verte_act"] }
+      }
+    }
+  ]
+}

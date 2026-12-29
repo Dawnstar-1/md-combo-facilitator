@@ -1,0 +1,30 @@
+{
+  "source": "https://www.masterduelmeta.com/top-cards#usage-rate + OCG/TCG 2026 Chaos Origins Projected Pack",
+  "updatedAt": "2026-11-05 (Konami Official Highest Rank Data + K9 Izuna + Upcoming Griffoh/BLS Pack)",
+  "deckSize": 40,
+  "openingHandSize": 5,
+  "cards": [
+    { "name": "Maxx \"C\"", "usageRate": 0.983, "avgCopies": 1.0, "banlist": "Limited (1)", "bucket": "maxx_c", "rank": 1 },
+    { "name": "Ash Blossom & Joyous Spring", "usageRate": 0.948, "avgCopies": 2.95, "banlist": "Unlimited", "bucket": "ash", "rank": 2 },
+    { "name": "Mulcharmy Fuwalos", "usageRate": 0.717, "avgCopies": 2.75, "banlist": "Unlimited", "bucket": "fuwalos", "rank": 3 },
+    { "name": "Droll & Lock Bird", "usageRate": 0.656, "avgCopies": 1.9, "banlist": "Semi-Limited (2)", "bucket": "droll", "rank": 4 },
+    { "name": "Ghost Ogre & Snow Rabbit", "usageRate": 0.601, "avgCopies": 1.9, "banlist": "Unlimited", "bucket": "ogre", "rank": 5 },
+    { "name": "Effect Veiler", "usageRate": 0.476, "avgCopies": 2.1, "banlist": "Unlimited", "bucket": "imperm", "rank": 6 },
+    { "name": "Infinite Impermanence", "usageRate": 0.445, "avgCopies": 2.6, "banlist": "Unlimited", "bucket": "imperm", "rank": 8 },
+    { "name": "Fydraulis Harmonia", "usageRate": 0.416, "avgCopies": 2.7, "banlist": "Unlimited", "bucket": "harmonia", "rank": 9, "note": "1-body = Ogre; 2+ bodies = Pop + Malong/Packbit removes 2nd monster!" },
+    { "name": "Griffoh", "usageRate": 0.350, "avgCopies": 2.9, "banlist": "Upcoming Pack (OCG 3x / TCG Limited-1)", "bucket": "griffoh", "rank": null, "note": "Next Pack: Griffoh -> Mind Shuffle -> Skull Archfiend -> BLS Soldier of Light & Darkness (Turn-0 Banish!)" },
+    { "name": "Mulcharmy Purulia", "usageRate": 0.302, "avgCopies": 2.1, "banlist": "Unlimited", "bucket": "purulia", "rank": 23 },
+    { "name": "Ghost Mourner & Moonlit Chill", "usageRate": 0.239, "avgCopies": 1.8, "banlist": "Unlimited", "bucket": "imperm", "rank": 29 },
+    { "name": "Ghost Belle & Haunted Mansion", "usageRate": 0.220, "avgCopies": 1.6, "banlist": "Unlimited", "bucket": "bystial", "rank": 34 },
+    { "name": "Dominus Impulse", "usageRate": 0.170, "avgCopies": 2.9, "banlist": "Unlimited", "bucket": "impulse", "rank": 42 },
+    { "name": "Nibiru, the Primal Being", "usageRate": 0.166, "avgCopies": 1.2, "banlist": "Unlimited", "bucket": "nibiru", "rank": 43 },
+    { "name": "K9-17 Izuna", "usageRate": 0.160, "avgCopies": 3.0, "banlist": "Unlimited", "bucket": "izuna", "rank": null, "note": "Hand/GY monster trigger -> Lupis -> Open Rank-5 Toolbox (K9-17 Ripper Hand/GY Negate OR N.As.H. Knight Attach!)" },
+    { "name": "Bystial Magnamhut", "usageRate": 0.115, "avgCopies": 1.0, "banlist": "Limited (1)", "bucket": "bystial", "rank": 74 },
+    { "name": "Dominus Spark", "usageRate": 0.095, "avgCopies": 2.2, "banlist": "Unlimited", "bucket": "spark", "rank": 60 },
+    { "name": "Dominus Purge", "usageRate": 0.085, "avgCopies": 2.7, "banlist": "Unlimited", "bucket": "purge", "rank": null },
+    { "name": "Bystial Druiswurm", "usageRate": 0.045, "avgCopies": 1.3, "banlist": "Unlimited", "bucket": "bystial", "rank": null },
+    { "name": "Mulcharmy Meowls", "usageRate": 0.035, "avgCopies": 1.2, "banlist": "Unlimited", "bucket": "meowls", "rank": null },
+    { "name": "Called by the Grave", "usageRate": 0.0, "avgCopies": 0.0, "banlist": "Forbidden (0)", "bucket": "called_by", "rank": null },
+    { "name": "Dimension Shifter", "usageRate": 0.0, "avgCopies": 0.0, "banlist": "Forbidden (0)", "bucket": "shifter", "rank": null }
+  ]
+}

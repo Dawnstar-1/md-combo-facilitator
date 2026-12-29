@@ -1,0 +1,4223 @@
+{
+  "byName": {
+    "effect veiler": {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 1,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/97268402.jpg"
+    },
+    "droll & lock bird": {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WIND",
+      "level": 1,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "WIND",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/94145021.jpg"
+    },
+    "maxx \"c\"": {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Insect",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": "\"C\"",
+      "tags": [
+        "EARTH",
+        "\"C\"",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/23434538.jpg"
+    },
+    "ash blossom & joyous spring": {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Zombie",
+      "attribute": "FIRE",
+      "level": 3,
+      "archetype": "Yo-kai Girl",
+      "tags": [
+        "FIRE",
+        "YO-KAI GIRL",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/14558127.jpg"
+    },
+    "dracotail mululu": {
+      "id": 7375867,
+      "name": "Dracotail Mululu",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 3,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/7375867.jpg"
+    },
+    "fallen of albaz": {
+      "id": 68468459,
+      "name": "Fallen of Albaz",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 4,
+      "archetype": "Dogmatika",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "DOGMATIKA",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/68468459.jpg"
+    },
+    "incredible ecclesia, the virtuous": {
+      "id": 55273560,
+      "name": "Incredible Ecclesia, the Virtuous",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/55273560.jpg"
+    },
+    "blazing cartesia, the virtuous": {
+      "id": 95515789,
+      "name": "Blazing Cartesia, the Virtuous",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/95515789.jpg"
+    },
+    "mulcharmy fuwalos": {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Winged Beast",
+      "attribute": "WIND",
+      "level": 4,
+      "archetype": "Mulcharmy",
+      "tags": [
+        "WIND",
+        "MULCHARMY",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/42141493.jpg"
+    },
+    "dracotail lukias": {
+      "id": 75003700,
+      "name": "Dracotail Lukias",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "EARTH",
+      "level": 4,
+      "archetype": "Dracotail",
+      "tags": [
+        "SPELLCASTER",
+        "EARTH",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/75003700.jpg"
+    },
+    "fallen of the white dragon": {
+      "id": 73819701,
+      "name": "Fallen of the White Dragon",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 4,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73819701.jpg"
+    },
+    "dracotail faimena": {
+      "id": 1498449,
+      "name": "Dracotail Faimena",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WATER",
+      "level": 5,
+      "archetype": "Dracotail",
+      "tags": [
+        "SPELLCASTER",
+        "WATER",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/1498449.jpg"
+    },
+    "bystial magnamhut": {
+      "id": 33854624,
+      "name": "Bystial Magnamhut",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 6,
+      "archetype": "Bystial",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BYSTIAL",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/33854624.jpg"
+    },
+    "dracotail urgula": {
+      "id": 70871153,
+      "name": "Dracotail Urgula",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "FIRE",
+      "level": 6,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRAGON",
+        "FIRE",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/70871153.jpg"
+    },
+    "dracotail pan": {
+      "id": 44482554,
+      "name": "Dracotail Pan",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 7,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/44482554.jpg"
+    },
+    "albion the shrouded dragon": {
+      "id": 25451383,
+      "name": "Albion the Shrouded Dragon",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/25451383.jpg"
+    },
+    "nibiru, the primal being": {
+      "id": 27204311,
+      "name": "Nibiru, the Primal Being",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Rock",
+      "attribute": "LIGHT",
+      "level": 11,
+      "archetype": null,
+      "tags": [
+        "LIGHT",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/27204311.jpg"
+    },
+    "branded fusion": {
+      "id": 44362883,
+      "name": "Branded Fusion",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Branded",
+      "tags": [
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/44362883.jpg"
+    },
+    "ketu dracotail": {
+      "id": 6153210,
+      "name": "Ketu Dracotail",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/6153210.jpg"
+    },
+    "rahu dracotail": {
+      "id": 32548318,
+      "name": "Rahu Dracotail",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/32548318.jpg"
+    },
+    "crossout designator": {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/65681983.jpg"
+    },
+    "the fallen & the virtuous": {
+      "id": 30271097,
+      "name": "The Fallen & The Virtuous",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Branded",
+      "tags": [
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/30271097.jpg"
+    },
+    "dracotail horn": {
+      "id": 69932023,
+      "name": "Dracotail Horn",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/69932023.jpg"
+    },
+    "dracotail flame": {
+      "id": 5431722,
+      "name": "Dracotail Flame",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/5431722.jpg"
+    },
+    "dracotail sting": {
+      "id": 80208225,
+      "name": "Dracotail Sting",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/80208225.jpg"
+    },
+    "dracotail gulamel": {
+      "id": 79755671,
+      "name": "Dracotail Gulamel",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "WATER",
+      "level": 7,
+      "archetype": "Dracotail",
+      "tags": [
+        "SPELLCASTER",
+        "WATER",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/79755671.jpg"
+    },
+    "titaniklad the ash dragon": {
+      "id": 41373230,
+      "name": "Titaniklad the Ash Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/41373230.jpg"
+    },
+    "albion the branded dragon": {
+      "id": 87746184,
+      "name": "Albion the Branded Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Branded",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/87746184.jpg"
+    },
+    "lubellion the searing dragon": {
+      "id": 70534340,
+      "name": "Lubellion the Searing Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": "Albaz Dragon",
+      "tags": [
+        "DRAGON",
+        "LIGHT",
+        "ALBAZ DRAGON",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/70534340.jpg"
+    },
+    "mirrorjade the iceblade dragon": {
+      "id": 44146295,
+      "name": "Mirrorjade the Iceblade Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Wyrm",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Albaz Dragon",
+      "tags": [
+        "DARK",
+        "ALBAZ DRAGON",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/44146295.jpg"
+    },
+    "rindbrumm the striking dragon": {
+      "id": 51409648,
+      "name": "Rindbrumm the Striking Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Winged Beast",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Albaz Dragon",
+      "tags": [
+        "DARK",
+        "ALBAZ DRAGON",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/51409648.jpg"
+    },
+    "khaos starsource dragon": {
+      "id": 72578374,
+      "name": "Khaos Starsource Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "LIGHT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/72578374.jpg"
+    },
+    "dracotail arthalion": {
+      "id": 33760966,
+      "name": "Dracotail Arthalion",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "EARTH",
+      "level": 8,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRAGON",
+        "EARTH",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/33760966.jpg"
+    },
+    "secreterion dragon": {
+      "id": 89851827,
+      "name": "Secreterion Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "LIGHT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/89851827.jpg"
+    },
+    "the dragon that devours the dogma": {
+      "id": 76666602,
+      "name": "The Dragon that Devours the Dogma",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Beast",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Albaz Dragon",
+      "tags": [
+        "DARK",
+        "ALBAZ DRAGON"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/76666602.jpg"
+    },
+    "mixousia the confounder": {
+      "id": 80843006,
+      "name": "Mixousia the Confounder",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/80843006.jpg"
+    },
+    "ecclesia and the dark dragon": {
+      "id": 78397661,
+      "name": "Ecclesia and the Dark Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": "Ecclesia",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "ECCLESIA",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/78397661.jpg"
+    },
+    "predaplant verte anaconda": {
+      "id": 70369116,
+      "name": "Predaplant Verte Anaconda",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Plant",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": "Predaplant",
+      "tags": [
+        "DARK",
+        "PREDAPLANT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/70369116.jpg"
+    },
+    "s:p little knight": {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Warrior",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": null,
+      "tags": [
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/29301450.jpg"
+    },
+    "infinite impermanence": {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/10045474.jpg"
+    },
+    "super polymerization": {
+      "id": 48130397,
+      "name": "Super Polymerization",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/48130397.jpg"
+    },
+    "ghost belle & haunted mansion": {
+      "id": 73642296,
+      "name": "Ghost Belle & Haunted Mansion",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Zombie",
+      "attribute": "EARTH",
+      "level": 3,
+      "archetype": null,
+      "tags": [
+        "EARTH",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73642296.jpg"
+    },
+    "called by the grave": {
+      "id": 24224830,
+      "name": "Called by the Grave",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/24224830.jpg"
+    },
+    "dracotail phryxul": {
+      "id": 84477320,
+      "name": "Dracotail Phryxul",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 2,
+      "archetype": "Dracotail",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/84477320.jpg"
+    },
+    "albion the sanctifire dragon": {
+      "id": 38811586,
+      "name": "Albion the Sanctifire Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": "Albaz Dragon",
+      "tags": [
+        "DRAGON",
+        "LIGHT",
+        "ALBAZ DRAGON",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/38811586.jpg"
+    },
+    "alba-lenatus the abyss dragon": {
+      "id": 3410461,
+      "name": "Alba-Lenatus the Abyss Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/3410461.jpg"
+    },
+    "ghost ogre & snow rabbit": {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "artFile": "59438930.jpg",
+      "cardType": "Tuner Monster"
+    },
+    "ghost mourner & moonlit chill": {
+      "id": 52038441,
+      "name": "Ghost Mourner & Moonlit Chill",
+      "artFile": "52038441.jpg",
+      "cardType": "Tuner Monster"
+    },
+    "dominus impulse": {
+      "id": 40366667,
+      "name": "Dominus Impulse",
+      "artFile": "40366667.jpg",
+      "cardType": "Trap Card"
+    },
+    "dominus purge": {
+      "id": 97045737,
+      "name": "Dominus Purge",
+      "artFile": "97045737.jpg",
+      "cardType": "Trap Card"
+    },
+    "mulcharmy purulia": {
+      "id": 84192580,
+      "name": "Mulcharmy Purulia",
+      "artFile": "84192580.jpg",
+      "cardType": "Effect Monster"
+    },
+    "mulcharmy meowls": {
+      "id": 87126721,
+      "name": "Mulcharmy Meowls",
+      "artFile": "87126721.jpg",
+      "cardType": "Effect Monster"
+    },
+    "fydraulis harmonia": {
+      "id": 70088809,
+      "name": "Fydraulis Harmonia",
+      "artFile": "70088809.jpg",
+      "cardType": "Tuner Monster"
+    },
+    "fidraulis harmonia": {
+      "id": 70088809,
+      "name": "Fydraulis Harmonia",
+      "artFile": "70088809.jpg",
+      "cardType": "Tuner Monster"
+    },
+    "bystial druiswurm": {
+      "id": 6637331,
+      "name": "Bystial Druiswurm",
+      "artFile": "6637331.jpg",
+      "cardType": "Effect Monster"
+    },
+    "d.d. crow": {
+      "id": 24508238,
+      "name": "D.D. Crow",
+      "artFile": "24508238.jpg",
+      "cardType": "Effect Monster"
+    },
+    "dominus spark": {
+      "id": 6325660,
+      "name": "Dominus Spark",
+      "artFile": "6325660.jpg",
+      "cardType": "Trap Card"
+    },
+    "songs of the dominators": {
+      "id": 58053438,
+      "name": "Songs of the Dominators",
+      "artFile": "58053438.jpg",
+      "cardType": "Trap Card"
+    },
+    "k9-17 izuna": {
+      "id": 92248362,
+      "name": "K9-17 Izuna",
+      "artFile": "92248362.jpg",
+      "cardType": "Effect Monster"
+    },
+    "k9-17 \"ripper\"": {
+      "id": 27420823,
+      "name": "K9-17 \"Ripper\"",
+      "artFile": "27420823.jpg",
+      "cardType": "XYZ Monster"
+    },
+    "k9-øø lupis": {
+      "id": 91025875,
+      "name": "K9-ØØ Lupis",
+      "artFile": "91025875.jpg",
+      "cardType": "Effect Monster"
+    },
+    "n.as.h. knight": {
+      "id": 34876719,
+      "name": "N.As.H. Knight",
+      "artFile": "34876719.jpg",
+      "cardType": "XYZ Monster"
+    },
+    "golden cloud beast - malong": {
+      "id": 93125329,
+      "name": "Golden Cloud Beast - Malong",
+      "artFile": "93125329.jpg",
+      "cardType": "Synchro Tuner Monster"
+    },
+    "enigmaster packbit": {
+      "id": 72444406,
+      "name": "Enigmaster Packbit",
+      "artFile": "72444406.jpg",
+      "cardType": "Synchro Monster"
+    },
+    "griffoh": {
+      "id": 97462632,
+      "name": "Griffoh",
+      "artFile": "97462632.jpg",
+      "cardType": "Effect Monster"
+    },
+    "mind shuffle": {
+      "id": 24749710,
+      "name": "Mind Shuffle",
+      "artFile": "24749710.jpg",
+      "cardType": "Trap Card"
+    },
+    "skull archfiend of chaos": {
+      "id": 24088928,
+      "name": "Skull Archfiend of Chaos",
+      "artFile": "24088928.jpg",
+      "cardType": "Effect Monster"
+    },
+    "black luster soldier - soldier of light and darkness": {
+      "id": 70405001,
+      "name": "Black Luster Soldier - Soldier of Light and Darkness",
+      "artFile": "70405001.jpg",
+      "cardType": "Ritual Effect Monster"
+    },
+    "witchcrafter genni": {
+      "id": 64756282,
+      "name": "Witchcrafter Genni",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WIND",
+      "level": 1,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "WIND",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/64756282.jpg"
+    },
+    "magicians\" souls": {
+      "id": 97631303,
+      "name": "Magicians' Souls",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 1,
+      "archetype": "Dark Magician",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "DARK MAGICIAN"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/97631303.jpg"
+    },
+    "genni, the maid of endymion": {
+      "id": 7656689,
+      "name": "Genni, the Maid of Endymion",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WIND",
+      "level": 1,
+      "archetype": "Endymion",
+      "tags": [
+        "SPELLCASTER",
+        "WIND",
+        "ENDYMION"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/7656689.jpg"
+    },
+    "witchcrafter potterie": {
+      "id": 59851535,
+      "name": "Witchcrafter Potterie",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "EARTH",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/59851535.jpg"
+    },
+    "witchcrafter terracottan": {
+      "id": 70686400,
+      "name": "Witchcrafter Terracottan",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "EARTH",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/70686400.jpg"
+    },
+    "witchcrafter pittore": {
+      "id": 95245544,
+      "name": "Witchcrafter Pittore",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WATER",
+      "level": 3,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "WATER",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/95245544.jpg"
+    },
+    "witchcrafter schmietta": {
+      "id": 21744288,
+      "name": "Witchcrafter Schmietta",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "FIRE",
+      "level": 4,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "FIRE",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/21744288.jpg"
+    },
+    "regulus, the prince of endymion": {
+      "id": 96228804,
+      "name": "Regulus, the Prince of Endymion",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Endymion",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "ENDYMION"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/96228804.jpg"
+    },
+    "verre, the maid of endymion": {
+      "id": 22623509,
+      "name": "Verre, the Maid of Endymion",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Endymion",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "ENDYMION"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/22623509.jpg"
+    },
+    "witchcrafter edel": {
+      "id": 58139997,
+      "name": "Witchcrafter Edel",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 5,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/58139997.jpg"
+    },
+    "witchcrafter haine": {
+      "id": 84523092,
+      "name": "Witchcrafter Haine",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 7,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/84523092.jpg"
+    },
+    "witchcrafter golem aruru": {
+      "id": 71074418,
+      "name": "Witchcrafter Golem Aruru",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/71074418.jpg"
+    },
+    "dark magician, the pharaoh\"s servant": {
+      "id": 88570003,
+      "name": "Dark Magician, the Pharaoh's Servant",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 7,
+      "archetype": "Dark Magician",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "DARK MAGICIAN"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/88570003.jpg"
+    },
+    "witchcrafter madame verre": {
+      "id": 21522601,
+      "name": "Witchcrafter Madame Verre",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/21522601.jpg"
+    },
+    "magicalized fusion": {
+      "id": 11827244,
+      "name": "Magicalized Fusion",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/11827244.jpg"
+    },
+    "witchcrafter creation": {
+      "id": 57916305,
+      "name": "Witchcrafter Creation",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/57916305.jpg"
+    },
+    "witchcrafter holiday": {
+      "id": 83301414,
+      "name": "Witchcrafter Holiday",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/83301414.jpg"
+    },
+    "triple tactics talent": {
+      "id": 25311006,
+      "name": "Triple Tactics Talent",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/25311006.jpg"
+    },
+    "witchcrafter confusion confession": {
+      "id": 35098357,
+      "name": "Witchcrafter Confusion Confession",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/35098357.jpg"
+    },
+    "witchcrafter bystreet": {
+      "id": 83289866,
+      "name": "Witchcrafter Bystreet",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Continuous",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/83289866.jpg"
+    },
+    "endymion empire": {
+      "id": 34041788,
+      "name": "Endymion Empire",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Continuous",
+      "attribute": null,
+      "level": null,
+      "archetype": "Endymion",
+      "tags": [
+        "ENDYMION"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/34041788.jpg"
+    },
+    "verre magic - lacrima of light": {
+      "id": 73664385,
+      "name": "Verre Magic - Lacrima of Light",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Magistus",
+      "tags": [
+        "MAGISTUS"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73664385.jpg"
+    },
+    "the gaze of timaeus": {
+      "id": 22283204,
+      "name": "The Gaze of Timaeus",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Timaeus",
+      "tags": [
+        "TIMAEUS"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/22283204.jpg"
+    },
+    "forbidden droplet": {
+      "id": 24299458,
+      "name": "Forbidden Droplet",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Forbidden",
+      "tags": [
+        "FORBIDDEN"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/24299458.jpg"
+    },
+    "witchcrafter celebration": {
+      "id": 6958567,
+      "name": "Witchcrafter Celebration",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/6958567.jpg"
+    },
+    "witchcrafter patronus": {
+      "id": 94553671,
+      "name": "Witchcrafter Patronus",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Continuous",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/94553671.jpg"
+    },
+    "red-eyes dark dragoon": {
+      "id": 37818794,
+      "name": "Red-Eyes Dark Dragoon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Red-Eyes",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "RED-EYES"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/37818794.jpg"
+    },
+    "witchcrafter vice-madame": {
+      "id": 9603252,
+      "name": "Witchcrafter Vice-Madame",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/9603252.jpg"
+    },
+    "dark magician of destruction": {
+      "id": 59400890,
+      "name": "Dark Magician of Destruction",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Magician",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "MAGICIAN"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/59400890.jpg"
+    },
+    "witchcrafter pupils": {
+      "id": 69964858,
+      "name": "Witchcrafter Pupils",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "FIRE",
+      "level": 8,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "FIRE",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/69964858.jpg"
+    },
+    "number 60: dugares the timeless": {
+      "id": 66011101,
+      "name": "Number 60: Dugares the Timeless",
+      "cardType": "XYZ",
+      "type": "XYZ Monster",
+      "race": "Fiend",
+      "attribute": "FIRE",
+      "level": 4,
+      "archetype": null,
+      "tags": [
+        "FIRE"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/66011101.jpg"
+    },
+    "super starslayer ty-phon - sky crisis": {
+      "id": 93039339,
+      "name": "Super Starslayer TY-PHON - Sky Crisis",
+      "cardType": "XYZ",
+      "type": "XYZ Monster",
+      "race": "Fiend",
+      "attribute": "DARK",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/93039339.jpg"
+    },
+    "artemis, the magistus moon maiden": {
+      "id": 34755994,
+      "name": "Artemis, the Magistus Moon Maiden",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 1,
+      "archetype": "Magistus",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "MAGISTUS"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/34755994.jpg"
+    },
+    "i:p masquerena": {
+      "id": 65741786,
+      "name": "I:P Masquerena",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Cyberse",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": null,
+      "tags": [
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/65741786.jpg"
+    },
+    "cross-sheep": {
+      "id": 50277355,
+      "name": "Cross-Sheep",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Beast",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": null,
+      "tags": [
+        "EARTH"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/50277355.jpg"
+    },
+    "miasma necromancer": {
+      "id": 69176851,
+      "name": "Miasma Necromancer",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/69176851.jpg"
+    },
+    "selene, queen of the master magicians": {
+      "id": 45819647,
+      "name": "Selene, Queen of the Master Magicians",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 3,
+      "archetype": "Endymion",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "ENDYMION"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/45819647.jpg"
+    },
+    "w:p fancy ball": {
+      "id": 4993187,
+      "name": "W:P Fancy Ball",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Cyberse",
+      "attribute": "DARK",
+      "level": 3,
+      "archetype": "P",
+      "tags": [
+        "DARK",
+        "P"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/4993187.jpg"
+    },
+    "charmer quartet in bloom": {
+      "id": 27519978,
+      "name": "Charmer Quartet in Bloom",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Charmer",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "CHARMER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/27519978.jpg"
+    },
+    "junk meister": {
+      "id": 73218792,
+      "name": "Junk Meister",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "level": 4,
+      "archetype": "Junk",
+      "tags": [
+        "EARTH",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73218792.jpg"
+    },
+    "emergency teleport": {
+      "id": 67723438,
+      "name": "Emergency Teleport",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/67723438.jpg"
+    },
+    "synchro emergency": {
+      "id": 49415281,
+      "name": "Synchro Emergency",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Synchro",
+      "tags": [
+        "SYNCHRO"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/49415281.jpg"
+    },
+    "assault sonic warrior": {
+      "id": 18711696,
+      "name": "Assault Sonic Warrior",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 2,
+      "archetype": "Warrior",
+      "tags": [
+        "WIND",
+        "WARRIOR"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/18711696.jpg"
+    },
+    "stardust synchron": {
+      "id": 37799519,
+      "name": "Stardust Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Stardust",
+      "tags": [
+        "LIGHT",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/37799519.jpg"
+    },
+    "junk signal": {
+      "id": 26387390,
+      "name": "Junk Signal",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Junk",
+      "tags": [
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/26387390.jpg"
+    },
+    "starjunk synchron": {
+      "id": 13021682,
+      "name": "Starjunk Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Warrior",
+      "attribute": "DARK",
+      "level": 3,
+      "archetype": "Junk",
+      "tags": [
+        "DARK",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/13021682.jpg"
+    },
+    "psi-reflector": {
+      "id": 74644400,
+      "name": "Psi-Reflector",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Psychic",
+      "attribute": "DARK",
+      "level": 1,
+      "archetype": "Assault Mode",
+      "tags": [
+        "DARK",
+        "ASSAULT MODE"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/74644400.jpg"
+    },
+    "scrap synchron": {
+      "id": 16449363,
+      "name": "Scrap Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "EARTH",
+      "level": 1,
+      "archetype": "Scrap",
+      "tags": [
+        "EARTH",
+        "SCRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/16449363.jpg"
+    },
+    "full-speed warrior": {
+      "id": 17201951,
+      "name": "Full-Speed Warrior",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 2,
+      "archetype": "Warrior",
+      "tags": [
+        "WIND",
+        "WARRIOR"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/17201951.jpg"
+    },
+    "junk armor": {
+      "id": 91215724,
+      "name": "Junk Armor",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": "Junk",
+      "tags": [
+        "EARTH",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/91215724.jpg"
+    },
+    "junk synchron": {
+      "id": 63977008,
+      "name": "Junk Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Warrior",
+      "attribute": "DARK",
+      "level": 3,
+      "archetype": "Junk",
+      "tags": [
+        "DARK",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/63977008.jpg"
+    },
+    "jet synchron": {
+      "id": 9742784,
+      "name": "Jet Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "FIRE",
+      "level": 1,
+      "archetype": "Junk",
+      "tags": [
+        "FIRE",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/9742784.jpg"
+    },
+    "assault synchron": {
+      "id": 77202120,
+      "name": "Assault Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": "Synchron",
+      "tags": [
+        "DARK",
+        "SYNCHRON"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/77202120.jpg"
+    },
+    "steam synchron": {
+      "id": 83295594,
+      "name": "Steam Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "WATER",
+      "level": 3,
+      "archetype": "Synchron",
+      "tags": [
+        "WATER",
+        "SYNCHRON"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/83295594.jpg"
+    },
+    "wheel synchron": {
+      "id": 60283232,
+      "name": "Wheel Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "LIGHT",
+      "level": 5,
+      "archetype": "Synchro",
+      "tags": [
+        "LIGHT",
+        "SYNCHRO"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/60283232.jpg"
+    },
+    "synchro fellowship": {
+      "id": 43834302,
+      "name": "Synchro Fellowship",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Synchro",
+      "tags": [
+        "SYNCHRO"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/43834302.jpg"
+    },
+    "reinforcement of the army": {
+      "id": 32807846,
+      "name": "Reinforcement of the Army",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/32807846.jpg"
+    },
+    "duel evolution - assault zone": {
+      "id": 91002901,
+      "name": "Duel Evolution - Assault Zone",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Field",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/91002901.jpg"
+    },
+    "the star ham": {
+      "id": 15123983,
+      "name": "THE Star Ham",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Beast",
+      "attribute": "LIGHT",
+      "level": 3,
+      "archetype": null,
+      "tags": [
+        "LIGHT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/15123983.jpg"
+    },
+    "scrap warrior": {
+      "id": 42711820,
+      "name": "Scrap Warrior",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "level": 3,
+      "archetype": "Scrap",
+      "tags": [
+        "EARTH",
+        "SCRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/42711820.jpg"
+    },
+    "herald of the arc light": {
+      "id": 79606837,
+      "name": "Herald of the Arc Light",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Fairy",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Herald",
+      "tags": [
+        "LIGHT",
+        "HERALD"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/79606837.jpg"
+    },
+    "junk speeder": {
+      "id": 77075360,
+      "name": "Junk Speeder",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 5,
+      "archetype": null,
+      "tags": [
+        "WIND"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/77075360.jpg"
+    },
+    "black rose dragon": {
+      "id": 73580471,
+      "name": "Black Rose Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "FIRE",
+      "level": 7,
+      "archetype": "Rose Dragon",
+      "tags": [
+        "DRAGON",
+        "FIRE",
+        "ROSE DRAGON"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73580471.jpg"
+    },
+    "stardust dragon": {
+      "id": 44508094,
+      "name": "Stardust Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 8,
+      "archetype": "Stardust",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/44508094.jpg"
+    },
+    "accel synchro stardust dragon": {
+      "id": 30983281,
+      "name": "Accel Synchro Stardust Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 8,
+      "archetype": "Stardust",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/30983281.jpg"
+    },
+    "stardust dragon - victim sanctuary": {
+      "id": 76636978,
+      "name": "Stardust Dragon - Victim Sanctuary",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 8,
+      "archetype": "Stardust",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/76636978.jpg"
+    },
+    "baronne de fleur": {
+      "id": 84815190,
+      "name": "Baronne de Fleur",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 10,
+      "archetype": "Fleur",
+      "tags": [
+        "WIND",
+        "FLEUR"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/84815190.jpg"
+    },
+    "bystial dis pater": {
+      "id": 27572350,
+      "name": "Bystial Dis Pater",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 10,
+      "archetype": "Bystial",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BYSTIAL",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/27572350.jpg"
+    },
+    "kewl tune b2b": {
+      "id": 65961304,
+      "name": "Kewl Tune B2B",
+      "cardType": "Synchro",
+      "type": "Synchro Tuner Monster",
+      "race": "Fiend",
+      "attribute": "DARK",
+      "level": 10,
+      "archetype": "Kewl Tune",
+      "tags": [
+        "DARK",
+        "KEWL TUNE"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/65961304.jpg"
+    },
+    "crimson dragon": {
+      "id": 63436931,
+      "name": "Crimson Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "LIGHT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/63436931.jpg"
+    },
+    "cosmic blazar dragon": {
+      "id": 21123811,
+      "name": "Cosmic Blazar Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "WIND"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/21123811.jpg"
+    },
+    "shooting majestic star dragon": {
+      "id": 40939228,
+      "name": "Shooting Majestic Star Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 11,
+      "archetype": "Majestic",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "MAJESTIC"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/40939228.jpg"
+    },
+    "witchcrafter seed": {
+      "id": 59106048,
+      "name": "Witchcrafter Seed",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WIND",
+      "level": 4,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "WIND",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/59106048.jpg"
+    },
+    "witchcrafter marka": {
+      "id": 6071005,
+      "name": "Witchcrafter Marka",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 6,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/6071005.jpg"
+    },
+    "witchcrafter walpurgis": {
+      "id": 32353566,
+      "name": "Witchcrafter Walpurgis",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Field",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/32353566.jpg"
+    },
+    "witchcrafter distortion": {
+      "id": 69748261,
+      "name": "Witchcrafter Distortion",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Counter",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/69748261.jpg"
+    },
+    "forbidden crown": {
+      "id": 98829635,
+      "name": "Forbidden Crown",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Forbidden",
+      "tags": [
+        "FORBIDDEN"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/98829635.jpg"
+    },
+    "zalen the shackled dragon": {
+      "id": 4891376,
+      "name": "Zalen the Shackled Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Tuner Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 7,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/4891376.jpg"
+    },
+    "crystal wing synchro dragon": {
+      "id": 50954680,
+      "name": "Crystal Wing Synchro Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "WIND"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/50954680.jpg"
+    },
+    "juraishin, the cursed thunder god": {
+      "id": 78693036,
+      "name": "Juraishin, the Cursed Thunder God",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Psychic",
+      "attribute": "EARTH",
+      "level": 11,
+      "archetype": null,
+      "tags": [
+        "EARTH"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/78693036.jpg"
+    },
+    "crimson dragon quetzalcoatl": {
+      "id": 29053656,
+      "name": "Crimson Dragon Quetzalcoatl",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/29053656.jpg"
+    },
+    "crimson dragon quetzacoatl": {
+      "id": 29053656,
+      "name": "Crimson Dragon Quetzalcoatl",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/29053656.jpg"
+    },
+    "red hypernova dragon": {
+      "id": 30698243,
+      "name": "Red Hypernova Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 12,
+      "archetype": "Cosmic Synchro Monster",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "COSMIC SYNCHRO MONSTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/30698243.jpg"
+    },
+    "red supernova dragon": {
+      "id": 99585850,
+      "name": "Red Supernova Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/99585850.jpg"
+    },
+    "illusion of chaos": {
+      "id": 12266229,
+      "name": "Illusion of Chaos",
+      "cardType": "Monster",
+      "type": "Ritual Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 7,
+      "archetype": "Chaos",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "CHAOS"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/12266229.jpg"
+    },
+    "cyberse contract witch": {
+      "id": 37458564,
+      "name": "Cyberse Contract Witch",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Cyberse",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": "Cyber",
+      "tags": [
+        "DARK",
+        "CYBER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/37458564.jpg"
+    }
+  },
+  "byId": {
+    "1498449": {
+      "id": 1498449,
+      "name": "Dracotail Faimena",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WATER",
+      "level": 5,
+      "archetype": "Dracotail",
+      "tags": [
+        "SPELLCASTER",
+        "WATER",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/1498449.jpg"
+    },
+    "3410461": {
+      "id": 3410461,
+      "name": "Alba-Lenatus the Abyss Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/3410461.jpg"
+    },
+    "4891376": {
+      "id": 4891376,
+      "name": "Zalen the Shackled Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Tuner Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 7,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/4891376.jpg"
+    },
+    "4993187": {
+      "id": 4993187,
+      "name": "W:P Fancy Ball",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Cyberse",
+      "attribute": "DARK",
+      "level": 3,
+      "archetype": "P",
+      "tags": [
+        "DARK",
+        "P"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/4993187.jpg"
+    },
+    "5431722": {
+      "id": 5431722,
+      "name": "Dracotail Flame",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/5431722.jpg"
+    },
+    "6071005": {
+      "id": 6071005,
+      "name": "Witchcrafter Marka",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 6,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/6071005.jpg"
+    },
+    "6153210": {
+      "id": 6153210,
+      "name": "Ketu Dracotail",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/6153210.jpg"
+    },
+    "6325660": {
+      "id": 6325660,
+      "name": "Dominus Spark",
+      "artFile": "6325660.jpg",
+      "cardType": "Trap Card"
+    },
+    "6637331": {
+      "id": 6637331,
+      "name": "Bystial Druiswurm",
+      "artFile": "6637331.jpg",
+      "cardType": "Effect Monster"
+    },
+    "6958567": {
+      "id": 6958567,
+      "name": "Witchcrafter Celebration",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/6958567.jpg"
+    },
+    "7375867": {
+      "id": 7375867,
+      "name": "Dracotail Mululu",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 3,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/7375867.jpg"
+    },
+    "7656689": {
+      "id": 7656689,
+      "name": "Genni, the Maid of Endymion",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WIND",
+      "level": 1,
+      "archetype": "Endymion",
+      "tags": [
+        "SPELLCASTER",
+        "WIND",
+        "ENDYMION"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/7656689.jpg"
+    },
+    "9603252": {
+      "id": 9603252,
+      "name": "Witchcrafter Vice-Madame",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/9603252.jpg"
+    },
+    "9742784": {
+      "id": 9742784,
+      "name": "Jet Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "FIRE",
+      "level": 1,
+      "archetype": "Junk",
+      "tags": [
+        "FIRE",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/9742784.jpg"
+    },
+    "10045474": {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/10045474.jpg"
+    },
+    "11827244": {
+      "id": 11827244,
+      "name": "Magicalized Fusion",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/11827244.jpg"
+    },
+    "12266229": {
+      "id": 12266229,
+      "name": "Illusion of Chaos",
+      "cardType": "Monster",
+      "type": "Ritual Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 7,
+      "archetype": "Chaos",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "CHAOS"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/12266229.jpg"
+    },
+    "13021682": {
+      "id": 13021682,
+      "name": "Starjunk Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Warrior",
+      "attribute": "DARK",
+      "level": 3,
+      "archetype": "Junk",
+      "tags": [
+        "DARK",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/13021682.jpg"
+    },
+    "14558127": {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Zombie",
+      "attribute": "FIRE",
+      "level": 3,
+      "archetype": "Yo-kai Girl",
+      "tags": [
+        "FIRE",
+        "YO-KAI GIRL",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/14558127.jpg"
+    },
+    "15123983": {
+      "id": 15123983,
+      "name": "THE Star Ham",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Beast",
+      "attribute": "LIGHT",
+      "level": 3,
+      "archetype": null,
+      "tags": [
+        "LIGHT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/15123983.jpg"
+    },
+    "16449363": {
+      "id": 16449363,
+      "name": "Scrap Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "EARTH",
+      "level": 1,
+      "archetype": "Scrap",
+      "tags": [
+        "EARTH",
+        "SCRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/16449363.jpg"
+    },
+    "17201951": {
+      "id": 17201951,
+      "name": "Full-Speed Warrior",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 2,
+      "archetype": "Warrior",
+      "tags": [
+        "WIND",
+        "WARRIOR"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/17201951.jpg"
+    },
+    "18711696": {
+      "id": 18711696,
+      "name": "Assault Sonic Warrior",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 2,
+      "archetype": "Warrior",
+      "tags": [
+        "WIND",
+        "WARRIOR"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/18711696.jpg"
+    },
+    "21123811": {
+      "id": 21123811,
+      "name": "Cosmic Blazar Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "WIND"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/21123811.jpg"
+    },
+    "21522601": {
+      "id": 21522601,
+      "name": "Witchcrafter Madame Verre",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/21522601.jpg"
+    },
+    "21744288": {
+      "id": 21744288,
+      "name": "Witchcrafter Schmietta",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "FIRE",
+      "level": 4,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "FIRE",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/21744288.jpg"
+    },
+    "22283204": {
+      "id": 22283204,
+      "name": "The Gaze of Timaeus",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Timaeus",
+      "tags": [
+        "TIMAEUS"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/22283204.jpg"
+    },
+    "22623509": {
+      "id": 22623509,
+      "name": "Verre, the Maid of Endymion",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Endymion",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "ENDYMION"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/22623509.jpg"
+    },
+    "23434538": {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Insect",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": "\"C\"",
+      "tags": [
+        "EARTH",
+        "\"C\"",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/23434538.jpg"
+    },
+    "24088928": {
+      "id": 24088928,
+      "name": "Skull Archfiend of Chaos",
+      "artFile": "24088928.jpg",
+      "cardType": "Effect Monster"
+    },
+    "24224830": {
+      "id": 24224830,
+      "name": "Called by the Grave",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/24224830.jpg"
+    },
+    "24299458": {
+      "id": 24299458,
+      "name": "Forbidden Droplet",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Forbidden",
+      "tags": [
+        "FORBIDDEN"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/24299458.jpg"
+    },
+    "24508238": {
+      "id": 24508238,
+      "name": "D.D. Crow",
+      "artFile": "24508238.jpg",
+      "cardType": "Effect Monster"
+    },
+    "24749710": {
+      "id": 24749710,
+      "name": "Mind Shuffle",
+      "artFile": "24749710.jpg",
+      "cardType": "Trap Card"
+    },
+    "25311006": {
+      "id": 25311006,
+      "name": "Triple Tactics Talent",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/25311006.jpg"
+    },
+    "25451383": {
+      "id": 25451383,
+      "name": "Albion the Shrouded Dragon",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/25451383.jpg"
+    },
+    "26387390": {
+      "id": 26387390,
+      "name": "Junk Signal",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Junk",
+      "tags": [
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/26387390.jpg"
+    },
+    "27204311": {
+      "id": 27204311,
+      "name": "Nibiru, the Primal Being",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Rock",
+      "attribute": "LIGHT",
+      "level": 11,
+      "archetype": null,
+      "tags": [
+        "LIGHT",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/27204311.jpg"
+    },
+    "27420823": {
+      "id": 27420823,
+      "name": "K9-17 \"Ripper\"",
+      "artFile": "27420823.jpg",
+      "cardType": "XYZ Monster"
+    },
+    "27519978": {
+      "id": 27519978,
+      "name": "Charmer Quartet in Bloom",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Charmer",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "CHARMER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/27519978.jpg"
+    },
+    "27572350": {
+      "id": 27572350,
+      "name": "Bystial Dis Pater",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 10,
+      "archetype": "Bystial",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BYSTIAL",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/27572350.jpg"
+    },
+    "29053656": {
+      "id": 29053656,
+      "name": "Crimson Dragon Quetzalcoatl",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/29053656.jpg"
+    },
+    "29301450": {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Warrior",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": null,
+      "tags": [
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/29301450.jpg"
+    },
+    "30271097": {
+      "id": 30271097,
+      "name": "The Fallen & The Virtuous",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Branded",
+      "tags": [
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/30271097.jpg"
+    },
+    "30698243": {
+      "id": 30698243,
+      "name": "Red Hypernova Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 12,
+      "archetype": "Cosmic Synchro Monster",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "COSMIC SYNCHRO MONSTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/30698243.jpg"
+    },
+    "30983281": {
+      "id": 30983281,
+      "name": "Accel Synchro Stardust Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 8,
+      "archetype": "Stardust",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/30983281.jpg"
+    },
+    "32353566": {
+      "id": 32353566,
+      "name": "Witchcrafter Walpurgis",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Field",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/32353566.jpg"
+    },
+    "32548318": {
+      "id": 32548318,
+      "name": "Rahu Dracotail",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/32548318.jpg"
+    },
+    "32807846": {
+      "id": 32807846,
+      "name": "Reinforcement of the Army",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/32807846.jpg"
+    },
+    "33760966": {
+      "id": 33760966,
+      "name": "Dracotail Arthalion",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "EARTH",
+      "level": 8,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRAGON",
+        "EARTH",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/33760966.jpg"
+    },
+    "33854624": {
+      "id": 33854624,
+      "name": "Bystial Magnamhut",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 6,
+      "archetype": "Bystial",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BYSTIAL",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/33854624.jpg"
+    },
+    "34041788": {
+      "id": 34041788,
+      "name": "Endymion Empire",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Continuous",
+      "attribute": null,
+      "level": null,
+      "archetype": "Endymion",
+      "tags": [
+        "ENDYMION"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/34041788.jpg"
+    },
+    "34755994": {
+      "id": 34755994,
+      "name": "Artemis, the Magistus Moon Maiden",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 1,
+      "archetype": "Magistus",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "MAGISTUS"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/34755994.jpg"
+    },
+    "34876719": {
+      "id": 34876719,
+      "name": "N.As.H. Knight",
+      "artFile": "34876719.jpg",
+      "cardType": "XYZ Monster"
+    },
+    "35098357": {
+      "id": 35098357,
+      "name": "Witchcrafter Confusion Confession",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/35098357.jpg"
+    },
+    "37458564": {
+      "id": 37458564,
+      "name": "Cyberse Contract Witch",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Cyberse",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": "Cyber",
+      "tags": [
+        "DARK",
+        "CYBER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/37458564.jpg"
+    },
+    "37799519": {
+      "id": 37799519,
+      "name": "Stardust Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Stardust",
+      "tags": [
+        "LIGHT",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/37799519.jpg"
+    },
+    "37818794": {
+      "id": 37818794,
+      "name": "Red-Eyes Dark Dragoon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Red-Eyes",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "RED-EYES"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/37818794.jpg"
+    },
+    "38811586": {
+      "id": 38811586,
+      "name": "Albion the Sanctifire Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": "Albaz Dragon",
+      "tags": [
+        "DRAGON",
+        "LIGHT",
+        "ALBAZ DRAGON",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/38811586.jpg"
+    },
+    "40366667": {
+      "id": 40366667,
+      "name": "Dominus Impulse",
+      "artFile": "40366667.jpg",
+      "cardType": "Trap Card"
+    },
+    "40939228": {
+      "id": 40939228,
+      "name": "Shooting Majestic Star Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 11,
+      "archetype": "Majestic",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "MAJESTIC"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/40939228.jpg"
+    },
+    "41373230": {
+      "id": 41373230,
+      "name": "Titaniklad the Ash Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/41373230.jpg"
+    },
+    "42141493": {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Winged Beast",
+      "attribute": "WIND",
+      "level": 4,
+      "archetype": "Mulcharmy",
+      "tags": [
+        "WIND",
+        "MULCHARMY",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/42141493.jpg"
+    },
+    "42711820": {
+      "id": 42711820,
+      "name": "Scrap Warrior",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "level": 3,
+      "archetype": "Scrap",
+      "tags": [
+        "EARTH",
+        "SCRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/42711820.jpg"
+    },
+    "43834302": {
+      "id": 43834302,
+      "name": "Synchro Fellowship",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Synchro",
+      "tags": [
+        "SYNCHRO"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/43834302.jpg"
+    },
+    "44146295": {
+      "id": 44146295,
+      "name": "Mirrorjade the Iceblade Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Wyrm",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Albaz Dragon",
+      "tags": [
+        "DARK",
+        "ALBAZ DRAGON",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/44146295.jpg"
+    },
+    "44362883": {
+      "id": 44362883,
+      "name": "Branded Fusion",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Branded",
+      "tags": [
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/44362883.jpg"
+    },
+    "44482554": {
+      "id": 44482554,
+      "name": "Dracotail Pan",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 7,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/44482554.jpg"
+    },
+    "44508094": {
+      "id": 44508094,
+      "name": "Stardust Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 8,
+      "archetype": "Stardust",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/44508094.jpg"
+    },
+    "45819647": {
+      "id": 45819647,
+      "name": "Selene, Queen of the Master Magicians",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 3,
+      "archetype": "Endymion",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "ENDYMION"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/45819647.jpg"
+    },
+    "48130397": {
+      "id": 48130397,
+      "name": "Super Polymerization",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/48130397.jpg"
+    },
+    "49415281": {
+      "id": 49415281,
+      "name": "Synchro Emergency",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Synchro",
+      "tags": [
+        "SYNCHRO"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/49415281.jpg"
+    },
+    "50277355": {
+      "id": 50277355,
+      "name": "Cross-Sheep",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Beast",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": null,
+      "tags": [
+        "EARTH"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/50277355.jpg"
+    },
+    "50954680": {
+      "id": 50954680,
+      "name": "Crystal Wing Synchro Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "WIND"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/50954680.jpg"
+    },
+    "51409648": {
+      "id": 51409648,
+      "name": "Rindbrumm the Striking Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Winged Beast",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Albaz Dragon",
+      "tags": [
+        "DARK",
+        "ALBAZ DRAGON",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/51409648.jpg"
+    },
+    "52038441": {
+      "id": 52038441,
+      "name": "Ghost Mourner & Moonlit Chill",
+      "artFile": "52038441.jpg",
+      "cardType": "Tuner Monster"
+    },
+    "55273560": {
+      "id": 55273560,
+      "name": "Incredible Ecclesia, the Virtuous",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/55273560.jpg"
+    },
+    "57916305": {
+      "id": 57916305,
+      "name": "Witchcrafter Creation",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/57916305.jpg"
+    },
+    "58053438": {
+      "id": 58053438,
+      "name": "Songs of the Dominators",
+      "artFile": "58053438.jpg",
+      "cardType": "Trap Card"
+    },
+    "58139997": {
+      "id": 58139997,
+      "name": "Witchcrafter Edel",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 5,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/58139997.jpg"
+    },
+    "59106048": {
+      "id": 59106048,
+      "name": "Witchcrafter Seed",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WIND",
+      "level": 4,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "WIND",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/59106048.jpg"
+    },
+    "59400890": {
+      "id": 59400890,
+      "name": "Dark Magician of Destruction",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Magician",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "MAGICIAN"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/59400890.jpg"
+    },
+    "59438930": {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "artFile": "59438930.jpg",
+      "cardType": "Tuner Monster"
+    },
+    "59851535": {
+      "id": 59851535,
+      "name": "Witchcrafter Potterie",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "EARTH",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/59851535.jpg"
+    },
+    "60283232": {
+      "id": 60283232,
+      "name": "Wheel Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "LIGHT",
+      "level": 5,
+      "archetype": "Synchro",
+      "tags": [
+        "LIGHT",
+        "SYNCHRO"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/60283232.jpg"
+    },
+    "63436931": {
+      "id": 63436931,
+      "name": "Crimson Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "LIGHT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/63436931.jpg"
+    },
+    "63977008": {
+      "id": 63977008,
+      "name": "Junk Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Warrior",
+      "attribute": "DARK",
+      "level": 3,
+      "archetype": "Junk",
+      "tags": [
+        "DARK",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/63977008.jpg"
+    },
+    "64756282": {
+      "id": 64756282,
+      "name": "Witchcrafter Genni",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WIND",
+      "level": 1,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "WIND",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/64756282.jpg"
+    },
+    "65681983": {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/65681983.jpg"
+    },
+    "65741786": {
+      "id": 65741786,
+      "name": "I:P Masquerena",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Cyberse",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": null,
+      "tags": [
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/65741786.jpg"
+    },
+    "65961304": {
+      "id": 65961304,
+      "name": "Kewl Tune B2B",
+      "cardType": "Synchro",
+      "type": "Synchro Tuner Monster",
+      "race": "Fiend",
+      "attribute": "DARK",
+      "level": 10,
+      "archetype": "Kewl Tune",
+      "tags": [
+        "DARK",
+        "KEWL TUNE"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/65961304.jpg"
+    },
+    "66011101": {
+      "id": 66011101,
+      "name": "Number 60: Dugares the Timeless",
+      "cardType": "XYZ",
+      "type": "XYZ Monster",
+      "race": "Fiend",
+      "attribute": "FIRE",
+      "level": 4,
+      "archetype": null,
+      "tags": [
+        "FIRE"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/66011101.jpg"
+    },
+    "67723438": {
+      "id": 67723438,
+      "name": "Emergency Teleport",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/67723438.jpg"
+    },
+    "68468459": {
+      "id": 68468459,
+      "name": "Fallen of Albaz",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 4,
+      "archetype": "Dogmatika",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "DOGMATIKA",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/68468459.jpg"
+    },
+    "69176851": {
+      "id": 69176851,
+      "name": "Miasma Necromancer",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/69176851.jpg"
+    },
+    "69748261": {
+      "id": 69748261,
+      "name": "Witchcrafter Distortion",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Counter",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/69748261.jpg"
+    },
+    "69932023": {
+      "id": 69932023,
+      "name": "Dracotail Horn",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/69932023.jpg"
+    },
+    "69964858": {
+      "id": 69964858,
+      "name": "Witchcrafter Pupils",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "FIRE",
+      "level": 8,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "FIRE",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/69964858.jpg"
+    },
+    "70088809": {
+      "id": 70088809,
+      "name": "Fydraulis Harmonia",
+      "artFile": "70088809.jpg",
+      "cardType": "Tuner Monster"
+    },
+    "70369116": {
+      "id": 70369116,
+      "name": "Predaplant Verte Anaconda",
+      "cardType": "Link",
+      "type": "Link Monster",
+      "race": "Plant",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": "Predaplant",
+      "tags": [
+        "DARK",
+        "PREDAPLANT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/70369116.jpg"
+    },
+    "70405001": {
+      "id": 70405001,
+      "name": "Black Luster Soldier - Soldier of Light and Darkness",
+      "artFile": "70405001.jpg",
+      "cardType": "Ritual Effect Monster"
+    },
+    "70534340": {
+      "id": 70534340,
+      "name": "Lubellion the Searing Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": "Albaz Dragon",
+      "tags": [
+        "DRAGON",
+        "LIGHT",
+        "ALBAZ DRAGON",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/70534340.jpg"
+    },
+    "70686400": {
+      "id": 70686400,
+      "name": "Witchcrafter Terracottan",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "EARTH",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/70686400.jpg"
+    },
+    "70871153": {
+      "id": 70871153,
+      "name": "Dracotail Urgula",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "FIRE",
+      "level": 6,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRAGON",
+        "FIRE",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/70871153.jpg"
+    },
+    "71074418": {
+      "id": 71074418,
+      "name": "Witchcrafter Golem Aruru",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/71074418.jpg"
+    },
+    "72444406": {
+      "id": 72444406,
+      "name": "Enigmaster Packbit",
+      "artFile": "72444406.jpg",
+      "cardType": "Synchro Monster"
+    },
+    "72578374": {
+      "id": 72578374,
+      "name": "Khaos Starsource Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "LIGHT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/72578374.jpg"
+    },
+    "73218792": {
+      "id": 73218792,
+      "name": "Junk Meister",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "level": 4,
+      "archetype": "Junk",
+      "tags": [
+        "EARTH",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73218792.jpg"
+    },
+    "73580471": {
+      "id": 73580471,
+      "name": "Black Rose Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "FIRE",
+      "level": 7,
+      "archetype": "Rose Dragon",
+      "tags": [
+        "DRAGON",
+        "FIRE",
+        "ROSE DRAGON"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73580471.jpg"
+    },
+    "73642296": {
+      "id": 73642296,
+      "name": "Ghost Belle & Haunted Mansion",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Zombie",
+      "attribute": "EARTH",
+      "level": 3,
+      "archetype": null,
+      "tags": [
+        "EARTH",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73642296.jpg"
+    },
+    "73664385": {
+      "id": 73664385,
+      "name": "Verre Magic - Lacrima of Light",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Magistus",
+      "tags": [
+        "MAGISTUS"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73664385.jpg"
+    },
+    "73819701": {
+      "id": 73819701,
+      "name": "Fallen of the White Dragon",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 4,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/73819701.jpg"
+    },
+    "74644400": {
+      "id": 74644400,
+      "name": "Psi-Reflector",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Psychic",
+      "attribute": "DARK",
+      "level": 1,
+      "archetype": "Assault Mode",
+      "tags": [
+        "DARK",
+        "ASSAULT MODE"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/74644400.jpg"
+    },
+    "75003700": {
+      "id": 75003700,
+      "name": "Dracotail Lukias",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "EARTH",
+      "level": 4,
+      "archetype": "Dracotail",
+      "tags": [
+        "SPELLCASTER",
+        "EARTH",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/75003700.jpg"
+    },
+    "76636978": {
+      "id": 76636978,
+      "name": "Stardust Dragon - Victim Sanctuary",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "WIND",
+      "level": 8,
+      "archetype": "Stardust",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "STARDUST"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/76636978.jpg"
+    },
+    "76666602": {
+      "id": 76666602,
+      "name": "The Dragon that Devours the Dogma",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Beast",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Albaz Dragon",
+      "tags": [
+        "DARK",
+        "ALBAZ DRAGON"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/76666602.jpg"
+    },
+    "77075360": {
+      "id": 77075360,
+      "name": "Junk Speeder",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 5,
+      "archetype": null,
+      "tags": [
+        "WIND"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/77075360.jpg"
+    },
+    "77202120": {
+      "id": 77202120,
+      "name": "Assault Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "DARK",
+      "level": 2,
+      "archetype": "Synchron",
+      "tags": [
+        "DARK",
+        "SYNCHRON"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/77202120.jpg"
+    },
+    "78397661": {
+      "id": 78397661,
+      "name": "Ecclesia and the Dark Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": "Ecclesia",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "ECCLESIA",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/78397661.jpg"
+    },
+    "78693036": {
+      "id": 78693036,
+      "name": "Juraishin, the Cursed Thunder God",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Psychic",
+      "attribute": "EARTH",
+      "level": 11,
+      "archetype": null,
+      "tags": [
+        "EARTH"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/78693036.jpg"
+    },
+    "79606837": {
+      "id": 79606837,
+      "name": "Herald of the Arc Light",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Fairy",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Herald",
+      "tags": [
+        "LIGHT",
+        "HERALD"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/79606837.jpg"
+    },
+    "79755671": {
+      "id": 79755671,
+      "name": "Dracotail Gulamel",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "WATER",
+      "level": 7,
+      "archetype": "Dracotail",
+      "tags": [
+        "SPELLCASTER",
+        "WATER",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/79755671.jpg"
+    },
+    "80208225": {
+      "id": 80208225,
+      "name": "Dracotail Sting",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Dracotail",
+      "tags": [
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/80208225.jpg"
+    },
+    "80843006": {
+      "id": 80843006,
+      "name": "Mixousia the Confounder",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/80843006.jpg"
+    },
+    "83289866": {
+      "id": 83289866,
+      "name": "Witchcrafter Bystreet",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Continuous",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/83289866.jpg"
+    },
+    "83295594": {
+      "id": 83295594,
+      "name": "Steam Synchron",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Machine",
+      "attribute": "WATER",
+      "level": 3,
+      "archetype": "Synchron",
+      "tags": [
+        "WATER",
+        "SYNCHRON"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/83295594.jpg"
+    },
+    "83301414": {
+      "id": 83301414,
+      "name": "Witchcrafter Holiday",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Normal",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/83301414.jpg"
+    },
+    "84192580": {
+      "id": 84192580,
+      "name": "Mulcharmy Purulia",
+      "artFile": "84192580.jpg",
+      "cardType": "Effect Monster"
+    },
+    "84477320": {
+      "id": 84477320,
+      "name": "Dracotail Phryxul",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 2,
+      "archetype": "Dracotail",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "DRACOTAIL"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/84477320.jpg"
+    },
+    "84523092": {
+      "id": 84523092,
+      "name": "Witchcrafter Haine",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 7,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/84523092.jpg"
+    },
+    "84815190": {
+      "id": 84815190,
+      "name": "Baronne de Fleur",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Warrior",
+      "attribute": "WIND",
+      "level": 10,
+      "archetype": "Fleur",
+      "tags": [
+        "WIND",
+        "FLEUR"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/84815190.jpg"
+    },
+    "87126721": {
+      "id": 87126721,
+      "name": "Mulcharmy Meowls",
+      "artFile": "87126721.jpg",
+      "cardType": "Effect Monster"
+    },
+    "87746184": {
+      "id": 87746184,
+      "name": "Albion the Branded Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 8,
+      "archetype": "Branded",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/87746184.jpg"
+    },
+    "88570003": {
+      "id": 88570003,
+      "name": "Dark Magician, the Pharaoh's Servant",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 7,
+      "archetype": "Dark Magician",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "DARK MAGICIAN"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/88570003.jpg"
+    },
+    "89851827": {
+      "id": 89851827,
+      "name": "Secreterion Dragon",
+      "cardType": "Fusion",
+      "type": "Fusion Monster",
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "level": 8,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "LIGHT"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/89851827.jpg"
+    },
+    "91002901": {
+      "id": 91002901,
+      "name": "Duel Evolution - Assault Zone",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Field",
+      "attribute": null,
+      "level": null,
+      "archetype": null,
+      "tags": [],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/91002901.jpg"
+    },
+    "91025875": {
+      "id": 91025875,
+      "name": "K9-ØØ Lupis",
+      "artFile": "91025875.jpg",
+      "cardType": "Effect Monster"
+    },
+    "91215724": {
+      "id": 91215724,
+      "name": "Junk Armor",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "level": 2,
+      "archetype": "Junk",
+      "tags": [
+        "EARTH",
+        "JUNK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/91215724.jpg"
+    },
+    "92248362": {
+      "id": 92248362,
+      "name": "K9-17 Izuna",
+      "artFile": "92248362.jpg",
+      "cardType": "Effect Monster"
+    },
+    "93039339": {
+      "id": 93039339,
+      "name": "Super Starslayer TY-PHON - Sky Crisis",
+      "cardType": "XYZ",
+      "type": "XYZ Monster",
+      "race": "Fiend",
+      "attribute": "DARK",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/93039339.jpg"
+    },
+    "93125329": {
+      "id": 93125329,
+      "name": "Golden Cloud Beast - Malong",
+      "artFile": "93125329.jpg",
+      "cardType": "Synchro Tuner Monster"
+    },
+    "94145021": {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WIND",
+      "level": 1,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "WIND",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/94145021.jpg"
+    },
+    "94553671": {
+      "id": 94553671,
+      "name": "Witchcrafter Patronus",
+      "cardType": "Trap",
+      "type": "Trap Card",
+      "race": "Continuous",
+      "attribute": null,
+      "level": null,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/94553671.jpg"
+    },
+    "95245544": {
+      "id": 95245544,
+      "name": "Witchcrafter Pittore",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "WATER",
+      "level": 3,
+      "archetype": "Witchcrafter",
+      "tags": [
+        "SPELLCASTER",
+        "WATER",
+        "WITCHCRAFTER"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/95245544.jpg"
+    },
+    "95515789": {
+      "id": 95515789,
+      "name": "Blazing Cartesia, the Virtuous",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "BRANDED"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/95515789.jpg"
+    },
+    "96228804": {
+      "id": 96228804,
+      "name": "Regulus, the Prince of Endymion",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 4,
+      "archetype": "Endymion",
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "ENDYMION"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/96228804.jpg"
+    },
+    "97045737": {
+      "id": 97045737,
+      "name": "Dominus Purge",
+      "artFile": "97045737.jpg",
+      "cardType": "Trap Card"
+    },
+    "97268402": {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "cardType": "Monster",
+      "type": "Tuner Monster",
+      "race": "Spellcaster",
+      "attribute": "LIGHT",
+      "level": 1,
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "LIGHT",
+        "HANDTRAP"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/97268402.jpg"
+    },
+    "97462632": {
+      "id": 97462632,
+      "name": "Griffoh",
+      "artFile": "97462632.jpg",
+      "cardType": "Effect Monster"
+    },
+    "97631303": {
+      "id": 97631303,
+      "name": "Magicians' Souls",
+      "cardType": "Monster",
+      "type": "Effect Monster",
+      "race": "Spellcaster",
+      "attribute": "DARK",
+      "level": 1,
+      "archetype": "Dark Magician",
+      "tags": [
+        "SPELLCASTER",
+        "DARK",
+        "DARK MAGICIAN"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/97631303.jpg"
+    },
+    "98829635": {
+      "id": 98829635,
+      "name": "Forbidden Crown",
+      "cardType": "Spell",
+      "type": "Spell Card",
+      "race": "Quick-Play",
+      "attribute": null,
+      "level": null,
+      "archetype": "Forbidden",
+      "tags": [
+        "FORBIDDEN"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/98829635.jpg"
+    },
+    "99585850": {
+      "id": 99585850,
+      "name": "Red Supernova Dragon",
+      "cardType": "Synchro",
+      "type": "Synchro Monster",
+      "race": "Dragon",
+      "attribute": "DARK",
+      "level": 12,
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ],
+      "cropUrl": "https://images.ygoprodeck.com/images/cards_cropped/99585850.jpg"
+    }
+  }
+}

@@ -1,0 +1,641 @@
+{
+  "id": "synchron-quetz",
+  "name": "Synchron Quetzacoatl (43-Card Wheel + Red Supernova)",
+  "source": "user",
+  "updatedAt": "2026-12-03",
+  "mainDeck": [
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "cardType": "Effect Monster",
+      "level": 1,
+      "count": 2,
+      "artFile": "94145021.jpg",
+      "hasScript": true,
+      "race": "Spellcaster",
+      "attribute": "WIND",
+      "archetype": null,
+      "tags": [
+        "SPELLCASTER",
+        "WIND",
+        "HANDTRAP"
+      ]
+    },
+    {
+      "id": 9742784,
+      "name": "Jet Synchron",
+      "cardType": "Tuner Monster",
+      "level": 1,
+      "count": 1,
+      "artFile": "9742784.jpg",
+      "hasScript": true,
+      "race": "Machine",
+      "attribute": "FIRE",
+      "archetype": "Junk",
+      "tags": [
+        "FIRE",
+        "JUNK"
+      ]
+    },
+    {
+      "id": 74644400,
+      "name": "Psi-Reflector",
+      "cardType": "Tuner Monster",
+      "level": 1,
+      "count": 1,
+      "artFile": "74644400.jpg",
+      "hasScript": true,
+      "race": "Psychic",
+      "attribute": "DARK",
+      "archetype": "Assault Mode",
+      "tags": [
+        "DARK",
+        "ASSAULT MODE"
+      ]
+    },
+    {
+      "id": 16449363,
+      "name": "Scrap Synchron",
+      "cardType": "Tuner Monster",
+      "level": 1,
+      "count": 1,
+      "artFile": "16449363.jpg",
+      "hasScript": true,
+      "race": "Machine",
+      "attribute": "EARTH",
+      "archetype": "Scrap",
+      "tags": [
+        "EARTH",
+        "SCRAP"
+      ]
+    },
+    {
+      "id": 91215724,
+      "name": "Junk Armor",
+      "cardType": "Effect Monster",
+      "level": 2,
+      "count": 1,
+      "artFile": "91215724.jpg",
+      "hasScript": true,
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "archetype": "Junk",
+      "tags": [
+        "EARTH",
+        "JUNK"
+      ]
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "cardType": "Effect Monster",
+      "level": 2,
+      "count": 1,
+      "artFile": "23434538.jpg",
+      "hasScript": true,
+      "race": "Insect",
+      "attribute": "EARTH",
+      "archetype": "\"C\"",
+      "tags": [
+        "EARTH",
+        "\"C\"",
+        "HANDTRAP"
+      ]
+    },
+    {
+      "id": 77202120,
+      "name": "Assault Synchron",
+      "cardType": "Tuner Monster",
+      "level": 2,
+      "count": 1,
+      "artFile": "77202120.jpg",
+      "hasScript": true,
+      "race": "Machine",
+      "attribute": "DARK",
+      "archetype": "Synchron",
+      "tags": [
+        "DARK",
+        "SYNCHRON"
+      ]
+    },
+    {
+      "id": 17201951,
+      "name": "Full-Speed Warrior",
+      "cardType": "Effect Monster",
+      "level": 2,
+      "count": 1,
+      "artFile": "17201951.jpg",
+      "hasScript": true,
+      "race": "Warrior",
+      "attribute": "WIND",
+      "archetype": "Warrior",
+      "tags": [
+        "WIND",
+        "WARRIOR"
+      ]
+    },
+    {
+      "id": 18711696,
+      "name": "Assault Sonic Warrior",
+      "cardType": "Effect Monster",
+      "level": 2,
+      "count": 1,
+      "artFile": "18711696.jpg",
+      "hasScript": true,
+      "race": "Warrior",
+      "attribute": "WIND",
+      "archetype": "Warrior",
+      "tags": [
+        "WIND",
+        "WARRIOR"
+      ]
+    },
+    {
+      "id": 63977008,
+      "name": "Junk Synchron",
+      "cardType": "Tuner Monster",
+      "level": 3,
+      "count": 1,
+      "artFile": "63977008.jpg",
+      "hasScript": true,
+      "race": "Warrior",
+      "attribute": "DARK",
+      "archetype": "Junk",
+      "tags": [
+        "DARK",
+        "JUNK"
+      ]
+    },
+    {
+      "id": 83295594,
+      "name": "Steam Synchron",
+      "cardType": "Tuner Monster",
+      "level": 3,
+      "count": 1,
+      "artFile": "83295594.jpg",
+      "hasScript": true,
+      "race": "Machine",
+      "attribute": "WATER",
+      "archetype": "Synchron",
+      "tags": [
+        "WATER",
+        "SYNCHRON"
+      ]
+    },
+    {
+      "id": 13021682,
+      "name": "Starjunk Synchron",
+      "cardType": "Tuner Monster",
+      "level": 3,
+      "count": 1,
+      "artFile": "13021682.jpg",
+      "hasScript": true,
+      "race": "Warrior",
+      "attribute": "DARK",
+      "archetype": "Junk",
+      "tags": [
+        "DARK",
+        "JUNK"
+      ]
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "cardType": "Tuner Monster",
+      "level": 3,
+      "count": 3,
+      "artFile": "14558127.jpg",
+      "hasScript": true,
+      "race": "Zombie",
+      "attribute": "FIRE",
+      "archetype": "Yo-kai Girl",
+      "tags": [
+        "FIRE",
+        "YO-KAI GIRL",
+        "HANDTRAP"
+      ]
+    },
+    {
+      "id": 37799519,
+      "name": "Stardust Synchron",
+      "cardType": "Tuner Monster",
+      "level": 4,
+      "count": 1,
+      "artFile": "37799519.jpg",
+      "hasScript": true,
+      "race": "Machine",
+      "attribute": "LIGHT",
+      "archetype": "Stardust",
+      "tags": [
+        "LIGHT",
+        "STARDUST"
+      ]
+    },
+    {
+      "id": 60283232,
+      "name": "Wheel Synchron",
+      "cardType": "Tuner Monster",
+      "level": 5,
+      "count": 1,
+      "artFile": "60283232.jpg",
+      "hasScript": true,
+      "race": "Machine",
+      "attribute": "LIGHT",
+      "archetype": "Synchro",
+      "tags": [
+        "LIGHT",
+        "SYNCHRO"
+      ]
+    },
+    {
+      "id": 84192580,
+      "name": "Mulcharmy Purulia",
+      "cardType": "Effect Monster",
+      "level": 4,
+      "count": 3,
+      "artFile": "84192580.jpg",
+      "hasScript": true,
+      "tags": []
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "cardType": "Effect Monster",
+      "level": 4,
+      "count": 3,
+      "artFile": "42141493.jpg",
+      "hasScript": true,
+      "race": "Winged Beast",
+      "attribute": "WIND",
+      "archetype": "Mulcharmy",
+      "tags": [
+        "WIND",
+        "MULCHARMY",
+        "HANDTRAP"
+      ]
+    },
+    {
+      "id": 73218792,
+      "name": "Junk Meister",
+      "cardType": "Effect Monster",
+      "level": 4,
+      "count": 3,
+      "artFile": "73218792.jpg",
+      "hasScript": true,
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "archetype": "Junk",
+      "tags": [
+        "EARTH",
+        "JUNK"
+      ]
+    },
+    {
+      "id": 70088809,
+      "name": "Fydraulis Harmonia",
+      "cardType": "Tuner Monster",
+      "level": 7,
+      "count": 3,
+      "artFile": "70088809.jpg",
+      "hasScript": true,
+      "tags": []
+    },
+    {
+      "id": 32807846,
+      "name": "Reinforcement of the Army",
+      "cardType": "Spell",
+      "level": null,
+      "count": 1,
+      "artFile": "32807846.jpg",
+      "hasScript": true,
+      "race": "Normal",
+      "attribute": null,
+      "archetype": null,
+      "tags": []
+    },
+    {
+      "id": 43834302,
+      "name": "Synchro Fellowship",
+      "cardType": "Spell",
+      "level": null,
+      "count": 1,
+      "artFile": "43834302.jpg",
+      "hasScript": true,
+      "race": "Normal",
+      "attribute": null,
+      "archetype": "Synchro",
+      "tags": [
+        "SYNCHRO"
+      ]
+    },
+    {
+      "id": 91002901,
+      "name": "Duel Evolution - Assault Zone",
+      "cardType": "Spell",
+      "level": null,
+      "count": 1,
+      "artFile": "91002901.jpg",
+      "hasScript": true,
+      "race": "Field",
+      "attribute": null,
+      "archetype": null,
+      "tags": []
+    },
+    {
+      "id": 67723438,
+      "name": "Emergency Teleport",
+      "cardType": "Spell",
+      "level": null,
+      "count": 3,
+      "artFile": "67723438.jpg",
+      "hasScript": true,
+      "race": "Quick-Play",
+      "attribute": null,
+      "archetype": null,
+      "tags": []
+    },
+    {
+      "id": 24299458,
+      "name": "Forbidden Droplet",
+      "cardType": "Spell",
+      "level": null,
+      "count": 3,
+      "artFile": "24299458.jpg",
+      "hasScript": true,
+      "race": "Quick-Play",
+      "attribute": null,
+      "archetype": "Forbidden",
+      "tags": [
+        "FORBIDDEN"
+      ]
+    },
+    {
+      "id": 26387390,
+      "name": "Junk Signal",
+      "cardType": "Spell",
+      "level": null,
+      "count": 1,
+      "artFile": "26387390.jpg",
+      "hasScript": true,
+      "race": "Quick-Play",
+      "attribute": null,
+      "archetype": "Junk",
+      "tags": [
+        "JUNK"
+      ]
+    },
+    {
+      "id": 49415281,
+      "name": "Synchro Emergency",
+      "cardType": "Trap",
+      "level": null,
+      "count": 3,
+      "artFile": "49415281.jpg",
+      "hasScript": true,
+      "race": "Normal",
+      "attribute": null,
+      "archetype": "Synchro",
+      "tags": [
+        "SYNCHRO"
+      ]
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 15123983,
+      "name": "THE Star Ham",
+      "cardType": "Synchro",
+      "level": 3,
+      "count": 1,
+      "artFile": "15123983.jpg",
+      "hasScript": true,
+      "race": "Beast",
+      "attribute": "LIGHT",
+      "archetype": null,
+      "tags": [
+        "LIGHT"
+      ]
+    },
+    {
+      "id": 42711820,
+      "name": "Scrap Warrior",
+      "cardType": "Synchro",
+      "level": 3,
+      "count": 1,
+      "artFile": "42711820.jpg",
+      "hasScript": true,
+      "race": "Warrior",
+      "attribute": "EARTH",
+      "archetype": "Scrap",
+      "tags": [
+        "EARTH",
+        "SCRAP"
+      ]
+    },
+    {
+      "id": 79606837,
+      "name": "Herald of the Arc Light",
+      "cardType": "Synchro",
+      "level": 4,
+      "count": 1,
+      "artFile": "79606837.jpg",
+      "hasScript": true,
+      "race": "Fairy",
+      "attribute": "LIGHT",
+      "archetype": "Herald",
+      "tags": [
+        "LIGHT",
+        "HERALD"
+      ]
+    },
+    {
+      "id": 77075360,
+      "name": "Junk Speeder",
+      "cardType": "Synchro",
+      "level": 5,
+      "count": 1,
+      "artFile": "77075360.jpg",
+      "hasScript": true,
+      "race": "Warrior",
+      "attribute": "WIND",
+      "archetype": null,
+      "tags": [
+        "WIND"
+      ]
+    },
+    {
+      "id": 93125329,
+      "name": "Golden Cloud Beast - Malong",
+      "cardType": "Synchro Tuner Monster",
+      "level": 6,
+      "count": 1,
+      "artFile": "93125329.jpg",
+      "hasScript": true,
+      "tags": []
+    },
+    {
+      "id": 44508094,
+      "name": "Stardust Dragon",
+      "cardType": "Synchro",
+      "level": 8,
+      "count": 1,
+      "artFile": "44508094.jpg",
+      "hasScript": true,
+      "race": "Dragon",
+      "attribute": "WIND",
+      "archetype": "Stardust",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "STARDUST"
+      ]
+    },
+    {
+      "id": 4891376,
+      "name": "Zalen the Shackled Dragon",
+      "cardType": "Synchro Tuner Monster",
+      "level": 7,
+      "count": 1,
+      "artFile": "4891376.jpg",
+      "hasScript": true,
+      "race": "Dragon",
+      "attribute": "DARK",
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ]
+    },
+    {
+      "id": 50954680,
+      "name": "Crystal Wing Synchro Dragon",
+      "cardType": "Synchro",
+      "level": 8,
+      "count": 1,
+      "artFile": "50954680.jpg",
+      "hasScript": true,
+      "race": "Dragon",
+      "attribute": "WIND",
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "WIND"
+      ]
+    },
+    {
+      "id": 30983281,
+      "name": "Accel Synchro Stardust Dragon",
+      "cardType": "Synchro",
+      "level": 8,
+      "count": 1,
+      "artFile": "30983281.jpg",
+      "hasScript": true,
+      "race": "Dragon",
+      "attribute": "WIND",
+      "archetype": "Stardust",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "STARDUST"
+      ]
+    },
+    {
+      "id": 27572350,
+      "name": "Bystial Dis Pater",
+      "cardType": "Synchro",
+      "level": 10,
+      "count": 1,
+      "artFile": "27572350.jpg",
+      "hasScript": true,
+      "race": "Dragon",
+      "attribute": "DARK",
+      "archetype": "Bystial",
+      "tags": [
+        "DRAGON",
+        "DARK",
+        "BYSTIAL",
+        "HANDTRAP"
+      ]
+    },
+    {
+      "id": 40939228,
+      "name": "Shooting Majestic Star Dragon",
+      "cardType": "Synchro",
+      "level": 11,
+      "count": 1,
+      "artFile": "40939228.jpg",
+      "hasScript": true,
+      "race": "Dragon",
+      "attribute": "WIND",
+      "archetype": "Majestic",
+      "tags": [
+        "DRAGON",
+        "WIND",
+        "MAJESTIC"
+      ]
+    },
+    {
+      "id": 78693036,
+      "name": "Juraishin, the Cursed Thunder God",
+      "cardType": "Synchro",
+      "level": 11,
+      "count": 1,
+      "artFile": "78693036.jpg",
+      "hasScript": true,
+      "race": "Psychic",
+      "attribute": "EARTH",
+      "archetype": null,
+      "tags": [
+        "EARTH"
+      ]
+    },
+    {
+      "id": 63436931,
+      "name": "Crimson Dragon",
+      "cardType": "Synchro",
+      "level": 12,
+      "count": 1,
+      "artFile": "63436931.jpg",
+      "hasScript": true,
+      "race": "Dragon",
+      "attribute": "LIGHT",
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "LIGHT"
+      ]
+    },
+    {
+      "id": 29053656,
+      "name": "Crimson Dragon Quetzacoatl",
+      "cardType": "Synchro",
+      "level": 12,
+      "count": 1,
+      "artFile": "29053656.jpg",
+      "hasScript": true,
+      "race": "Dragon",
+      "attribute": "DARK",
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ]
+    },
+    {
+      "id": 99585850,
+      "name": "Red Supernova Dragon",
+      "cardType": "Synchro",
+      "level": 12,
+      "count": 1,
+      "artFile": "99585850.jpg",
+      "hasScript": true,
+      "race": "Dragon",
+      "attribute": "DARK",
+      "archetype": null,
+      "tags": [
+        "DRAGON",
+        "DARK"
+      ]
+    }
+  ]
+}
