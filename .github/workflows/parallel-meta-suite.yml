@@ -12,6 +12,8 @@ on:
         options:
           - all
           - multi-brew
+          - extra-mechanics
+          - deep-overnight
           - scoreboard
           - benchmarks
           - brew-unchained
@@ -82,7 +84,7 @@ jobs:
     needs: regression-gate
     if: github.event_name == 'workflow_dispatch' && inputs.suite != 'regression-only'
     runs-on: windows-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
@@ -93,6 +95,11 @@ jobs:
           - brew-synchron
           - brew-ryzeal
           - brew-branded
+          - brew-maliss
+          - brew-blue-eyes
+          - brew-pendulum
+          - brew-ryzeal-deep
+          - brew-branded-deep
     defaults:
       run:
         shell: pwsh
@@ -247,6 +254,71 @@ jobs:
               --name branded-cloud-s4 --fair-only --max-shells 10 `
               --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
               --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+              --benchmark-meta branded-despia-ydk `
+              --threads 4 --workers 4
+          }
+          elseif ($env:SHARD -eq "brew-maliss") {
+            if ($env:SUITE -ne "extra-mechanics") {
+              Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
+              exit 0
+            }
+            node scripts/brew-deck.mjs `
+              --core "Maliss <P> Dormouse:1+,Maliss <P> White Rabbit:1+,Maliss <P> Chessy Cat:1+,Maliss in Underground:1+,Maliss <Q> Hearts Crypter:1+,Maliss <Q> White Binder:1+" `
+              --name maliss-cloud-s4 --fair-only --max-shells 10 `
+              --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+              --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+              --benchmark-meta maliss-ydk `
+              --threads 4 --workers 4
+          }
+          elseif ($env:SHARD -eq "brew-blue-eyes") {
+            if ($env:SUITE -ne "extra-mechanics") {
+              Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
+              exit 0
+            }
+            node scripts/brew-deck.mjs `
+              --core "Blue-Eyes White Dragon:2+,Sage with Eyes of Blue:1+,Maiden of White:1+,Wishes for Eyes of Blue:1+,Spirit with Eyes of Blue:1+,Blue-Eyes Spirit Dragon:1+" `
+              --name blue-eyes-cloud-s4 --fair-only --max-shells 10 `
+              --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+              --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+              --benchmark-meta blue-eyes-primite-ydk `
+              --threads 4 --workers 4
+          }
+          elseif ($env:SHARD -eq "brew-pendulum") {
+            if ($env:SUITE -ne "extra-mechanics") {
+              Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
+              exit 0
+            }
+            node scripts/brew-deck.mjs `
+              --core "Supreme King Dragon Darkwurm:1+,Supreme King Gate Magician:1+,Supreme King Gate Zero:1+,Supreme King Dragon Lightwurm:1+,Heavymetalfoes Electrumite:1+,Beyond the Pendulum:1+" `
+              --name pendulum-cloud-s4 --fair-only --max-shells 10 `
+              --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+              --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+              --benchmark-meta supreme-king-pendulum-ydk `
+              --threads 4 --workers 4
+          }
+          elseif ($env:SHARD -eq "brew-ryzeal-deep") {
+            if ($env:SUITE -ne "deep-overnight") {
+              Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
+              exit 0
+            }
+            node scripts/brew-deck.mjs `
+              --core "Ice Ryzeal:1+,Ext Ryzeal:1+,Sword Ryzeal:1+,Ryzeal Detonator:1+,Ryzeal Duo Drive:1+" `
+              --name ryzeal-cloud-s4-deep --fair-only --max-shells 10 `
+              --hands 14 --ms 6000 --fair-evo-rounds 5 --island-elites 3 `
+              --playoff-warmup-gens 3 --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+              --benchmark-meta ryzeal-ydk `
+              --threads 4 --workers 4
+          }
+          elseif ($env:SHARD -eq "brew-branded-deep") {
+            if ($env:SUITE -ne "deep-overnight") {
+              Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
+              exit 0
+            }
+            node scripts/brew-deck.mjs `
+              --core "Aluber the Jester of Despia:1+,Fallen of Albaz:1+,Branded Fusion:1+,Mirrorjade the Iceblade Dragon:1+,Albion the Branded Dragon:1+" `
+              --name branded-cloud-s4-deep --fair-only --max-shells 10 `
+              --hands 14 --ms 6000 --fair-evo-rounds 5 --island-elites 3 `
+              --playoff-warmup-gens 3 --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
               --benchmark-meta branded-despia-ydk `
               --threads 4 --workers 4
           }
