@@ -11,6 +11,7 @@ on:
         default: all
         options:
           - all
+          - scoreboard
           - benchmarks
           - brew-unchained
           - brew-synchron
@@ -139,28 +140,44 @@ jobs:
           WARMUP_GENS: ${{ inputs.warmup_gens }}
         run: |
           if ($env:SHARD -eq "bench-unchained") {
-            if ($env:SUITE -ne "all" -and $env:SUITE -ne "benchmarks") {
+            if ($env:SUITE -eq "scoreboard") {
+              node scripts/benchmark-vs-meta.mjs `
+                --decks unchained-s2-brew,meta-dc-dec2026-unchained-fiendsmith,meta-mdm-dec2026-unchained-pure-impulse `
+                --seed 20261229 --hands $env:HANDS --ms $env:MS `
+                --warmup-gens $env:WARMUP_GENS --warmup-hands 8 --warmup-ms 4000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-scoreboard-unchained.md
+            } elseif ($env:SUITE -eq "all" -or $env:SUITE -eq "benchmarks") {
+              node scripts/benchmark-vs-meta.mjs `
+                --decks unchained-p5b-brew,meta-dc-dec2026-unchained-fiendsmith,meta-mdm-dec2026-unchained-pure-impulse `
+                --hands $env:HANDS --ms $env:MS `
+                --warmup-gens $env:WARMUP_GENS --warmup-hands 8 --warmup-ms 4000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-bench-unchained.md
+            } else {
               Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
               exit 0
             }
-            node scripts/benchmark-vs-meta.mjs `
-              --decks unchained-p5b-brew,meta-dc-dec2026-unchained-fiendsmith,meta-mdm-dec2026-unchained-pure-impulse `
-              --hands $env:HANDS --ms $env:MS `
-              --warmup-gens $env:WARMUP_GENS --warmup-hands 8 --warmup-ms 4000 `
-              --threads 4 --workers 4 `
-              --out data/models/cloud-bench-unchained.md
           }
           elseif ($env:SHARD -eq "bench-synchron") {
-            if ($env:SUITE -ne "all" -and $env:SUITE -ne "benchmarks") {
+            if ($env:SUITE -eq "scoreboard") {
+              node scripts/benchmark-vs-meta.mjs `
+                --decks synchron-s2-brew,meta-dc-dec2026-synchron-ftk `
+                --seed 20261229 --hands $env:HANDS --ms $env:MS `
+                --warmup-gens $env:WARMUP_GENS --warmup-hands 8 --warmup-ms 4000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-scoreboard-synchron.md
+            } elseif ($env:SUITE -eq "all" -or $env:SUITE -eq "benchmarks") {
+              node scripts/benchmark-vs-meta.mjs `
+                --decks synchron-p5b-brew,meta-dc-dec2026-synchron-ftk `
+                --hands $env:HANDS --ms $env:MS `
+                --warmup-gens $env:WARMUP_GENS --warmup-hands 8 --warmup-ms 4000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-bench-synchron.md
+            } else {
               Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
               exit 0
             }
-            node scripts/benchmark-vs-meta.mjs `
-              --decks synchron-p5b-brew,meta-dc-dec2026-synchron-ftk `
-              --hands $env:HANDS --ms $env:MS `
-              --warmup-gens $env:WARMUP_GENS --warmup-hands 8 --warmup-ms 4000 `
-              --threads 4 --workers 4 `
-              --out data/models/cloud-bench-synchron.md
           }
           elseif ($env:SHARD -eq "brew-unchained") {
             if ($env:SUITE -ne "all" -and $env:SUITE -ne "brew-unchained") {

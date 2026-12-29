@@ -1057,6 +1057,7 @@ export function getSynergisticExtraDeckPool(coreDna, ocgCards, ocgScripts, banli
   const hasFydraulis = seedNames.has("fydraulis harmonia");
   const lv4Count = Number(coreDna.levels?.["4"] || coreDna.levels?.[4] || 0);
   const raceLocks = new Set((coreDna.locks?.raceLocks || []).map((r) => String(r).toUpperCase().replace(/[^A-Z0-9]/g, "")));
+  const extraTypeLocks = new Set((coreDna.locks?.extraTypeLocks || []).map((x) => String(x).toUpperCase()));
   const candidates = [
     { name: "S:P Little Knight", base: 50 },
     { name: "I:P Masquerena", base: 42 },
@@ -1080,7 +1081,7 @@ export function getSynergisticExtraDeckPool(coreDna, ocgCards, ocgScripts, banli
     { name: "Number 60: Dugares the Timeless", base: lv4Count >= 2 ? 34 : 26 },
     { name: "Evilswarm Exciton Knight", base: lv4Count >= 2 ? 42 : 28 },
     { name: "Chaos Angel", base: coreDna.isLight || coreDna.isDark ? 34 : 12 },
-    { name: "Baronne de Fleur", base: coreDna.hasTuner ? 42 : 10 },
+    { name: "Baronne de Fleur", base: coreDna.hasTuner ? 46 : 10 },
     ...(coreDna.hasTuner ? [
       { name: "Herald of the Arc Light", base: 40 },
       { name: "T.G. Hyper Librarian", base: 42 },
@@ -1088,6 +1089,8 @@ export function getSynergisticExtraDeckPool(coreDna, ocgCards, ocgScripts, banli
       { name: "Blackwing - Nothung the Starlight", base: 36 },
       { name: "Accel Synchro Stardust Dragon", base: 44 },
       { name: "Crystal Wing Synchro Dragon", base: 40 },
+      { name: "Crimson Dragon", base: 46 },
+      { name: "Bystial Dis Pater", base: 44 },
     ] : []),
     { name: "A Bao A Qu, the Lightless Shadow", base: coreDna.isFiend ? 46 : 28 },
     { name: "Goblin's Crazy Beast", base: coreDna.isFiend ? 38 : 20 },
@@ -1112,6 +1115,17 @@ export function getSynergisticExtraDeckPool(coreDna, ocgCards, ocgScripts, banli
         score += 16;
       } else {
         score -= (c.name === "S:P Little Knight" ? 6 : 18);
+      }
+    }
+    if (extraTypeLocks.size > 0) {
+      const ct = Number(ocgCards[String(id)]?.t || 0);
+      const cardEdType = (ct & 0x2000) ? "SYNCHRO"
+        : (ct & 0x40) ? "FUSION"
+        : (ct & 0x800000) ? "XYZ"
+        : (ct & 0x4000000) ? "LINK" : "";
+      if (cardEdType) {
+        if (extraTypeLocks.has(cardEdType)) score += 18;
+        else score -= 22;
       }
     }
     out.push({ ...makeDeckItem(id, 1, ocgCards, ocgScripts), score });

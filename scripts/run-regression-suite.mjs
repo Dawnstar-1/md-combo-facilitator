@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const WITH_SMOKE = process.argv.includes("--with-smoke");
+const SKIP_PROBES = process.argv.includes("--skip-probes");
 
 const SYNTAX_TARGETS = [
   "src/engine-catalog.mjs",
@@ -28,6 +29,7 @@ const SYNTAX_TARGETS = [
   "scripts/verify-invariants.mjs",
   "scripts/verify-goal-synthesizer.mjs",
   "scripts/verify-islands.mjs",
+  "scripts/verify-solver-probes.mjs",
 ];
 
 function runStep(title, cmd, cmdArgs, opts = {}) {
@@ -80,6 +82,13 @@ const gs = runStep("verify-goal-synthesizer.mjs", process.execPath, [path.join(R
 console.log("  " + (gs.stdout.trim().split("\n").pop() || ""));
 const isl = runStep("verify-islands.mjs", process.execPath, [path.join(ROOT, "scripts/verify-islands.mjs")]);
 console.log("  " + (isl.stdout.trim().split("\n").pop() || ""));
+
+if (!SKIP_PROBES) {
+  const prb = runStep("verify-solver-probes.mjs (Tier 2 Golden Live-Duel Probes)", process.execPath, [path.join(ROOT, "scripts/verify-solver-probes.mjs")]);
+  console.log("  " + (prb.stdout.trim().split("\n").pop() || ""));
+} else {
+  console.log("  SKIP: verify-solver-probes.mjs (--skip-probes)");
+}
 
 // 4. Optional Fast Live Parallel Brew-Zero Smoke Test
 if (WITH_SMOKE) {

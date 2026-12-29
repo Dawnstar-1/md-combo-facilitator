@@ -571,7 +571,10 @@ async function evaluateDeckWithSynergy(label, deckObj, seedCore, g1Daemon, g2Dae
       if (!drawnNames.has(k)) { s.drawn++; s.scoreSum += normScore; s.scoreN++; }
       s.played++;
     }
-    const stepText = (steps || []).map((st) => typeof st === "string" ? st : `${st.actionType || ""} ${st.cardName || ""} ${st.label || ""}`).join(" | ").toLowerCase();
+    const stepText = (steps || []).map((st) => typeof st === "string"
+      ? st
+      : `${st.actionType || ""} ${st.cardName || ""} ${st.label || ""} ${(st.details || []).join(" ")}`
+    ).join(" | ").toLowerCase();
     const sumLow = String(summaryStr || "").toLowerCase();
     for (const [k, s] of cardStats.entries()) {
       if (stepText.includes(k) || sumLow.includes(k) || liveG1HtNames.has(k)) s.played++;

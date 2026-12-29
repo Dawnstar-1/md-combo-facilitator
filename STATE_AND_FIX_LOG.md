@@ -1,6 +1,6 @@
 # Witchcrafter-Zero & Master Duel Combo Facilitator — State & Bug-Fix Log
 
-**Last Updated:** `2026-12-29 12:06 CST`
+**Last Updated:** `2026-12-29 08:10 CST`
 **Project Root:** [md-combo-facilitator](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator)
 **Target Deck:** [witchcrafter-endymion.json](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/data/decks/witchcrafter-endymion.json) (58 Main Deck / 15 Extra Deck)
 
@@ -697,3 +697,20 @@ The user's `unchained-brew-v3-optimized-v3` run appeared to finish cleanly witho
 - **Verification:**
   - `node scripts/run-regression-suite.mjs`: **`PASS` (`35.0s`)** — `11/11` syntax checks, Lean 4 **`24/24` theorems (`0 sorryAx`)**, `verify-invariants` **`38/38`**, `verify-goal-synthesizer` **`18/18`**, `verify-islands` **`36/36`** (`92/92` JS tests PASS).
 - **Next:** User pushes repo to GitHub (`CLOUD_SETUP.md`) to run 4-way parallel cloud shards and/or runs local PC commands (`step2-unchained-16h.md`, `step2-synchron-16h.md`, `synchron-s2`, `unchained-s2`).
+
+---
+
+## Batch A Complete: 4 Root-Cause Fixes, Tier 2 Golden Live-Duel Probes (`30/30`), & Tier 3 Held-Out Cloud Scoreboard (`2026-12-29 08:10 CST`)
+
+- **Cloud Run `52462517922` (`Dawnstar-1/md-combo-facilitator`) — 5/5 `success`:**
+  - `regression-gate` `1.9m`, `bench-synchron` `5.1m` (`synchron-p5b` `43.57` vs DC #48 `42.75`), `bench-unchained` `7.5m` (`unchained-p5b` `46.56` vs DC #61 `48.62` vs MDM Pure Impulse `46.45`), `brew-unchained` `38.9m` (`unchained-cloud-s2` `40M/15E`, `Match=51.84`), `brew-synchron` `46.6m` (`synchron-cloud-s2` `40M/15E`, `Match=48.32`).
+  - Local runs also beat meta in 10-hand playoffs: `unchained-s2` (`45.11` vs DC #61 `44.53`, MDM `41.80`) & `synchron-s2` (`41.89` vs DC #48 `35.55`), both reproducing the exact same 40c Synchron core as Cloud.
+- **4 Root-Cause Bugs Fixed (Zero Hardcoding):**
+  1. **`Emergency Teleport (Set)` fake `+1 INT` ([ocg-card-analyzer.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/src/ocg-card-analyzer.mjs)):** Required `isTrap || targetsOppInScript` for `hasRemoval` on S/T disruptions (`Emergency Teleport`: `false`; `Droplet`/`Book of Moon`/`Fallen & Virtuous`/`Imperm`/`Escape`/`Dominus`/`Crossout`/`Celebration`: all `true`).
+  2. **Silent chain telemetry + convex burn-tribute FTK shaping ([OcgLiveSolverV4.cs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/native/OcgLiveSolverV4.cs), [brew-deck.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/brew-deck.mjs)):** Logged `TRIG:<name>` on auto-chained `MSG_SELECT_CHAIN` steps, included `st.details` in telemetry `stepText`, and raised non-terminal burn shaping (`>= 800`, `1.60 * burnFrac + 4.20 * burnFrac^2`). Recompiled `native/ocg_live_solver_v4_5.exe` (`v4_4.exe` untouched).
+  3. **Generic `extraTypeLocks` ED scoring ([engine-catalog.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/src/engine-catalog.mjs)):** Penalized off-type ED fillers (`-22`) and boosted locked ED types (`+18`) plus added `Crimson Dragon` (`46`), `Bystial Dis Pater` (`44`), and `Baronne de Fleur` (`46` w/ Tuner) so Synchro-locked decks favor Synchro bosses over generic Links.
+  4. **Master-Duel-real CDB filter ([build-ocg-cache.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/build-ocg-cache.mjs)):** Default `official-only` mode loads strictly `cards.cdb`, `cards.delta.cdb`, and `release-*.cdb` (opt-in `--include-prerelease`), excluding `id >= 100000000` and `ot & 0x100`. Verified in `os.tmpdir()`: `0.40s`, `14,917` official cards, `Conviction (100295131)` excluded, `0` IDs `>= 100M`, `0` official spot-check misses.
+- **Tier 2 & Tier 3 Verification Infrastructure Added:**
+  - **Tier 2 — [verify-solver-probes.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/verify-solver-probes.mjs)** wired into [run-regression-suite.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/run-regression-suite.mjs): **`30 passed, 0 failed (14.3s)`**, `LEFTOVER_PROCS=0` (`P1`: `DP:Emergency Teleport`, `int=6`, `sc=10.53`, telemetry visible; `P2`: DC #48 `top=ACT:Synchro Fellowship@2`, `maxBurn=3400` up from `2000–2200`; `P3`: Unchained `int=4`, `sc=6.84`; `P4`: WC `DEF:Ash`, `oppDraws=0`, `sc=5.50`; `P5`: Branded vs Imperm `int=3`, `sc=5.52`; `P6`: G2 vs Baronne `ev=60.11`, `100%` clear).
+  - **Tier 3 — `suite: scoreboard`** added to [parallel-meta-suite.yml](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/.github/workflows/parallel-meta-suite.yml) & [CLOUD_SETUP.md](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/CLOUD_SETUP.md): held-out seed `20261229` comparing `unchained-s2-brew` & `synchron-s2-brew` vs meta benchmarks (~7 min on GitHub Actions).
+- **Full Gate Results:** `12/12` syntax PASS, Lean 4 `0 sorryAx`, `verify-invariants` **`38/38`**, `verify-goal-synthesizer` **`18/18`**, `verify-islands` **`36/36`**, `verify-solver-probes` **`30/30`** (**`122/122` JS assertions PASS**, `LEFTOVER_PROCS=0`).

@@ -288,7 +288,7 @@ function analyzeCard(id, card, luaSrc) {
       if (hasNegate || isCounter) {
         hasSpellTrapNegate = true;
         hasSpellTrapDisrupt = true;
-      } else if (hasRemoval || (isTrap && hasSS)) {
+      } else if ((hasRemoval && (isTrap || targetsOppInScript)) || (isTrap && hasSS)) {
         hasSpellTrapDisrupt = true;
       }
       if (isActivate && (hasSearchOrMill || (isSpell && !isQuickPlay && hasSS))) {

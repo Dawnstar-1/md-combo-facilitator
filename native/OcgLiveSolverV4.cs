@@ -2219,10 +2219,10 @@ public class OcgLiveSolverV4
         }
 
         // Dense non-terminal Burn Shaping (encourages MCTS to explore Catapult Warrior / Dark Strike Fighter / Gustav Max / Scarlight FTK lines!)
-        if (tr != null && tr.MaxBurnDealt >= 1500)
+        if (tr != null && tr.MaxBurnDealt >= 800)
         {
             double burnFrac = Math.Min(1.0, tr.MaxBurnDealt / 8000.0);
-            score += 0.55 * burnFrac + 1.85 * burnFrac * burnFrac;
+            score += 1.60 * burnFrac + 4.20 * burnFrac * burnFrac;
             bossNames.Add("[Burn " + tr.MaxBurnDealt + "]");
         }
 
@@ -3236,6 +3236,7 @@ public class OcgLiveSolverV4
                             if (ch.Loc == LOCATION_MZONE || ch.Loc == LOCATION_HAND || ch.Loc == LOCATION_SZONE || ch.Loc == LOCATION_GRAVE || ch.Loc == LOCATION_REMOVED)
                             {
                                 chPick = i; lastTriggerSource = ch.Name;
+                                if (!string.IsNullOrEmpty(ch.Name) && ch.Name != sr.cardName) sr.details.Add("TRIG:" + ch.Name);
                                 if (ch.Name == "Charmer Quartet in Bloom") tr.QuartetActivatedT1 = true;
                                 break;
                             }
