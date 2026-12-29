@@ -14,7 +14,7 @@ import { loadBanlist, getCardLimit, validateDeckLegality } from "./md-banlist.mj
 import { loadSynergyGraph, queryRelatedAndBridges, canDeckSummonExtraCard, getLuaSetConstMap } from "./synergy-graph.mjs";
 import { scoreExplorationPrior, getMatchingVerifiedBridges } from "./brew-knowledge.mjs";
 import { synthesizeGoalPackages } from "./goal-package-synthesizer.mjs";
-import { isActiveEngineStarter, checkTargetClosure } from "./deck-invariants.mjs";
+import { isActiveEngineStarter, checkTargetClosure, extractDeckQueries } from "./deck-invariants.mjs";
 import {
   classifyCardRole,
   extractCardMechanics,
@@ -218,10 +218,76 @@ export function parseSeedCore(coreArg, coreYdkPath, ocgCards, ocgScripts, banlis
   return { main, extra, lockedMap, maxLockMap, flexibleCards, warnings };
 }
 
+let _cachedSetcodeCounts = null;
+function getSetcodeMemberCounts(ocgCards) {
+  if (_cachedSetcodeCounts) return _cachedSetcodeCounts;
+  const counts = new Map();
+  for (const c of Object.values(ocgCards || {})) {
+    if (!c || c.al || !c.n) continue;
+    for (const sc of c.sc || []) {
+      const base = Number(sc) & 0xfff;
+      if (base > 0) counts.set(base, (counts.get(base) || 0) + 1);
+    }
+  }
+  _cachedSetcodeCounts = counts;
+  return counts;
+}
+
+function extractSummonLocksFromLua(lua) {
+  const raceLocks = new Set();
+  const attrLocks = new Set();
+  const extraTypeLocks = new Set();
+  if (!lua || !/EFFECT_CANNOT_SPECIAL_SUMMON/.test(lua)) {
+    return { raceLocks, attrLocks, extraTypeLocks };
+  }
+  const fnBodies = new Map();
+  const fnRe = /function\s+s\.([A-Za-z0-9_]+)\s*\([^)]*\)([\s\S]*?)^end\b/gm;
+  let fm;
+  while ((fm = fnRe.exec(lua)) !== null) fnBodies.set(fm[1], fm[2]);
+
+  const idxRe = /EFFECT_CANNOT_SPECIAL_SUMMON/g;
+  let match;
+  while ((match = idxRe.exec(lua)) !== null) {
+    const start = Math.max(0, match.index - 80);
+    const regIdx = lua.indexOf("RegisterEffect", match.index);
+    const end = regIdx > match.index ? Math.min(regIdx + 20, match.index + 520) : Math.min(lua.length, match.index + 480);
+    const slice = lua.slice(start, end);
+    // Skip opponent-only locks: SetTargetRange(0,1) without self-target (1,0 or 1,1)
+    if (/SetTargetRange\s*\(\s*0\s*,\s*1\s*\)/.test(slice) && !/SetTargetRange\s*\(\s*1\s*,/.test(slice)) continue;
+    // Skip pure player-count/no-SS locks targeting nobody with a filter
+    let targetBody = "";
+    const inlineMatch = /SetTarget\s*\(\s*function\s*\([^)]*\)([\s\S]*?)end\s*\)/.exec(slice);
+    if (inlineMatch) {
+      targetBody = inlineMatch[1];
+    } else {
+      const namedMatch = /SetTarget\s*\(\s*s\.([A-Za-z0-9_]+)\s*\)/.exec(slice);
+      if (namedMatch && fnBodies.has(namedMatch[1])) {
+        targetBody = fnBodies.get(namedMatch[1]);
+      }
+    }
+    if (!targetBody) continue;
+    for (const m of targetBody.matchAll(/(?:IsRace|IsOriginalRace)\s*\([^)]*RACE_([A-Z0-9_]+)/gi)) {
+      if (m[1]) raceLocks.add(m[1].toUpperCase().replace(/_/g, ""));
+    }
+    if (/(?:IsAttribute|IsOriginalAttribute)\s*\([^)]*ATTRIBUTE_DARK/i.test(targetBody)) attrLocks.add("DARK");
+    if (/(?:IsAttribute|IsOriginalAttribute)\s*\([^)]*ATTRIBUTE_LIGHT/i.test(targetBody)) attrLocks.add("LIGHT");
+    if (/(?:IsAttribute|IsOriginalAttribute)\s*\([^)]*ATTRIBUTE_FIRE/i.test(targetBody)) attrLocks.add("FIRE");
+    if (/(?:IsAttribute|IsOriginalAttribute)\s*\([^)]*ATTRIBUTE_WATER/i.test(targetBody)) attrLocks.add("WATER");
+    if (/(?:IsAttribute|IsOriginalAttribute)\s*\([^)]*ATTRIBUTE_WIND/i.test(targetBody)) attrLocks.add("WIND");
+    if (/(?:IsAttribute|IsOriginalAttribute)\s*\([^)]*ATTRIBUTE_EARTH/i.test(targetBody)) attrLocks.add("EARTH");
+    if (/(?:IsType|IsOriginalType)\s*\([^)]*TYPE_FUSION/i.test(targetBody) && /IsLocation\s*\(\s*LOCATION_EXTRA\s*\)/i.test(targetBody)) extraTypeLocks.add("FUSION");
+    if (/(?:IsType|IsOriginalType)\s*\([^)]*TYPE_SYNCHRO/i.test(targetBody) && /IsLocation\s*\(\s*LOCATION_EXTRA\s*\)/i.test(targetBody)) extraTypeLocks.add("SYNCHRO");
+    if (/(?:IsType|IsOriginalType)\s*\([^)]*TYPE_XYZ/i.test(targetBody) && /IsLocation\s*\(\s*LOCATION_EXTRA\s*\)/i.test(targetBody)) extraTypeLocks.add("XYZ");
+    if (/(?:IsType|IsOriginalType)\s*\([^)]*TYPE_LINK/i.test(targetBody) && /IsLocation\s*\(\s*LOCATION_EXTRA\s*\)/i.test(targetBody)) extraTypeLocks.add("LINK");
+  }
+  return { raceLocks, attrLocks, extraTypeLocks };
+}
+
 export function analyzeSeedCoreDna(seedCore, ocgCards, ocgScripts) {
   const setcodes = new Map(); // base12 -> count
   const mainSetcodes = new Map();
   const extraSetcodes = new Map();
+  const monsterSetcodes = new Set();
   const races = new Map();
   const attributes = new Map();
   const levels = new Map();
@@ -246,6 +312,7 @@ export function analyzeSeedCoreDna(seedCore, ocgCards, ocgScripts) {
   const raceLocks = new Set();
   const attrLocks = new Set();
   const extraTypeLocks = new Set();
+  const extraTypeLockCounts = new Map();
   const raceTagsSet = new Set();
   const attrTagsSet = new Set();
   const coreNamesLower = [];
@@ -273,6 +340,7 @@ export function analyzeSeedCoreDna(seedCore, ocgCards, ocgScripts) {
         setcodes.set(base, (setcodes.get(base) || 0) + item.count);
         if (isExtra) extraSetcodes.set(base, (extraSetcodes.get(base) || 0) + item.count);
         else mainSetcodes.set(base, (mainSetcodes.get(base) || 0) + item.count);
+        if (isMon) monsterSetcodes.add(base);
       }
     }
     if (isMon) {
@@ -310,16 +378,12 @@ export function analyzeSeedCoreDna(seedCore, ocgCards, ocgScripts) {
     if (/CATEGORY_DESTROY/.test(lua) && /LOCATION_ONFIELD|LOCATION_MZONE|LOCATION_HAND/.test(lua)) hasSelfDestroy = true;
     if (/LOCATION_GRAVE/.test(lua)) usesGy = true;
     if (/DiscardHand|REASON_DISCARD|CATEGORY_HANDES/.test(lua)) usesDiscard = true;
-    if (/EFFECT_CANNOT_SPECIAL_SUMMON/.test(lua)) {
-      for (const m of lua.matchAll(/IsRace\([^)]*RACE_([A-Z0-9_]+)/gi)) {
-        if (m[1]) raceLocks.add(m[1].toUpperCase().replace(/_/g, ""));
-      }
-      if (/IsAttribute\([^)]*ATTRIBUTE_DARK/i.test(lua)) attrLocks.add("DARK");
-      if (/IsAttribute\([^)]*ATTRIBUTE_LIGHT/i.test(lua)) attrLocks.add("LIGHT");
-      if (/IsType\([^)]*TYPE_FUSION/i.test(lua) && /IsLocation\(LOCATION_EXTRA\)/i.test(lua)) extraTypeLocks.add("FUSION");
-      if (/IsType\([^)]*TYPE_SYNCHRO/i.test(lua) && /IsLocation\(LOCATION_EXTRA\)/i.test(lua)) extraTypeLocks.add("SYNCHRO");
-      if (/IsType\([^)]*TYPE_XYZ/i.test(lua) && /IsLocation\(LOCATION_EXTRA\)/i.test(lua)) extraTypeLocks.add("XYZ");
-      if (/IsType\([^)]*TYPE_LINK/i.test(lua) && /IsLocation\(LOCATION_EXTRA\)/i.test(lua)) extraTypeLocks.add("LINK");
+    const cardLocks = extractSummonLocksFromLua(lua);
+    for (const r of cardLocks.raceLocks) raceLocks.add(r);
+    for (const a of cardLocks.attrLocks) attrLocks.add(a);
+    for (const x of cardLocks.extraTypeLocks) {
+      extraTypeLocks.add(x);
+      if (!isExtra) extraTypeLockCounts.set(x, (extraTypeLockCounts.get(x) || 0) + (item.count || 1));
     }
   }
 
@@ -329,7 +393,13 @@ export function analyzeSeedCoreDna(seedCore, ocgCards, ocgScripts) {
   const isLight = (attributes.get(ATTR_LIGHT) || 0) > 0;
   const isDark = (attributes.get(ATTR_DARK) || 0) > 0;
 
-  const primarySetcodes = [...mainSetcodes.entries()].sort((a, b) => b[1] - a[1]).map(([sc]) => sc);
+  const scMemberCounts = getSetcodeMemberCounts(ocgCards);
+  let primarySetcodes = [...mainSetcodes.entries()].sort((a, b) => b[1] - a[1]).map(([sc]) => sc);
+  const hasSpecificSc = primarySetcodes.some((sc) => (scMemberCounts.get(sc) || 0) <= 60);
+  if (hasSpecificSc) {
+    // Suppress mega-umbrella setcodes (e.g. 0x46 "Fusion" = 168 cards) that appear only on Spells/Traps, not core Monsters
+    primarySetcodes = primarySetcodes.filter((sc) => !((scMemberCounts.get(sc) || 0) > 120 && !monsterSetcodes.has(sc)));
+  }
   const edOnlySetcodes = [...extraSetcodes.entries()].filter(([sc]) => !mainSetcodes.has(sc)).sort((a, b) => b[1] - a[1]).map(([sc]) => sc);
   const totalStarters = spellStarterCount + freeSsStarterCount + nsDependentStarterCount;
   const coreNeedsNs = totalStarters > 0 ? (nsDependentStarterCount / totalStarters) >= 0.55 : false;
@@ -370,6 +440,7 @@ export function analyzeSeedCoreDna(seedCore, ocgCards, ocgScripts) {
       raceLocks: [...raceLocks],
       attrLocks: [...attrLocks],
       extraTypeLocks: [...extraTypeLocks],
+      extraTypeLockCounts: Object.fromEntries(extraTypeLockCounts),
     },
   };
 }
@@ -792,6 +863,205 @@ export function getProtectedExtraNames(deckObj, packages) {
   return prot;
 }
 
+const LUA_RACE_NAME_TO_BIGINT = {
+  RACE_WARRIOR: 1n, RACE_SPELLCASTER: 2n, RACE_FAIRY: 4n, RACE_FIEND: 8n,
+  RACE_ZOMBIE: 16n, RACE_MACHINE: 32n, RACE_AQUA: 64n, RACE_PYRO: 128n,
+  RACE_ROCK: 256n, RACE_WINGEDBEAST: 512n, RACE_PLANT: 1024n, RACE_INSECT: 2048n,
+  RACE_THUNDER: 4096n, RACE_DRAGON: 8192n, RACE_BEAST: 16384n, RACE_BEASTWARRIOR: 32768n,
+  RACE_DINOSAUR: 65536n, RACE_FISH: 131072n, RACE_SEASERPENT: 262144n, RACE_REPTILE: 524288n,
+  RACE_PSYCHIC: 1048576n, RACE_WYRM: 8388608n, RACE_CYBERSE: 16777216n, RACE_ILLUSION: 33554432n,
+};
+const LUA_ATTR_NAME_TO_INT = {
+  ATTRIBUTE_EARTH: 1, ATTRIBUTE_WATER: 2, ATTRIBUTE_FIRE: 4,
+  ATTRIBUTE_WIND: 8, ATTRIBUTE_LIGHT: 16, ATTRIBUTE_DARK: 32,
+};
+
+let _cachedGenericSearchers = null;
+function getGenericSearcherCatalog(ocgCards, ocgScripts) {
+  if (_cachedGenericSearchers) return _cachedGenericSearchers;
+  const raceSearchers = [];
+  const xyzRevealSearchers = [];
+  const rank4XyzRaceSearchers = [];
+
+  for (const [idStr, c] of Object.entries(ocgCards || {})) {
+    if (!c || c.al || !c.n) continue;
+    const id = Number(idStr);
+    if (id >= 100000000) continue;
+    const t = Number(c.t || 0);
+    const sp = ocgScripts?.[`c${id}.lua`];
+    if (!sp || /\\(?:rush|anime|unofficial|goat|proc|skill)\\/i.test(sp)) continue;
+    const lua = readLua(id, ocgScripts);
+    if (!lua) continue;
+
+    // Pattern C (Extra Deck): Generic Rank-4 Xyz monster that searches a specific Race from Deck
+    if ((t & TYPE_XYZ) !== 0 && (Number(c.lv || 0) & 0xff) === 4 && /CATEGORY_SEARCH/.test(lua) && /\bLOCATION_DECK\b/.test(lua)) {
+      const fnBodyMatch = /function\s+s\.(?:thfilter|thtgfilter|filter|srchfilter)\s*\([^)]*\)([\s\S]*?)^end\b/m.exec(lua);
+      const filt = fnBodyMatch ? fnBodyMatch[1] : "";
+      if (filt && !/IsSetCard/.test(filt) && /IsRace\s*\(/.test(filt) && !/IsSetCard/.test(lua.slice(0, 600))) {
+        const raceMask = [...filt.matchAll(/\b(RACE_[A-Z0-9_]+)\b/g)].reduce((acc, m) => acc | (LUA_RACE_NAME_TO_BIGINT[m[1]] || 0n), 0n);
+        if (raceMask > 0n) {
+          rank4XyzRaceSearchers.push({ id, name: c.n, raceMask });
+        }
+      }
+      continue;
+    }
+
+    if ((t & TYPE_SPELL) === 0) continue;
+    // Pattern B: Extra-Deck Xyz reveal searcher (e.g. Seventh Tachyon)
+    if (/LOCATION_EXTRA/.test(lua) && /TYPE_XYZ/.test(lua) && /ConfirmCards/.test(lua) && /CATEGORY_SEARCH/.test(lua) && /GetRank/.test(lua)) {
+      xyzRevealSearchers.push({ id, name: c.n });
+      continue;
+    }
+
+    // Pattern A: Normal/Quick-Play Spell direct generic Race (+ optional Attr/Level) ROTA
+    if ((t & 0x40000) !== 0 || (t & 0xA0000) !== 0) continue; // exclude Equip/Field/Continuous
+    if (!/CATEGORY_SEARCH/.test(lua) || !/\bLOCATION_DECK\b/.test(lua) || !/Duel\.SendtoHand/.test(lua)) continue;
+    if (/IsSetCard/.test(lua)) continue;
+    // Extract search filter body (prefer named thfilter/filter)
+    const fMatch = /function\s+s\.(?:thfilter|srchfilter|filter)\s*\([^)]*\)([\s\S]*?)^end\b/m.exec(lua);
+    if (!fMatch) continue;
+    const fBody = fMatch[1].replace(/--[^\n]*/g, "");
+    if (/IsSetCard|IsCode|ListsCode|IsType\s*\([^)]*(?:TYPE_SPELL|TYPE_TRAP|TYPE_RITUAL|TYPE_NORMAL|TYPE_FLIP|TYPE_TOON|TYPE_SPIRIT|TYPE_GEMINI|TYPE_UNION)/.test(fBody)) continue;
+    if (/CATEGORY_SPECIAL_SUMMON|CATEGORY_TOGRAVE|CATEGORY_DESTROY/.test(lua)) continue;
+    // Skip complex/multi-condition spells with top-level disjunction or high cost (e.g. Tribute/Banish face-down)
+    if (/\bor\b/.test(fBody.replace(/\([^()]*\)/g, ""))) continue;
+    let raceMask = 0n;
+    for (const m of fBody.matchAll(/\b(RACE_[A-Z0-9_]+)\b/g)) raceMask |= LUA_RACE_NAME_TO_BIGINT[m[1]] || 0n;
+    if (raceMask === 0n) continue;
+    let attrMask = 0;
+    for (const m of fBody.matchAll(/\b(ATTRIBUTE_[A-Z]+)\b/g)) attrMask |= LUA_ATTR_NAME_TO_INT[m[1]] || 0;
+    const lvBelow = /IsLevelBelow\s*\(\s*(\d+)\s*\)/.exec(fBody);
+    const lvExact = /IsLevel\s*\(\s*(\d+)\s*\)/.exec(fBody);
+    const lvAbove = /IsLevelAbove\s*\(\s*(\d+)\s*\)/.exec(fBody);
+    const minLv = lvAbove ? Number(lvAbove[1]) : 1;
+    const maxLv = lvBelow ? Number(lvBelow[1]) : (lvExact ? Number(lvExact[1]) : 12);
+    const exactLv = lvExact ? Number(lvExact[1]) : 0;
+    raceSearchers.push({ id, name: c.n, raceMask, attrMask, minLv, maxLv, exactLv });
+  }
+
+  _cachedGenericSearchers = { raceSearchers, xyzRevealSearchers, rank4XyzRaceSearchers };
+  return _cachedGenericSearchers;
+}
+
+export function discoverGenericCoreSearchers(coreDna, seedCore, archMainCandidates, ocgCards, ocgScripts, banlist) {
+  const cat = getGenericSearcherCatalog(ocgCards, ocgScripts);
+  const seedNames = new Set([...(seedCore?.main || []), ...(seedCore?.extra || [])].map((c) => c.name.toLowerCase()));
+  const archNames = new Set((archMainCandidates || []).map((c) => c.name.toLowerCase()));
+  const primarySet = new Set(coreDna?.primarySetcodes || []);
+
+  // Collect proactive core + primary-archetype Main Deck monsters to measure searcher hits
+  const targetMonsters = [];
+  const seenIds = new Set();
+  for (const m of seedCore?.main || []) {
+    const co = ocgCards?.[String(m.id)];
+    if (!co || (Number(co.t || 0) & TYPE_MONSTER) === 0 || seenIds.has(Number(m.id))) continue;
+    seenIds.add(Number(m.id));
+    targetMonsters.push({ id: Number(m.id), c: co, isSeed: true });
+  }
+  for (const a of (archMainCandidates || []).slice(0, 12)) {
+    const co = ocgCards?.[String(a.id)];
+    if (!co || (Number(co.t || 0) & TYPE_MONSTER) === 0 || seenIds.has(Number(a.id))) continue;
+    const scs = (co.sc || []).map((s) => Number(s) & 0xfff);
+    if (primarySet.size > 0 && !scs.some((s) => primarySet.has(s))) continue;
+    seenIds.add(Number(a.id));
+    targetMonsters.push({ id: Number(a.id), c: co, isSeed: false });
+  }
+
+  const coreStarterCopies = (seedCore?.main || []).reduce((acc, m) => acc + Math.min(3, getCardLimit(m.id, banlist, ocgCards)), 0);
+  const isSmallOrHitCore = coreStarterCopies <= 6;
+
+  // Pattern A: Direct Race (+ Attr/Lv) ROTAs (Bonfire, ROTA, Fossil Dig, Cynet Mining, etc.)
+  const genericSearchers = [];
+  for (const gs of cat.raceSearchers) {
+    if (seedNames.has(gs.name.toLowerCase()) || archNames.has(gs.name.toLowerCase())) continue;
+    const lim = getCardLimit(gs.id, banlist, ocgCards);
+    if (lim <= 0) continue;
+    let seedMatches = 0;
+    let totalMatches = 0;
+    for (const tm of targetMonsters) {
+      const ra = parseRaBigInt(tm.c.ra);
+      const at = Number(tm.c.at || 0);
+      const lv = Number(tm.c.lv || 0) & 0xff;
+      if ((ra & gs.raceMask) === 0n) continue;
+      if (gs.attrMask > 0 && (at & gs.attrMask) === 0) continue;
+      if (gs.exactLv > 0 ? lv !== gs.exactLv : (lv < gs.minLv || lv > gs.maxLv)) continue;
+      totalMatches++;
+      if (tm.isSeed) seedMatches++;
+    }
+    const minNeed = isSmallOrHitCore ? 1 : 2;
+    if (totalMatches >= minNeed && (seedMatches >= 1 || totalMatches >= 3)) {
+      genericSearchers.push({
+        id: gs.id,
+        name: gs.name,
+        score: 135 + seedMatches * 14 + totalMatches * 8,
+        role: "ROTA_STARTER",
+        limit: lim,
+        suggestedCopies: lim,
+        cardType: "Spell",
+        level: 0,
+        isGenericSearcher: true,
+      });
+    }
+  }
+  genericSearchers.sort((a, b) => b.score - a.score);
+
+  // Pattern B: Extra-Deck Xyz Reveal Searchers (Seventh Tachyon + matching Number 101-107 reveal target)
+  const genericSearcherBundles = [];
+  const wantsXyzReveal = (coreDna?.locks?.extraTypeLocks || []).includes("XYZ")
+    || ((seedCore?.extra || []).some((e) => (Number(ocgCards?.[String(e.id)]?.t || 0) & 0x800000) !== 0) && targetMonsters.filter((m) => m.isSeed).length >= 2);
+  if (wantsXyzReveal && cat.xyzRevealSearchers.length > 0) {
+    const lvCounts = new Map();
+    for (const tm of targetMonsters) {
+      const lv = Number(tm.c.lv || 0) & 0xff;
+      if (lv >= 3 && lv <= 8) lvCounts.set(lv, (lvCounts.get(lv) || 0) + (tm.isSeed ? 2 : 1));
+    }
+    const domLv = [...lvCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || 0;
+    if (domLv > 0) {
+      const lvTargets = targetMonsters.filter((m) => (Number(m.c.lv || 0) & 0xff) === domLv);
+      let bestReveal = null;
+      let bestScore = 0;
+      for (const [idStr, c] of Object.entries(ocgCards || {})) {
+        if (!c || c.al || !c.n) continue;
+        const id = Number(idStr);
+        if (id >= 100000000 || (Number(c.t || 0) & 0x800000) === 0) continue;
+        if ((Number(c.lv || 0) & 0xff) !== domLv) continue;
+        if (!/^Number 10[1-7]:/i.test(c.n)) continue;
+        if (getCardLimit(id, banlist, ocgCards) <= 0) continue;
+        if (!ocgScripts?.[`c${id}.lua`]) continue;
+        const xRa = parseRaBigInt(c.ra);
+        const xAt = Number(c.at || 0);
+        let hits = 0;
+        let seedHits = 0;
+        for (const tm of lvTargets) {
+          const mRa = parseRaBigInt(tm.c.ra);
+          const mAt = Number(tm.c.at || 0);
+          if ((xRa > 0n && xRa === mRa) || (xAt > 0 && xAt === mAt)) {
+            hits++;
+            if (tm.isSeed) seedHits++;
+          }
+        }
+        const sc = seedHits * 20 + hits * 5;
+        if (sc > bestScore) { bestScore = sc; bestReveal = { id, name: c.n }; }
+      }
+      if (bestReveal) {
+        for (const xr of cat.xyzRevealSearchers.slice(0, 1)) {
+          if (seedNames.has(xr.name.toLowerCase())) continue;
+          const lim = getCardLimit(xr.id, banlist, ocgCards);
+          if (lim <= 0) continue;
+          genericSearcherBundles.push({
+            id: `gen-search-${xr.id}`,
+            label: `${xr.name} (+${bestReveal.name})`,
+            main: [makeDeckItem(xr.id, lim, ocgCards, ocgScripts)],
+            extra: [makeDeckItem(bestReveal.id, 1, ocgCards, ocgScripts)],
+          });
+        }
+      }
+    }
+  }
+
+  return { genericSearchers: genericSearchers.slice(0, 4), genericSearcherBundles };
+}
+
 export function discoverRelatedAndBridgeCards(coreDna, seedCore, ocgCards, ocgScripts, banlist) {
   const graph = loadSynergyGraph(ocgCards, ocgScripts);
   const seedIds = [...seedCore.main, ...seedCore.extra].map((c) => c.id);
@@ -800,6 +1070,13 @@ export function discoverRelatedAndBridgeCards(coreDna, seedCore, ocgCards, ocgSc
   const primarySet = new Set(coreDna.primarySetcodes || []);
   const edOnlySet = new Set(coreDna.edOnlySetcodes || []);
   const seedNames = new Set([...seedCore.main, ...seedCore.extra].map((c) => c.name.toLowerCase()));
+
+  // Build valid target probe pool for script-level target closure filtering
+  // (blocks Absorb Fusion -> SET_GEM_KNIGHT, Fusion Sage -> CARD_POLYMERIZATION, etc.!)
+  const validProbeIds = new Set([
+    ...(seedCore.main || []).map((c) => Number(c.id)),
+    ...(archRes.mainCandidates || []).map((c) => Number(c.id)),
+  ]);
 
   // Merge Yugipedia-style Tier-1 related cards + primary archetype cards, then RANK BY FUNCTIONAL LUA ROLE!
   const seen = new Set();
@@ -815,10 +1092,20 @@ export function discoverRelatedAndBridgeCards(coreDna, seedCore, ocgCards, ocgSc
     // Exclude cards belonging exclusively to ED-only splashed setcodes (e.g. D/D from splashed Caesar)
     if (primarySet.size > 0 && cardScs.length > 0 && cardScs.every((sc) => !primarySet.has(sc)) && cardScs.some((sc) => edOnlySet.has(sc))) continue;
     // Exclude foreign-archetype reactive monsters (e.g. Meklord Emperor Wisel [0x13, 0x17] sneaking into Synchron via broad 0x17!).
-    // Keep a card carrying any foreign setcode only if it explicitly references a primarySet setcode / seedCore card in Lua
-    // OR is an active engine starter (search/deck-send/deck-fusion).
     const rInfo = classifyCardRole(raw.id, ocgCards, ocgScripts, { setcodeSize: 6 });
     if (rInfo.isNoise) continue;
+    // Script-level target closure: if card has strict Deck-search/set queries, require >= 1 match in validProbeIds!
+    const deckQueries = extractDeckQueries(raw.id, ocgCards, ocgScripts);
+    const strictQueries = deckQueries.filter((q) => q.strictTargetRequired);
+    if (strictQueries.length > 0) {
+      const hasAnyLiveTarget = strictQueries.some((q) => {
+        for (const pid of validProbeIds) {
+          if (q.matchesCard(pid)) return true;
+        }
+        return false;
+      });
+      if (!hasAnyLiveTarget) continue;
+    }
     const hasForeignSc = primarySet.size > 0 && cardScs.some((sc) => !primarySet.has(sc));
     if (hasForeignSc && !isActiveEngineStarter(raw.id, ocgCards, ocgScripts)) {
       const luaTxt = readLua(raw.id, ocgScripts);
@@ -849,10 +1136,16 @@ export function discoverRelatedAndBridgeCards(coreDna, seedCore, ocgCards, ocgSc
     });
   }
   mergedMain.sort((a, b) => b.score - a.score);
-  const finalMain = mergedMain.slice(0, 40);
+  const { genericSearchers, genericSearcherBundles } = discoverGenericCoreSearchers(coreDna, seedCore, mergedMain, ocgCards, ocgScripts, banlist);
+  const finalMain = [...mergedMain];
+  for (const gs of genericSearchers) {
+    if (!finalMain.some((m) => Number(m.id) === Number(gs.id))) finalMain.push(gs);
+  }
+  finalMain.sort((a, b) => b.score - a.score);
+  const slicedMain = finalMain.slice(0, 40);
 
   // Filter Extra Deck candidates through STRICT canDeckSummonExtraCard (blocks D/D/D Gilgamesh!)
-  const probeMain = [...(seedCore.main || []), ...finalMain.slice(0, 12)];
+  const probeMain = [...(seedCore.main || []), ...slicedMain.slice(0, 12)];
   const seenE = new Set();
   const finalExtra = [];
   for (const raw of [...archRes.extraCandidates, ...gRes.relatedExtra]) {
@@ -880,12 +1173,14 @@ export function discoverRelatedAndBridgeCards(coreDna, seedCore, ocgCards, ocgSc
   finalExtra.sort((a, b) => b.score - a.score);
 
   return {
-    mainCandidates: finalMain,
+    mainCandidates: slicedMain,
     extraCandidates: finalExtra.slice(0, 16),
     bridgeMain: gRes.bridgeMain,
     bridgeExtra: gRes.bridgeExtra,
     bridgeSeriesIds: gRes.bridgeSeriesIds,
     discoveredChains: gRes.discoveredChains,
+    genericSearchers,
+    genericSearcherBundles,
     graph,
   };
 }
@@ -1017,7 +1312,16 @@ export function scorePackageCompatibility(pkg, coreDna, seedCore, graphRes = nul
   if (coreRaces.has("beast-warrior") && (io.edMatHubs || []).includes("race:beast-warrior")) score += 42;
   if ((io.levels || []).some((lv) => lv >= 1 && lv <= 6 && coreLevels.has(lv))) score += 14;
   if (pkg.id === "fiendsmith") score += 22;
-  if (locks.extraTypeLocks.includes("FUSION") && !tags.includes("fusion") && pkg.extra.length > 0) score -= 20;
+  if ((locks.extraTypeLocks || []).length > 0 && (pkg.extra || []).length > 0) {
+    const edMaskByLock = { FUSION: 0x40, SYNCHRO: 0x2000, XYZ: 0x800000, LINK: 0x4000000 };
+    const allowedLocks = locks.extraTypeLocks.map((l) => String(l).toUpperCase());
+    const matchesAnyLock = allowedLocks.some((l) => {
+      const bit = edMaskByLock[l] || 0;
+      const tagLow = l.toLowerCase();
+      return tags.includes(tagLow) || (bit > 0 && (pkg.extra || []).some((pe) => (Number(pe.type || 0) & bit) !== 0));
+    });
+    score += matchesAnyLock ? 10 : -22;
+  }
   if (pkg.engineQuality) score += Math.round((pkg.engineQuality - 50) * 0.22);
   if (pkg.status === "viable") score += 10;
   if (!sharedRace && !searchRaceHit && !millRaceHit && !io.queriesLv2 && !io.queriesNormalMon && !(coreDna.triggersOnSpellActivation && (io.playsQpFromHandBothTurns || (io.quickPlayRatio || 0) >= 0.45)) && !(coreDna.discardsForEffect && io.triggersOnDiscardByEffect) && !(coreDna.spamsDark && (io.edMatHubs || []).includes("attr:dark")) && pkg.id === "bystial-dragon") {
@@ -1107,6 +1411,21 @@ export function getSynergisticExtraDeckPool(coreDna, ocgCards, ocgScripts, banli
     { name: "Number 38: Hope Harbinger Dragon Titanic Galaxy", base: 22 },
     { name: "The Zombie Vampire", base: 22 },
   ];
+  // Dynamically add Lua-derived generic Rank-4 Xyz race searchers (e.g. Infernal Flame Banshee, King of the Feral Imps, Gallant Granite)
+  if (lv4Count >= 2 || extraTypeLocks.has("XYZ")) {
+    const cat = getGenericSearcherCatalog(ocgCards, ocgScripts);
+    const coreRaceMask = (coreDna.raceTags || []).reduce((acc, rTag) => {
+      const found = Object.entries(RACE_CODE_TO_TAG).find(([, v]) => v === rTag);
+      return found ? (acc | BigInt(found[0])) : acc;
+    }, 0n);
+    if (coreRaceMask > 0n) {
+      for (const rx of cat.rank4XyzRaceSearchers) {
+        if ((rx.raceMask & coreRaceMask) !== 0n && !candidates.some((c) => c.name === rx.name)) {
+          candidates.push({ name: rx.name, base: 44 });
+        }
+      }
+    }
+  }
   const out = [];
   for (const c of candidates) {
     const id = resolveName(c.name, nameIdx, ocgCards);
@@ -1357,10 +1676,21 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     const stapleReserve = Math.max(10, Math.round(targetMain * 0.27));
     const engineMax = Math.max(main.reduce((a, c) => a + c.count, 0), targetMain - stapleReserve);
 
-    // 1. Add atomic modular engine package(s) (idempotent ED prevents 2x Caesar!)
+    // 1. Add atomic modular engine package(s) (idempotent ED prevents 2x Caesar!, stamp pkg + check ED summonability!)
     for (const pkg of pkgList) {
-      addItemsRespectingLimit(main, pkg.main, banlist, ocgCards, targetMain);
-      ensureExtraItemsMinCount(extra, pkg.extra, banlist, ocgCards, 15);
+      const stampedMain = (pkg.main || []).map((c) => ({ ...c, pkg: pkg.id }));
+      addItemsRespectingLimit(main, stampedMain, banlist, ocgCards, targetMain);
+      const stampedExtra = (pkg.extra || [])
+        .filter((pe) => canDeckSummonExtraCard(pe.id, main, ocgCards, ocgScripts))
+        .map((c) => ({ ...c, pkg: pkg.id }));
+      ensureExtraItemsMinCount(extra, stampedExtra, banlist, ocgCards, 15);
+    }
+
+    // 1a. Add Lua-derived generic searcher bundle (e.g. Seventh Tachyon + matching Number 101-107 reveal target)
+    if ((archCards.genericSearcherBundles || []).length > 0) {
+      const topB = archCards.genericSearcherBundles[0];
+      addItemsRespectingLimit(main, topB.main, banlist, ocgCards, targetMain);
+      ensureExtraItemsMinCount(extra, topB.extra, banlist, ocgCards, 15);
     }
 
     // 1b. Add Goal-Synthesized Atomic Packages (FTK Burn Suites, 3-Hop Zero-NS Bridges, Floodgates, Dominus)
@@ -1851,11 +2181,13 @@ export function proposeEngineLevelMutations(deckObj, opts = {}) {
     return removedM;
   };
   const addPkgWithEdMakeRoom = (d, pkg, targetMainCap) => {
-    addItemsRespectingLimit(d.mainDeck, pkg.main, banlist, ocgCards, targetMainCap);
+    const stampedMain = (pkg.main || []).map((c) => ({ ...c, pkg: pkg.id }));
+    addItemsRespectingLimit(d.mainDeck, stampedMain, banlist, ocgCards, targetMainCap);
     const protectedEd = getProtectedExtraNames(d, packages);
     for (const pe of pkg.extra || []) {
       const lim = getCardLimit(pe.id, banlist, ocgCards);
       if (lim <= 0) continue;
+      if (!canDeckSummonExtraCard(pe.id, d.mainDeck, ocgCards, ocgScripts)) continue;
       if (d.extraDeck.some((c) => c.name.toLowerCase() === pe.name.toLowerCase())) continue;
       if (d.extraDeck.reduce((a, c) => a + (c.count || 1), 0) >= 15) {
         // Free an unlocked, non-bridge-protected Extra Deck slot (preferring telemetry deadExtra!)
@@ -1867,7 +2199,7 @@ export function proposeEngineLevelMutations(deckObj, opts = {}) {
         if (!victim) continue;
         removeCardCopiesRespectingLock(d.extraDeck, victim.name, 1, lockedMap);
       }
-      ensureExtraItemsMinCount(d.extraDeck, [pe], banlist, ocgCards, 15);
+      ensureExtraItemsMinCount(d.extraDeck, [{ ...pe, pkg: pkg.id }], banlist, ocgCards, 15);
     }
     if (!d.packagesUsed.includes(pkg.id)) d.packagesUsed.push(pkg.id);
   };

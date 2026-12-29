@@ -9,6 +9,8 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { getCardLimit } from "./md-banlist.mjs";
+import { canDeckSummonExtraCard } from "./synergy-graph.mjs";
+import { T1_SPENDABLE_HT_IDS } from "./universal-deck-profiler.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -69,9 +71,12 @@ export function extractDnaBuckets(coreDna) {
     }
   }
 
-  for (const r of coreDna.raceLocks || []) tags.add(`lock:race:${String(r).toLowerCase()}`);
-  for (const a of coreDna.attrLocks || []) tags.add(`lock:attr:${String(a).toLowerCase()}`);
-  for (const e of coreDna.extraTypeLocks || []) tags.add(`lock:extra:${String(e).toLowerCase()}`);
+  const raceLockList = coreDna.raceLocks || coreDna.locks?.raceLocks || [];
+  const attrLockList = coreDna.attrLocks || coreDna.locks?.attrLocks || [];
+  const extraLockList = coreDna.extraTypeLocks || coreDna.locks?.extraTypeLocks || [];
+  for (const r of raceLockList) tags.add(`lock:race:${String(r).toLowerCase()}`);
+  for (const a of attrLockList) tags.add(`lock:attr:${String(a).toLowerCase()}`);
+  for (const e of extraLockList) tags.add(`lock:extra:${String(e).toLowerCase()}`);
 
   return [...tags].sort();
 }
@@ -178,31 +183,69 @@ export function getMatchingVerifiedBridges(coreDna, seedCore, banlistHash, kb, b
     ...(seedCore?.main || []).map((c) => c.name.toLowerCase()),
     ...(seedCore?.extra || []).map((c) => c.name.toLowerCase()),
   ]);
+  const raceLocks = new Set((coreDna?.locks?.raceLocks || coreDna?.raceLocks || []).map((r) => String(r).toUpperCase().replace(/[^A-Z0-9]/g, "")).filter(Boolean));
+  const extraTypeLocks = new Set((coreDna?.locks?.extraTypeLocks || coreDna?.extraTypeLocks || []).map((x) => String(x).toUpperCase()).filter(Boolean));
+  const raBitToNorm = new Map(RACE_BITS.map(([bit, label]) => [bit, label.toUpperCase().replace(/[^A-Z0-9]/g, "")]));
+  const getNormRace = (co) => {
+    let ra = 0n;
+    try { ra = BigInt(co?.ra || "0"); } catch { return ""; }
+    for (const [bit, norm] of raBitToNorm.entries()) {
+      if ((ra & bit) !== 0n) return norm;
+    }
+    return "";
+  };
+  const matchesExtraLock = (co) => {
+    if (extraTypeLocks.size === 0) return true;
+    const t = Number(co?.t || 0);
+    if ((t & 0x40) !== 0) return extraTypeLocks.has("FUSION");
+    if ((t & 0x2000) !== 0) return extraTypeLocks.has("SYNCHRO");
+    if ((t & 0x800000) !== 0) return extraTypeLocks.has("XYZ");
+    if ((t & 0x4000000) !== 0) return extraTypeLocks.has("LINK");
+    return true;
+  };
 
   const hits = [];
   for (const b of Object.values(kb.verifiedBridges)) {
     if (!b || !Array.isArray(b.mainCards) || b.mainCards.length === 0) continue;
-    const dnaMatch = (b.dnaTags || []).filter((t) => dnaSet.has(t)).length;
+    // Defensive guard: skip legacy poisoned caches that bundled generic handtraps as bridge cards
+    if (b.mainCards.some((c) => T1_SPENDABLE_HT_IDS.has(Number(c.id)))) continue;
+    const nonTrivialMatches = (b.dnaTags || []).filter((t) => (t.startsWith("race:") || t.startsWith("mech:")) && dnaSet.has(t)).length;
     const trigMatch = (b.triggerCards || []).filter((nm) => coreNames.has(String(nm).toLowerCase())).length;
-    if (dnaMatch < 2 && trigMatch === 0) continue;
+    if (nonTrivialMatches < 2 && trigMatch === 0) continue;
 
-    // Verify 100% banlist legality under CURRENT banlist
+    // Verify 100% banlist legality + core lock compatibility under CURRENT banlist
     let allLegal = true;
     const main = [];
     for (const c of b.mainCards) {
       const lim = getCardLimit(c.id, banlist, ocgCards);
       if (lim <= 0) { allLegal = false; break; }
+      const co = ocgCards?.[String(c.id)];
+      if (raceLocks.size > 0 && co && (Number(co.t || 0) & 0x1) !== 0) {
+        const nr = getNormRace(co);
+        if (nr && !raceLocks.has(nr)) { allLegal = false; break; }
+      }
       main.push({ id: c.id, name: c.name, count: Math.min(c.count || 1, lim) });
     }
     if (!allLegal) continue;
+    const probeMain = [...(seedCore?.main || []), ...main];
     const extra = [];
+    let extraLockOk = true;
     for (const c of b.extraCards || []) {
       const lim = getCardLimit(c.id, banlist, ocgCards);
       if (lim <= 0) continue;
+      const co = ocgCards?.[String(c.id)];
+      if (!co) continue;
+      if (!matchesExtraLock(co)) { extraLockOk = false; break; }
+      if (raceLocks.size > 0 && (Number(co.t || 0) & 0x1) !== 0) {
+        const nr = getNormRace(co);
+        if (nr && !raceLocks.has(nr)) { extraLockOk = false; break; }
+      }
+      if (ocgScripts && !canDeckSummonExtraCard(c.id, probeMain, ocgCards, ocgScripts)) continue;
       extra.push({ id: c.id, name: c.name, count: Math.min(c.count || 1, lim) });
     }
+    if (!extraLockOk) continue;
     const decay = b.banlistHash === banlistHash ? 1.0 : 0.4;
-    const score = ((dnaMatch * 10) + (trigMatch * 25) + Number(b.coreLift || 0)) * decay;
+    const score = ((nonTrivialMatches * 10) + (trigMatch * 25) + Number(b.coreLift || 0)) * decay;
     hits.push({
       id: b.id,
       label: b.label || b.id,
@@ -311,33 +354,60 @@ export function recordBrewRunToKnowledge(kb, payload) {
     }
   }
 
-  // 4. Verified Live-Bridge Bank: save proven positive-lift combos for future cores!
+  // 4. Verified Live-Bridge Bank: save ONLY genuine package-scoped positive-lift combos (never HTs or dead bricks!)
   let bankedBridge = false;
   const usedPkgs = [...new Set(finalDeck?.packagesUsed || [])];
-  if (finalRes && Number(finalRes.coreLift || 0) >= 5 && Number(finalRes.coreUsedPct || 0) >= 60 && usedPkgs.length >= 1) {
-    const bridgeId = `${usedPkgs.slice().sort().join("+")}__${dnaTags.filter((t) => t.startsWith("race:") || t.startsWith("attr:")).slice(0, 2).join("_") || "core"}`;
+  if (
+    finalRes
+    && Number(finalRes.coreLift || 0) >= 5
+    && Number(finalRes.coreUsedPct || 0) >= 60
+    && Number(finalRes.coreReachPct ?? 100) >= 40
+    && usedPkgs.length >= 1
+  ) {
     const coreNameSet = new Set([
       ...(seedCore?.main || []).map((c) => c.name.toLowerCase()),
       ...(seedCore?.extra || []).map((c) => c.name.toLowerCase()),
     ]);
-    const nonCoreMain = (finalDeck?.mainDeck || []).filter((c) => !coreNameSet.has(c.name.toLowerCase())).slice(0, 12).map((c) => ({ id: c.id, name: c.name, count: c.count }));
-    const nonCoreExtra = (finalDeck?.extraDeck || []).filter((c) => !coreNameSet.has(c.name.toLowerCase())).slice(0, 6).map((c) => ({ id: c.id, name: c.name, count: c.count }));
-    const prevB = kb.verifiedBridges[bridgeId];
-    kb.verifiedBridges[bridgeId] = {
-      id: bridgeId,
-      label: `Proven Bridge (${usedPkgs.join("+")})`,
-      dnaTags,
-      triggerCards: [...(seedCore?.main || []).map((c) => c.name), ...(seedCore?.extra || []).map((c) => c.name)].slice(0, 8),
-      packages: usedPkgs,
-      coreLift: prevB ? +(((prevB.coreLift * prevB.trials) + Number(finalRes.coreLift)) / (prevB.trials + 1)).toFixed(2) : Number(finalRes.coreLift),
-      coreUsedPct: prevB ? +(((prevB.coreUsedPct * prevB.trials) + Number(finalRes.coreUsedPct)) / (prevB.trials + 1)).toFixed(1) : Number(finalRes.coreUsedPct),
-      mainCards: nonCoreMain,
-      extraCards: nonCoreExtra,
-      trials: (prevB?.trials || 0) + 1,
-      banlistHash,
-      lastUpdated: new Date().toISOString(),
+    const primaryScSet = new Set(coreDna?.primarySetcodes || []);
+    const isForeignNonHtPkgCard = (c) => {
+      if (!c?.pkg || !usedPkgs.includes(c.pkg)) return false;
+      if (coreNameSet.has(String(c.name || "").toLowerCase())) return false;
+      if (T1_SPENDABLE_HT_IDS.has(Number(c.id))) return false;
+      if (primaryScSet.size > 0 && Array.isArray(c.sc) && c.sc.some((s) => primaryScSet.has(Number(s) & 0xfff))) return false;
+      return true;
     };
-    bankedBridge = true;
+    const pkgMain = (finalDeck?.mainDeck || []).filter(isForeignNonHtPkgCard).slice(0, 12).map((c) => ({ id: c.id, name: c.name, count: c.count }));
+    const pkgExtra = (finalDeck?.extraDeck || []).filter(isForeignNonHtPkgCard).slice(0, 6).map((c) => ({ id: c.id, name: c.name, count: c.count }));
+
+    let playRateOk = true;
+    if (pkgMain.length > 0 && Array.isArray(finalRes.cardTelemetry?.all)) {
+      const pkgNamesLow = new Set(pkgMain.map((c) => c.name.toLowerCase()));
+      const drawnPkg = finalRes.cardTelemetry.all.filter((row) => row?.name && pkgNamesLow.has(row.name.toLowerCase()) && Number(row.drawn || 0) > 0);
+      if (drawnPkg.length > 0) {
+        const avgPr = drawnPkg.reduce((a, r) => a + Number(r.playRate || 0), 0) / drawnPkg.length;
+        if (avgPr < 0.40) playRateOk = false;
+      }
+    }
+
+    if (pkgMain.length > 0 && playRateOk) {
+      const bridgeId = `${usedPkgs.slice().sort().join("+")}__${dnaTags.filter((t) => t.startsWith("race:") || t.startsWith("attr:")).slice(0, 2).join("_") || "core"}`;
+      const prevB = kb.verifiedBridges[bridgeId];
+      kb.verifiedBridges[bridgeId] = {
+        id: bridgeId,
+        label: `Proven Bridge (${usedPkgs.join("+")})`,
+        dnaTags,
+        triggerCards: [...(seedCore?.main || []).map((c) => c.name), ...(seedCore?.extra || []).map((c) => c.name)].slice(0, 8),
+        packages: usedPkgs,
+        coreLift: prevB ? +(((prevB.coreLift * prevB.trials) + Number(finalRes.coreLift)) / (prevB.trials + 1)).toFixed(2) : Number(finalRes.coreLift),
+        coreUsedPct: prevB ? +(((prevB.coreUsedPct * prevB.trials) + Number(finalRes.coreUsedPct)) / (prevB.trials + 1)).toFixed(1) : Number(finalRes.coreUsedPct),
+        mainCards: pkgMain,
+        extraCards: pkgExtra,
+        trials: (prevB?.trials || 0) + 1,
+        banlistHash,
+        lastUpdated: new Date().toISOString(),
+      };
+      bankedBridge = true;
+    }
   }
 
   kb.runs.push({

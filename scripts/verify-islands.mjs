@@ -348,6 +348,21 @@ const rzLeg = validateDeckLegality(rzPure, banlist, ocgCards);
 const rzXyzCnt = rzPure.extraDeck.filter((c) => (Number(ocgCards[String(c.id)]?.t || 0) & 0x800000) !== 0).reduce((a, c) => a + (c.count || 1), 0);
 const rzLinkCnt = rzPure.extraDeck.filter((c) => (Number(ocgCards[String(c.id)]?.t || 0) & 0x4000000) !== 0).reduce((a, c) => a + (c.count || 1), 0);
 assert("Ryzeal DNA detects XYZ extraTypeLock", (rzDna.locks?.extraTypeLocks || []).includes("XYZ"), `locks=${JSON.stringify(rzDna.locks)}`);
+assert("Ryzeal DNA has 0 false raceLocks (ignores Ext/Sword search filters)", (rzDna.locks?.raceLocks || []).length === 0, `raceLocks=${JSON.stringify(rzDna.locks?.raceLocks)}`);
+assert("Ryzeal rankedPackages is non-empty", (rzBuilt.rankedPackages || []).length > 0, `ranked=${(rzBuilt.rankedPackages || []).length}`);
+const rzAllNames = new Set(rzBuilt.shells.flatMap((s) => [...s.deck.mainDeck, ...s.deck.extraDeck].map((c) => c.name)));
+const rzUnchainedLeaks = [...rzAllNames].filter((nm) => /unchained/i.test(nm));
+assert("Ryzeal shells have 0 Unchained leaks", rzUnchainedLeaks.length === 0, `leaks=[${rzUnchainedLeaks.join(", ")}]`);
+const rzBadBurnOrLink = [...rzAllNames].filter((nm) => /dark strike fighter|scarlight|topologic bomber|pyro phoenix|ragnaraika chain coils/i.test(nm));
+assert("Ryzeal shells have 0 Synchro/Link burn or Ragnaraika Chain Coils leaks", rzBadBurnOrLink.length === 0, `bad=[${rzBadBurnOrLink.join(", ")}]`);
+assert("Ryzeal pure shell includes Bonfire", rzPure.mainDeck.some((c) => c.name === "Bonfire"),
+  `spells=[${rzPure.mainDeck.filter((c) => (Number(ocgCards[String(c.id)]?.t || 0) & 0x2) !== 0).map((c) => `${c.count}x ${c.name}`).join(", ")}]`);
+const rzHasSeventh = rzPure.mainDeck.some((c) => c.name === "Seventh Tachyon");
+const rzHasNum10x = rzPure.extraDeck.some((c) => /^Number 10[1-7]:/i.test(c.name));
+assert("Ryzeal pure shell includes Seventh Tachyon + Rank-4 Number 101-107 target", rzHasSeventh && rzHasNum10x,
+  `seventh=${rzHasSeventh} num10x=${rzHasNum10x} ed=[${rzPure.extraDeck.map((c) => c.name).join(", ")}]`);
+assert("Ryzeal ED pool includes Infernal Flame Banshee", rzEd.some((c) => c.name === "Infernal Flame Banshee"),
+  `edPoolTop=[${rzEd.slice(0, 8).map((c) => c.name).join(", ")}]`);
 assert("Ryzeal pure shell is legal 40M/15E", rzLeg.legal && rzPure.mainCount === 40 && rzPure.extraCount === 15, `${rzPure.mainCount}M/${rzPure.extraCount}E ${rzLeg.violations.join(";")}`);
 assert("Ryzeal ED is Xyz-focused (>= 8 Xyz, > Links)", rzXyzCnt >= 8 && rzXyzCnt > rzLinkCnt, `xyz=${rzXyzCnt} link=${rzLinkCnt}`);
 const rzCnt = (nm) => rzPure.mainDeck.find((c) => c.name === nm)?.count || 0;
@@ -376,6 +391,14 @@ const brLeg = validateDeckLegality(brPure, banlist, ocgCards);
 const brFusCnt = brPure.extraDeck.filter((c) => (Number(ocgCards[String(c.id)]?.t || 0) & 0x40) !== 0).reduce((a, c) => a + (c.count || 1), 0);
 const brLinkCnt = brPure.extraDeck.filter((c) => (Number(ocgCards[String(c.id)]?.t || 0) & 0x4000000) !== 0).reduce((a, c) => a + (c.count || 1), 0);
 assert("Branded DNA detects FUSION extraTypeLock", (brDna.locks?.extraTypeLocks || []).includes("FUSION"), `locks=${JSON.stringify(brDna.locks)}`);
+assert("Branded primarySetcodes excludes mega-umbrella 0x46 (Fusion)", !(brDna.primarySetcodes || []).includes(0x46), `primarySc=${(brDna.primarySetcodes || []).map((x) => "0x" + x.toString(16))}`);
+const brJunkFusLeaks = (brArch.mainCandidates || []).filter((c) => /^(Absorb Fusion|Chimera Fusion|Fusion Sage|Fusion Recycling Plant)$/i.test(c.name)).map((c) => c.name);
+assert("Branded arch.mainCandidates excludes Absorb/Chimera/Fusion Sage/Recycling Plant", brJunkFusLeaks.length === 0, `leaks=[${brJunkFusLeaks.join(", ")}]`);
+const brAllNames = new Set(brBuilt.shells.flatMap((s) => [...s.deck.mainDeck, ...s.deck.extraDeck].map((c) => c.name)));
+const brBadEd = [...brAllNames].filter((nm) => /ragnaraika chain coils|armed dragon catapult cannon/i.test(nm));
+assert("Branded shells exclude Ragnaraika Chain Coils & Armed Dragon Catapult Cannon", brBadEd.length === 0, `bad=[${brBadEd.join(", ")}]`);
+const brKeyFound = ["Branded Opening", "Guiding Quem, the Virtuous", "Branded in High Spirits", "Branded in Red", "The Fallen & The Virtuous"].filter((nm) => brPure.mainDeck.some((c) => c.name === nm));
+assert("Branded pure shell includes core Branded/Despia starters (>= 2 key cards)", brKeyFound.length >= 2, `found=[${brKeyFound.join(", ")}]`);
 assert("Branded pure shell is legal 40M/15E", brLeg.legal && brPure.mainCount === 40 && brPure.extraCount === 15, `${brPure.mainCount}M/${brPure.extraCount}E ${brLeg.violations.join(";")}`);
 assert("Branded ED is Fusion-focused (>= 8 Fusions, <= 2 Links)", brFusCnt >= 8 && brLinkCnt <= 2, `fus=${brFusCnt} link=${brLinkCnt}`);
 const brCnt = (nm) => brPure.mainDeck.find((c) => c.name === nm)?.count || 0;
@@ -383,6 +406,46 @@ const bfLim = getCardLimit(findId("Branded Fusion"), banlist, ocgCards);
 assert("Branded :1+ starters scale Aluber=3 and Branded Fusion to MD limit",
   brCnt("Aluber the Jester of Despia") === 3 && brCnt("Branded Fusion") === bfLim,
   `Aluber=${brCnt("Aluber the Jester of Despia")} BrandedFusion=${brCnt("Branded Fusion")}/${bfLim}`);
+
+// --- 7. SUMMONABILITY & KB BRIDGE ISOLATION UNIT CHECKS ---
+console.log("\n=== 7. SUMMONABILITY & KB BRIDGE ISOLATION ===");
+const { canDeckSummonExtraCard } = await import("../src/synergy-graph.mjs");
+const { getMatchingVerifiedBridges, computeBanlistHash } = await import("../src/brew-knowledge.mjs");
+const htOnlyMain = [
+  { id: findId("Ash Blossom & Joyous Spring"), name: "Ash Blossom & Joyous Spring", count: 3 },
+  { id: findId("Effect Veiler"), name: "Effect Veiler", count: 3 },
+  { id: findId("Ice Ryzeal"), name: "Ice Ryzeal", count: 3 },
+  { id: findId("Ext Ryzeal"), name: "Ext Ryzeal", count: 3 },
+];
+assert("canDeckSummonExtraCard rejects Dark Strike Fighter w/ only handtrap Tuners",
+  !canDeckSummonExtraCard(findId("Dark Strike Fighter"), htOnlyMain, ocgCards, ocgScripts));
+assert("canDeckSummonExtraCard rejects Ragnaraika Chain Coils w/o Insect/Plant/Reptile",
+  !canDeckSummonExtraCard(findId("Ragnaraika Chain Coils"), htOnlyMain, ocgCards, ocgScripts));
+const armedOnlyMain = [
+  { id: findId("Armed Dragon Thunder LV5"), name: "Armed Dragon Thunder LV5", count: 3 },
+  { id: findId("Branded Fusion"), name: "Branded Fusion", count: 1 },
+  { id: findId("Aluber the Jester of Despia"), name: "Aluber the Jester of Despia", count: 3 },
+  { id: findId("Fallen of Albaz"), name: "Fallen of Albaz", count: 1 },
+];
+assert("canDeckSummonExtraCard rejects Armed Dragon Catapult Cannon w/o VWXYZ + Armed Dragon LV7",
+  !canDeckSummonExtraCard(findId("Armed Dragon Catapult Cannon"), armedOnlyMain, ocgCards, ocgScripts));
+const mockKb = {
+  verifiedBridges: {
+    "fiendsmith__test": {
+      id: "fiendsmith__test",
+      label: "Fiendsmith Link Bridge",
+      dnaTags: ["attr:dark", "attr:fire", "race:fiend", "mech:gy"],
+      triggerCards: ["Unchained Soul of Shyama"],
+      packages: ["fiendsmith"],
+      coreLift: 12,
+      mainCards: [{ id: findId("Fiendsmith Engraver"), name: "Fiendsmith Engraver", count: 2 }],
+      extraCards: [{ id: findId("Fiendsmith's Requiem"), name: "Fiendsmith's Requiem", count: 1 }],
+      banlistHash: computeBanlistHash(banlist),
+    },
+  },
+};
+const rzBridgeHits = getMatchingVerifiedBridges(rzDna, rzCore, computeBanlistHash(banlist), mockKb, banlist, ocgCards, ocgScripts);
+assert("getMatchingVerifiedBridges rejects Fiend/Link bridge on Xyz-locked Ryzeal core", rzBridgeHits.length === 0, `hits=${rzBridgeHits.length}`);
 
 console.log(`\n=== VERIFY-ISLANDS: ${passed} passed, ${failed} failed (${((Date.now() - t0) / 1000).toFixed(1)}s) ===`);
 process.exit(failed > 0 ? 1 : 0);

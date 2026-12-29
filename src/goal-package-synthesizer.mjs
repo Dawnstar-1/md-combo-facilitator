@@ -120,6 +120,36 @@ function respectsRaceLock(cardObj, raceLocks) {
   return !rc || raceLocks.has(rc);
 }
 
+function extractExtraTypeLocksSet(coreDna, deckObj = null, ocgCards = null) {
+  const raw = (coreDna?.locks?.extraTypeLocks || []).map((x) => String(x).toUpperCase()).filter(Boolean);
+  if (raw.length === 0 || !deckObj || !ocgCards) return new Set(raw);
+  const typeMask = { FUSION: TYPE_FUSION, SYNCHRO: TYPE_SYNCHRO, XYZ: TYPE_XYZ, LINK: TYPE_LINK };
+  const coreMainCards = (deckObj.mainDeck || []).filter((c) => !c.pkg && !T1_SPENDABLE_HT_IDS.has(Number(c.id)));
+  const totalCopies = Math.max(1, coreMainCards.reduce((a, c) => a + (c.count || 1), 0));
+  const counts = coreDna?.locks?.extraTypeLockCounts || {};
+  const hard = new Set();
+  for (const lk of raw) {
+    const bit = typeMask[lk] || 0;
+    const hasEdOfType = bit > 0 && (deckObj.extraDeck || []).some((e) => !e.pkg && (Number(ocgCards?.[String(e.id)]?.t || 0) & bit) !== 0);
+    const lockCopies = Number(counts[lk] || 0);
+    // Enforce globally when ED commits to it OR >= 25% of core main copies impose it (prevents single optional Crystron Smiger lock from blocking Gustav Max!)
+    if (hasEdOfType || !counts[lk] || (lockCopies / totalCopies) >= 0.25) {
+      hard.add(lk);
+    }
+  }
+  return hard;
+}
+
+function respectsExtraTypeLock(cardType, extraTypeLocks) {
+  if (!extraTypeLocks || extraTypeLocks.size === 0) return true;
+  const t = Number(cardType || 0);
+  if ((t & TYPE_FUSION) !== 0) return extraTypeLocks.has("FUSION");
+  if ((t & TYPE_SYNCHRO) !== 0) return extraTypeLocks.has("SYNCHRO");
+  if ((t & TYPE_XYZ) !== 0) return extraTypeLocks.has("XYZ");
+  if ((t & TYPE_LINK) !== 0) return extraTypeLocks.has("LINK");
+  return true;
+}
+
 function parseAttrMaskFromLua(lua) {
   let mask = 0;
   for (const m of lua.matchAll(/ATTRIBUTE_(LIGHT|DARK|WATER|FIRE|WIND|EARTH)/g)) {
@@ -239,7 +269,8 @@ function ensureGlobalScan(ocgCards, ocgScripts) {
         // Exclude battle-only damage or opponent-attack triggers or Link-zone-only triggers
         const isBattleOnly = /EVENT_BATTLE_DESTROYING|EVENT_PRE_DAMAGE_CALCULATE/.test(lua) && !/EFFECT_TYPE_IGNITION|EFFECT_TYPE_QUICK_O|EVENT_SPSUMMON_SUCCESS/.test(lua);
         const canBurnTurn1 = /EFFECT_TYPE_IGNITION|EFFECT_TYPE_QUICK_O|EVENT_SPSUMMON_SUCCESS/.test(lua) && !isBattleOnly;
-        const requiresOppMonster = /GetMatchingGroup\([^)]*0\s*,\s*LOCATION_MZONE/.test(lua) && !/LOCATION_MZONE\s*,\s*LOCATION_MZONE/.test(lua);
+        const requiresOppMonster = /GetMatchingGroup\([^)]*0\s*,\s*LOCATION_(?:MZONE|ONFIELD)|(?:IsExistingTarget|IsExistingMatchingCard)\([^)]*,\s*0\s*,\s*LOCATION_(?:MZONE|ONFIELD)|chkc:IsControler\s*\(\s*1-tp\s*\)/.test(lua)
+          && !/LOCATION_MZONE\s*,\s*LOCATION_MZONE/.test(lua);
         if (estBurn >= 800 && canBurnTurn1 && !requiresOppMonster) {
           burnExtras.push({
             id, name: c.n, type: t, lv,
@@ -392,6 +423,7 @@ function getCoreAndPkgAttributes(deckObj, ocgCards, coreDna = null) {
 export function mineBurnFtkPackages(deckObj, coreDna, ocgCards, ocgScripts, banlist) {
   const scan = ensureGlobalScan(ocgCards, ocgScripts);
   const raceLocks = extractRaceLocksSet(coreDna, deckObj, ocgCards);
+  const extraTypeLocks = extractExtraTypeLocksSet(coreDna, deckObj, ocgCards);
   const deckSetcodes = new Set();
   for (const c of [...(deckObj?.mainDeck || []), ...(deckObj?.extraDeck || [])]) {
     for (const sc of parseSetcodeSet(ocgCards?.[String(c.id)])) deckSetcodes.add(sc);
@@ -406,6 +438,7 @@ export function mineBurnFtkPackages(deckObj, coreDna, ocgCards, ocgScripts, banl
   for (const be of scan.burnExtras) {
     const lim = getCardLimit(be.id, banlist, ocgCards);
     if (lim <= 0) continue;
+    if (!respectsExtraTypeLock(be.type, extraTypeLocks)) continue;
     const co = ocgCards?.[String(be.id)];
     if (!respectsRaceLock(co, raceLocks)) continue;
     if (!canDeckSummonExtraCard(be.id, deckObj.mainDeck, ocgCards, ocgScripts)) continue;
@@ -467,6 +500,7 @@ export function mineBurnFtkPackages(deckObj, coreDna, ocgCards, ocgScripts, banl
   if (hasPopBurner && hasSoftOptBurner && hasSynchroAccess && slots < maxSlots) {
     const revCands = scan.reviveOnDestroyExtras.filter((r) =>
       getCardLimit(r.id, banlist, ocgCards) > 0
+      && respectsExtraTypeLock(r.type, extraTypeLocks)
       && respectsRaceLock(ocgCards?.[String(r.id)], raceLocks)
       && canDeckSummonExtraCard(r.id, deckObj.mainDeck, ocgCards, ocgScripts)
       && (r.listedSeries.length === 0 || r.listedSeries.some((sc) => deckSetcodes.has(sc)))
@@ -492,6 +526,7 @@ export function mineBurnFtkPackages(deckObj, coreDna, ocgCards, ocgScripts, banl
       const pMatch = partners.find((p) =>
         getCardLimit(p.id, banlist, ocgCards) > 0
         && !chosen.some((x) => x.id === p.id)
+        && respectsExtraTypeLock(p.type, extraTypeLocks)
         && respectsRaceLock(ocgCards?.[String(p.id)], raceLocks)
       );
       if (pMatch) {
@@ -629,6 +664,7 @@ export function mineMultiHopStarterBridges(deckObj, coreDna, ocgCards, ocgScript
 export function mineFloodgateAndCounterPackages(deckObj, coreDna, ocgCards, ocgScripts, banlist, installedPackages = []) {
   const scan = ensureGlobalScan(ocgCards, ocgScripts);
   const raceLocks = extractRaceLocksSet(coreDna, deckObj, ocgCards);
+  const extraTypeLocks = extractExtraTypeLocksSet(coreDna, deckObj, ocgCards);
   const existingMainIds = new Set((deckObj?.mainDeck || []).map((c) => Number(c.id)));
   const existingEdIds = new Set((deckObj?.extraDeck || []).map((c) => Number(c.id)));
   const out = [];
@@ -638,6 +674,7 @@ export function mineFloodgateAndCounterPackages(deckObj, coreDna, ocgCards, ocgS
   for (const fg of scan.floodgateExtras) {
     if (existingEdIds.has(fg.id)) continue;
     if (getCardLimit(fg.id, banlist, ocgCards) <= 0) continue;
+    if (!respectsExtraTypeLock(fg.type, extraTypeLocks)) continue;
     const co = ocgCards?.[String(fg.id)];
     if (!respectsRaceLock(co, raceLocks)) continue;
     if (!canDeckSummonExtraCard(fg.id, deckObj.mainDeck, ocgCards, ocgScripts)) continue;

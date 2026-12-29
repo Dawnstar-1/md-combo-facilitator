@@ -27,12 +27,12 @@
         "lastUpdated": "2026-12-20T13:16:52.464Z"
       },
       "bystial": {
-        "trials": 2,
-        "avgLift": -0.07,
-        "avgDeltaEv": -1.94,
-        "avgCoreUsed": 78.8,
+        "trials": 5,
+        "avgLift": -0.03,
+        "avgDeltaEv": 1.94,
+        "avgCoreUsed": 82.9,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.639Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "chaos-ritual": {
         "trials": 5,
@@ -131,20 +131,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "ftk-37474917": {
-        "trials": 10,
-        "avgLift": 5.86,
-        "avgDeltaEv": -1.91,
-        "avgCoreUsed": 79.1,
+        "trials": 13,
+        "avgLift": 4.06,
+        "avgDeltaEv": -1.71,
+        "avgCoreUsed": 79.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bridge-67723438-74644400-18711696": {
-        "trials": 9,
-        "avgLift": 0.5,
-        "avgDeltaEv": 0.77,
-        "avgCoreUsed": 90.8,
+        "trials": 13,
+        "avgLift": -0.3,
+        "avgDeltaEv": 0.61,
+        "avgCoreUsed": 88.1,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-b4": {
         "trials": 1,
@@ -155,28 +155,28 @@
         "lastUpdated": "2026-12-28T16:59:32.705Z"
       },
       "bridge-90659259-37799519-43834302": {
-        "trials": 8,
-        "avgLift": 7.06,
-        "avgDeltaEv": -2.14,
-        "avgCoreUsed": 82.6,
+        "trials": 15,
+        "avgLift": 1.45,
+        "avgDeltaEv": -1.96,
+        "avgCoreUsed": 82,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-1c7": {
-        "trials": 5,
-        "avgLift": 12.07,
-        "avgDeltaEv": -5.13,
-        "avgCoreUsed": 70.6,
+        "trials": 9,
+        "avgLift": 5.16,
+        "avgDeltaEv": -4.02,
+        "avgCoreUsed": 64.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       },
       "auto-sc-38": {
-        "trials": 4,
-        "avgLift": 1.59,
-        "avgDeltaEv": -11.8,
-        "avgCoreUsed": 57.5,
+        "trials": 8,
+        "avgLift": -3,
+        "avgDeltaEv": -6.96,
+        "avgCoreUsed": 61.9,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bystial-dragon": {
         "trials": 1,
@@ -187,12 +187,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "auto-sc-10f": {
-        "trials": 2,
-        "avgLift": 12.34,
-        "avgDeltaEv": 3.12,
-        "avgCoreUsed": 86,
+        "trials": 6,
+        "avgLift": 0.05,
+        "avgDeltaEv": -0.64,
+        "avgCoreUsed": 72.8,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "auto-sc-123": {
+        "trials": 1,
+        "avgLift": 0.51,
+        "avgDeltaEv": -14.7,
+        "avgCoreUsed": 60,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       }
     },
     "attr:fire": {
@@ -433,12 +441,12 @@
         "lastUpdated": "2026-12-20T13:16:52.464Z"
       },
       "bystial": {
-        "trials": 2,
-        "avgLift": -0.07,
-        "avgDeltaEv": -1.94,
-        "avgCoreUsed": 78.8,
+        "trials": 5,
+        "avgLift": -0.03,
+        "avgDeltaEv": 1.94,
+        "avgCoreUsed": 82.9,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.639Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "chaos-ritual": {
         "trials": 5,
@@ -537,20 +545,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "ftk-37474917": {
-        "trials": 10,
-        "avgLift": 5.86,
-        "avgDeltaEv": -1.91,
-        "avgCoreUsed": 79.1,
+        "trials": 13,
+        "avgLift": 4.06,
+        "avgDeltaEv": -1.71,
+        "avgCoreUsed": 79.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bridge-67723438-74644400-18711696": {
-        "trials": 9,
-        "avgLift": 0.5,
-        "avgDeltaEv": 0.77,
-        "avgCoreUsed": 90.8,
+        "trials": 13,
+        "avgLift": -0.3,
+        "avgDeltaEv": 0.61,
+        "avgCoreUsed": 88.1,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-b4": {
         "trials": 1,
@@ -561,28 +569,28 @@
         "lastUpdated": "2026-12-28T16:59:32.705Z"
       },
       "bridge-90659259-37799519-43834302": {
-        "trials": 8,
-        "avgLift": 7.06,
-        "avgDeltaEv": -2.14,
-        "avgCoreUsed": 82.6,
+        "trials": 15,
+        "avgLift": 1.45,
+        "avgDeltaEv": -1.96,
+        "avgCoreUsed": 82,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-1c7": {
-        "trials": 5,
-        "avgLift": 12.07,
-        "avgDeltaEv": -5.13,
-        "avgCoreUsed": 70.6,
+        "trials": 9,
+        "avgLift": 5.16,
+        "avgDeltaEv": -4.02,
+        "avgCoreUsed": 64.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       },
       "auto-sc-38": {
-        "trials": 4,
-        "avgLift": 1.59,
-        "avgDeltaEv": -11.8,
-        "avgCoreUsed": 57.5,
+        "trials": 8,
+        "avgLift": -3,
+        "avgDeltaEv": -6.96,
+        "avgCoreUsed": 61.9,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bystial-dragon": {
         "trials": 1,
@@ -593,12 +601,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "auto-sc-10f": {
-        "trials": 2,
-        "avgLift": 12.34,
-        "avgDeltaEv": 3.12,
-        "avgCoreUsed": 86,
+        "trials": 6,
+        "avgLift": 0.05,
+        "avgDeltaEv": -0.64,
+        "avgCoreUsed": 72.8,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "auto-sc-123": {
+        "trials": 1,
+        "avgLift": 0.51,
+        "avgDeltaEv": -14.7,
+        "avgCoreUsed": 60,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       }
     },
     "mech:self-destroy": {
@@ -839,20 +855,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "ftk-37474917": {
-        "trials": 10,
-        "avgLift": 5.86,
-        "avgDeltaEv": -1.91,
-        "avgCoreUsed": 79.1,
+        "trials": 13,
+        "avgLift": 4.06,
+        "avgDeltaEv": -1.71,
+        "avgCoreUsed": 79.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bridge-67723438-74644400-18711696": {
-        "trials": 9,
-        "avgLift": 0.5,
-        "avgDeltaEv": 0.77,
-        "avgCoreUsed": 90.8,
+        "trials": 13,
+        "avgLift": -0.3,
+        "avgDeltaEv": 0.61,
+        "avgCoreUsed": 88.1,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-b4": {
         "trials": 1,
@@ -863,36 +879,36 @@
         "lastUpdated": "2026-12-28T16:59:32.705Z"
       },
       "bridge-90659259-37799519-43834302": {
-        "trials": 8,
-        "avgLift": 7.06,
-        "avgDeltaEv": -2.14,
-        "avgCoreUsed": 82.6,
-        "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
-      },
-      "bystial": {
-        "trials": 1,
-        "avgLift": -0.32,
-        "avgDeltaEv": 2.44,
+        "trials": 15,
+        "avgLift": 1.45,
+        "avgDeltaEv": -1.96,
         "avgCoreUsed": 82,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.639Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "bystial": {
+        "trials": 4,
+        "avgLift": -0.09,
+        "avgDeltaEv": 4,
+        "avgCoreUsed": 84.7,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-1c7": {
-        "trials": 5,
-        "avgLift": 12.07,
-        "avgDeltaEv": -5.13,
-        "avgCoreUsed": 70.6,
+        "trials": 9,
+        "avgLift": 5.16,
+        "avgDeltaEv": -4.02,
+        "avgCoreUsed": 64.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       },
       "auto-sc-38": {
-        "trials": 4,
-        "avgLift": 1.59,
-        "avgDeltaEv": -11.8,
-        "avgCoreUsed": 57.5,
+        "trials": 8,
+        "avgLift": -3,
+        "avgDeltaEv": -6.96,
+        "avgCoreUsed": 61.9,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bystial-dragon": {
         "trials": 1,
@@ -903,12 +919,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "auto-sc-10f": {
-        "trials": 2,
-        "avgLift": 12.34,
-        "avgDeltaEv": 3.12,
-        "avgCoreUsed": 86,
+        "trials": 6,
+        "avgLift": 0.05,
+        "avgDeltaEv": -0.64,
+        "avgCoreUsed": 72.8,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "auto-sc-123": {
+        "trials": 1,
+        "avgLift": 0.51,
+        "avgDeltaEv": -14.7,
+        "avgCoreUsed": 60,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       }
     },
     "attr:wind": {
@@ -937,20 +961,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "ftk-37474917": {
-        "trials": 10,
-        "avgLift": 5.86,
-        "avgDeltaEv": -1.91,
-        "avgCoreUsed": 79.1,
+        "trials": 13,
+        "avgLift": 4.06,
+        "avgDeltaEv": -1.71,
+        "avgCoreUsed": 79.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bridge-67723438-74644400-18711696": {
-        "trials": 9,
-        "avgLift": 0.5,
-        "avgDeltaEv": 0.77,
-        "avgCoreUsed": 90.8,
+        "trials": 13,
+        "avgLift": -0.3,
+        "avgDeltaEv": 0.61,
+        "avgCoreUsed": 88.1,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-b4": {
         "trials": 1,
@@ -961,36 +985,36 @@
         "lastUpdated": "2026-12-28T16:59:32.705Z"
       },
       "bridge-90659259-37799519-43834302": {
-        "trials": 8,
-        "avgLift": 7.06,
-        "avgDeltaEv": -2.14,
-        "avgCoreUsed": 82.6,
-        "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
-      },
-      "bystial": {
-        "trials": 1,
-        "avgLift": -0.32,
-        "avgDeltaEv": 2.44,
+        "trials": 15,
+        "avgLift": 1.45,
+        "avgDeltaEv": -1.96,
         "avgCoreUsed": 82,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.639Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "bystial": {
+        "trials": 4,
+        "avgLift": -0.09,
+        "avgDeltaEv": 4,
+        "avgCoreUsed": 84.7,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-1c7": {
-        "trials": 5,
-        "avgLift": 12.07,
-        "avgDeltaEv": -5.13,
-        "avgCoreUsed": 70.6,
+        "trials": 9,
+        "avgLift": 5.16,
+        "avgDeltaEv": -4.02,
+        "avgCoreUsed": 64.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       },
       "auto-sc-38": {
-        "trials": 4,
-        "avgLift": 1.59,
-        "avgDeltaEv": -11.8,
-        "avgCoreUsed": 57.5,
+        "trials": 8,
+        "avgLift": -3,
+        "avgDeltaEv": -6.96,
+        "avgCoreUsed": 61.9,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bystial-dragon": {
         "trials": 1,
@@ -1001,12 +1025,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "auto-sc-10f": {
-        "trials": 2,
-        "avgLift": 12.34,
-        "avgDeltaEv": 3.12,
-        "avgCoreUsed": 86,
+        "trials": 6,
+        "avgLift": 0.05,
+        "avgDeltaEv": -0.64,
+        "avgCoreUsed": 72.8,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "auto-sc-123": {
+        "trials": 1,
+        "avgLift": 0.51,
+        "avgDeltaEv": -14.7,
+        "avgCoreUsed": 60,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       }
     },
     "mech:discard": {
@@ -1035,20 +1067,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "ftk-37474917": {
-        "trials": 10,
-        "avgLift": 5.86,
-        "avgDeltaEv": -1.91,
-        "avgCoreUsed": 79.1,
+        "trials": 13,
+        "avgLift": 4.06,
+        "avgDeltaEv": -1.71,
+        "avgCoreUsed": 79.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bridge-67723438-74644400-18711696": {
-        "trials": 9,
-        "avgLift": 0.5,
-        "avgDeltaEv": 0.77,
-        "avgCoreUsed": 90.8,
+        "trials": 13,
+        "avgLift": -0.3,
+        "avgDeltaEv": 0.61,
+        "avgCoreUsed": 88.1,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-b4": {
         "trials": 1,
@@ -1059,36 +1091,36 @@
         "lastUpdated": "2026-12-28T16:59:32.705Z"
       },
       "bridge-90659259-37799519-43834302": {
-        "trials": 8,
-        "avgLift": 7.06,
-        "avgDeltaEv": -2.14,
-        "avgCoreUsed": 82.6,
-        "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
-      },
-      "bystial": {
-        "trials": 1,
-        "avgLift": -0.32,
-        "avgDeltaEv": 2.44,
+        "trials": 15,
+        "avgLift": 1.45,
+        "avgDeltaEv": -1.96,
         "avgCoreUsed": 82,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.639Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "bystial": {
+        "trials": 4,
+        "avgLift": -0.09,
+        "avgDeltaEv": 4,
+        "avgCoreUsed": 84.7,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-1c7": {
-        "trials": 5,
-        "avgLift": 12.07,
-        "avgDeltaEv": -5.13,
-        "avgCoreUsed": 70.6,
+        "trials": 9,
+        "avgLift": 5.16,
+        "avgDeltaEv": -4.02,
+        "avgCoreUsed": 64.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       },
       "auto-sc-38": {
-        "trials": 4,
-        "avgLift": 1.59,
-        "avgDeltaEv": -11.8,
-        "avgCoreUsed": 57.5,
+        "trials": 8,
+        "avgLift": -3,
+        "avgDeltaEv": -6.96,
+        "avgCoreUsed": 61.9,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bystial-dragon": {
         "trials": 1,
@@ -1099,12 +1131,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "auto-sc-10f": {
-        "trials": 2,
-        "avgLift": 12.34,
-        "avgDeltaEv": 3.12,
-        "avgCoreUsed": 86,
+        "trials": 6,
+        "avgLift": 0.05,
+        "avgDeltaEv": -0.64,
+        "avgCoreUsed": 72.8,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "auto-sc-123": {
+        "trials": 1,
+        "avgLift": 0.51,
+        "avgDeltaEv": -14.7,
+        "avgCoreUsed": 60,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       }
     },
     "mech:tuner": {
@@ -1133,20 +1173,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "ftk-37474917": {
-        "trials": 10,
-        "avgLift": 5.86,
-        "avgDeltaEv": -1.91,
-        "avgCoreUsed": 79.1,
+        "trials": 13,
+        "avgLift": 4.06,
+        "avgDeltaEv": -1.71,
+        "avgCoreUsed": 79.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bridge-67723438-74644400-18711696": {
-        "trials": 9,
-        "avgLift": 0.5,
-        "avgDeltaEv": 0.77,
-        "avgCoreUsed": 90.8,
+        "trials": 13,
+        "avgLift": -0.3,
+        "avgDeltaEv": 0.61,
+        "avgCoreUsed": 88.1,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-b4": {
         "trials": 1,
@@ -1157,36 +1197,36 @@
         "lastUpdated": "2026-12-28T16:59:32.705Z"
       },
       "bridge-90659259-37799519-43834302": {
-        "trials": 8,
-        "avgLift": 7.06,
-        "avgDeltaEv": -2.14,
-        "avgCoreUsed": 82.6,
-        "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
-      },
-      "bystial": {
-        "trials": 1,
-        "avgLift": -0.32,
-        "avgDeltaEv": 2.44,
+        "trials": 15,
+        "avgLift": 1.45,
+        "avgDeltaEv": -1.96,
         "avgCoreUsed": 82,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.639Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "bystial": {
+        "trials": 4,
+        "avgLift": -0.09,
+        "avgDeltaEv": 4,
+        "avgCoreUsed": 84.7,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-1c7": {
-        "trials": 5,
-        "avgLift": 12.07,
-        "avgDeltaEv": -5.13,
-        "avgCoreUsed": 70.6,
+        "trials": 9,
+        "avgLift": 5.16,
+        "avgDeltaEv": -4.02,
+        "avgCoreUsed": 64.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       },
       "auto-sc-38": {
-        "trials": 4,
-        "avgLift": 1.59,
-        "avgDeltaEv": -11.8,
-        "avgCoreUsed": 57.5,
+        "trials": 8,
+        "avgLift": -3,
+        "avgDeltaEv": -6.96,
+        "avgCoreUsed": 61.9,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bystial-dragon": {
         "trials": 1,
@@ -1197,12 +1237,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "auto-sc-10f": {
-        "trials": 2,
-        "avgLift": 12.34,
-        "avgDeltaEv": 3.12,
-        "avgCoreUsed": 86,
+        "trials": 6,
+        "avgLift": 0.05,
+        "avgDeltaEv": -0.64,
+        "avgCoreUsed": 72.8,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "auto-sc-123": {
+        "trials": 1,
+        "avgLift": 0.51,
+        "avgDeltaEv": -14.7,
+        "avgCoreUsed": 60,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       }
     },
     "race:machine": {
@@ -1231,20 +1279,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "ftk-37474917": {
-        "trials": 10,
-        "avgLift": 5.86,
-        "avgDeltaEv": -1.91,
-        "avgCoreUsed": 79.1,
+        "trials": 13,
+        "avgLift": 4.06,
+        "avgDeltaEv": -1.71,
+        "avgCoreUsed": 79.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bridge-67723438-74644400-18711696": {
-        "trials": 9,
-        "avgLift": 0.5,
-        "avgDeltaEv": 0.77,
-        "avgCoreUsed": 90.8,
+        "trials": 13,
+        "avgLift": -0.3,
+        "avgDeltaEv": 0.61,
+        "avgCoreUsed": 88.1,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-b4": {
         "trials": 1,
@@ -1255,36 +1303,36 @@
         "lastUpdated": "2026-12-28T16:59:32.705Z"
       },
       "bridge-90659259-37799519-43834302": {
-        "trials": 8,
-        "avgLift": 7.06,
-        "avgDeltaEv": -2.14,
-        "avgCoreUsed": 82.6,
-        "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
-      },
-      "bystial": {
-        "trials": 1,
-        "avgLift": -0.32,
-        "avgDeltaEv": 2.44,
+        "trials": 15,
+        "avgLift": 1.45,
+        "avgDeltaEv": -1.96,
         "avgCoreUsed": 82,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.639Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "bystial": {
+        "trials": 4,
+        "avgLift": -0.09,
+        "avgDeltaEv": 4,
+        "avgCoreUsed": 84.7,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-1c7": {
-        "trials": 5,
-        "avgLift": 12.07,
-        "avgDeltaEv": -5.13,
-        "avgCoreUsed": 70.6,
+        "trials": 9,
+        "avgLift": 5.16,
+        "avgDeltaEv": -4.02,
+        "avgCoreUsed": 64.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       },
       "auto-sc-38": {
-        "trials": 4,
-        "avgLift": 1.59,
-        "avgDeltaEv": -11.8,
-        "avgCoreUsed": 57.5,
+        "trials": 8,
+        "avgLift": -3,
+        "avgDeltaEv": -6.96,
+        "avgCoreUsed": 61.9,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bystial-dragon": {
         "trials": 1,
@@ -1295,12 +1343,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "auto-sc-10f": {
-        "trials": 2,
-        "avgLift": 12.34,
-        "avgDeltaEv": 3.12,
-        "avgCoreUsed": 86,
+        "trials": 6,
+        "avgLift": 0.05,
+        "avgDeltaEv": -0.64,
+        "avgCoreUsed": 72.8,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "auto-sc-123": {
+        "trials": 1,
+        "avgLift": 0.51,
+        "avgDeltaEv": -14.7,
+        "avgCoreUsed": 60,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       }
     },
     "race:warrior": {
@@ -1329,20 +1385,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "ftk-37474917": {
-        "trials": 10,
-        "avgLift": 5.86,
-        "avgDeltaEv": -1.91,
-        "avgCoreUsed": 79.1,
+        "trials": 13,
+        "avgLift": 4.06,
+        "avgDeltaEv": -1.71,
+        "avgCoreUsed": 79.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bridge-67723438-74644400-18711696": {
-        "trials": 9,
-        "avgLift": 0.5,
-        "avgDeltaEv": 0.77,
-        "avgCoreUsed": 90.8,
+        "trials": 13,
+        "avgLift": -0.3,
+        "avgDeltaEv": 0.61,
+        "avgCoreUsed": 88.1,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-b4": {
         "trials": 1,
@@ -1353,36 +1409,36 @@
         "lastUpdated": "2026-12-28T16:59:32.705Z"
       },
       "bridge-90659259-37799519-43834302": {
-        "trials": 8,
-        "avgLift": 7.06,
-        "avgDeltaEv": -2.14,
-        "avgCoreUsed": 82.6,
-        "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
-      },
-      "bystial": {
-        "trials": 1,
-        "avgLift": -0.32,
-        "avgDeltaEv": 2.44,
+        "trials": 15,
+        "avgLift": 1.45,
+        "avgDeltaEv": -1.96,
         "avgCoreUsed": 82,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.639Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "bystial": {
+        "trials": 4,
+        "avgLift": -0.09,
+        "avgDeltaEv": 4,
+        "avgCoreUsed": 84.7,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "auto-sc-1c7": {
-        "trials": 5,
-        "avgLift": 12.07,
-        "avgDeltaEv": -5.13,
-        "avgCoreUsed": 70.6,
+        "trials": 9,
+        "avgLift": 5.16,
+        "avgDeltaEv": -4.02,
+        "avgCoreUsed": 64.5,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       },
       "auto-sc-38": {
-        "trials": 4,
-        "avgLift": 1.59,
-        "avgDeltaEv": -11.8,
-        "avgCoreUsed": 57.5,
+        "trials": 8,
+        "avgLift": -3,
+        "avgDeltaEv": -6.96,
+        "avgCoreUsed": 61.9,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "bystial-dragon": {
         "trials": 1,
@@ -1393,12 +1449,20 @@
         "lastUpdated": "2026-12-29T09:30:46.640Z"
       },
       "auto-sc-10f": {
-        "trials": 2,
-        "avgLift": 12.34,
-        "avgDeltaEv": 3.12,
-        "avgCoreUsed": 86,
+        "trials": 6,
+        "avgLift": 0.05,
+        "avgDeltaEv": -0.64,
+        "avgCoreUsed": 72.8,
         "banlistHash": "ba2d8faa21",
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
+      },
+      "auto-sc-123": {
+        "trials": 1,
+        "avgLift": 0.51,
+        "avgDeltaEv": -14.7,
+        "avgCoreUsed": 60,
+        "banlistHash": "ba2d8faa21",
+        "lastUpdated": "2026-12-29T12:48:49.582Z"
       }
     }
   },
@@ -1606,27 +1670,27 @@
       },
       "ash blossom & joyous spring": {
         "name": "Ash Blossom & Joyous Spring",
-        "trials": 4,
-        "avgPlayRate": 0.25,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 5,
+        "avgPlayRate": 0.334,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "infinite impermanence": {
         "name": "Infinite Impermanence",
-        "trials": 4,
-        "avgPlayRate": 1.1,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 5,
+        "avgPlayRate": 1.08,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "crossout designator": {
         "name": "Crossout Designator",
-        "trials": 4,
-        "avgPlayRate": 0.95,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 5,
+        "avgPlayRate": 0.926,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "mulcharmy fuwalos": {
         "name": "Mulcharmy Fuwalos",
-        "trials": 4,
-        "avgPlayRate": 0.442,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 5,
+        "avgPlayRate": 0.504,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "droll & lock bird": {
         "name": "Droll & Lock Bird",
@@ -1666,15 +1730,15 @@
       },
       "junk synchron": {
         "name": "Junk Synchron",
-        "trials": 2,
-        "avgPlayRate": 1.335,
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "trials": 3,
+        "avgPlayRate": 1.623,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "junk converter": {
         "name": "Junk Converter",
-        "trials": 2,
-        "avgPlayRate": 0.875,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 3,
+        "avgPlayRate": 0.807,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "synchron carrier": {
         "name": "Synchron Carrier",
@@ -1684,45 +1748,45 @@
       },
       "assault synchron": {
         "name": "Assault Synchron",
-        "trials": 2,
-        "avgPlayRate": 4.25,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 3,
+        "avgPlayRate": 3.39,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "starlight junktion": {
         "name": "Starlight Junktion",
-        "trials": 2,
-        "avgPlayRate": 0.785,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 3,
+        "avgPlayRate": 0.903,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "junk signal": {
         "name": "Junk Signal",
-        "trials": 2,
-        "avgPlayRate": 1.2,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 3,
+        "avgPlayRate": 1.133,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "kewl tune synchro": {
         "name": "Kewl Tune Synchro",
-        "trials": 2,
+        "trials": 3,
         "avgPlayRate": 0,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "synchro fellowship": {
         "name": "Synchro Fellowship",
-        "trials": 2,
-        "avgPlayRate": 1.065,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 3,
+        "avgPlayRate": 0.83,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "jet synchron": {
         "name": "Jet Synchron",
-        "trials": 2,
-        "avgPlayRate": 1,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 3,
+        "avgPlayRate": 0.933,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "maxx \"c\"": {
         "name": "Maxx \"C\"",
-        "trials": 2,
-        "avgPlayRate": 0.665,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 3,
+        "avgPlayRate": 0.667,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "stardust synchron": {
         "name": "Stardust Synchron",
@@ -1756,39 +1820,39 @@
       },
       "junk meister": {
         "name": "Junk Meister",
-        "trials": 1,
+        "trials": 2,
         "avgPlayRate": 1,
-        "lastUpdated": "2026-12-29T09:30:46.640Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "emergency teleport": {
         "name": "Emergency Teleport",
-        "trials": 1,
-        "avgPlayRate": 0.5,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 2,
+        "avgPlayRate": 0.25,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "psi-reflector": {
         "name": "Psi-Reflector",
-        "trials": 1,
-        "avgPlayRate": 1,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 2,
+        "avgPlayRate": 1.125,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "duel evolution - assault zone": {
         "name": "Duel Evolution - Assault Zone",
-        "trials": 1,
-        "avgPlayRate": 1.25,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "trials": 2,
+        "avgPlayRate": 1.025,
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "synchro emergency": {
         "name": "Synchro Emergency",
-        "trials": 1,
+        "trials": 2,
         "avgPlayRate": 1,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "one-way synchro": {
         "name": "One-Way Synchro",
-        "trials": 1,
+        "trials": 2,
         "avgPlayRate": 1,
-        "lastUpdated": "2026-12-29T09:30:46.641Z"
+        "lastUpdated": "2026-12-29T12:48:49.583Z"
       },
       "meklord emperor wisel - synchro absorption": {
         "name": "Meklord Emperor Wisel - Synchro Absorption",
@@ -1804,254 +1868,7 @@
       }
     }
   },
-  "verifiedBridges": {
-    "fiendsmith__attr:dark_attr:fire": {
-      "id": "fiendsmith__attr:dark_attr:fire",
-      "label": "Proven Bridge (fiendsmith)",
-      "dnaTags": [
-        "attr:dark",
-        "attr:fire",
-        "attr:water",
-        "mech:gy",
-        "mech:self-destroy",
-        "race:fiend"
-      ],
-      "triggerCards": [
-        "Unchained Soul of Shyama",
-        "Unchained Twins - Sarama",
-        "Unchained Twins - Rakea",
-        "Unchained Twins - Aruha",
-        "Reincarnation of the Unchained",
-        "Unchained Soul Lord of Yama",
-        "D/D/D Wave High King Caesar"
-      ],
-      "packages": [
-        "fiendsmith"
-      ],
-      "coreLift": 21.8,
-      "coreUsedPct": 81.7,
-      "mainCards": [
-        {
-          "id": 60764609,
-          "name": "Fiendsmith Engraver",
-          "count": 2
-        },
-        {
-          "id": 35552985,
-          "name": "Fiendsmith's Sanct",
-          "count": 1
-        },
-        {
-          "id": 28803166,
-          "name": "Lacrima the Crimson Tears",
-          "count": 1
-        },
-        {
-          "id": 95136979,
-          "name": "Unchained Ogre Shara",
-          "count": 3
-        },
-        {
-          "id": 54807656,
-          "name": "Wailing of the Unchained Souls",
-          "count": 3
-        },
-        {
-          "id": 31531914,
-          "name": "Unchained Ogre Shma",
-          "count": 3
-        },
-        {
-          "id": 41165831,
-          "name": "Unchained Soul of Sharvara",
-          "count": 3
-        },
-        {
-          "id": 1966438,
-          "name": "Abominable Unchained Soul",
-          "count": 1
-        },
-        {
-          "id": 27412542,
-          "name": "Abomination's Prison",
-          "count": 2
-        },
-        {
-          "id": 14558127,
-          "name": "Ash Blossom & Joyous Spring",
-          "count": 3
-        },
-        {
-          "id": 23434538,
-          "name": "Maxx \"C\"",
-          "count": 1
-        },
-        {
-          "id": 10045474,
-          "name": "Infinite Impermanence",
-          "count": 3
-        }
-      ],
-      "extraCards": [
-        {
-          "id": 2463794,
-          "name": "Fiendsmith's Requiem",
-          "count": 1
-        },
-        {
-          "id": 49867899,
-          "name": "Fiendsmith's Sequence",
-          "count": 1
-        },
-        {
-          "id": 46640168,
-          "name": "Fiendsmith's Lacrima",
-          "count": 1
-        },
-        {
-          "id": 28143384,
-          "name": "Aerial Eater",
-          "count": 1
-        },
-        {
-          "id": 71818935,
-          "name": "Moon of the Closed Heaven",
-          "count": 1
-        },
-        {
-          "id": 21419436,
-          "name": "Unchained Soul Rage Abominator",
-          "count": 1
-        }
-      ],
-      "trials": 3,
-      "banlistHash": "ba2d8faa21",
-      "lastUpdated": "2026-12-21T10:12:46.013Z"
-    },
-    "auto-sc-a3__attr:dark_attr:earth": {
-      "id": "auto-sc-a3__attr:dark_attr:earth",
-      "label": "Proven Bridge (auto-sc-a3)",
-      "dnaTags": [
-        "attr:dark",
-        "attr:earth",
-        "attr:wind",
-        "mech:discard",
-        "mech:gy",
-        "mech:tuner",
-        "race:machine",
-        "race:warrior"
-      ],
-      "triggerCards": [
-        "Junk Synchron",
-        "Junk Converter",
-        "Synchron Carrier",
-        "Assault Synchron",
-        "Junk Speeder"
-      ],
-      "packages": [
-        "auto-sc-a3"
-      ],
-      "coreLift": 11.99,
-      "coreUsedPct": 60,
-      "mainCards": [
-        {
-          "id": 1003840,
-          "name": "Starlight Junktion",
-          "count": 3
-        },
-        {
-          "id": 26387390,
-          "name": "Junk Signal",
-          "count": 3
-        },
-        {
-          "id": 78058681,
-          "name": "Kewl Tune Synchro",
-          "count": 1
-        },
-        {
-          "id": 43834302,
-          "name": "Synchro Fellowship",
-          "count": 3
-        },
-        {
-          "id": 9742784,
-          "name": "Jet Synchron",
-          "count": 2
-        },
-        {
-          "id": 14558127,
-          "name": "Ash Blossom & Joyous Spring",
-          "count": 3
-        },
-        {
-          "id": 23434538,
-          "name": "Maxx \"C\"",
-          "count": 1
-        },
-        {
-          "id": 10045474,
-          "name": "Infinite Impermanence",
-          "count": 3
-        },
-        {
-          "id": 65681983,
-          "name": "Crossout Designator",
-          "count": 1
-        },
-        {
-          "id": 42141493,
-          "name": "Mulcharmy Fuwalos",
-          "count": 3
-        },
-        {
-          "id": 94145021,
-          "name": "Droll & Lock Bird",
-          "count": 2
-        },
-        {
-          "id": 97268402,
-          "name": "Effect Veiler",
-          "count": 2
-        }
-      ],
-      "extraCards": [
-        {
-          "id": 54603525,
-          "name": "Clear Wing Synchro Dragon of the Four Heavenly Dragons",
-          "count": 2
-        },
-        {
-          "id": 82044279,
-          "name": "Clear Wing Synchro Dragon",
-          "count": 1
-        },
-        {
-          "id": 37675907,
-          "name": "Accel Synchron",
-          "count": 1
-        },
-        {
-          "id": 16327715,
-          "name": "Junk Warrior Extreme",
-          "count": 1
-        },
-        {
-          "id": 29301450,
-          "name": "S:P Little Knight",
-          "count": 1
-        },
-        {
-          "id": 65741786,
-          "name": "I:P Masquerena",
-          "count": 1
-        }
-      ],
-      "trials": 1,
-      "banlistHash": "ba2d8faa21",
-      "lastUpdated": "2026-12-28T16:59:32.705Z"
-    }
-  },
+  "verifiedBridges": {},
   "runs": [
     {
       "brewName": "unchained-brew-v2",
@@ -2154,6 +1971,26 @@
       "coreLift": 17.43,
       "coreUsedPct": 100,
       "updatedAt": "2026-12-29T09:30:46.641Z"
+    },
+    {
+      "brewName": "synchron-s2",
+      "banlistHash": "ba2d8faa21",
+      "dnaTags": [
+        "attr:dark",
+        "attr:earth",
+        "attr:wind",
+        "mech:discard",
+        "mech:gy",
+        "mech:tuner",
+        "race:machine",
+        "race:warrior"
+      ],
+      "packagesUsed": [],
+      "synergyEv": 44.85,
+      "matchEv": 41.89,
+      "coreLift": 9.71,
+      "coreUsedPct": 88,
+      "updatedAt": "2026-12-29T12:48:49.585Z"
     }
   ]
 }

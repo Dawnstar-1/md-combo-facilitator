@@ -142,5 +142,21 @@ assert("Witchcrafter does NOT recommend Dominus Impulse (core LIGHT/WATER/WIND c
   !wcAll.some((p) => (p.kind === "turn0-counter" || p.kind === "counter-swap") && p.main.some((m) => m.name === "Dominus Impulse")),
   `counters=[${wcAll.filter((p) => p.kind.includes("counter")).map((p) => p.label).join(" | ")}]`);
 
+console.log("\n=== 6. RYZEAL (XYZ-LOCKED) NO SYNCHRO/LINK BURN OR RAGNARAIKA ===");
+const rzTest = makeDeck([
+  ["Ice Ryzeal", 1], ["Ext Ryzeal", 1], ["Sword Ryzeal", 1],
+  ["Ash Blossom & Joyous Spring", 3], ["Effect Veiler", 3], ["Ghost Ogre & Snow Rabbit", 2],
+], [
+  ["Ryzeal Detonator", 1], ["Ryzeal Duo Drive", 1],
+]);
+const rzTestDna = analyzeSeedCoreDna({ main: rzTest.mainDeck, extra: rzTest.extraDeck }, ocgCards, ocgScripts);
+const rzTestAll = synthesizeGoalPackages(rzTest, rzTestDna, ocgCards, ocgScripts, banlist);
+assert("Ryzeal emits 0 FTK packages (no Synchro/Link burn under XYZ lock)",
+  !rzTestAll.some((p) => p.kind === "ftk"),
+  `ftk=[${rzTestAll.filter((p) => p.kind === "ftk").map((p) => p.label).join(" | ")}]`);
+assert("Ryzeal emits 0 Ragnaraika Chain Coils floodgate",
+  !rzTestAll.some((p) => (p.extra || []).some((e) => /ragnaraika chain coils/i.test(e.name))),
+  `fg=[${rzTestAll.filter((p) => p.kind === "floodgate").map((p) => p.label).join(" | ")}]`);
+
 console.log(`\n=== GOAL SYNTHESIZER SUITE: ${passed} passed, ${failed} failed (${Date.now() - t0}ms) ===`);
 if (failed > 0) process.exit(1);

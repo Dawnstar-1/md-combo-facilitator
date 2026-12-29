@@ -16,6 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadBanlist, getCardLimit } from "./md-banlist.mjs";
+import { T1_SPENDABLE_HT_IDS } from "./universal-deck-profiler.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -655,7 +656,7 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
     if (mName.includes("fiendsmith")) hasFiendsmith = true;
     if (mt & TYPE_MONSTER) {
       monsterTotal += cnt;
-      if (mt & 0x1000) tuners += cnt;
+      if ((mt & 0x1000) && !T1_SPENDABLE_HT_IDS.has(Number(item.id))) tuners += cnt;
       if (mlv > 0) lvCounts.set(mlv, (lvCounts.get(mlv) || 0) + cnt);
       raceCounts.set(mRa, (raceCounts.get(mRa) || 0) + cnt);
       if (mAt > 0) attrCounts.set(mAt, (attrCounts.get(mAt) || 0) + cnt);
@@ -756,12 +757,33 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
     return tuners >= 2;
   }
 
+  // Helper: collect required RACE_* constants from Link/Xyz procedure call & material check/filter functions
+  const collectRequiredRaceCodes = (luaText, procRegex) => {
+    const req = new Set();
+    if (!luaText || !procRegex.test(luaText)) return req;
+    const chunks = [luaText.slice(0, 1200)];
+    const fnRe = /function\s+s\.(lcheck|lfilter|matfilter|mfilter|ffilter|sfilter|xyzfilter)\b[\s\S]*?\nend/gi;
+    let fm;
+    while ((fm = fnRe.exec(luaText)) !== null) chunks.push(fm[0]);
+    const procLines = luaText.split(/\r?\n/).filter((ln) => procRegex.test(ln));
+    const checkText = [...chunks, ...procLines].join("\n");
+    for (const [constName, codeStr] of Object.entries(RACE_NAME_TO_BIT)) {
+      if (new RegExp(`\\b${constName}\\b`).test(checkText)) req.add(codeStr);
+    }
+    return req;
+  };
+  const satisfiesRaceUnion = (reqCodes) => {
+    if (reqCodes.size === 0) return true;
+    let total = 0;
+    for (const codeStr of reqCodes) total += (raceCounts.get(codeStr) || 0);
+    return total >= 4;
+  };
+
   // 5. Xyz
   if (t & TYPE_XYZ) {
     if (lua && /Xyz\.AddProcedure\s*\(/.test(lua)) {
-      if (/RACE_FIEND/.test(lua.slice(0, 1200)) && (raceCounts.get("8") || 0) < 4) return false;
-      if (/RACE_SPELLCASTER/.test(lua.slice(0, 1200)) && (raceCounts.get("2") || 0) < 4) return false;
-      if (/RACE_DRAGON/.test(lua.slice(0, 1200)) && (raceCounts.get("8192") || 0) < 4) return false;
+      const reqRaces = collectRequiredRaceCodes(lua, /Xyz\.AddProcedure\s*\(/);
+      if (!satisfiesRaceUnion(reqRaces)) return false;
     }
     return (lvCounts.get(lv) || 0) >= 4;
   }
@@ -770,18 +792,42 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
   if (t & TYPE_LINK) {
     if (low === "spirit with eyes of blue") return lowLvDragOrSpell >= 4;
     if (/Link\.AddProcedure\s*\(/.test(lua)) {
-      const head = lua.slice(0, 1200);
-      if (/RACE_SPELLCASTER/.test(head) && (raceCounts.get("2") || 0) < 4) return false;
-      if (/RACE_FIEND/.test(head) && (raceCounts.get("8") || 0) < 4) return false;
-      if (/RACE_DRAGON/.test(head) && (raceCounts.get("8192") || 0) < 4) return false;
-      if (/RACE_CYBERSE/.test(head) && (raceCounts.get("16777216") || 0) < 4) return false;
-      if (/RACE_ILLUSION/.test(head) && (raceCounts.get("33554432") || 0) < 4) return false;
+      const reqRaces = collectRequiredRaceCodes(lua, /Link\.AddProcedure\s*\(/);
+      if (!satisfiesRaceUnion(reqRaces)) return false;
     }
     return monsterTotal >= 6;
   }
 
   // 7. Fusion
   if (t & TYPE_FUSION) {
+    if (lua) {
+      // Trap-fusion monsters (e.g. The Fang of Critias -> Destruction Dragon) require their specific named trap
+      if (/s\.material_trap\s*=/.test(lua)) return false;
+      const mainIdSet = new Set();
+      let pendulumCount = 0;
+      for (const item of mainDeckItems || []) {
+        const cid = Number(item.id);
+        const co = ocgCards?.[String(cid)];
+        if (cid > 0) mainIdSet.add(cid);
+        const al = Number(co?.al || 0);
+        if (al > 0) mainIdSet.add(al);
+        if (co && (Number(co.t || 0) & 0x1000000) !== 0) pendulumCount += (item.count || 1);
+      }
+      const procLines = lua.split(/\r?\n/).filter((ln) => /Fusion\.AddProc(?:Mix|Code2|CodeRep)\s*\(/.test(ln));
+      for (const ln of procLines) {
+        const reqIds = [...new Set([...ln.matchAll(/\b(\d{5,9})\b/g)].map((m) => Number(m[1])).filter((n) => n >= 10000))];
+        if (reqIds.length >= 2 && reqIds.some((rid) => !mainIdSet.has(rid))) {
+          return false;
+        }
+        // Check explicit race requirements inside Fusion.AddProcMix (e.g. Blazing Bombardment Beast: Machine + Pyro)
+        for (const rm of ln.matchAll(/FilterBoolFunction(?:Ex)?\s*\(\s*Card\.IsRace\s*,\s*(RACE_[A-Z0-9_]+)\s*\)/g)) {
+          const code = RACE_NAME_TO_BIT[rm[1]];
+          if (code && (raceCounts.get(code) || 0) < 2) return false;
+        }
+        // Check explicit Pendulum material requirement (e.g. Master Spirit Tech Force - Pendulum Ruler)
+        if (/TYPE_PENDULUM/.test(ln) && pendulumCount < 4) return false;
+      }
+    }
     if (hasFusionEnabler) return true;
     if (/dark magician of destruction|phantom of yubel|fiendsmith's lacrima|chimeratech/i.test(name)) return true;
     if (/Fusion\.AddContactProc|aux\.AddFusionProc.*LOCATION_GRAVE|aux\.AddContactFusion/i.test(lua)) return true;

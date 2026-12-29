@@ -186,7 +186,7 @@ jobs:
             if ($env:SUITE -eq "multi-brew") {
               node scripts/brew-deck.mjs `
                 --core "Unchained Soul of Shyama:2+,Unchained Twins - Sarama:1+,Unchained Twins - Rakea:1+,Unchained Twins - Aruha:1+,Unchained Soul Lord of Yama:1+,D/D/D Wave High King Caesar:1+,Reincarnation of the Unchained:2+" `
-                --name unchained-cloud-s3 --fair-only --max-shells 10 `
+                --name unchained-cloud-s4 --fair-only --max-shells 10 `
                 --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
                 --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
                 --benchmark-meta meta-dc-dec2026-unchained-fiendsmith,meta-mdm-dec2026-unchained-pure-impulse `
@@ -207,7 +207,7 @@ jobs:
             if ($env:SUITE -eq "multi-brew") {
               node scripts/brew-deck.mjs `
                 --core "Junk Synchron:1+,Junk Meister:1+,Synchro Fellowship:1+,Assault Synchron:1+,Junk Speeder:1+" `
-                --name synchron-cloud-s3 --fair-only --max-shells 10 `
+                --name synchron-cloud-s4 --fair-only --max-shells 10 `
                 --hands 10 --ms 6000 --fair-evo-rounds 3 --island-elites 3 `
                 --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
                 --benchmark-meta meta-dc-dec2026-synchron-ftk `
@@ -231,7 +231,7 @@ jobs:
             }
             node scripts/brew-deck.mjs `
               --core "Ice Ryzeal:1+,Ext Ryzeal:1+,Sword Ryzeal:1+,Ryzeal Detonator:1+,Ryzeal Duo Drive:1+" `
-              --name ryzeal-cloud-s3 --fair-only --max-shells 10 `
+              --name ryzeal-cloud-s4 --fair-only --max-shells 10 `
               --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
               --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
               --benchmark-meta ryzeal-ydk `
@@ -244,7 +244,7 @@ jobs:
             }
             node scripts/brew-deck.mjs `
               --core "Aluber the Jester of Despia:1+,Fallen of Albaz:1+,Branded Fusion:1+,Mirrorjade the Iceblade Dragon:1+,Albion the Branded Dragon:1+" `
-              --name branded-cloud-s3 --fair-only --max-shells 10 `
+              --name branded-cloud-s4 --fair-only --max-shells 10 `
               --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
               --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
               --benchmark-meta branded-despia-ydk `
