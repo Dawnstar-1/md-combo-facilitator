@@ -397,8 +397,8 @@ export function analyzeSeedCoreDna(seedCore, ocgCards, ocgScripts) {
   let primarySetcodes = [...mainSetcodes.entries()].sort((a, b) => b[1] - a[1]).map(([sc]) => sc);
   const hasSpecificSc = primarySetcodes.some((sc) => (scMemberCounts.get(sc) || 0) <= 60);
   if (hasSpecificSc) {
-    // Suppress mega-umbrella setcodes (e.g. 0x46 "Fusion" = 168 cards) that appear only on Spells/Traps, not core Monsters
-    primarySetcodes = primarySetcodes.filter((sc) => !((scMemberCounts.get(sc) || 0) > 120 && !monsterSetcodes.has(sc)));
+    // Suppress mega-umbrella setcodes (e.g. 0x46 "Fusion": 168 full / 110 official-only) that appear only on Spells/Traps, not core Monsters
+    primarySetcodes = primarySetcodes.filter((sc) => !((scMemberCounts.get(sc) || 0) > 60 && !monsterSetcodes.has(sc)));
   }
   const edOnlySetcodes = [...extraSetcodes.entries()].filter(([sc]) => !mainSetcodes.has(sc)).sort((a, b) => b[1] - a[1]).map(([sc]) => sc);
   const totalStarters = spellStarterCount + freeSsStarterCount + nsDependentStarterCount;
