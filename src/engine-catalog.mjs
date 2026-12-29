@@ -1382,10 +1382,16 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     });
     const reservedTraps = hasDeckTrapSetter ? traps.slice(0, 2) : [];
     const remainingTraps = hasDeckTrapSetter ? traps.slice(2) : traps;
-    // Auto-scale flexible :1+ core active engine starters (e.g. Junk Meister:1+, Synchro Fellowship:1+)
-    // up to 3x in initial shells while keeping them unlocked down to minCount during evolution!
+    // Auto-scale flexible :1+ core PROACTIVE 1-card Deck searchers (e.g. Junk Meister:1+, Synchro Fellowship:1+)
+    // up to 3x in initial shells while keeping 2-card field-destroy setups (Sarama, Rakea, Reincarnation) at minCount!
+    const isProactiveDeckSearcher = (id) => {
+      if (!isActiveEngineStarter(id, ocgCards, ocgScripts)) return false;
+      const lua = readLua(id, ocgScripts);
+      return (/CATEGORY_SEARCH|CATEGORY_TOHAND/.test(lua) && /LOCATION_DECK/.test(lua))
+        && !(/CATEGORY_DESTROY/.test(lua) && /LOCATION_ONFIELD/.test(lua));
+    };
     const flexCoreStarterBoosts = (seedCore.main || [])
-      .filter((c) => c.flexible && Number(c.maxCount || 0) > Number(c.count || 0) && isActiveEngineStarter(c.id, ocgCards, ocgScripts))
+      .filter((c) => c.flexible && Number(c.maxCount || 0) > Number(c.count || 0) && isProactiveDeckSearcher(c.id))
       .map((c) => {
         const target = Math.min(3, Number(c.maxCount || 3), getCardLimit(c.id, banlist, ocgCards));
         const delta = target - Number(c.count || 1);

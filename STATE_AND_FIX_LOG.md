@@ -1,6 +1,6 @@
 # Witchcrafter-Zero & Master Duel Combo Facilitator — State & Bug-Fix Log
 
-**Last Updated:** `2026-12-29 11:40 CST`
+**Last Updated:** `2026-12-29 11:52 CST`
 **Project Root:** [md-combo-facilitator](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator)
 **Target Deck:** [witchcrafter-endymion.json](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/data/decks/witchcrafter-endymion.json) (58 Main Deck / 15 Extra Deck)
 
@@ -666,3 +666,19 @@ The user's `unchained-brew-v3-optimized-v3` run appeared to finish cleanly witho
      - `10/10` `node --check` PASS, Lean 4 **`0 sorryAx`** (`1.0s`), `verify-invariants.mjs` **`38/38`**, `verify-goal-synthesizer.mjs` **`18/18`**, `verify-islands.mjs` **`35/35`** (**`91/91` JS tests PASS**).
      - Live 4-worker parallel `unchained-step1-smoke` (`4h`, **Two-Stratum paired base+cand + Disjoint Confirm**): **`PASS in 120.4s`** (vs `256s` sequential `3h` previously — **~4×–5× throughput speedup**!), `ghosts=0`, `LEFTOVER_PROCS=0`, and Disjoint Confirm actively blocked a noisy finalist (`-1 Rakea → +1 Droplet`, `Δ=7.66, t=1.39`).
 - **Note for Step 2:** Flexible `:1+` auto-scaling boosted `Sarama`/`Rakea`/`Reincarnation` to `3x` because `isActiveEngineStarter` treats them as active starters — in Step 2 we can tighten that to *proactive 1-card searchers* (`CATEGORY_SEARCH|CATEGORY_TOHAND` from Deck without requiring field/GY setup) and add equal-budget Stage A warm-up / GPU training so deep combo trees (Synchron FTK & Fiendsmith Unchained) are evaluated by a competent pilot!
+
+---
+
+## Step 2 Complete: Proactive Searcher Scaling, Parallel Benchmark Arena & Equal-Budget Pilot Warm-Up (`2026-12-29 11:52 CST`)
+
+- **GPU Check:** Detected **`NVIDIA GeForce RTX 4050 Laptop GPU` (`6141 MiB VRAM`, driver `596.21`)**; Python/PyTorch not installed on host (`PY_EXIT=9009`), noted for optional CUDA trainer port later.
+- **Step 2 Upgrades Built & Verified:**
+  1. **Tightened `:1+` Proactive Deck Searcher Auto-Scaling ([engine-catalog.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/src/engine-catalog.mjs)):** Auto-scales flexible `:1+` core cards to `3x` ONLY when they are unconditional Deck searchers without field-destruction setup — keeps `Junk Meister` & `Synchro Fellowship` at `3x`, while keeping `Sarama`, `Rakea`, `Reincarnation`, and `Assault Synchron` at their minimum counts (`1x`/`1x`/`2x`/`1x`).
+  2. **Parallel [benchmark-vs-meta.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/benchmark-vs-meta.mjs) + Equal-Budget Warm-Up:** Replaced sequential daemons with `G1WorkerPool`/`G2WorkerPool` (`--workers`), fixed `G1_BLIND_MIXES` to exact object schema (`{ ht, step }`), fixed `expandDeckIds` (`Number(c.count ?? 1)`), and added `--warmup-gens / --warmup-hands / --warmup-ms / --warmup-lr` (trains an isolated temp pilot independently per deck in `os.tmpdir()` and always cleans up in `finally`).
+  3. **Parallel `runPilotBurst()` & Playoff Warm-Up in [brew-deck.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/brew-deck.mjs):** Parallelized `runPilotBurst()` via `solveBatch()` and added `--playoff-warmup-gens / --playoff-warmup-hands / --playoff-warmup-ms` so Phase 2B playoffs and `--benchmark-meta` decks can be judged by equally-warmed pilots.
+- **Verification:**
+  - `node scripts/run-regression-suite.mjs`: **`PASS` (`24.4s`)** — `10/10` syntax checks, Lean 4 **`24/24` theorems (`0 sorryAx`)**, `verify-invariants` **`38/38`**, `verify-goal-synthesizer` **`18/18`**, `verify-islands` **`36/36`** (`92/92` JS tests PASS).
+  - **Live Step 2 Proof ([step2-sync-warmup-proof.md](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/data/models/step2-sync-warmup-proof.md), `PROOF_EXIT=0`, `ELAPSED_S=31.5s`, `LEFTOVER_PROCS=0`, `STRAY_TEMP=0`):**
+    - 2 warm-up gens (`16h @ 4s` + `az_trainer` Adam) + `12` eval hands (`6 Pure + 6 Blind-HT @ 6s`) completed in **`31.5s`** on 6 parallel workers!
+    - Warm-up `G1 avgSc: 4.75 → 5.31` in `17.7s`; `Pure: 6.80 / 3.42 INT / maxBurn=4200 / 0 bricks` (best hand: **`8.56 / 5.00 INT / 4200 burn`**, `Baronne + Dis Pater + Crossout + Gamma + Ash`); `HT: 4.60 / 2.58 INT / 0 bricks`.
+- **Next:** Ready for **Step 3** (free cloud parallelism: GitHub Actions CI + Kaggle/Colab Linux `libocgcore.so` runner templates — zero passwords ever shared!).

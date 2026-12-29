@@ -98,6 +98,12 @@ const caesarMulti = uncBuilt.shells
 assert("No Unchained shell duplicates D/D/D Wave High King Caesar (> 1x)",
   caesarMulti.length === 0,
   caesarMulti.map((x) => `${x.name}:${x.cnt}x`).join(" | "));
+const uncPure0 = uncBuilt.shells[0].deck;
+const uncSarama = uncPure0.mainDeck.find((c) => c.name === "Unchained Twins - Sarama")?.count || 0;
+const uncRakea = uncPure0.mainDeck.find((c) => c.name === "Unchained Twins - Rakea")?.count || 0;
+assert("Unchained :1+ 2-card setups (Sarama, Rakea) stay at 1x initially (no 3x bloat)",
+  uncSarama === 1 && uncRakea === 1,
+  `Sarama=${uncSarama} Rakea=${uncRakea}`);
 
 // --- 2. SYNCHRON CORE (AUTO FTK-LOCK ISLAND) ---
 console.log("\n=== 2. SYNCHRON CORE (AUTO FTK-LOCK ISLAND) ===");

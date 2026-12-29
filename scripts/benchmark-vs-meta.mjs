@@ -10,12 +10,14 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import os from "node:os";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { getMetaBoardPresets } from "../src/going-second-engine.mjs";
 import { buildMergedSolverProfile, T1_SPENDABLE_HT_IDS, T1_DRAW_HT_IDS } from "../src/universal-deck-profiler.mjs";
 import { buildUniversalOpponentPool, buildOppProfilesMap } from "../src/universal-interaction-decomposer.mjs";
 import { loadBanlist, validateDeckLegality } from "../src/md-banlist.mjs";
+import { G1WorkerPool, G2WorkerPool } from "../src/solver-pool.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -25,6 +27,9 @@ const G1_EXE = fs.existsSync(path.join(ROOT, "native", "ocg_live_solver_v4_5.exe
 const G2_EXE = fs.existsSync(path.join(ROOT, "native", "ocg_going_second_v3_3.exe"))
   ? path.join(ROOT, "native", "ocg_going_second_v3_3.exe")
   : path.join(ROOT, "native", "ocg_going_second_v3_2.exe");
+const TRAINER_EXE = path.join(ROOT, "native", "az_trainer.exe");
+const OPP_FEATURE_DIM = 40;
+const REPLAY_BUF_MAX = 1500;
 
 const args = process.argv.slice(2);
 function getFlag(name, defVal) {
@@ -37,6 +42,11 @@ const DECK_LIST = getFlag("decks", "").split(",").map((s) => s.trim()).filter(Bo
 const HANDS = Math.max(2, Number(getFlag("hands", "8")));
 const MS_PER_HAND = Math.max(1500, Number(getFlag("ms", "5000")));
 const THREADS = Math.max(1, Math.min(12, Number(getFlag("threads", "6"))));
+const WORKERS = Math.max(1, Math.min(6, Number(getFlag("workers", String(Math.min(6, Math.max(1, THREADS)))))));
+const WARMUP_GENS = Math.max(0, Number(getFlag("warmup-gens", "0")));
+const WARMUP_HANDS = Math.max(2, Number(getFlag("warmup-hands", "8")));
+const WARMUP_MS = Math.max(1500, Number(getFlag("warmup-ms", "4000")));
+const WARMUP_LR = Math.max(1e-6, Number(getFlag("warmup-lr", "0.0005")));
 const SEED = Number(getFlag("seed", "9102026"));
 const G1_ONLY = hasFlag("g1-only");
 const OUT_PATH = getFlag("out", path.join("data", "models", "meta-benchmark-report.md"));
@@ -58,10 +68,12 @@ const SYSTEM_IDS = [
 ];
 
 const G1_BLIND_MIXES = [
-  [[14558127], [10045474], [42141493], [94145021]],
-  [[14558127], [14558127, 10045474], [97268402], [42141493]],
-  [[59438930], [10045474], [23434538], [14558127]],
-  [[94145021], [14558127], [42141493, 10045474], [59438930]],
+  [[], [{ ht: "ash", step: 0 }], [{ ht: "fuwalos", step: 0 }], [{ ht: "fydraulis", step: 0 }]],
+  [[], [{ ht: "ash", step: 1 }], [{ ht: "fuwalos_mp", step: 0 }], [{ ht: "maxx_c", step: 0 }]],
+  [[], [{ ht: "ash", step: 0 }], [{ ht: "ash", step: 0 }, { ht: "imperm", step: 1 }], [{ ht: "fuwalos", step: 0 }]],
+  [[], [{ ht: "droll", step: 0 }], [{ ht: "fydraulis", step: 1 }], [{ ht: "maxx_c_mp", step: 0 }]],
+  [[], [{ ht: "imperm", step: 0 }], [{ ht: "nibiru", step: 0 }], [{ ht: "fuwalos_mp", step: 0 }]],
+  [[{ ht: "fuwalos", step: 0 }], [{ ht: "maxx_c", step: 0 }], [{ ht: "fuwalos_mp", step: 0 }], [{ ht: "fuwalos", step: 0 }, { ht: "ash", step: 0 }]],
 ];
 
 function mulberry32(a) {
@@ -85,8 +97,8 @@ function drawShuffled(deckIds, count, seed) {
 
 function expandDeckIds(deckObj) {
   const mainDeckIds = [], extraDeckIds = [];
-  for (const c of deckObj.mainDeck || []) for (let i = 0; i < (c.count || 1); i++) mainDeckIds.push(Number(c.id));
-  for (const c of deckObj.extraDeck || []) for (let i = 0; i < (c.count || 1); i++) extraDeckIds.push(Number(c.id));
+  for (const c of deckObj.mainDeck || []) for (let i = 0; i < Number(c.count ?? 1); i++) mainDeckIds.push(Number(c.id));
+  for (const c of deckObj.extraDeck || []) for (let i = 0; i < Number(c.count ?? 1); i++) extraDeckIds.push(Number(c.id));
   return { mainDeckIds, extraDeckIds };
 }
 
@@ -191,159 +203,106 @@ function buildScenarioForSlot(slotIdx, htSpent, oppHtStripped = 0) {
   return { label: mp.id, worldOppBoards: worlds, oppProfiles: buildOppProfilesMap([...allOppIds], ocgCards, ocgScripts) };
 }
 
-class G1Daemon {
-  constructor() {
-    this.proc = null; this.runId = 0; this.buf = ""; this.pending = null;
-    this._spawn();
-  }
-  _spawn() {
-    if (this.proc && !this.proc.killed && this.proc.stdin && !this.proc.stdin.destroyed) return;
-    this.buf = "";
-    const child = spawn(G1_EXE, [ROOT, "--daemon"], { windowsHide: true });
-    this.proc = child;
-    child.stdout.on("data", (chunk) => {
-      if (this.proc !== child) return;
-      this.buf += chunk.toString("utf8");
-      const lines = this.buf.split(/\r?\n/);
-      this.buf = lines.pop() || "";
-      for (const line of lines) {
-        if (!line.startsWith("{")) continue;
-        let obj; try { obj = JSON.parse(line); } catch { continue; }
-        if (obj.type === "snapshot" && obj.done && this.pending && obj.runId === this.pending.runId) {
-          const p = this.pending; this.pending = null; clearTimeout(p.timer); p.resolve(obj);
-        }
-      }
-    });
-    child.on("close", () => {
-      if (this.proc === child) {
-        this.proc = null;
-        if (this.pending) { const p = this.pending; this.pending = null; clearTimeout(p.timer); p.resolve({ options: [] }); }
-      }
-    });
-  }
-  solveHand(reqBase, hand, worldHts, ms, handSeed, deckSeeds) {
-    this._spawn();
-    const runId = ++this.runId;
-    return new Promise((resolve) => {
-      const timer = setTimeout(() => {
-        if (this.pending && this.pending.runId === runId) {
-          this.pending = null;
-          try { this.proc?.kill(); } catch {}
-          this.proc = null;
-          resolve({ options: [], timedOut: true });
-        }
-      }, Math.max(40000, ms * 5 + 15000));
-      this.pending = { runId, resolve, timer };
-      const req = {
-        ...reqBase,
-        runId,
-        hand,
-        worldHts,
-        maxMs: ms,
-        threads: THREADS,
-        handSeed,
-        deckSeeds,
-        exportAzSamples: false,
-        azModelPath: "",
-      };
-      this.proc.stdin.write(JSON.stringify(req) + "\n");
-    });
-  }
-  close() { try { this.proc?.kill(); } catch {} this.proc = null; }
+function initTempG2FromG1(g1Path, g2Path) {
+  const src = JSON.parse(fs.readFileSync(g1Path, "utf8"));
+  const oldD = src.inputDim, H = src.hiddenDim, oldA = src.actionDim;
+  const newD = oldD + OPP_FEATURE_DIM;
+  const rng = mulberry32(20261229);
+  const newW1 = new Array(newD * H);
+  for (let i = 0; i < oldD * H; i++) newW1[i] = src.W1[i];
+  for (let i = oldD * H; i < newD * H; i++) newW1[i] = Math.round(((rng() * 2 - 1) * 0.01) * 100000) / 100000;
+  const newVocab = [...src.actionVocab];
+  for (const k of ["ENTER_BP", "STOP"]) if (!newVocab.includes(k)) newVocab.push(k);
+  const newA = newVocab.length;
+  const newWp = new Array(H * newA);
+  const newBp = new Array(newA);
+  for (let a = 0; a < newA; a++) newBp[a] = a < oldA ? src.Bp[a] : 0.05;
+  for (let h = 0; h < H; h++) for (let a = 0; a < newA; a++) newWp[h * newA + a] = a < oldA ? src.Wp[h * oldA + a] : Math.round(((rng() * 2 - 1) * 0.02) * 100000) / 100000;
+  const g2 = { ...src, inputDim: newD, actionDim: newA, actionVocab: newVocab, W1: newW1, Wp: newWp, Bp: newBp, Bv: 0.2 };
+  fs.writeFileSync(g2Path, JSON.stringify(g2), "utf8");
 }
 
-class G2Daemon {
-  constructor() {
-    this.proc = null; this.runId = 0; this.buf = ""; this.pending = null; this.readyPromise = null;
-    this._spawn();
+async function runEqualBudgetWarmup(deckObj, mainDeckIds, extraDeckIds, deckProfile, cardsSubset, scriptsSubset, g1Pool, g2Pool) {
+  if (WARMUP_GENS <= 0 || !fs.existsSync(TRAINER_EXE)) {
+    return { g1ModelPath: "", g2ModelPath: "", cleanup: () => {} };
   }
-  _spawn() {
-    if (this.proc && !this.proc.killed && this.proc.stdin && !this.proc.stdin.destroyed) return;
-    this.buf = "";
-    let resolveReady;
-    const child = spawn(G2_EXE, [ROOT, "--daemon"], { windowsHide: true });
-    this.proc = child;
-    this.readyPromise = new Promise((r) => { resolveReady = r; });
-    child.stdout.on("data", (chunk) => {
-      if (this.proc !== child) return;
-      this.buf += chunk.toString("utf8");
-      let nl;
-      while ((nl = this.buf.indexOf("\n")) >= 0) {
-        const line = this.buf.slice(0, nl).trim();
-        this.buf = this.buf.slice(nl + 1);
-        if (!line) continue;
+  const stamp = `${process.pid}_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
+  const tmpDeck = path.join(os.tmpdir(), `bench_deck_${stamp}.json`);
+  const tmpG1 = path.join(os.tmpdir(), `bench_g1_${stamp}.json`);
+  const tmpG2 = path.join(os.tmpdir(), `bench_g2_${stamp}.json`);
+  const files = [tmpDeck, tmpG1, ...(G1_ONLY ? [] : [tmpG2])];
+  const cleanup = () => {
+    for (const f of files) { try { if (fs.existsSync(f)) fs.unlinkSync(f); } catch {} }
+  };
+
+  try {
+    fs.writeFileSync(tmpDeck, JSON.stringify(deckObj), "utf8");
+    execFileSync(TRAINER_EXE, ["init", tmpDeck, tmpG1, "256"], { stdio: "ignore" });
+    if (!G1_ONLY) initTempG2FromG1(tmpG1, tmpG2);
+
+    const g1Buf = [];
+    const g2Buf = [];
+    for (let g = 1; g <= WARMUP_GENS; g++) {
+      const tg = Date.now();
+      const g1Base = { mainDeck: mainDeckIds, extraDeck: extraDeckIds, azModelPath: tmpG1, cardsSubset, scriptsSubset, deckProfile };
+      const g1Tasks = [];
+      for (let i = 0; i < WARMUP_HANDS; i++) {
+        const s = SEED + 500000 + g * 1009 + i * 73;
+        const { hand } = drawShuffled(mainDeckIds, 5, s);
+        const wHts = i % 2 === 0 ? [[], [], [], []] : G1_BLIND_MIXES[(g + i) % G1_BLIND_MIXES.length];
+        g1Tasks.push({ reqBase: g1Base, handIds: hand, worldHandtraps: wHts, maxMs: WARMUP_MS, seed: s, deckSeeds: [s + 1, s + 2, s + 3, s + 4], exportSamples: true });
+      }
+      const g1Snaps = await g1Pool.solveBatch(g1Tasks);
+      let addedG1 = 0, scSum = 0, maxBurn = 0, ftkHits = 0;
+      for (const snap of g1Snaps) {
+        if (Array.isArray(snap?.azSamples)) { g1Buf.push(...snap.azSamples); addedG1 += snap.azSamples.length; }
+        const top = (snap?.options || []).sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0))[0];
+        scSum += Number(top?.bestScore || 0);
+        if (Number(top?.maxBurn || 0) > maxBurn) maxBurn = Number(top.maxBurn);
+        if (top?.isFtk || Number(top?.ftkRate || 0) >= 0.5) ftkHits++;
+      }
+      if (g1Buf.length > REPLAY_BUF_MAX) g1Buf.splice(0, g1Buf.length - REPLAY_BUF_MAX);
+      if (g1Buf.length > 0) {
+        const tmpJ = path.join(os.tmpdir(), `bench_g1_${stamp}_g${g}.jsonl`);
         try {
-          const o = JSON.parse(line);
-          if (o.type === "ready" && resolveReady) { resolveReady(); resolveReady = null; }
-          else if (this.pending && o.type === "g2_snapshot" && o.done) {
-            const res = this.pending.resolve;
-            clearTimeout(this.pending.timer);
-            this.pending = null;
-            res(o);
-          }
-        } catch {}
+          fs.writeFileSync(tmpJ, g1Buf.map((x) => JSON.stringify(x)).join("\n") + "\n", "utf8");
+          execFileSync(TRAINER_EXE, ["train", tmpG1, tmpJ, "1", String(WARMUP_LR)], { stdio: "ignore" });
+        } finally { try { if (fs.existsSync(tmpJ)) fs.unlinkSync(tmpJ); } catch {} }
       }
-    });
-    child.on("exit", () => {
-      if (this.proc !== child) return;
-      this.proc = null;
-      if (resolveReady) { resolveReady(); resolveReady = null; }
-      if (this.pending) {
-        const res = this.pending.resolve;
-        clearTimeout(this.pending.timer);
-        this.pending = null;
-        res({ evScore: 0, otkRate: 0, clearRate: 0, avgMp2Int: 0, rollouts: 0 });
-      }
-    });
-  }
-  async solve(reqBase, hand, scenario, ms, deckSeeds, seed) {
-    this._spawn();
-    await this.readyPromise;
-    if (!this.proc || !this.proc.stdin || this.proc.stdin.destroyed) {
-      return { evScore: 0, otkRate: 0, clearRate: 0, avgMp2Int: 0, rollouts: 0 };
-    }
-    const activeChild = this.proc;
-    return new Promise((resolve) => {
-      this.runId++;
-      const myId = this.runId;
-      const timer = setTimeout(() => {
-        if (this.pending && this.pending.runId === myId) {
-          this.pending = null;
-          this.close();
-          resolve({ evScore: 0, otkRate: 0, clearRate: 0, avgMp2Int: 0, rollouts: 0, timedOut: true });
+
+      let g2Str = "";
+      if (!G1_ONLY && g2Pool) {
+        const g2Base = { mainDeck: mainDeckIds, extraDeck: extraDeckIds, deckProfile, azModelPath: tmpG2 };
+        const g2Tasks = [];
+        for (let i = 0; i < WARMUP_HANDS; i++) {
+          const s = SEED + 800000 + g * 1031 + i * 89;
+          const { hand, htSpent, oppHtStripped } = simulateT1HtTrade(mainDeckIds, s);
+          const scen = buildScenarioForSlot(g * 20 + i, htSpent, oppHtStripped);
+          g2Tasks.push({ reqBase: g2Base, handIds: hand, scenario: scen, maxMs: WARMUP_MS, deckSeeds: [s + 11, s + 12, s + 13, s + 14], exportSamples: true, seed: s });
         }
-      }, ms + 15000);
-      this.pending = { runId: myId, resolve, timer };
-      const req = {
-        ...reqBase,
-        runId: myId,
-        hand,
-        worldOppBoards: scenario.worldOppBoards,
-        oppProfiles: scenario.oppProfiles,
-        deckSeeds,
-        maxMs: ms,
-        threads: THREADS,
-        azCPuct: 1.65,
-        exportAzSamples: false,
-        azModelPath: "",
-        ...(seed ? { seed } : {}),
-      };
-      try { activeChild.stdin.write(JSON.stringify(req) + "\n"); }
-      catch {
-        clearTimeout(timer);
-        if (this.pending && this.pending.runId === myId) this.pending = null;
-        this.close();
-        resolve({ evScore: 0, otkRate: 0, clearRate: 0, avgMp2Int: 0, rollouts: 0 });
+        const g2Snaps = await g2Pool.solveBatch(g2Tasks);
+        let addedG2 = 0, evSum = 0;
+        for (const snap of g2Snaps) {
+          if (Array.isArray(snap?.azSamples)) { g2Buf.push(...snap.azSamples); addedG2 += snap.azSamples.length; }
+          evSum += Number(snap?.evScore || 0);
+        }
+        if (g2Buf.length > REPLAY_BUF_MAX) g2Buf.splice(0, g2Buf.length - REPLAY_BUF_MAX);
+        if (g2Buf.length > 0) {
+          const tmpJ2 = path.join(os.tmpdir(), `bench_g2_${stamp}_g${g}.jsonl`);
+          try {
+            fs.writeFileSync(tmpJ2, g2Buf.map((x) => JSON.stringify(x)).join("\n") + "\n", "utf8");
+            execFileSync(TRAINER_EXE, ["train", tmpG2, tmpJ2, "1", String(WARMUP_LR)], { stdio: "ignore" });
+          } finally { try { if (fs.existsSync(tmpJ2)) fs.unlinkSync(tmpJ2); } catch {} }
+        }
+        g2Str = ` | G2 avgEV=${(evSum / WARMUP_HANDS).toFixed(2)} (+${addedG2}s)`;
       }
-    });
-  }
-  close() {
-    const old = this.proc;
-    this.proc = null;
-    if (old) {
-      try { old.stdin.write(JSON.stringify({ cmd: "quit" }) + "\n"); } catch {}
-      try { old.kill(); } catch {}
+      const dt = ((Date.now() - tg) / 1000).toFixed(1);
+      console.log(`  [Warmup ${deckObj.id} G${g}/${WARMUP_GENS}] G1 avgSc=${(scSum / WARMUP_HANDS).toFixed(2)} maxBurn=${maxBurn} ftk=${Math.round((ftkHits / WARMUP_HANDS) * 100)}% (+${addedG1}s, buf=${g1Buf.length})${g2Str} (${dt}s)`);
     }
+    return { g1ModelPath: tmpG1, g2ModelPath: G1_ONLY ? "" : tmpG2, cleanup };
+  } catch (err) {
+    cleanup();
+    throw err;
   }
 }
 
@@ -369,93 +328,115 @@ function meanAndSe(arr) {
   return { mean, se: Math.sqrt(v / arr.length) };
 }
 
-async function benchDeck(deckObj, g1Daemon, g2Daemon) {
+async function benchDeck(deckObj, g1Pool, g2Pool) {
   const { mainDeckIds, extraDeckIds } = expandDeckIds(deckObj);
   const { uniProf, deckProfile } = buildMergedSolverProfile(mainDeckIds, extraDeckIds, ocgCards, ocgScripts);
   const { cardsSubset, scriptsSubset } = buildSlimSubset(mainDeckIds, extraDeckIds, deckProfile);
   const leg = validateDeckLegality(deckObj, activeBanlist, ocgCards);
   const htCount = uniProf.spendableT1Hts.reduce((acc, h) => acc + (deckObj.mainDeck.find((c) => c.id === h.id)?.count || 0), 0);
 
-  const g1PureReq = { mainDeck: mainDeckIds, extraDeck: extraDeckIds, cardsSubset, scriptsSubset, deckProfile };
+  const warmup = await runEqualBudgetWarmup(deckObj, mainDeckIds, extraDeckIds, deckProfile, cardsSubset, scriptsSubset, g1Pool, g2Pool);
   const g1PureScores = [], g1PureInts = [], g1PureFtks = [];
+  const g1HtScores = [], g1HtInts = [], g1HtFtks = [];
+  const g2Evs = [], g2Clrs = [], g2Otks = [], g2Mp2s = [];
   let g1PureMaxBurn = 0, g1PureBricks = 0;
+  let g1HtMaxBurn = 0, g1HtBricks = 0;
   let bestBurnSample = null;
 
-  for (let i = 0; i < HANDS; i++) {
-    const hSeed = SEED + 1000 + i * 131;
-    const { hand } = drawShuffled(mainDeckIds, 5, hSeed);
-    const dSeeds = [hSeed + 1, hSeed + 2, hSeed + 3, hSeed + 4];
-    const snap = await g1Daemon.solveHand(g1PureReq, hand, [[], [], [], []], MS_PER_HAND, hSeed, dSeeds);
-    const top = (snap.options || []).sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0))[0];
-    const sc = Number(top?.bestScore || 0);
-    const evInt = Number(top?.evInt ?? top?.bestInt ?? 0);
-    const ftkRate = Number(top?.ftkRate ?? (top?.isFtk ? 1 : 0));
-    const maxBurn = Number(top?.maxBurn || 0);
-    if (evInt <= 0.2 && ftkRate <= 0) g1PureBricks++;
-    if (maxBurn > g1PureMaxBurn) g1PureMaxBurn = maxBurn;
-    if (top && maxBurn >= 1500 && (!bestBurnSample || maxBurn > bestBurnSample.maxBurn)) {
-      bestBurnSample = {
-        mode: "G1-Pure",
-        handNames: hand.map((id) => ocgCards[String(id)]?.n || String(id)),
-        maxBurn,
-        isFtk: Boolean(top.isFtk || ftkRate > 0),
-        summary: top.summary || "",
-        steps: (top.steps || []).map((s) => `${s.actionType}:${s.cardName}${s.details?.length ? ` (${s.details.join("; ")})` : ""}`),
-      };
-    }
-    g1PureScores.push(sc);
-    g1PureInts.push(evInt);
-    g1PureFtks.push(ftkRate);
-    process.stdout.write(`  [${deckObj.id} | Pure ${i + 1}/${HANDS}] sc=${sc.toFixed(2)} int=${evInt.toFixed(2)} ftk=${Math.round(ftkRate * 100)}% burn=${maxBurn}\n`);
-  }
-
-  const g1HtScores = [], g1HtInts = [], g1HtFtks = [];
-  let g1HtMaxBurn = 0, g1HtBricks = 0;
-  for (let i = 0; i < HANDS; i++) {
-    const hSeed = SEED + 20000 + i * 151;
-    const { hand } = drawShuffled(mainDeckIds, 5, hSeed);
-    const wHts = G1_BLIND_MIXES[i % G1_BLIND_MIXES.length];
-    const dSeeds = [hSeed + 1, hSeed + 2, hSeed + 3, hSeed + 4];
-    const snap = await g1Daemon.solveHand(g1PureReq, hand, wHts, MS_PER_HAND, hSeed, dSeeds);
-    const top = (snap.options || []).sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0))[0];
-    const sc = Number(top?.bestScore || 0);
-    const evInt = Number(top?.evInt ?? top?.bestInt ?? 0);
-    const ftkRate = Number(top?.ftkRate ?? (top?.isFtk ? 1 : 0));
-    const maxBurn = Number(top?.maxBurn || 0);
-    if (evInt <= 0.2 && ftkRate <= 0) g1HtBricks++;
-    if (maxBurn > g1HtMaxBurn) g1HtMaxBurn = maxBurn;
-    if (top && maxBurn >= 1500 && (!bestBurnSample || maxBurn > bestBurnSample.maxBurn)) {
-      bestBurnSample = {
-        mode: "G1-HT",
-        handNames: hand.map((id) => ocgCards[String(id)]?.n || String(id)),
-        maxBurn,
-        isFtk: Boolean(top.isFtk || ftkRate > 0),
-        summary: top.summary || "",
-        steps: (top.steps || []).map((s) => `${s.actionType}:${s.cardName}${s.details?.length ? ` (${s.details.join("; ")})` : ""}`),
-      };
-    }
-    g1HtScores.push(sc);
-    g1HtInts.push(evInt);
-    g1HtFtks.push(ftkRate);
-    process.stdout.write(`  [${deckObj.id} | HT ${i + 1}/${HANDS}] sc=${sc.toFixed(2)} int=${evInt.toFixed(2)} ftk=${Math.round(ftkRate * 100)}% burn=${maxBurn}\n`);
-  }
-
-  const g2Evs = [], g2Clrs = [], g2Otks = [], g2Mp2s = [];
-  if (!G1_ONLY && g2Daemon) {
-    const g2Req = { mainDeck: mainDeckIds, extraDeck: extraDeckIds, deckProfile };
+  try {
+    const g1PureReq = { mainDeck: mainDeckIds, extraDeck: extraDeckIds, azModelPath: warmup.g1ModelPath, cardsSubset, scriptsSubset, deckProfile };
+    const pureMeta = [], pureTasks = [];
     for (let i = 0; i < HANDS; i++) {
-      const hSeed = SEED + 40000 + i * 173;
-      const { hand, htSpent, oppHtStripped } = simulateT1HtTrade(mainDeckIds, hSeed);
-      const scen = buildScenarioForSlot(i, htSpent, oppHtStripped);
-      const dSeeds = [hSeed + 11, hSeed + 12, hSeed + 13, hSeed + 14];
-      const snap = await g2Daemon.solve(g2Req, hand, scen, MS_PER_HAND, dSeeds, hSeed);
-      const ev = Number(snap.evScore || 0);
-      g2Evs.push(ev);
-      g2Clrs.push(Number(snap.clearRate || 0));
-      g2Otks.push(Number(snap.otkRate || 0));
-      g2Mp2s.push(Number(snap.avgMp2Int || 0));
-      process.stdout.write(`  [${deckObj.id} | G2 ${i + 1}/${HANDS}] ev=${ev.toFixed(2)} clr=${Math.round((snap.clearRate || 0) * 100)}% otk=${Math.round((snap.otkRate || 0) * 100)}%\n`);
+      const hSeed = SEED + 1000 + i * 131;
+      const { hand } = drawShuffled(mainDeckIds, 5, hSeed);
+      const dSeeds = [hSeed + 1, hSeed + 2, hSeed + 3, hSeed + 4];
+      pureMeta.push({ hand });
+      pureTasks.push({ reqBase: g1PureReq, handIds: hand, worldHandtraps: [[], [], [], []], maxMs: MS_PER_HAND, seed: hSeed, deckSeeds: dSeeds, exportSamples: false });
     }
+    const pureSnaps = await g1Pool.solveBatch(pureTasks);
+    for (let i = 0; i < HANDS; i++) {
+      const hand = pureMeta[i].hand;
+      const top = (pureSnaps[i]?.options || []).sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0))[0];
+      const sc = Number(top?.bestScore || 0);
+      const evInt = Number(top?.evInt ?? top?.bestInt ?? 0);
+      const ftkRate = Number(top?.ftkRate ?? (top?.isFtk ? 1 : 0));
+      const maxBurn = Number(top?.maxBurn || 0);
+      if (evInt <= 0.2 && ftkRate <= 0) g1PureBricks++;
+      if (maxBurn > g1PureMaxBurn) g1PureMaxBurn = maxBurn;
+      if (top && maxBurn >= 1500 && (!bestBurnSample || maxBurn > bestBurnSample.maxBurn)) {
+        bestBurnSample = {
+          mode: "G1-Pure",
+          handNames: hand.map((id) => ocgCards[String(id)]?.n || String(id)),
+          maxBurn,
+          isFtk: Boolean(top.isFtk || ftkRate > 0),
+          summary: top.summary || "",
+          steps: (top.steps || []).map((s) => `${s.actionType}:${s.cardName}${s.details?.length ? ` (${s.details.join("; ")})` : ""}`),
+        };
+      }
+      g1PureScores.push(sc);
+      g1PureInts.push(evInt);
+      g1PureFtks.push(ftkRate);
+      process.stdout.write(`  [${deckObj.id} | Pure ${i + 1}/${HANDS}] sc=${sc.toFixed(2)} int=${evInt.toFixed(2)} ftk=${Math.round(ftkRate * 100)}% burn=${maxBurn}\n`);
+    }
+
+    const htMeta = [], htTasks = [];
+    for (let i = 0; i < HANDS; i++) {
+      const hSeed = SEED + 20000 + i * 151;
+      const { hand } = drawShuffled(mainDeckIds, 5, hSeed);
+      const wHts = G1_BLIND_MIXES[i % G1_BLIND_MIXES.length];
+      const dSeeds = [hSeed + 1, hSeed + 2, hSeed + 3, hSeed + 4];
+      htMeta.push({ hand });
+      htTasks.push({ reqBase: g1PureReq, handIds: hand, worldHandtraps: wHts, maxMs: MS_PER_HAND, seed: hSeed, deckSeeds: dSeeds, exportSamples: false });
+    }
+    const htSnaps = await g1Pool.solveBatch(htTasks);
+    for (let i = 0; i < HANDS; i++) {
+      const hand = htMeta[i].hand;
+      const top = (htSnaps[i]?.options || []).sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0))[0];
+      const sc = Number(top?.bestScore || 0);
+      const evInt = Number(top?.evInt ?? top?.bestInt ?? 0);
+      const ftkRate = Number(top?.ftkRate ?? (top?.isFtk ? 1 : 0));
+      const maxBurn = Number(top?.maxBurn || 0);
+      if (evInt <= 0.2 && ftkRate <= 0) g1HtBricks++;
+      if (maxBurn > g1HtMaxBurn) g1HtMaxBurn = maxBurn;
+      if (top && maxBurn >= 1500 && (!bestBurnSample || maxBurn > bestBurnSample.maxBurn)) {
+        bestBurnSample = {
+          mode: "G1-HT",
+          handNames: hand.map((id) => ocgCards[String(id)]?.n || String(id)),
+          maxBurn,
+          isFtk: Boolean(top.isFtk || ftkRate > 0),
+          summary: top.summary || "",
+          steps: (top.steps || []).map((s) => `${s.actionType}:${s.cardName}${s.details?.length ? ` (${s.details.join("; ")})` : ""}`),
+        };
+      }
+      g1HtScores.push(sc);
+      g1HtInts.push(evInt);
+      g1HtFtks.push(ftkRate);
+      process.stdout.write(`  [${deckObj.id} | HT ${i + 1}/${HANDS}] sc=${sc.toFixed(2)} int=${evInt.toFixed(2)} ftk=${Math.round(ftkRate * 100)}% burn=${maxBurn}\n`);
+    }
+
+    if (!G1_ONLY && g2Pool) {
+      const g2Req = { mainDeck: mainDeckIds, extraDeck: extraDeckIds, deckProfile, azModelPath: warmup.g2ModelPath };
+      const g2Tasks = [];
+      for (let i = 0; i < HANDS; i++) {
+        const hSeed = SEED + 40000 + i * 173;
+        const { hand, htSpent, oppHtStripped } = simulateT1HtTrade(mainDeckIds, hSeed);
+        const scen = buildScenarioForSlot(i, htSpent, oppHtStripped);
+        const dSeeds = [hSeed + 11, hSeed + 12, hSeed + 13, hSeed + 14];
+        g2Tasks.push({ reqBase: g2Req, handIds: hand, scenario: scen, maxMs: MS_PER_HAND, deckSeeds: dSeeds, exportSamples: false, seed: hSeed });
+      }
+      const g2Snaps = await g2Pool.solveBatch(g2Tasks);
+      for (let i = 0; i < HANDS; i++) {
+        const snap = g2Snaps[i] || {};
+        const ev = Number(snap.evScore || 0);
+        g2Evs.push(ev);
+        g2Clrs.push(Number(snap.clearRate || 0));
+        g2Otks.push(Number(snap.otkRate || 0));
+        g2Mp2s.push(Number(snap.avgMp2Int || 0));
+        process.stdout.write(`  [${deckObj.id} | G2 ${i + 1}/${HANDS}] ev=${ev.toFixed(2)} clr=${Math.round((snap.clearRate || 0) * 100)}% otk=${Math.round((snap.otkRate || 0) * 100)}%\n`);
+      }
+    }
+  } finally {
+    warmup.cleanup();
   }
 
   const pAvg = meanAndSe(g1PureScores).mean;
@@ -499,30 +480,31 @@ async function benchDeck(deckObj, g1Daemon, g2Daemon) {
 }
 
 async function main() {
-  console.log(`=== META BENCHMARK ARENA (FAIR UNIFORM MCTS) ===`);
+  const modeLabel = WARMUP_GENS > 0 ? `EQUAL-BUDGET PILOT WARM-UP (${WARMUP_GENS}g x ${WARMUP_HANDS}h @ ${WARMUP_MS}ms)` : "FAIR UNIFORM MCTS (0% neural bias)";
+  console.log(`=== META BENCHMARK ARENA (${modeLabel}) ===`);
   console.log(`Solvers: G1=${path.basename(G1_EXE)} | G2=${G1_ONLY ? "(skipped --g1-only)" : path.basename(G2_EXE)}`);
-  console.log(`Decks: ${DECK_LIST.join(", ")} | Hands=${HANDS} | Budget=${MS_PER_HAND}ms | Threads=${THREADS} | Seed=${SEED}`);
+  console.log(`Decks: ${DECK_LIST.join(", ")} | Hands=${HANDS} | Budget=${MS_PER_HAND}ms | Threads=${THREADS} | Workers=${WORKERS}x${Math.max(1, Math.floor(THREADS / WORKERS))}t | Seed=${SEED}`);
 
-  const g1Daemon = new G1Daemon();
-  const g2Daemon = G1_ONLY ? null : new G2Daemon();
+  const g1Pool = new G1WorkerPool({ exePath: G1_EXE, rootDir: ROOT, threads: THREADS, workers: WORKERS });
+  const g2Pool = G1_ONLY ? null : new G2WorkerPool({ exePath: G2_EXE, rootDir: ROOT, threads: THREADS, workers: WORKERS });
   const results = [];
   try {
     for (const d of DECK_LIST) {
       const obj = loadDeckObj(d);
       console.log(`\n--- Benchmarking ${obj.name || d} (${d}) ---`);
-      results.push(await benchDeck(obj, g1Daemon, g2Daemon));
+      results.push(await benchDeck(obj, g1Pool, g2Pool));
     }
   } finally {
-    g1Daemon.close();
-    g2Daemon?.close();
+    g1Pool.close();
+    g2Pool?.close();
   }
 
   const ref = results[0];
   const lines = [
-    `# Meta Benchmark Report (Fair Uniform MCTS)`,
+    `# Meta Benchmark Report (${WARMUP_GENS > 0 ? "Equal-Budget Pilot Warm-Up" : "Fair Uniform MCTS"})`,
     `- **Generated:** ${new Date().toISOString()}`,
     `- **Solvers:** G1=\`${path.basename(G1_EXE)}\` | G2=${G1_ONLY ? "(skipped)" : `\`${path.basename(G2_EXE)}\``}`,
-    `- **Protocol:** ${HANDS} identical CRN hands/regime @ ${MS_PER_HAND}ms/hand, ${THREADS} threads, Seed=${SEED} (0% neural bias)`,
+    `- **Protocol:** ${HANDS} identical CRN hands/regime @ ${MS_PER_HAND}ms/hand, ${THREADS} threads (${WORKERS} workers), Seed=${SEED} (${WARMUP_GENS > 0 ? `Equal-Budget Warm-Up: ${WARMUP_GENS}g x ${WARMUP_HANDS}h @ ${WARMUP_MS}ms` : "0% neural bias"})`,
     ``,
     `| Deck | Size / HT | Legality | G1 Pure (Sc / INT / FTK% / MaxBurn) | G1 Blind HT (Sc / INT / FTK% / MaxBurn) | G2 Meta (EV / Clr% / OTK% / MP2) | Match EV | Paired Δ vs #1 (t) |`,
     `| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |`,

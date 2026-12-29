@@ -123,6 +123,9 @@ const TRAIN_GENS = Math.max(1, Number(getFlag("train-gens", FAST ? "1" : "2")));
 const TRAIN_HANDS = Math.max(2, Number(getFlag("train-hands", FAST ? "3" : "6")));
 const TRAIN_MS = Math.max(1500, Number(getFlag("train-ms", FAST ? "2000" : "5000")));
 const TRAIN_LR = Number(getFlag("lr", "0.0004"));
+const PLAYOFF_WARMUP_GENS = Math.max(0, Number(getFlag("playoff-warmup-gens", "0")));
+const PLAYOFF_WARMUP_HANDS = Math.max(2, Number(getFlag("playoff-warmup-hands", "8")));
+const PLAYOFF_WARMUP_MS = Math.max(1500, Number(getFlag("playoff-warmup-ms", "4000")));
 const GRADUATE = hasFlag("graduate");
 const NO_KB = hasFlag("no-kb");
 const RETEST_PRUNED = hasFlag("retest-pruned");
@@ -758,20 +761,29 @@ function getModelCardVocabLen(modelPath) {
   } catch { return 0; }
 }
 
-async function runPilotBurst(deckObj, g1Path, g2Path, g1Daemon, g2Daemon, cycle, g1Buf, g2Buf) {
+async function runPilotBurst(deckObj, g1Path, g2Path, g1Daemon, g2Daemon, cycle, g1Buf, g2Buf, opts = {}) {
+  const gens = Math.max(1, Number(opts.gens ?? TRAIN_GENS));
+  const hands = Math.max(2, Number(opts.hands ?? TRAIN_HANDS));
+  const ms = Math.max(1500, Number(opts.ms ?? TRAIN_MS));
   const { mainDeckIds, extraDeckIds } = expandDeckIds(deckObj);
   const { deckProfile } = buildMergedSolverProfile(mainDeckIds, extraDeckIds, ocgCards, ocgScripts);
   const { cardsSubset, scriptsSubset } = buildSlimDb(mainDeckIds, extraDeckIds, deckProfile);
 
-  for (let g = 1; g <= TRAIN_GENS; g++) {
+  for (let g = 1; g <= gens; g++) {
     let addedG1 = 0, addedG2 = 0;
     const g1Base = { mainDeck: mainDeckIds, extraDeck: extraDeckIds, azModelPath: g1Path, cardsSubset, scriptsSubset, deckProfile };
-    for (let i = 0; i < TRAIN_HANDS; i++) {
+    const g1Tasks = [];
+    for (let i = 0; i < hands; i++) {
       const s = SEED + 300000 + cycle * 10007 + g * 1009 + i * 73;
       const { hand } = drawShuffled(mainDeckIds, 5, s);
-      const wHts = G1_BLIND_MIXES[(cycle + g + i) % G1_BLIND_MIXES.length];
-      const snap = await g1Daemon.solveHand(g1Base, hand, wHts, TRAIN_MS, s, [s + 1, s + 2, s + 3, s + 4], true);
-      if (Array.isArray(snap.azSamples)) { g1Buf.push(...snap.azSamples); addedG1 += snap.azSamples.length; }
+      const wHts = i % 2 === 0 ? [[], [], [], []] : G1_BLIND_MIXES[(cycle + g + i) % G1_BLIND_MIXES.length];
+      g1Tasks.push({ reqBase: g1Base, handIds: hand, worldHandtraps: wHts, maxMs: ms, seed: s, deckSeeds: [s + 1, s + 2, s + 3, s + 4], exportSamples: true });
+    }
+    const g1Snaps = typeof g1Daemon.solveBatch === "function"
+      ? await g1Daemon.solveBatch(g1Tasks)
+      : await Promise.all(g1Tasks.map((t) => g1Daemon.solveHand(t.reqBase, t.handIds, t.worldHandtraps, t.maxMs, t.seed, t.deckSeeds, true)));
+    for (const snap of g1Snaps) {
+      if (Array.isArray(snap?.azSamples)) { g1Buf.push(...snap.azSamples); addedG1 += snap.azSamples.length; }
     }
     if (g1Buf.length > REPLAY_BUF_MAX) g1Buf.splice(0, g1Buf.length - REPLAY_BUF_MAX);
     if (g1Buf.length > 0) {
@@ -783,12 +795,18 @@ async function runPilotBurst(deckObj, g1Path, g2Path, g1Daemon, g2Daemon, cycle,
     }
 
     const g2Base = { mainDeck: mainDeckIds, extraDeck: extraDeckIds, deckProfile, azModelPath: g2Path };
-    for (let i = 0; i < TRAIN_HANDS; i++) {
+    const g2Tasks = [];
+    for (let i = 0; i < hands; i++) {
       const s = SEED + 600000 + cycle * 10009 + g * 1031 + i * 89;
       const { hand, htSpent, oppHtStripped } = simulateT1HtTrade(mainDeckIds, s);
       const scen = buildScenarioForSlot(cycle * 20 + g * 5 + i, htSpent, oppHtStripped);
-      const snap = await g2Daemon.solve(g2Base, hand, scen, TRAIN_MS, [s + 11, s + 12, s + 13, s + 14], true, s);
-      if (Array.isArray(snap.azSamples)) { g2Buf.push(...snap.azSamples); addedG2 += snap.azSamples.length; }
+      g2Tasks.push({ reqBase: g2Base, handIds: hand, scenario: scen, maxMs: ms, deckSeeds: [s + 11, s + 12, s + 13, s + 14], exportSamples: true, seed: s });
+    }
+    const g2Snaps = typeof g2Daemon.solveBatch === "function"
+      ? await g2Daemon.solveBatch(g2Tasks)
+      : await Promise.all(g2Tasks.map((t) => g2Daemon.solve(t.reqBase, t.handIds, t.scenario, t.maxMs, t.deckSeeds, true, t.seed)));
+    for (const snap of g2Snaps) {
+      if (Array.isArray(snap?.azSamples)) { g2Buf.push(...snap.azSamples); addedG2 += snap.azSamples.length; }
     }
     if (g2Buf.length > REPLAY_BUF_MAX) g2Buf.splice(0, g2Buf.length - REPLAY_BUF_MAX);
     if (g2Buf.length > 0) {
@@ -798,7 +816,34 @@ async function runPilotBurst(deckObj, g1Path, g2Path, g1Daemon, g2Daemon, cycle,
         execFileSync(TRAINER_EXE, ["train", g2Path, tmp, "1", String(TRAIN_LR)], { stdio: "ignore" });
       } finally { try { if (fs.existsSync(tmp)) fs.unlinkSync(tmp); } catch {} }
     }
-    console.log(`  [Pilot Burst C${cycle} G${g}/${TRAIN_GENS}] G1 +${addedG1}s (buf=${g1Buf.length}) | G2 +${addedG2}s (buf=${g2Buf.length})`);
+    console.log(`  [${opts.tag || `Pilot Burst C${cycle}`} G${g}/${gens}] G1 +${addedG1}s (buf=${g1Buf.length}) | G2 +${addedG2}s (buf=${g2Buf.length})`);
+  }
+}
+
+async function warmupTempPilotPair(deckObj, g1Pool, g2Pool, seedTag) {
+  if (PLAYOFF_WARMUP_GENS <= 0 || !fs.existsSync(TRAINER_EXE)) {
+    return { g1Path: "", g2Path: "", cleanup: () => {} };
+  }
+  const stamp = `${process.pid}_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
+  const tmpDeck = path.join(os.tmpdir(), `brew_po_deck_${stamp}.json`);
+  const tmpG1 = path.join(os.tmpdir(), `brew_po_g1_${stamp}.json`);
+  const tmpG2 = path.join(os.tmpdir(), `brew_po_g2_${stamp}.json`);
+  const cleanup = () => {
+    for (const f of [tmpDeck, tmpG1, tmpG2]) { try { if (fs.existsSync(f)) fs.unlinkSync(f); } catch {} }
+  };
+  try {
+    fs.writeFileSync(tmpDeck, JSON.stringify(deckObj), "utf8");
+    initBrewModels(tmpDeck, tmpG1, tmpG2);
+    await runPilotBurst(deckObj, tmpG1, tmpG2, g1Pool, g2Pool, seedTag, [], [], {
+      gens: PLAYOFF_WARMUP_GENS,
+      hands: PLAYOFF_WARMUP_HANDS,
+      ms: PLAYOFF_WARMUP_MS,
+      tag: `PlayoffWarmup[${deckObj.island || deckObj.id}]`,
+    });
+    return { g1Path: tmpG1, g2Path: tmpG2, cleanup };
+  } catch (err) {
+    cleanup();
+    throw err;
   }
 }
 
@@ -1596,10 +1641,20 @@ async function main() {
     const playoffIslands = Object.entries(islandStates);
     if (playoffIslands.length > 0 && fairPlayoffRows.length === 0) {
       const playoffSeed = SEED + 400000;
-      console.log(`\n--- PHASE 2B: FAIR CROSS-ISLAND PLAYOFF (${playoffIslands.length} evolved islands x ${HANDS}G1+${HANDS}G2 @ ${MS_PER_HAND}ms, CRN seed=${playoffSeed}) ---`);
+      const poMode = PLAYOFF_WARMUP_GENS > 0 ? `PLAYOFF WARMUP ${PLAYOFF_WARMUP_GENS}g x ${PLAYOFF_WARMUP_HANDS}h @ ${PLAYOFF_WARMUP_MS}ms` : "Uniform MCTS";
+      console.log(`\n--- PHASE 2B: FAIR CROSS-ISLAND PLAYOFF (${playoffIslands.length} evolved islands x ${HANDS}G1+${HANDS}G2 @ ${MS_PER_HAND}ms, CRN seed=${playoffSeed}, ${poMode}) ---`);
       const livePlayoff = [];
+      let poIdx = 0;
       for (const [isl, st] of playoffIslands) {
-        const res = await evaluateDeckWithSynergy(`Island[${isl}] Final`, st.deck, seedCore, g1Daemon, g2Daemon, "", "", { hands: HANDS, ms: MS_PER_HAND, seedBase: playoffSeed });
+        poIdx++;
+        const wm = await warmupTempPilotPair(st.deck, g1Daemon, g2Daemon, 900 + poIdx);
+        let res;
+        try {
+          res = await evaluateDeckWithSynergy(`Island[${isl}] Final`, st.deck, seedCore, g1Daemon, g2Daemon, wm.g1Path, wm.g2Path, { hands: HANDS, ms: MS_PER_HAND, seedBase: playoffSeed });
+          if (res._exp) res._exp.cleanup();
+        } finally {
+          wm.cleanup();
+        }
         livePlayoff.push({ isl, deck: st.deck, res });
         fairPlayoffRows.push({ island: isl, res });
         const islJson = path.join(DECKS_DIR, `${BREW_NAME}-island-${isl}.json`);
@@ -1620,13 +1675,22 @@ async function main() {
 
       if (BENCHMARK_META_ARG) {
         const metaIds = BENCHMARK_META_ARG.split(",").map((s) => s.trim()).filter(Boolean);
-        console.log(`\n--- META BENCHMARK COMPARISON (Same CRN seed=${playoffSeed}, 0% Neural Bias) ---`);
+        console.log(`\n--- META BENCHMARK COMPARISON (Same CRN seed=${playoffSeed}, ${poMode}) ---`);
+        let mIdx = 0;
         for (const mid of metaIds) {
+          mIdx++;
           const mp = path.join(DECKS_DIR, mid.endsWith(".json") ? mid : `${mid}.json`);
           if (!fs.existsSync(mp)) { console.log(`  ⚠️ Benchmark deck not found: ${mp}`); continue; }
           const mDeck = JSON.parse(fs.readFileSync(mp, "utf8"));
           mDeck.island = "meta-benchmark";
-          const mRes = await evaluateDeckWithSynergy(mDeck.name || mid, mDeck, seedCore, g1Daemon, g2Daemon, "", "", { hands: HANDS, ms: MS_PER_HAND, seedBase: playoffSeed });
+          const wm = await warmupTempPilotPair(mDeck, g1Daemon, g2Daemon, 950 + mIdx);
+          let mRes;
+          try {
+            mRes = await evaluateDeckWithSynergy(mDeck.name || mid, mDeck, seedCore, g1Daemon, g2Daemon, wm.g1Path, wm.g2Path, { hands: HANDS, ms: MS_PER_HAND, seedBase: playoffSeed });
+            if (mRes._exp) mRes._exp.cleanup();
+          } finally {
+            wm.cleanup();
+          }
           const dMatch = +(bestRes.matchEv - mRes.matchEv).toFixed(2);
           metaBenchRows.push({ id: mid, label: mDeck.name || mid, res: mRes, deltaMatchEv: dMatch });
           console.log(`  [META ${dMatch >= 0 ? "WIN " : "LAG "}${dMatch >= 0 ? "+" : ""}${dMatch} MatchEV] ${fmtRow(mRes)}`);
