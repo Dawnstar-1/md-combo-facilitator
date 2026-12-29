@@ -1,6 +1,6 @@
 # Witchcrafter-Zero & Master Duel Combo Facilitator — State & Bug-Fix Log
 
-**Last Updated:** `2026-12-29 09:09 CST`
+**Last Updated:** `2026-12-29 09:18 CST`
 **Project Root:** [md-combo-facilitator](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator)
 **Target Deck:** [witchcrafter-endymion.json](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/data/decks/witchcrafter-endymion.json) (58 Main Deck / 15 Extra Deck)
 
@@ -731,3 +731,13 @@ The user's `unchained-brew-v3-optimized-v3` run appeared to finish cleanly witho
   - Added `suite: multi-brew` (`brew-unchained`, `brew-synchron`, `brew-ryzeal`, `brew-branded` in parallel!) to [parallel-meta-suite.yml](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/.github/workflows/parallel-meta-suite.yml) & [CLOUD_SETUP.md](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/CLOUD_SETUP.md).
 - **Full Gate Results:** `12/12` syntax PASS, Lean 4 `0 sorryAx`, `verify-invariants` **`38/38`**, `verify-goal-synthesizer` **`18/18`**, `verify-islands` **`48/48`**, `verify-solver-probes` **`30/30`** (**`134/134` JS assertions PASS**, `51.3s`, `LEFTOVER_PROCS=0`).
 - **Bonus Multi-Mechanic Catch for Next Pass:** In Ryzeal's initial shell, `Ice/Ext/Sword Ryzeal` stayed at `1x` (strict `:1+` searcher gate didn't trigger on `EFFECT_SPSUMMON_PROC` / `On-Summon` starters) while `Ryzeal Plugin` / `Cross` hit `3x` — worth inspecting right after `multi-brew` runs!
+
+---
+
+## Batch D Complete: `:1+` Proactive Core Starters, Utility-Spell Caps, & 4-Mechanic `multi-brew` Launch (`2026-12-29 09:18 CST`)
+
+- **Fixed in [engine-catalog.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/src/engine-catalog.mjs):**
+  - Generalized `isProactiveDeckSearcher` → `isProactiveCoreStarter` (handles unconditional Deck search/Monster Deck-SS, Deck Fusion/Ritual starter Spells, and hand self-SS Deck-search/SS starters like `Aruha`, `Diabellstar`, `Lubellion`, while keeping `Sarama`/`Rakea`/`Reincarnation`/`Assault Synchron` at `minCount`).
+  - Generalized `isPassiveContSpell` → `isNonSearchUtilitySpell` (caps Continuous/Field Spells without `CATEGORY_SEARCH` and non-Deck-SS Quick-Plays like `Ryzeal Plugin` at `1x` in compact shells; keeps `Emergency Teleport`/`Quick Launch`/`Junk Signal` uncapped; added Step-5 non-utility fill safety net so banlist-hit tiny archetypes like Ryzeal stay legal `40c`).
+  - Confirmed Dec 2026 MD banlist limits enforced cleanly (`Ice/Ext/Sword Ryzeal = 1/1`, `Branded Fusion = 1/1`, `Aluber = 3/3`, `Aruha = 3/3`, `Sarama = 1`, `Rakea = 1`, `Starlight Junktion = 1`, `Ryzeal Plugin = 1`, `Ryzeal Cross = 1`).
+- **Full Gate Results:** `12/12` syntax PASS, Lean 4 `0 sorryAx`, `verify-invariants` **`38/38`**, `verify-goal-synthesizer` **`18/18`**, `verify-islands` **`53/53`**, `verify-solver-probes` **`30/30`** (**`139/139` JS assertions PASS**, `LEFTOVER_PROCS=0`).

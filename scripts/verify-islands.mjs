@@ -22,7 +22,7 @@ import {
   assembleCandidateShells,
   buildCompressedDeck,
 } from "../src/engine-catalog.mjs";
-import { loadBanlist, validateDeckLegality } from "../src/md-banlist.mjs";
+import { loadBanlist, getCardLimit, validateDeckLegality } from "../src/md-banlist.mjs";
 import { checkTargetClosure, isActiveEngineStarter, getRelevantStratumCardIds } from "../src/deck-invariants.mjs";
 import { loadEngineIndex, DEFAULT_INDEX_PATH } from "../src/autonomous-engine-miner.mjs";
 import { G1WorkerPool } from "../src/solver-pool.mjs";
@@ -320,10 +320,16 @@ assert("classifyCardRole(Abominable Unchained Soul) stays 1x (reactive trigger)"
 
 const unchPureShell = uncBuilt.shells.find((s) => s.deck.island === "pure-counter" && s.deck.mainDeck.some((c) => c.name === "Dominus Impulse")) || uncBuilt.shells[0];
 const unchHasSp = unchPureShell.deck.extraDeck.some((c) => c.name === "S:P Little Knight");
-const unchKamura = unchPureShell.deck.mainDeck.find((c) => c.name === "Unchained Malevolent Magistrate Kamura")?.count || 0;
+const unchCnt = (nm) => unchPureShell.deck.mainDeck.find((c) => c.name === nm)?.count || 0;
+const unchKamura = unchCnt("Unchained Malevolent Magistrate Kamura");
 assert("Unchained pure-counter shell includes S:P Little Knight", unchHasSp,
   `ed=[${unchPureShell.deck.extraDeck.map((c) => c.name).slice(0, 8).join(", ")}...]`);
 assert("Unchained pure-counter shell gives Kamura >= 2x", unchKamura >= 2, `Kamura=${unchKamura}x`);
+assert("Unchained :1+ scales Aruha=3 while keeping Sarama=1, Rakea=1",
+  unchCnt("Unchained Twins - Aruha") === 3 && unchCnt("Unchained Twins - Sarama") === 1 && unchCnt("Unchained Twins - Rakea") === 1,
+  `Aruha=${unchCnt("Unchained Twins - Aruha")} Sarama=${unchCnt("Unchained Twins - Sarama")} Rakea=${unchCnt("Unchained Twins - Rakea")}`);
+const syncJunktion = syncFtk.deck.mainDeck.find((c) => c.name === "Starlight Junktion")?.count || 0;
+assert("Synchron ftk-lock caps non-search Field Spell Starlight Junktion <= 1x", syncJunktion <= 1, `StarlightJunktion=${syncJunktion}x`);
 
 // Ryzeal (Xyz-locked)
 const rzCore = parseSeedCore(
@@ -344,6 +350,14 @@ const rzLinkCnt = rzPure.extraDeck.filter((c) => (Number(ocgCards[String(c.id)]?
 assert("Ryzeal DNA detects XYZ extraTypeLock", (rzDna.locks?.extraTypeLocks || []).includes("XYZ"), `locks=${JSON.stringify(rzDna.locks)}`);
 assert("Ryzeal pure shell is legal 40M/15E", rzLeg.legal && rzPure.mainCount === 40 && rzPure.extraCount === 15, `${rzPure.mainCount}M/${rzPure.extraCount}E ${rzLeg.violations.join(";")}`);
 assert("Ryzeal ED is Xyz-focused (>= 8 Xyz, > Links)", rzXyzCnt >= 8 && rzXyzCnt > rzLinkCnt, `xyz=${rzXyzCnt} link=${rzLinkCnt}`);
+const rzCnt = (nm) => rzPure.mainDeck.find((c) => c.name === nm)?.count || 0;
+const rzLim = (nm) => { const id = findId(nm); return id ? getCardLimit(id, banlist, ocgCards) : 3; };
+assert("Ryzeal :1+ starters scale Ice/Ext/Sword to MD banlist limit",
+  rzCnt("Ice Ryzeal") === rzLim("Ice Ryzeal") && rzCnt("Ext Ryzeal") === rzLim("Ext Ryzeal") && rzCnt("Sword Ryzeal") === rzLim("Sword Ryzeal"),
+  `Ice=${rzCnt("Ice Ryzeal")}/${rzLim("Ice Ryzeal")} Ext=${rzCnt("Ext Ryzeal")}/${rzLim("Ext Ryzeal")} Sword=${rzCnt("Sword Ryzeal")}/${rzLim("Sword Ryzeal")}`);
+assert("Ryzeal caps utility spells Plugin/Cross <= 1x initially",
+  rzCnt("Ryzeal Plugin") <= 1 && rzCnt("Ryzeal Cross") <= 1,
+  `Plugin=${rzCnt("Ryzeal Plugin")} Cross=${rzCnt("Ryzeal Cross")}`);
 
 // Branded Despia (Fusion-locked)
 const brCore = parseSeedCore(
@@ -364,6 +378,11 @@ const brLinkCnt = brPure.extraDeck.filter((c) => (Number(ocgCards[String(c.id)]?
 assert("Branded DNA detects FUSION extraTypeLock", (brDna.locks?.extraTypeLocks || []).includes("FUSION"), `locks=${JSON.stringify(brDna.locks)}`);
 assert("Branded pure shell is legal 40M/15E", brLeg.legal && brPure.mainCount === 40 && brPure.extraCount === 15, `${brPure.mainCount}M/${brPure.extraCount}E ${brLeg.violations.join(";")}`);
 assert("Branded ED is Fusion-focused (>= 8 Fusions, <= 2 Links)", brFusCnt >= 8 && brLinkCnt <= 2, `fus=${brFusCnt} link=${brLinkCnt}`);
+const brCnt = (nm) => brPure.mainDeck.find((c) => c.name === nm)?.count || 0;
+const bfLim = getCardLimit(findId("Branded Fusion"), banlist, ocgCards);
+assert("Branded :1+ starters scale Aluber=3 and Branded Fusion to MD limit",
+  brCnt("Aluber the Jester of Despia") === 3 && brCnt("Branded Fusion") === bfLim,
+  `Aluber=${brCnt("Aluber the Jester of Despia")} BrandedFusion=${brCnt("Branded Fusion")}/${bfLim}`);
 
 console.log(`\n=== VERIFY-ISLANDS: ${passed} passed, ${failed} failed (${((Date.now() - t0) / 1000).toFixed(1)}s) ===`);
 process.exit(failed > 0 ? 1 : 0);

@@ -1380,12 +1380,25 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
       const t = Number(ocgCards[String(c.id)]?.t || 0);
       return (t & TYPE_SPELL) !== 0 && (t & 0x20000) === 0;
     };
-    const isPassiveContSpell = (c) => {
+    const isNonSearchUtilitySpell = (c) => {
       const t = Number(ocgCards[String(c.id)]?.t || 0);
-      return (t & TYPE_SPELL) !== 0 && (t & 0x20000) !== 0 && !isActiveEngineStarter(c.id, ocgCards, ocgScripts);
+      if ((t & TYPE_SPELL) === 0) return false;
+      const lua = readLua(c.id, ocgScripts);
+      if (/CATEGORY_SEARCH/.test(lua)) return false;
+      const isContOrField = (t & 0xA0000) !== 0; // TYPE_CONTINUOUS | TYPE_FIELD
+      const isQp = (t & 0x10000) !== 0; // TYPE_QUICKPLAY
+      if (isContOrField) return true;
+      if (isQp) {
+        // Keep true Deck-SS Quick-Plays (e.g. Emergency Teleport, Quick Launch) uncapped;
+        // cap GY-revive/utility Quick-Plays (e.g. Ryzeal Plugin, which only attaches from Deck) at 1x initially.
+        const isTrueDeckSsQp = /SetOperationInfo\s*\([^)]*CATEGORY_SPECIAL_SUMMON[^)]*\bLOCATION_DECK\b/.test(lua)
+          || (/CATEGORY_SPECIAL_SUMMON/.test(lua) && /SelectMatchingCard\s*\([^)]*\bLOCATION_DECK\b/.test(lua) && !/LOCATION_GRAVE/.test(lua));
+        return !isTrueDeckSsQp;
+      }
+      return false;
     };
     const starterRank = (c) => (isActiveEngineStarter(c.id, ocgCards, ocgScripts) ? 1 : 0);
-    const capCopies = (c, base) => Math.min(isCompact && isPassiveContSpell(c) ? 1 : base, c.limit || 3);
+    const capCopies = (c, base) => Math.min(isCompact && isNonSearchUtilitySpell(c) ? 1 : base, c.limit || 3);
 
     const starters = allRel
       .filter((c) => c.role === "ROTA_STARTER" || isActiveEngineStarter(c.id, ocgCards, ocgScripts))
@@ -1403,16 +1416,30 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     });
     const reservedTraps = hasDeckTrapSetter ? traps.slice(0, 2) : [];
     const remainingTraps = hasDeckTrapSetter ? traps.slice(2) : traps;
-    // Auto-scale flexible :1+ core PROACTIVE 1-card Deck searchers (e.g. Junk Meister:1+, Synchro Fellowship:1+)
-    // up to 3x in initial shells while keeping 2-card field-destroy setups (Sarama, Rakea, Reincarnation) at minCount!
-    const isProactiveDeckSearcher = (id) => {
-      if (!isActiveEngineStarter(id, ocgCards, ocgScripts)) return false;
+    // Auto-scale flexible :1+ core PROACTIVE 1-card starters (Junk Meister, Synchro Fellowship,
+    // Ice/Ext/Sword Ryzeal, Aluber, Branded Fusion, Aruha, Diabellstar, Lubellion) up to 3x in initial shells,
+    // while keeping field-only setups (Sarama, Rakea, Reincarnation) & non-Deck extenders (Assault Synchron) at minCount!
+    const isProactiveCoreStarter = (id) => {
+      const c = ocgCards?.[String(id)];
+      if (!c) return false;
+      const t = Number(c.t || 0);
       const lua = readLua(id, ocgScripts);
-      return (/CATEGORY_SEARCH|CATEGORY_TOHAND/.test(lua) && /LOCATION_DECK/.test(lua))
-        && !(/CATEGORY_DESTROY/.test(lua) && /LOCATION_ONFIELD/.test(lua));
+      if (!lua) return false;
+      const isMon = (t & TYPE_MONSTER) !== 0;
+      const isSpell = (t & TYPE_SPELL) !== 0;
+      const isFieldOrCont = (t & 0xA0000) !== 0;
+      const hasDeckSearch = /CATEGORY_SEARCH|CATEGORY_TOHAND/.test(lua) && /\bLOCATION_DECK\b/.test(lua);
+      const hasDeckSs = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /\bLOCATION_DECK\b/.test(lua);
+      const hasFieldDestr = /CATEGORY_DESTROY/.test(lua) && /LOCATION_ONFIELD|LOCATION_MZONE/.test(lua);
+      if ((hasDeckSearch || (isMon && hasDeckSs)) && !hasFieldDestr && !isFieldOrCont) return true;
+      if (isSpell && /(?:CATEGORY_FUSION_SUMMON|Fusion\.CreateSummonEff|CATEGORY_RITUAL_SUMMON|Ritual\.CreateProc)/.test(lua) && /\bLOCATION_DECK\b/.test(lua)) return true;
+      if (isMon && /SetRange\s*\([^)]*LOCATION_HAND/.test(lua)
+        && (/EFFECT_SPSUMMON_PROC/.test(lua) || (/EFFECT_TYPE_IGNITION/.test(lua) && /CATEGORY_SPECIAL_SUMMON/.test(lua)))
+        && (hasDeckSearch || hasDeckSs)) return true;
+      return false;
     };
     const flexCoreStarterBoosts = (seedCore.main || [])
-      .filter((c) => c.flexible && Number(c.maxCount || 0) > Number(c.count || 0) && isProactiveDeckSearcher(c.id))
+      .filter((c) => c.flexible && Number(c.maxCount || 0) > Number(c.count || 0) && isProactiveCoreStarter(c.id))
       .map((c) => {
         const target = Math.min(3, Number(c.maxCount || 3), getCardLimit(c.id, banlist, ocgCards));
         const delta = target - Number(c.count || 1);
@@ -1451,8 +1478,23 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
 
     // 5. If still short of minSize, pull additional related cards, bridge cards, or top package
     if (main.reduce((a, c) => a + c.count, 0) < minSize) {
-      const moreArch = (archCards.mainCandidates || []).map((c) => makeDeckItem(c.id, capCopies(c, c.limit || 3), ocgCards, ocgScripts));
+      const moreArch = (archCards.mainCandidates || [])
+        .filter((c) => {
+          if (isCompact && isNonSearchUtilitySpell(c)) {
+            const existing = main.find((m) => m.id === Number(c.id))?.count || 0;
+            return existing < 1;
+          }
+          return true;
+        })
+        .map((c) => makeDeckItem(c.id, capCopies(c, c.limit || 3), ocgCards, ocgScripts));
       addItemsRespectingLimit(main, moreArch, banlist, ocgCards, minSize);
+    }
+    if (main.reduce((a, c) => a + c.count, 0) < minSize) {
+      // Legal-minimum safety net: if capping utility spells leaves a tiny archetype short of minSize (e.g. 39c), fill from remaining staples/archetype cards.
+      const fillArch = (archCards.bridgeMain || []).concat(archCards.mainCandidates || [])
+        .filter((c) => !isNonSearchUtilitySpell(c))
+        .map((c) => makeDeckItem(c.id, c.limit || 3, ocgCards, ocgScripts));
+      addItemsRespectingLimit(main, fillArch, banlist, ocgCards, minSize);
     }
     if (main.reduce((a, c) => a + c.count, 0) < minSize && rankedPkgs.length > 0 && island !== "pure-counter") {
       addItemsRespectingLimit(main, rankedPkgs[0].pkg.main, banlist, ocgCards, minSize);
