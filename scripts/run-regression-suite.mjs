@@ -21,6 +21,7 @@ const SYNTAX_TARGETS = [
   "src/goal-package-synthesizer.mjs",
   "src/deck-invariants.mjs",
   "src/solver-pool.mjs",
+  "scripts/build-ocg-cache.mjs",
   "scripts/brew-deck.mjs",
   "scripts/optimize-decklist.mjs",
   "scripts/benchmark-vs-meta.mjs",

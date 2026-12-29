@@ -1,6 +1,6 @@
 # Witchcrafter-Zero & Master Duel Combo Facilitator — State & Bug-Fix Log
 
-**Last Updated:** `2026-12-29 11:52 CST`
+**Last Updated:** `2026-12-29 12:06 CST`
 **Project Root:** [md-combo-facilitator](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator)
 **Target Deck:** [witchcrafter-endymion.json](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/data/decks/witchcrafter-endymion.json) (58 Main Deck / 15 Extra Deck)
 
@@ -682,3 +682,18 @@ The user's `unchained-brew-v3-optimized-v3` run appeared to finish cleanly witho
     - 2 warm-up gens (`16h @ 4s` + `az_trainer` Adam) + `12` eval hands (`6 Pure + 6 Blind-HT @ 6s`) completed in **`31.5s`** on 6 parallel workers!
     - Warm-up `G1 avgSc: 4.75 → 5.31` in `17.7s`; `Pure: 6.80 / 3.42 INT / maxBurn=4200 / 0 bricks` (best hand: **`8.56 / 5.00 INT / 4200 burn`**, `Baronne + Dis Pater + Crossout + Gamma + Ash`); `HT: 4.60 / 2.58 INT / 0 bricks`.
 - **Next:** Ready for **Step 3** (free cloud parallelism: GitHub Actions CI + Kaggle/Colab Linux `libocgcore.so` runner templates — zero passwords ever shared!).
+
+---
+
+## Step 3 Complete: Free Parallel GitHub Actions Cloud Suite (`windows-latest`), Portable Cache & Native Build (`2026-12-29 12:06 CST`)
+
+- **Why GitHub Actions `windows-latest` instead of Kaggle:** GitHub Actions provides free unlimited minutes on public repos (up to 20 concurrent `windows-latest` runners, 6h max/job) and natively compiles/runs our exact Windows x86 `ocgcore.dll` and `.NET Framework 4.x` C# solvers with zero Linux porting (Kaggle is Linux-only).
+- **Step 3 Files Added & Verified:**
+  1. **[build-ocg-cache.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/build-ocg-cache.mjs):** Zero-dependency Node 22+ `node:sqlite` (`DatabaseSync`) builder that reads `.cdb` databases (with `BigInt` precision for 64-bit `setcode`/`race`, `ls`/`rs`/`lm` unpacking, DeltaBagooska override order) and indexes `*.lua` scripts into `data/ocg-cards.json` and `data/ocg-scripts.json` (plus optional `--with-derived` for `synergy-graph.json` and `universal-opponent-pool.json`). Verified non-destructively in `os.tmpdir()`: **`0.43s`**, `24` CDBs → `25,152` cards / `23,053` Lua scripts; spot-checked IDs `41546`, `146746`, `282886`, `64865` **exact match**.
+  2. **[build-native.ps1](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/build-native.ps1):** Compiles `ocg_live_solver_v4_5.exe` (`x86`, `139.5 KB`), `ocg_going_second_v3_3.exe` (`x86`, `92.0 KB`), and `az_trainer.exe` (`anycpu`, `15.5 KB`) via `.NET Framework 4.x csc.exe`. Verified non-destructively in `os.tmpdir()`: all 3 compiled cleanly with exit `0`.
+  3. **[parallel-meta-suite.yml](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/.github/workflows/parallel-meta-suite.yml):** `windows-latest` workflow cloning public ProjectIgnis repos (`CardScripts`, `BabelCDB`, `DeltaBagooska` w/ `ocgcore.dll`, `LFLists`) with `actions/cache@v4`, running `regression-gate`, then fanning out **4 parallel matrix shards** (`bench-unchained`, `bench-synchron`, `brew-unchained`, `brew-synchron`) and uploading downloadable `results-*` artifacts. Verified clean YAML (`7,923` bytes, no tabs, all required keys present).
+  4. **[CLOUD_SETUP.md](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/CLOUD_SETUP.md):** 4-step public GitHub setup, push, Actions trigger, and artifact download guide.
+  5. **[run-regression-suite.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/run-regression-suite.mjs):** Added `scripts/build-ocg-cache.mjs` to `SYNTAX_TARGETS`.
+- **Verification:**
+  - `node scripts/run-regression-suite.mjs`: **`PASS` (`35.0s`)** — `11/11` syntax checks, Lean 4 **`24/24` theorems (`0 sorryAx`)**, `verify-invariants` **`38/38`**, `verify-goal-synthesizer` **`18/18`**, `verify-islands` **`36/36`** (`92/92` JS tests PASS).
+- **Next:** User pushes repo to GitHub (`CLOUD_SETUP.md`) to run 4-way parallel cloud shards and/or runs local PC commands (`step2-unchained-16h.md`, `step2-synchron-16h.md`, `synchron-s2`, `unchained-s2`).

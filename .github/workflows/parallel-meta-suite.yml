@@ -1,0 +1,199 @@
+name: Parallel Meta Suite (Windows Native)
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Which cloud workload to run
+        type: choice
+        default: all
+        options:
+          - all
+          - benchmarks
+          - brew-unchained
+          - brew-synchron
+          - regression-only
+      hands:
+        description: Hands per deck for head-to-head benchmarks
+        type: string
+        default: '24'
+      ms:
+        description: MCTS ms per hand
+        type: string
+        default: '5000'
+      warmup_gens:
+        description: Equal-budget AlphaZero warm-up gens per deck
+        type: string
+        default: '2'
+
+jobs:
+  regression-gate:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache ProjectIgnis data
+        uses: actions/cache@v4
+        with:
+          path: C:\ProjectIgnis
+          key: projectignis-v1-2026-12
+
+      - name: Populate ProjectIgnis if missing
+        run: |
+          if (-not (Test-Path "C:\ProjectIgnis\ocgcore.dll")) {
+            New-Item -ItemType Directory -Path "C:\ProjectIgnis\repositories" -Force | Out-Null
+            git clone --depth 1 https://github.com/ProjectIgnis/CardScripts.git C:\ProjectIgnis\script
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB.git C:\ProjectIgnis\expansions
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/DeltaBagooska.git C:\ProjectIgnis\repositories\delta-bagooska
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/LFLists.git C:\ProjectIgnis\repositories\lflists
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item C:\ProjectIgnis\repositories\delta-bagooska\bin\ocgcore.dll C:\ProjectIgnis\ocgcore.dll -Force
+          } else {
+            Write-Host "Using cached C:\ProjectIgnis"
+          }
+
+      - name: Build native C# solvers
+        run: pwsh -File scripts/build-native.ps1
+
+      - name: Build OCG and derived caches
+        run: node scripts/build-ocg-cache.mjs --with-derived
+
+      - name: Run mandatory regression suite
+        run: node scripts/run-regression-suite.mjs
+
+  parallel-cloud-matrix:
+    needs: regression-gate
+    if: github.event_name == 'workflow_dispatch' && inputs.suite != 'regression-only'
+    runs-on: windows-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - bench-unchained
+          - bench-synchron
+          - brew-unchained
+          - brew-synchron
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache ProjectIgnis data
+        uses: actions/cache@v4
+        with:
+          path: C:\ProjectIgnis
+          key: projectignis-v1-2026-12
+
+      - name: Populate ProjectIgnis if missing
+        run: |
+          if (-not (Test-Path "C:\ProjectIgnis\ocgcore.dll")) {
+            New-Item -ItemType Directory -Path "C:\ProjectIgnis\repositories" -Force | Out-Null
+            git clone --depth 1 https://github.com/ProjectIgnis/CardScripts.git C:\ProjectIgnis\script
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB.git C:\ProjectIgnis\expansions
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/DeltaBagooska.git C:\ProjectIgnis\repositories\delta-bagooska
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/LFLists.git C:\ProjectIgnis\repositories\lflists
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item C:\ProjectIgnis\repositories\delta-bagooska\bin\ocgcore.dll C:\ProjectIgnis\ocgcore.dll -Force
+          } else {
+            Write-Host "Using cached C:\ProjectIgnis"
+          }
+
+      - name: Build native C# solvers
+        run: pwsh -File scripts/build-native.ps1
+
+      - name: Build OCG and derived caches
+        run: node scripts/build-ocg-cache.mjs --with-derived
+
+      - name: Run shard workload
+        env:
+          SUITE: ${{ inputs.suite }}
+          SHARD: ${{ matrix.shard }}
+          HANDS: ${{ inputs.hands }}
+          MS: ${{ inputs.ms }}
+          WARMUP_GENS: ${{ inputs.warmup_gens }}
+        run: |
+          if ($env:SHARD -eq "bench-unchained") {
+            if ($env:SUITE -ne "all" -and $env:SUITE -ne "benchmarks") {
+              Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
+              exit 0
+            }
+            node scripts/benchmark-vs-meta.mjs `
+              --decks unchained-p5b-brew,meta-dc-dec2026-unchained-fiendsmith,meta-mdm-dec2026-unchained-pure-impulse `
+              --hands $env:HANDS --ms $env:MS `
+              --warmup-gens $env:WARMUP_GENS --warmup-hands 8 --warmup-ms 4000 `
+              --threads 4 --workers 4 `
+              --out data/models/cloud-bench-unchained.md
+          }
+          elseif ($env:SHARD -eq "bench-synchron") {
+            if ($env:SUITE -ne "all" -and $env:SUITE -ne "benchmarks") {
+              Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
+              exit 0
+            }
+            node scripts/benchmark-vs-meta.mjs `
+              --decks synchron-p5b-brew,meta-dc-dec2026-synchron-ftk `
+              --hands $env:HANDS --ms $env:MS `
+              --warmup-gens $env:WARMUP_GENS --warmup-hands 8 --warmup-ms 4000 `
+              --threads 4 --workers 4 `
+              --out data/models/cloud-bench-synchron.md
+          }
+          elseif ($env:SHARD -eq "brew-unchained") {
+            if ($env:SUITE -ne "all" -and $env:SUITE -ne "brew-unchained") {
+              Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
+              exit 0
+            }
+            node scripts/brew-deck.mjs `
+              --core "Unchained Soul of Shyama:2+,Unchained Twins - Sarama:1+,Unchained Twins - Rakea:1+,Unchained Twins - Aruha:1+,Unchained Soul Lord of Yama:1+,D/D/D Wave High King Caesar:1+,Reincarnation of the Unchained:2+" `
+              --name unchained-cloud-s2 --fair-only --max-shells 10 `
+              --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+              --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+              --threads 4 --workers 4
+          }
+          elseif ($env:SHARD -eq "brew-synchron") {
+            if ($env:SUITE -ne "all" -and $env:SUITE -ne "brew-synchron") {
+              Write-Host "Skipping $env:SHARD for suite=$env:SUITE"
+              exit 0
+            }
+            node scripts/brew-deck.mjs `
+              --core "Junk Synchron:1+,Junk Meister:1+,Synchro Fellowship:1+,Assault Synchron:1+,Junk Speeder:1+" `
+              --name synchron-cloud-s2 --fair-only --max-shells 10 `
+              --hands 10 --ms 6000 --fair-evo-rounds 3 --island-elites 3 `
+              --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
+              --threads 4 --workers 4
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload shard results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.shard }}
+          path: |
+            data/models/*cloud*
+            data/decks/*cloud*
+          if-no-files-found: ignore
