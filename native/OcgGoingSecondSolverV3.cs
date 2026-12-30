@@ -926,14 +926,39 @@ public class OcgGoingSecondSolverV3
         if (isBp) a[14] = 1f;
         if (isStop) a[15] = 1f;
 
+        bool hasOppMon = b != null && b.OppMZone != null && b.OppMZone.Count > 0;
+        int oppMinFaceUp = 99999;
+        if (hasOppMon)
+        {
+            foreach (var om in b.OppMZone)
+            {
+                if ((om.Pos & POS_FACEUP) == 0) continue;
+                int st = ((om.Pos & POS_FACEUP_DEFENSE) != 0) ? om.Defense : om.Attack;
+                if (st < oppMinFaceUp) oppMinFaceUp = st;
+            }
+        }
+        if (oppMinFaceUp == 99999) oppMinFaceUp = 1500;
+
         if (isBp)
         {
-            int totAtk = 0;
-            foreach (var m in b.MZone) if ((m.Pos & POS_FACEUP_ATTACK) != 0 && m.Attack > 0) totAtk += m.Attack;
+            int totAtk = 0, myMaxAtk = 0;
+            foreach (var m in b.MZone)
+            {
+                if ((m.Pos & POS_FACEUP_ATTACK) != 0 && m.Attack > 0)
+                {
+                    totAtk += m.Attack;
+                    if (m.Attack > myMaxAtk) myMaxAtk = m.Attack;
+                }
+            }
+            a[13] = (!hasOppMon && totAtk >= tr.P1LP) ? 1f : 0f;
+            a[28] = (hasOppMon && myMaxAtk >= oppMinFaceUp) ? 1f : 0f;
             a[31] = Math.Min(2.0f, totAtk / 8000f);
             return a;
         }
         if (isStop) return a;
+
+        bool isMonSummon = (actType == "NS" || actType == "SP" || actType == "SS" || actType == "LINK");
+        if (isMonSummon && hasOppMon && ce != null && ce.Attack > 0 && ce.Attack >= oppMinFaceUp) a[13] = 1f;
 
         if ((tp & TYPE_MONSTER) != 0) a[16] = 1f;
         if ((tp & TYPE_SPELL) != 0) a[17] = 1f;
@@ -2943,103 +2968,114 @@ public class OcgGoingSecondSolverV3
         var azSamples = new List<object>();
         if (_exportAzSamples && top != null && _azModel != null)
         {
+            var exportBranches = new List<BranchResult>();
+            exportBranches.Add(top);
+            if (_azModel.FeatureVersion >= 3 && ranked.Count > 1 && ranked[1].EvScore >= top.EvScore - 6.0 && ranked[1].EvScore >= 40.0)
+                exportBranches.Add(ranked[1]);
+
             var sigSum = new Dictionary<string, double>();
             var sigCnt = new Dictionary<string, int>();
-            for (int w = 0; w < _worldCount; w++)
+            foreach (var eb in exportBranches)
             {
-                var wb = top.Worlds[w];
-                if (wb == null || wb.Visits == 0 || wb.Samples == null) continue;
-                foreach (var sr in wb.Samples)
+                for (int w = 0; w < _worldCount; w++)
                 {
-                    double cur; sigSum.TryGetValue(sr.StateSig, out cur);
-                    sigSum[sr.StateSig] = cur + wb.BestScore;
-                    int cnt; sigCnt.TryGetValue(sr.StateSig, out cnt);
-                    sigCnt[sr.StateSig] = cnt + 1;
+                    var wb = eb.Worlds[w];
+                    if (wb == null || wb.Visits == 0 || wb.Samples == null) continue;
+                    foreach (var sr in wb.Samples)
+                    {
+                        double cur; sigSum.TryGetValue(sr.StateSig, out cur);
+                        sigSum[sr.StateSig] = cur + wb.BestScore;
+                        int cnt; sigCnt.TryGetValue(sr.StateSig, out cnt);
+                        sigCnt[sr.StateSig] = cnt + 1;
+                    }
                 }
             }
             var emitted = new HashSet<string>();
-            for (int w = 0; w < _worldCount; w++)
+            foreach (var eb in exportBranches)
             {
-                var wb = top.Worlds[w];
-                if (wb == null || wb.Visits == 0 || wb.Samples == null) continue;
-                foreach (var sr in wb.Samples)
+                for (int w = 0; w < _worldCount; w++)
                 {
-                    if (!emitted.Add(sr.StateSig)) continue;
-                    var pol = new Dictionary<string, double>();
-                    double sumW = 0.0;
-                    int nActs = 0;
-                    lock (sr.Node)
+                    var wb = eb.Worlds[w];
+                    if (wb == null || wb.Visits == 0 || wb.Samples == null) continue;
+                    foreach (var sr in wb.Samples)
                     {
-                        nActs = sr.Node.Actions.Count;
-                        foreach (var kv in sr.Node.Actions)
-                        {
-                            if (kv.Value.Visits <= 0) continue;
-                            double pw = Math.Pow(kv.Value.Visits, 0.75);
-                            pol[kv.Key] = pw;
-                            sumW += pw;
-                        }
-                    }
-                    if (sumW <= 0.0 || nActs == 0) continue;
-                    var finalPol = new Dictionary<string, double>();
-                    double uni = 1.0 / pol.Count;
-                    foreach (var kv in pol) finalPol[kv.Key] = Math.Round(0.92 * (kv.Value / sumW) + 0.08 * uni, 4);
-
-                    double condEv = sigSum[sr.StateSig] / Math.Max(1, sigCnt[sr.StateSig]);
-                    double valTarget = Math.Max(0.0, Math.Min(1.0, condEv / 100.0));
-                    var stRound = new float[sr.AzState.Length];
-                    for (int k = 0; k < stRound.Length; k++) stRound[k] = (float)Math.Round(sr.AzState[k], 3);
-                    if (_azModel.FeatureVersion >= 3 && sr.LegalKeys != null && sr.LegalFeats != null && sr.LegalKeys.Count == sr.LegalFeats.Count && sr.LegalKeys.Count > 0)
-                    {
-                        var afOut = new List<float[]>(sr.LegalKeys.Count);
-                        var apOut = new List<double>(sr.LegalKeys.Count);
-                        var rawW = new double[sr.LegalKeys.Count];
-                        double swV3 = 0.0;
+                        if (!emitted.Add(sr.StateSig)) continue;
+                        var pol = new Dictionary<string, double>();
+                        double sumW = 0.0;
+                        int nActs = 0;
                         lock (sr.Node)
                         {
-                            for (int lk = 0; lk < sr.LegalKeys.Count; lk++)
+                            nActs = sr.Node.Actions.Count;
+                            foreach (var kv in sr.Node.Actions)
                             {
-                                ActionStat ast;
-                                double wv3 = (sr.Node.Actions.TryGetValue(sr.LegalKeys[lk], out ast) && ast.Visits > 0) ? Math.Pow(ast.Visits, 0.75) : 0.0;
-                                if (sr.LegalKeys[lk] == sr.ChosenKey && wv3 <= 0.0) wv3 = 1.0;
-                                rawW[lk] = wv3;
-                                swV3 += wv3;
+                                if (kv.Value.Visits <= 0) continue;
+                                double pw = Math.Pow(kv.Value.Visits, 0.75);
+                                pol[kv.Key] = pw;
+                                sumW += pw;
                             }
                         }
-                        double uniAll = 0.08 / sr.LegalKeys.Count;
-                        for (int lk = 0; lk < sr.LegalKeys.Count; lk++)
+                        if (sumW <= 0.0 || nActs == 0) continue;
+                        var finalPol = new Dictionary<string, double>();
+                        double uni = 1.0 / pol.Count;
+                        foreach (var kv in pol) finalPol[kv.Key] = Math.Round(0.92 * (kv.Value / sumW) + 0.08 * uni, 4);
+
+                        double condEv = sigSum[sr.StateSig] / Math.Max(1, sigCnt[sr.StateSig]);
+                        double valTarget = Math.Max(0.0, Math.Min(1.0, condEv / 100.0));
+                        var stRound = new float[sr.AzState.Length];
+                        for (int k = 0; k < stRound.Length; k++) stRound[k] = (float)Math.Round(sr.AzState[k], 3);
+                        if (_azModel.FeatureVersion >= 3 && sr.LegalKeys != null && sr.LegalFeats != null && sr.LegalKeys.Count == sr.LegalFeats.Count && sr.LegalKeys.Count > 0)
                         {
-                            var afr = new float[sr.LegalFeats[lk].Length];
-                            for (int fi = 0; fi < afr.Length; fi++) afr[fi] = (float)Math.Round(sr.LegalFeats[lk][fi], 3);
-                            afOut.Add(afr);
-                            double pBlended = swV3 > 0.0
-                                ? (0.62 * (rawW[lk] / swV3) + 0.30 * (sr.LegalKeys[lk] == sr.ChosenKey ? 1.0 : 0.0) + uniAll)
-                                : ((sr.LegalKeys[lk] == sr.ChosenKey ? 0.92 : 0.0) + uniAll);
-                            apOut.Add(Math.Round(pBlended, 4));
+                            var afOut = new List<float[]>(sr.LegalKeys.Count);
+                            var apOut = new List<double>(sr.LegalKeys.Count);
+                            var rawW = new double[sr.LegalKeys.Count];
+                            double swV3 = 0.0;
+                            lock (sr.Node)
+                            {
+                                for (int lk = 0; lk < sr.LegalKeys.Count; lk++)
+                                {
+                                    ActionStat ast;
+                                    double wv3 = (sr.Node.Actions.TryGetValue(sr.LegalKeys[lk], out ast) && ast.Visits > 0) ? Math.Pow(ast.Visits, 0.75) : 0.0;
+                                    if (sr.LegalKeys[lk] == sr.ChosenKey && wv3 <= 0.0) wv3 = 1.0;
+                                    rawW[lk] = wv3;
+                                    swV3 += wv3;
+                                }
+                            }
+                            double uniAll = 0.08 / sr.LegalKeys.Count;
+                            for (int lk = 0; lk < sr.LegalKeys.Count; lk++)
+                            {
+                                var afr = new float[sr.LegalFeats[lk].Length];
+                                for (int fi = 0; fi < afr.Length; fi++) afr[fi] = (float)Math.Round(sr.LegalFeats[lk][fi], 3);
+                                afOut.Add(afr);
+                                double pBlended = swV3 > 0.0
+                                    ? (0.62 * (rawW[lk] / swV3) + 0.30 * (sr.LegalKeys[lk] == sr.ChosenKey ? 1.0 : 0.0) + uniAll)
+                                    : ((sr.LegalKeys[lk] == sr.ChosenKey ? 0.92 : 0.0) + uniAll);
+                                apOut.Add(Math.Round(pBlended, 4));
+                            }
+                            azSamples.Add(new Dictionary<string, object>
+                            {
+                                { "sid", runId + "|" + sr.StateSig },
+                                { "state", stRound },
+                                { "actFeats", afOut },
+                                { "actProbs", apOut },
+                                { "chosen", sr.ChosenKey },
+                                { "value", Math.Round(valTarget, 4) },
+                                { "evScore", Math.Round(condEv, 2) },
+                                { "weight", wb.IsOtk ? 2.0 : (wb.BoardCleared ? 1.5 : (wb.BestScore >= 40.0 ? 1.0 : 0.6)) }
+                            });
                         }
-                        azSamples.Add(new Dictionary<string, object>
+                        else
                         {
-                            { "sid", runId + "|" + sr.StateSig },
-                            { "state", stRound },
-                            { "actFeats", afOut },
-                            { "actProbs", apOut },
-                            { "chosen", sr.ChosenKey },
-                            { "value", Math.Round(valTarget, 4) },
-                            { "evScore", Math.Round(condEv, 2) },
-                            { "weight", wb.IsOtk ? 1.8 : (wb.BoardCleared ? 1.4 : 1.0) }
-                        });
-                    }
-                    else
-                    {
-                        azSamples.Add(new Dictionary<string, object>
-                        {
-                            { "sid", runId + "|" + sr.StateSig },
-                            { "state", stRound },
-                            { "chosen", sr.ChosenKey },
-                            { "policy", finalPol },
-                            { "value", Math.Round(valTarget, 4) },
-                            { "evScore", Math.Round(condEv, 2) },
-                            { "weight", wb.IsOtk ? 1.8 : (wb.BoardCleared ? 1.4 : 1.0) }
-                        });
+                            azSamples.Add(new Dictionary<string, object>
+                            {
+                                { "sid", runId + "|" + sr.StateSig },
+                                { "state", stRound },
+                                { "chosen", sr.ChosenKey },
+                                { "policy", finalPol },
+                                { "value", Math.Round(valTarget, 4) },
+                                { "evScore", Math.Round(condEv, 2) },
+                                { "weight", wb.IsOtk ? 1.8 : (wb.BoardCleared ? 1.4 : 1.0) }
+                            });
+                        }
                     }
                 }
             }

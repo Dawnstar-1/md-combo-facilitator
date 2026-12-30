@@ -47,6 +47,7 @@ const OUT_G2 = path.resolve(ROOT, getFlag("out-g2", path.join("data", "models", 
 const SAMPLES_G1 = getFlag("samples-g1", OUT_G1);
 const SAMPLES_G2 = getFlag("samples-g2", OUT_G2);
 const HANDS = Math.max(2, Number(getFlag("hands", "8")));
+const G2_HANDS = Math.max(2, Number(getFlag("g2-hands", String(HANDS))));
 const MS_PER_HAND = Math.max(1500, Number(getFlag("ms", "15000")));
 const EVAL_MS = Math.max(1500, Number(getFlag("eval-ms", "5000")));
 const THREADS = Math.max(1, Math.min(12, Number(getFlag("threads", "4"))));
@@ -277,7 +278,7 @@ async function runCollect() {
       if (!G1_ONLY && g2Pool) {
         const g2Req = { mainDeck: mainIds, extraDeck: extraIds, deckProfile, azModelPath: G2_MODEL };
         const g2Tasks = [];
-        for (let i = 0; i < HANDS; i++) {
+        for (let i = 0; i < G2_HANDS; i++) {
           const hs = dSeedBase + 40000 + i * 173;
           const { hand, htSpent, oppHtStripped } = simulateT1HtTrade(mainIds, hs);
           const scen = buildScenarioForSlot(i + di * 17, htSpent, oppHtStripped, oppPool, usePresets, ocgCards, ocgScripts);
@@ -520,12 +521,14 @@ function runPromoteGate() {
   const outG1 = path.resolve(ROOT, getFlag("out-g1", path.join("data", "models", "universal-az-g1.best.json")));
   const outG2 = path.resolve(ROOT, getFlag("out-g2", path.join("data", "models", "universal-az-g2.best.json")));
   const outReport = path.resolve(ROOT, getFlag("out-report", path.join("data", "models", "universal-deep-report.md")));
-  const speedDeck = getFlag("speed-deck", "");
+  const cand1Label = getFlag("cand1-label", "Gen-1 (45s Deep Teacher)");
+  const cand2Label = getFlag("cand2-label", "Gen-2 (Guided Self-Play)");
+  const speedDecks = getFlag("speed-deck", "").split(",").map((s) => s.trim()).filter(Boolean);
 
   const g1Data = JSON.parse(fs.readFileSync(gen1JsonPath, "utf8"));
   const g2Data = JSON.parse(fs.readFileSync(gen2JsonPath, "utf8"));
   const gen2Wins = Number(g2Data.meanDelta) > Number(g1Data.meanDelta);
-  const champLabel = gen2Wins ? "Gen-2 (Guided Self-Play)" : "Gen-1 (45s Deep Teacher)";
+  const champLabel = gen2Wins ? cand2Label : cand1Label;
   const champG1 = gen2Wins ? gen2G1 : gen1G1;
   const champG2 = gen2Wins ? gen2G2 : gen1G2;
   fs.mkdirSync(path.dirname(outG1), { recursive: true });
@@ -537,14 +540,14 @@ function runPromoteGate() {
   const ids = [...new Set([...g1Map.keys(), ...g2Map.keys()])];
   const sign = (x) => (Number(x) >= 0 ? `+${Number(x).toFixed(2)}` : `${Number(x).toFixed(2)}`);
   const lines = [
-    "# Phase 4A Deep Universal Backbone v3 — Promotion Gate Report",
+    "# Phase 4A Universal Backbone v3 — Promotion Gate Report",
     "",
     `- **Promoted Champion:** **${champLabel}** -> \`${path.basename(outG1)}\` / \`${path.basename(outG2)}\``,
-    `- **Gen-1 Mean Δ vs Uniform (5s):** **${sign(g1Data.meanDelta)} Match EV**`,
-    `- **Gen-2 Mean Δ vs Uniform (5s):** **${sign(g2Data.meanDelta)} Match EV**`,
+    `- **${cand1Label} Mean Δ vs Uniform (5s):** **${sign(g1Data.meanDelta)} Match EV**`,
+    `- **${cand2Label} Mean Δ vs Uniform (5s):** **${sign(g2Data.meanDelta)} Match EV**`,
     `- **Unseen Holdout Set (${ids.length} decks):** ${ids.join(", ")}`,
     "",
-    "| Unseen Deck | Uniform (5s) | Gen-1 (5s) | Gen-1 Δ (t) | Gen-2 (5s) | Gen-2 Δ (t) | Gen-2 vs Gen-1 G2 |",
+    `| Unseen Deck | Uniform (5s) | ${cand1Label} (5s) | Δ (t) | ${cand2Label} (5s) | Δ (t) | Cand2 vs Cand1 G2 |`,
     "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
   ];
   for (const id of ids) {
@@ -553,36 +556,37 @@ function runPromoteGate() {
     lines.push(`| ${id} | ${a.uniformEv.toFixed(2)} | ${a.modelEv.toFixed(2)} | ${sign(a.deltaMatch)} (${a.tMatch.toFixed(2)}) | ${b.modelEv.toFixed(2)} | **${sign(b.deltaMatch)}** (${b.tMatch.toFixed(2)}) | ${b.modelG2.toFixed(2)} vs ${a.modelG2.toFixed(2)} |`);
   }
 
-  if (speedDeck) {
+  if (speedDecks.length > 0) {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "uni-spd-"));
     try {
       const sBaseJson = path.join(tmpDir, "u15.json");
       const sChampJson = path.join(tmpDir, "c5.json");
-      console.log(`[promote-gate] Speed-equivalence probe on unseen ${speedDeck}: Champion 5s vs Uniform 15s (${HANDS}h)...`);
+      console.log(`[promote-gate] Speed-equivalence probe on unseen ${speedDecks.join(", ")}: Champion 5s vs Uniform 15s (${HANDS}h)...`);
       spawnSync(process.execPath, [
         path.join(ROOT, "scripts", "benchmark-vs-meta.mjs"),
-        "--decks", speedDeck, "--seed", String(SEED), "--hands", String(HANDS),
+        "--decks", speedDecks.join(","), "--seed", String(SEED), "--hands", String(HANDS),
         "--ms", "15000", "--warmup-gens", "0", "--threads", String(THREADS), "--workers", String(WORKERS),
         "--out", path.join(tmpDir, "u15.md"), "--json-out", sBaseJson,
       ], { cwd: ROOT, stdio: "inherit" });
       spawnSync(process.execPath, [
         path.join(ROOT, "scripts", "benchmark-vs-meta.mjs"),
-        "--decks", speedDeck, "--seed", String(SEED), "--hands", String(HANDS),
+        "--decks", speedDecks.join(","), "--seed", String(SEED), "--hands", String(HANDS),
         "--ms", "5000", "--az-g1", outG1, "--az-g2", outG2,
         "--warmup-gens", "0", "--threads", String(THREADS), "--workers", String(WORKERS),
         "--out", path.join(tmpDir, "c5.md"), "--json-out", sChampJson,
       ], { cwd: ROOT, stdio: "inherit" });
       if (fs.existsSync(sBaseJson) && fs.existsSync(sChampJson)) {
-        const u = JSON.parse(fs.readFileSync(sBaseJson, "utf8")).results?.[0];
-        const c = JSON.parse(fs.readFileSync(sChampJson, "utf8")).results?.[0];
-        if (u && c) {
+        const uMap = new Map((JSON.parse(fs.readFileSync(sBaseJson, "utf8")).results || []).map((r) => [r.id, r]));
+        const cMap = new Map((JSON.parse(fs.readFileSync(sChampJson, "utf8")).results || []).map((r) => [r.id, r]));
+        lines.push("");
+        lines.push(`## Speed-Equivalence Probe (Unseen Decks, ${HANDS} CRN hands, \`seed=${SEED}\`)`);
+        lines.push("| Unseen Deck | Uniform 15s EV | Champ 5s EV | Δ 5s vs 15s (t) | G1P (15s→5s) | G1HT (15s→5s) | G2 (15s→5s) |");
+        lines.push("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |");
+        for (const sd of speedDecks) {
+          const u = uMap.get(sd), c = cMap.get(sd);
+          if (!u || !c) continue;
           const p = pairedStats(c.perHandMatch || [], u.perHandMatch || []);
-          lines.push("");
-          lines.push("## Speed-Equivalence Probe (Unseen Deck)");
-          lines.push(`- **Deck:** \`${speedDeck}\` (${HANDS} CRN hands, \`seed=${SEED}\`)`);
-          lines.push(`- **Uniform MCTS @ 15s:** ${u.matchEv.toFixed(2)} Match EV (G1P=${u.g1PureScore.toFixed(2)}, G1HT=${u.g1HtScore.toFixed(2)}, G2=${Number(u.g2AvgEv ?? 0).toFixed(2)})`);
-          lines.push(`- **${champLabel} @ 5s:** ${c.matchEv.toFixed(2)} Match EV (G1P=${c.g1PureScore.toFixed(2)}, G1HT=${c.g1HtScore.toFixed(2)}, G2=${Number(c.g2AvgEv ?? 0).toFixed(2)})`);
-          lines.push(`- **5s Universal vs 15s Uniform Δ:** **${sign(p.d)}** (\`t=${p.t.toFixed(2)}\`)`);
+          lines.push(`| ${sd} | ${u.matchEv.toFixed(2)} | ${c.matchEv.toFixed(2)} | **${sign(p.d)}** (${p.t.toFixed(2)}) | ${u.g1PureScore.toFixed(2)}→${c.g1PureScore.toFixed(2)} | ${u.g1HtScore.toFixed(2)}→${c.g1HtScore.toFixed(2)} | ${Number(u.g2AvgEv ?? 0).toFixed(2)}→${Number(c.g2AvgEv ?? 0).toFixed(2)} |`);
         }
       }
     } finally {

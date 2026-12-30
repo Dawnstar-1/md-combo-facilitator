@@ -18,6 +18,7 @@ data/archive/
 # Large model checkpoints, replay buffers & temporary smoke runs
 data/models/*.jsonl
 data/models/*.json
+!data/models/universal-az-g*.best.json
 data/models/*-smoke*
 data/decks/*-smoke*
 data/decks/*-smoke-*
