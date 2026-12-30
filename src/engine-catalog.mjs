@@ -15,6 +15,7 @@ import { loadSynergyGraph, queryRelatedAndBridges, canDeckSummonExtraCard, getLu
 import { scoreExplorationPrior, getMatchingVerifiedBridges } from "./brew-knowledge.mjs";
 import { synthesizeGoalPackages } from "./goal-package-synthesizer.mjs";
 import { isActiveEngineStarter, checkTargetClosure, extractDeckQueries } from "./deck-invariants.mjs";
+import { T1_SPENDABLE_HT_IDS } from "./universal-deck-profiler.mjs";
 import {
   classifyCardRole,
   extractCardMechanics,
@@ -914,9 +915,20 @@ function getGenericSearcherCatalog(ocgCards, ocgScripts) {
     }
 
     // Pattern A: Normal/Quick-Play Spell direct generic Race (+ optional Attr/Level) ROTA
+    // Must be immediately activatable from hand (exclude Fusion spells whose search is a GY side-effect,
+    // and exclude aux.exccon spells that cannot activate the turn they are sent to the GY!).
     if ((t & 0x40000) !== 0 || (t & 0xA0000) !== 0) continue; // exclude Equip/Field/Continuous
     if (!/CATEGORY_SEARCH/.test(lua) || !/\bLOCATION_DECK\b/.test(lua) || !/Duel\.SendtoHand/.test(lua)) continue;
     if (/IsSetCard/.test(lua)) continue;
+    if (/Fusion\.CreateSummonEff|CATEGORY_FUSION_SUMMON|\baux\.exccon\b/.test(lua)) continue;
+    const actIdx = lua.indexOf("EFFECT_TYPE_ACTIVATE");
+    if (actIdx >= 0) {
+      const regAfter = lua.indexOf("RegisterEffect", actIdx);
+      const actSlice = lua.slice(Math.max(0, actIdx - 220), regAfter > actIdx ? regAfter : actIdx + 300);
+      if (!/CATEGORY_SEARCH|CATEGORY_TOHAND/.test(actSlice)) continue;
+    } else {
+      continue;
+    }
     // Extract search filter body (prefer named thfilter/filter)
     const fMatch = /function\s+s\.(?:thfilter|srchfilter|filter)\s*\([^)]*\)([\s\S]*?)^end\b/m.exec(lua);
     if (!fMatch) continue;
@@ -1281,27 +1293,31 @@ export function scorePackageCompatibility(pkg, coreDna, seedCore, graphRes = nul
   if (coreDna.isSpellHeavy && tags.includes("spell")) score += 18;
 
   // AXIS 1: Exact Filter Search / Deck-SS / Level-2 / Normal-Monster / Normal-Trap Matches!
+  // Cap stacked generic same-race bonuses so rare-mechanic bridges (Primite, Spright, Dark World, Runick) always outrank generic piles!
   const searchRaceHit = (io.canSearchGenericRaces || []).some((r) => coreRaces.has(r));
   const searchAttrHit = (io.canSearchAttrs || []).some((a) => coreAttrs.has(a));
   const deckSsRaceHit = (io.deckSsRaces || []).some((r) => coreRaces.has(r));
   const millRaceHit = (io.canMillGenericRaces || []).some((r) => coreRaces.has(r));
   const extraNsHit = (io.extraNsRaces || []).some((r) => coreRaces.has(r));
-  if (searchRaceHit) score += 34 + (searchAttrHit ? 14 : 0);
-  if (deckSsRaceHit) score += 28;
-  if (millRaceHit) score += 36;
-  if (extraNsHit) score += 34;
-  if (io.queriesLv2 && (coreDna.levels?.["2"] || 0) >= 3) score += 95;
-  if (io.queriesNormalMon && coreDna.hasNormalMonsters) score += 125;
+  let raceAxisScore = 0;
+  if (sharedRace) { score -= 24; raceAxisScore += 24; }
+  if (searchRaceHit) raceAxisScore += 34 + (searchAttrHit ? 14 : 0);
+  if (deckSsRaceHit) raceAxisScore += 28;
+  if (millRaceHit) raceAxisScore += 36;
+  if (extraNsHit) raceAxisScore += 34;
+  score += Math.min(65, raceAxisScore);
+  if (io.queriesLv2 && (coreDna.levels?.["2"] || 0) >= 3) score += 115;
+  if (io.queriesNormalMon && coreDna.hasNormalMonsters) score += 145;
   if (io.setsNormalTrapFromDeck && coreDna.hasNormalTraps) score += 38;
 
   // AXIS 2: Exact Reason & Zone-Move Matches (REASON_EFFECT discard, Self-Destroy!)
-  if (coreDna.discardsForEffect && io.triggersOnDiscardByEffect) score += 120;
+  if (coreDna.discardsForEffect && io.triggersOnDiscardByEffect) score += 130;
   if (coreDna.hasSelfDestroy && (io.canPopOwnCard || tags.includes("destroy"))) score += 32;
   if (coreDna.usesGy && (io.usesGy || tags.includes("gy"))) score += 10;
   if (coreDna.usesDiscard && (io.usesDiscard || tags.includes("discard"))) score += 10;
 
   // AXIS 3: Spell-Activation Trigger <-> Hand Quick-Play Density (Magical Musket <-> Runick!)
-  if (coreDna.triggersOnSpellActivation && (io.playsQpFromHandBothTurns || (io.quickPlayRatio || 0) >= 0.45)) score += 140;
+  if (coreDna.triggersOnSpellActivation && (io.playsQpFromHandBothTurns || (io.quickPlayRatio || 0) >= 0.45)) score += 145;
 
   // AXIS 4: Normal Summon Economy (free-NS cores REWARD 1-card NS engines like Zoodiac!)
   if (!coreDna.coreNeedsNs && io.needsNs) score += 24;
@@ -1736,6 +1752,9 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
       .slice(0, 6);
     const starterIdSet = new Set(starters.map((c) => Number(c.id)));
     const extenders = allRel.filter((c) => !starterIdSet.has(Number(c.id)) && c.role === "EXTENDER_PLAYMAKER").slice(0, 6);
+    const oneOfExtenders = extenders.filter((c) => (c.suggestedCopies || 1) === 1 && c.score >= 80).slice(0, 1);
+    const oneOfExtIds = new Set(oneOfExtenders.map((c) => Number(c.id)));
+    const multiExtenders = extenders.filter((c) => !oneOfExtIds.has(Number(c.id)));
     const gyUtils = allRel.filter((c) => !starterIdSet.has(Number(c.id)) && c.role === "GY_UTILITY").slice(0, 3);
     const traps = allRel.filter((c) => !starterIdSet.has(Number(c.id)) && c.role === "SEARCHABLE_TRAP_PAYOFF").slice(0, 3);
     const hasDeckTrapSetter = [...(seedCore.main || []), ...allRel].some((c) => {
@@ -1744,8 +1763,8 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
         || /IsSSetable\s*\(/.test(lua)
         || (/Duel\.SSet\s*\(/.test(lua) && /LOCATION_DECK/.test(lua));
     });
-    const reservedTraps = hasDeckTrapSetter ? traps.slice(0, 2) : [];
-    const remainingTraps = hasDeckTrapSetter ? traps.slice(2) : traps;
+    const reservedTraps = hasDeckTrapSetter ? traps.slice(0, 3) : [];
+    const remainingTraps = hasDeckTrapSetter ? traps.slice(3) : traps;
     // Auto-scale flexible :1+ core PROACTIVE 1-card starters (Junk Meister, Synchro Fellowship,
     // Ice/Ext/Sword Ryzeal, Aluber, Branded Fusion, Aruha, Diabellstar, Lubellion) up to 3x in initial shells,
     // while keeping field-only setups (Sarama, Rakea, Reincarnation) & non-Deck extenders (Assault Synchron) at minCount!
@@ -1780,8 +1799,9 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
       ...flexCoreStarterBoosts,
       ...starters.slice(0, 2).map((c) => makeDeckItem(c.id, capCopies(c, c.suggestedCopies || 3), ocgCards, ocgScripts)),
       ...reservedTraps.map((c) => makeDeckItem(c.id, 1, ocgCards, ocgScripts)),
+      ...oneOfExtenders.map((c) => makeDeckItem(c.id, 1, ocgCards, ocgScripts)),
       ...starters.slice(2).map((c) => makeDeckItem(c.id, capCopies(c, c.suggestedCopies || 3), ocgCards, ocgScripts)),
-      ...extenders.map((c) => makeDeckItem(c.id, capCopies(c, c.suggestedCopies || 2), ocgCards, ocgScripts)),
+      ...multiExtenders.map((c) => makeDeckItem(c.id, capCopies(c, isCompact ? Math.min(2, c.suggestedCopies || 2) : (c.suggestedCopies || 2)), ocgCards, ocgScripts)),
       ...gyUtils.map((c) => makeDeckItem(c.id, capCopies(c, Math.min(c.suggestedCopies || 1, 2)), ocgCards, ocgScripts)),
       ...remainingTraps.map((c) => makeDeckItem(c.id, 1, ocgCards, ocgScripts)),
     ];
@@ -1939,10 +1959,10 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
   const exploitBudget = Math.max(0, pkgBudget - autoQuota - exploreQuota);
 
   const usedPkgIds = new Set();
-  // Guarantee at least 1 top curated/non-auto-mined engine (e.g. Fiendsmith) competes solo at 42c!
+  // Guarantee at least 1 top curated meta-seed engine (e.g. Fiendsmith, Primite) competes solo at 42c!
   let curatedAdded = 0;
   if (pkgBudget >= 1) {
-    const topCurated = rankedPkgs.find((x) => x.pkg.source !== "auto-mined");
+    const topCurated = rankedPkgs.find((x) => x.pkg.source === "meta-seed") || rankedPkgs.find((x) => x.pkg.source !== "auto-mined");
     if (topCurated) {
       const tag = topCurated.priorBoost !== 0 ? `compat=${topCurated.compat},p=${topCurated.priorBoost >= 0 ? "+" : ""}${topCurated.priorBoost}` : `compat=${topCurated.compat}`;
       const s = buildOne(`Core + ${topCurated.pkg.label} (${tag})`, `shell-${topCurated.pkg.id}`, [topCurated.pkg], pkgTarget, { island: "compact-engine" });
@@ -2245,18 +2265,51 @@ export function proposeEngineLevelMutations(deckObj, opts = {}) {
       }
     }
 
-    // (B) Replace secondary engine -> Non-Engine Staples (only on compact decks so bloated 49-50c piles shrink via Cut Engine!)
+    // (B) Replace secondary engine -> Compact minSize (40c) Non-Engine w/ HT Ceiling (~32%) + Turn-0 Counter Pivot!
     if (mainLen <= minSize + 4) {
       const dRep = cloneDeckObj(deckObj);
       const rmM = removeEngineFromDeck(dRep, inst);
       if (rmM > 0) {
         const curM = dRep.mainDeck.reduce((a, c) => a + (c.count || 1), 0);
-        const targetM = Math.max(minSize, Math.min(maxSize, curM + rmM));
-        addItemsRespectingLimit(dRep.mainDeck, staplePool, banlist, ocgCards, targetM);
+        const targetM = minSize;
+        const htCap = Math.max(12, Math.round(minSize * 0.32));
+        const isHtCard = (c) => T1_SPENDABLE_HT_IDS.has(Number(c.id)) || /^(dominus (impulse|purge)|infinite impermanence)$/i.test(String(c.name || ""));
+        const curHtCount = () => dRep.mainDeck.reduce((a, c) => a + (isHtCard(c) ? (c.count || 1) : 0), 0);
+        // 1. Unlock newly-compatible Turn-0 Counter (e.g. Dominus Impulse after dropping Fiendsmith!)
+        try {
+          const gPkgs = synthesizeGoalPackages(dRep, effectiveDna, ocgCards, ocgScripts, banlist);
+          const t0c = gPkgs.find((g) => g.kind === "turn0-counter" && g.id.startsWith("counter-") && !g.id.startsWith("counter-prot-") && !g.id.startsWith("counter-meta-"));
+          if (t0c) {
+            const roomHt = Math.max(0, htCap - curHtCount());
+            const t0Items = (t0c.main || []).map((m) => makeDeckItem(m.id, Math.min(2, m.count || 1, Math.max(1, roomHt)), ocgCards, ocgScripts));
+            addItemsRespectingLimit(dRep.mainDeck, t0Items, banlist, ocgCards, targetM);
+          }
+        } catch {}
+        // 2. Add staples strictly up to htCap and targetM (40c)
+        for (const sp of staplePool || []) {
+          if (dRep.mainDeck.reduce((a, c) => a + (c.count || 1), 0) >= targetM) break;
+          if (isHtCard(sp)) {
+            const roomHt = htCap - curHtCount();
+            if (roomHt <= 0) continue;
+            addItemsRespectingLimit(dRep.mainDeck, [{ ...sp, count: Math.min(sp.count || 1, roomHt) }], banlist, ocgCards, targetM);
+          } else {
+            addItemsRespectingLimit(dRep.mainDeck, [sp], banlist, ocgCards, targetM);
+          }
+        }
+        // 3. Backfill remaining slots up to minSize with archetype extenders/1-ofs before excess staples
+        if (dRep.mainDeck.reduce((a, c) => a + (c.count || 1), 0) < targetM && (archCards?.mainCandidates || []).length > 0) {
+          const archFill = archCards.mainCandidates
+            .map((c) => makeDeckItem(c.id, Math.min(c.suggestedCopies || 1, c.limit || 3), ocgCards, ocgScripts));
+          addItemsRespectingLimit(dRep.mainDeck, archFill, banlist, ocgCards, targetM);
+        }
+        if (dRep.mainDeck.reduce((a, c) => a + (c.count || 1), 0) < targetM) {
+          addItemsRespectingLimit(dRep.mainDeck, staplePool, banlist, ocgCards, targetM);
+        }
         backfillExtra(dRep);
-        const addedM = dRep.mainDeck.reduce((a, c) => a + (c.count || 1), 0) - curM;
-        if (addedM > 0 && verifySafe(dRep)) {
-          out.push({ kind: "engine-to-staples", pkgId: inst.pkg.id, desc: `Engine->Non-Engine: -${inst.pkg.label} -> +${addedM} Staples`, deck: dRep });
+        const afterM = dRep.mainDeck.reduce((a, c) => a + (c.count || 1), 0);
+        const addedM = afterM - curM;
+        if ((addedM > 0 || afterM < mainLen) && verifySafe(dRep)) {
+          out.push({ kind: "engine-to-staples", pkgId: inst.pkg.id, desc: `Engine->Non-Engine: -${inst.pkg.label} -> +${addedM} Fill (${afterM}c)`, deck: dRep });
         }
       }
     }

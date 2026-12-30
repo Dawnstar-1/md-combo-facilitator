@@ -324,7 +324,7 @@ const unchCnt = (nm) => unchPureShell.deck.mainDeck.find((c) => c.name === nm)?.
 const unchKamura = unchCnt("Unchained Malevolent Magistrate Kamura");
 assert("Unchained pure-counter shell includes S:P Little Knight", unchHasSp,
   `ed=[${unchPureShell.deck.extraDeck.map((c) => c.name).slice(0, 8).join(", ")}...]`);
-assert("Unchained pure-counter shell gives Kamura >= 2x", unchKamura >= 2, `Kamura=${unchKamura}x`);
+assert("Unchained pure-counter shell includes Kamura (>= 1x) alongside 1-ofs", unchKamura >= 1, `Kamura=${unchKamura}x`);
 assert("Unchained :1+ scales Aruha=3 while keeping Sarama=1, Rakea=1",
   unchCnt("Unchained Twins - Aruha") === 3 && unchCnt("Unchained Twins - Sarama") === 1 && unchCnt("Unchained Twins - Rakea") === 1,
   `Aruha=${unchCnt("Unchained Twins - Aruha")} Sarama=${unchCnt("Unchained Twins - Sarama")} Rakea=${unchCnt("Unchained Twins - Rakea")}`);
@@ -446,6 +446,71 @@ const mockKb = {
 };
 const rzBridgeHits = getMatchingVerifiedBridges(rzDna, rzCore, computeBanlistHash(banlist), mockKb, banlist, ocgCards, ocgScripts);
 assert("getMatchingVerifiedBridges rejects Fiend/Link bridge on Xyz-locked Ryzeal core", rzBridgeHits.length === 0, `hits=${rzBridgeHits.length}`);
+
+// --- 8. BATCH F REGRESSIONS (STAR RYZEAL DECK-SETTER, TDF BLOCK, BLUE-EYES PRIMITE, 40c ENGINE->NON-ENGINE) ---
+console.log("\n=== 8. BATCH F REGRESSIONS (DECK-SETTER, GY-ONLY TDF, PRIMITE, COMPACT PIVOT) ===");
+const starId = findId("Star Ryzeal");
+const starRc = starId ? classifyCardRole(starId, ocgCards, ocgScripts) : null;
+assert("classifyCardRole(Star Ryzeal) is ROTA_STARTER (3x, not NOISE)",
+  Boolean(starRc && !starRc.isNoise && starRc.role === "ROTA_STARTER" && starRc.suggestedCopies === 3),
+  `role=${starRc?.role} copies=${starRc?.suggestedCopies} noise=${starRc?.isNoise}`);
+const berylId = findId("Primite Dragon Ether Beryl");
+const berylRc = berylId ? classifyCardRole(berylId, ocgCards, ocgScripts) : null;
+assert("classifyCardRole(Primite Dragon Ether Beryl) is ROTA_STARTER (3x)",
+  Boolean(berylRc && !berylRc.isNoise && berylRc.role === "ROTA_STARTER" && berylRc.suggestedCopies === 3),
+  `role=${berylRc?.role} copies=${berylRc?.suggestedCopies}`);
+assert("Ryzeal pure shell includes 3x Star Ryzeal, Lightning Crash, and 0x Thunder Dragon Fusion",
+  rzCnt("Star Ryzeal") === 3 && rzPure.mainDeck.some((c) => c.name === "Lightning Crash") && !rzPure.mainDeck.some((c) => c.name === "Thunder Dragon Fusion"),
+  `Star=${rzCnt("Star Ryzeal")} LC=${rzPure.mainDeck.some((c) => c.name === "Lightning Crash")} TDF=${rzPure.mainDeck.some((c) => c.name === "Thunder Dragon Fusion")}`);
+
+// Blue-Eyes + Primite priority
+const beCore = parseSeedCore(
+  "Blue-Eyes White Dragon:2+,Sage with Eyes of Blue:1+,Maiden of White:1+,Wishes for Eyes of Blue:1+,Spirit with Eyes of Blue:1+,Blue-Eyes Spirit Dragon:1+",
+  "", ocgCards, ocgScripts, banlist
+);
+const beDna = analyzeSeedCoreDna(beCore, ocgCards, ocgScripts);
+const beArch = discoverRelatedAndBridgeCards(beDna, beCore, ocgCards, ocgScripts, banlist);
+const bePkgs = getModularEnginePackages(ocgCards, ocgScripts, banlist, { engineIndex });
+const beEd = getSynergisticExtraDeckPool(beDna, ocgCards, ocgScripts, banlist, beCore);
+const beBuilt = assembleCandidateShells(beCore, beDna, beArch, bePkgs, beEd, staples, banlist, ocgCards, ocgScripts, {
+  maxShells: 10, minSize: 40, maxSize: 60, synergyMode: "strict",
+});
+const beTopCurated = (beBuilt.rankedPackages || []).find((x) => x.pkg.source === "meta-seed")?.pkg?.id;
+const bePrimShell = beBuilt.shells.find((s) => (s.deck.packagesUsed || []).includes("primite"));
+assert("Blue-Eyes ranks Primite #1 among curated meta-seed packages (rare-mechanic Normal-Mon bridge)",
+  beTopCurated === "primite",
+  `topMetaSeed=${beTopCurated} top5=[${(beBuilt.rankedPackages || []).slice(0, 5).map((x) => `${x.pkg.id}(${x.compat})`).join(", ")}]`);
+assert("Blue-Eyes Phase-1 shells include Primite w/ Ether Beryl + Lordly Lode",
+  Boolean(bePrimShell && bePrimShell.deck.mainDeck.some((c) => c.name === "Primite Dragon Ether Beryl") && bePrimShell.deck.mainDeck.some((c) => c.name === "Primite Lordly Lode")),
+  bePrimShell ? `${bePrimShell.deck.name} (${bePrimShell.deck.mainCount}M)` : "missing");
+
+// Compact 40c Engine->Non-Engine pivot check on 42c Unchained+Fiendsmith
+const { proposeEngineLevelMutations } = await import("../src/engine-catalog.mjs");
+const uncFs42 = uncBuilt.shells.find((s) => s.deck.island === "compact-engine" && (s.deck.packagesUsed || []).includes("fiendsmith"))?.deck;
+if (uncFs42) {
+  const eMuts = proposeEngineLevelMutations(uncFs42, {
+    packages: uncPkgs, coreDna: uncDna, seedCore: uncCore, archCards: uncArch,
+    edPool: uncEd, staplePool: staples, banlist, ocgCards, ocgScripts,
+    minSize: 40, maxSize: 60,
+    lockedMap: new Map([
+      ["unchained soul of shyama", 2], ["unchained twins - sarama", 1],
+      ["unchained twins - rakea", 1], ["unchained twins - aruha", 1],
+      ["unchained soul lord of yama", 1], ["d/d/d wave high king caesar", 1],
+      ["reincarnation of the unchained", 2],
+    ]),
+  });
+  const e2s = eMuts.find((m) => m.kind === "engine-to-staples");
+  const isHtNm = (nm) => /^(ash blossom|maxx "c"|infinite impermanence|mulcharmy|droll & lock|effect veiler|ghost ogre|dominus (impulse|purge))/i.test(nm);
+  const e2sHt = e2s ? e2s.deck.mainDeck.reduce((a, c) => a + (isHtNm(c.name) ? (c.count || 1) : 0), 0) : 99;
+  assert("Engine->Non-Engine on 42c Unchained+Fiendsmith compresses to 40c with <= 13 HTs",
+    Boolean(e2s && e2s.deck.mainCount === 40 && e2sHt <= 13),
+    e2s ? `${e2s.desc} (HT=${e2sHt})` : "no e2s mutation");
+}
+
+// Unchained pure shell 1-of power extender/trap check
+assert("Unchained pure-counter includes Abominable Unchained Soul or Unchained Syncretism",
+  unchPureShell.deck.mainDeck.some((c) => c.name === "Abominable Unchained Soul" || c.name === "Unchained Syncretism"),
+  `main=[${unchPureShell.deck.mainDeck.map((c) => `${c.count}x ${c.name}`).join(", ")}]`);
 
 console.log(`\n=== VERIFY-ISLANDS: ${passed} passed, ${failed} failed (${((Date.now() - t0) / 1000).toFixed(1)}s) ===`);
 process.exit(failed > 0 ? 1 : 0);

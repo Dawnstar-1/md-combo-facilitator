@@ -1127,15 +1127,55 @@ function proposeBrewMutations(deckObj, seedCore, archCards, rankedPackages, edPo
         db.extraDeck = db.extraDeck.filter((c) => c.pkg !== gp.removePkgId || (locked.get(c.name.toLowerCase()) || 0) > 0);
       }
       let changed = false;
+      const isCounterGoal = gp.kind === "turn0-counter" || gp.kind === "counter-swap";
+      const toAddMain = [];
       for (const gm of gp.main || []) {
         const lim = getCardLimit(gm.id, activeBanlist, ocgCards);
         const ex = db.mainDeck.find((c) => Number(c.id) === Number(gm.id));
         const curCnt = ex ? (ex.count || 1) : 0;
         const need = Math.min(gm.count || 1, lim) - curCnt;
-        if (need <= 0) continue;
+        if (need > 0) toAddMain.push({ gm, need });
+      }
+      const needTotal = toAddMain.reduce((a, x) => a + x.need, 0);
+      // For compact decks (<= MIN_SIZE + 2), swap out lowest-usage unlocked non-starters instead of bloating 40->42c / 42->44c!
+      if (isCounterGoal && needTotal > 0 && mainLen <= MIN_SIZE + 2) {
+        const gpIdSet = new Set((gp.main || []).map((g) => Number(g.id)));
+        const stapleIdSet = new Set((staplePool || []).map((s) => Number(s.id)));
+        const deadOrder = new Map((cardTelemetry?.deadMain || []).map((x, idx) => [String(x.name || "").toLowerCase(), idx]));
+        const curDbLen = () => db.mainDeck.reduce((a, c) => a + (c.count || 1), 0);
+        while (curDbLen() + needTotal > MIN_SIZE) {
+          const candidates = db.mainDeck
+            .filter((c) => !gpIdSet.has(Number(c.id)) && (c.count || 1) > (locked.get(c.name.toLowerCase()) || 0))
+            .map((c) => ({
+              c,
+              isDead: deadOrder.has(c.name.toLowerCase()) ? deadOrder.get(c.name.toLowerCase()) : 999,
+              isStaple: stapleIdSet.has(Number(c.id)) ? 0 : 1,
+              isStarter: isActiveEngineStarter(c.id, ocgCards, ocgScripts) ? 1 : 0,
+            }))
+            .sort((a, b) => (a.isStarter - b.isStarter) || (a.isDead - b.isDead) || (a.isStaple - b.isStaple));
+          let cutOne = false;
+          for (const cand of candidates) {
+            const trial = cloneDeck(db);
+            const tc = trial.mainDeck.find((x) => Number(x.id) === Number(cand.c.id));
+            if (!tc) continue;
+            tc.count -= 1;
+            if (tc.count <= 0) trial.mainDeck = trial.mainDeck.filter((x) => x !== tc);
+            if (!checkTargetClosure(deckObj, trial, ocgCards, ocgScripts).valid) continue;
+            db.mainDeck = trial.mainDeck;
+            cutOne = true;
+            break;
+          }
+          if (!cutOne) break;
+        }
+      }
+      for (const { gm, need } of toAddMain) {
+        const ex = db.mainDeck.find((c) => Number(c.id) === Number(gm.id));
         const curM = db.mainDeck.reduce((a, c) => a + (c.count || 1), 0);
         const add = Math.min(need, Math.max(0, MAX_SIZE - curM));
         if (add > 0) { if (ex) ex.count += add; else db.mainDeck.push({ id: gm.id, name: gm.name, count: add }); changed = true; }
+      }
+      if (isCounterGoal && db.mainDeck.reduce((a, c) => a + (c.count || 1), 0) < MIN_SIZE) {
+        addItemsRespectingLimit(db.mainDeck, staplePool, activeBanlist, ocgCards, MIN_SIZE);
       }
       const prot = getProtectedExtraNames(db, rankedPackages.map((x) => x.pkg));
       for (const ge of gp.extra || []) {

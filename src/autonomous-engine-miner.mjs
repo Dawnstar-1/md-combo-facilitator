@@ -162,6 +162,11 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
   const extraSummon = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /\bLOCATION_EXTRA\b/.test(lua);
   const deckMill = /CATEGORY_TOGRAVE/.test(lua) && /\bLOCATION_DECK\b/.test(lua);
   const handOrGySs = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /LOCATION_HAND|LOCATION_GRAVE/.test(lua);
+  const inherentSelfSs = /EFFECT_SPSUMMON_PROC/.test(lua);
+  const deckSet = (/CATEGORY_SET/.test(lua) || /Duel\.SSet|IsSSetable/.test(lua)) && /\bLOCATION_DECK\b/.test(lua);
+  const setsSpellFromDeck = deckSet && (/IsSpell\s*\(|IsSpellTrap\s*\(|TYPE_SPELL/.test(lua));
+  const setsSameTurnTrap = deckSet && /EFFECT_TRAP_ACT_IN_SET_TURN/.test(lua);
+  const activatableDeckSet = setsSpellFromDeck || setsSameTurnTrap || (deckSet && (inherentSelfSs || handOrGySs));
   const selfPop = /CATEGORY_DESTROY/.test(lua) && /LOCATION_ONFIELD|LOCATION_MZONE|LOCATION_HAND/.test(lua);
   const quickAct = /EFFECT_TYPE_QUICK_O/.test(lua);
   const negates = /CATEGORY_NEGATE|CATEGORY_DISABLE/.test(lua);
@@ -177,7 +182,7 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
   const raceHints = extractRaceTags(lua);
 
   const ioHints = {
-    searchesDeck, deckSummon, extraSummon, deckMill, handOrGySs, selfPop, quickAct,
+    searchesDeck, deckSummon, extraSummon, deckMill, handOrGySs, inherentSelfSs, deckSet, activatableDeckSet, selfPop, quickAct,
     negates, destroys, draws, setFloater, hasGyTrigger, extraNs, fusionEnabler,
     ritualEnabler, usesDiscard, raceHints,
   };
@@ -191,11 +196,11 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
   }
   const banishesFromDeckQuick = /CATEGORY_REMOVE/.test(lua) && /LOCATION_DECK/.test(lua) && /Duel\.Remove/.test(lua);
   const searchesNormalTrapQuick = /IsNormalTrap\s*\(\s*\)/.test(lua) && /LOCATION_DECK/.test(lua);
-  const hasRealSpellTrapMechanic = searchesDeck || deckSummon || deckMill || banishesFromDeckQuick || searchesNormalTrapQuick || fusionEnabler || ritualEnabler || extraNs || hasGyTrigger;
+  const hasRealSpellTrapMechanic = searchesDeck || deckSummon || deckSet || deckMill || banishesFromDeckQuick || searchesNormalTrapQuick || fusionEnabler || ritualEnabler || extraNs || hasGyTrigger;
   if ((isSpell || isTrap) && !hasSetcode && !hasListed && !GENERIC_ENGINE_SEARCHERS.has(low) && !hasRealSpellTrapMechanic) {
     return { role: "NOISE", roleScore: 0, suggestedCopies: 0, isNoise: true, isTechOnly: false, ioHints };
   }
-  if (isMon && !isExtra && !searchesDeck && !deckSummon && !deckMill && !handOrGySs && !selfPop && !quickAct && !negates && !hasGyTrigger && !extraNs && !fusionEnabler && !ritualEnabler) {
+  if (isMon && !isExtra && !searchesDeck && !deckSummon && !deckSet && !deckMill && !handOrGySs && !inherentSelfSs && !selfPop && !quickAct && !negates && !hasGyTrigger && !extraNs && !fusionEnabler && !ritualEnabler) {
     return { role: "NOISE", roleScore: 0, suggestedCopies: 0, isNoise: true, isTechOnly: false, ioHints };
   }
   if (isFlip && !searchesDeck && !deckSummon && !hasSetcode) {
@@ -248,21 +253,26 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
   // Proactive hand starters (inherent EFFECT_SPSUMMON_PROC, Ignition self-SS from hand, or hand Deck-search/SS)
   // bypass high-level brick caps (e.g., Kamura, Diabellstar, Bystial Lubellion) while reactive triggers stay 1x (e.g., Abominable).
   const proactiveHandStarter = /SetRange\s*\([^)]*LOCATION_HAND/.test(lua)
-    && (searchesDeck || deckSummon || /EFFECT_SPSUMMON_PROC/.test(lua)
+    && (searchesDeck || deckSummon || activatableDeckSet || inherentSelfSs
       || (/EFFECT_TYPE_IGNITION/.test(lua) && /CATEGORY_SPECIAL_SUMMON/.test(lua)));
-  if (searchesDeck || deckSummon || extraNs) {
-    let sc = 108 + (searchesDeck ? 14 : 0) + (deckSummon ? 16 : 0) + (extraNs ? 12 : 0) + (quickAct ? 8 : 0) + (selfPop ? 10 : 0);
+  if (searchesDeck || deckSummon || activatableDeckSet || extraNs) {
+    let sc = 108 + (searchesDeck ? 14 : 0) + (deckSummon ? 16 : 0) + (activatableDeckSet ? 14 : 0) + (extraNs ? 12 : 0) + (quickAct ? 8 : 0) + (selfPop ? 10 : 0);
     if (lv >= 1 && lv <= 4) sc += 10;
     if (lv >= 7 && !proactiveHandStarter) sc -= 12;
     const copies = (lv <= 6 || proactiveHandStarter) ? 3 : (lv === 7 ? 2 : 1);
     return { role: "ROTA_STARTER", roleScore: sc, suggestedCopies: copies, isNoise: false, isTechOnly, ioHints };
   }
-  if (handOrGySs || selfPop || deckMill || fusionEnabler || ritualEnabler) {
-    let sc = 78 + (handOrGySs ? 10 : 0) + (selfPop ? 12 : 0) + (deckMill ? 12 : 0) + (quickAct ? 10 : 0) + (hasGyTrigger ? 8 : 0);
+  if (handOrGySs || inherentSelfSs || selfPop || deckMill || fusionEnabler || ritualEnabler) {
+    let sc = 78 + (handOrGySs ? 10 : 0) + (inherentSelfSs ? 10 : 0) + (selfPop ? 12 : 0) + (deckMill ? 12 : 0) + (quickAct ? 10 : 0) + (hasGyTrigger ? 8 : 0);
     if (lv >= 1 && lv <= 4) sc += 8;
     if (lv >= 8 && !proactiveHandStarter) sc -= 18;
     const copies = (lv <= 6 || proactiveHandStarter) ? (quickAct || selfPop || proactiveHandStarter ? 3 : 2) : 1;
     return { role: "EXTENDER_PLAYMAKER", roleScore: sc, suggestedCopies: copies, isNoise: false, isTechOnly, ioHints };
+  }
+  // Slow/trap-only Deck-Setters (cannot activate what they set this turn) -> 1x GY_UTILITY (2x only if quick/GY trigger)!
+  if (deckSet && !activatableDeckSet) {
+    const isReactive = quickAct || hasGyTrigger;
+    return { role: isReactive ? "EXTENDER_PLAYMAKER" : "GY_UTILITY", roleScore: isReactive ? 66 : 48, suggestedCopies: isReactive ? 2 : 1, isNoise: false, isTechOnly, ioHints };
   }
   if (hasGyTrigger || negates || destroys) {
     const sc = 48 + (quickAct ? 10 : 0) + (lv <= 4 ? 6 : -6);
@@ -760,7 +770,7 @@ const META_SEED_ENGINES = [
     tags: ["spell", "dragon", "omni"],
     main: [
       { name: "Primite Lordly Lode", count: 3 },
-      { name: "Primite Ether Beryl", count: 2 },
+      { name: "Primite Dragon Ether Beryl", count: 3 },
       { name: "Primite Drillbeam", count: 1 },
     ],
     extra: [],
@@ -861,7 +871,7 @@ const META_SEED_ENGINES = [
     label: "Fabled",
     tags: ["fiend", "beast", "light", "discard", "tuner", "gy"],
     main: [
-      { name: "The Fabled Lurrie", count: 2 },
+      { name: "Fabled Lurrie", count: 2 },
       { name: "Fabled Grimro", count: 2 },
       { name: "The Fabled Cerburrel", count: 2 },
     ],
@@ -903,7 +913,7 @@ const META_SEED_ENGINES = [
     main: [
       { name: "Girsu, the Orcust Mekk-Knight", count: 2 },
       { name: "Orcust Harp Horror", count: 2 },
-      { name: "Orcust Nightmare", count: 1 },
+      { name: "Orcust Knightmare", count: 1 },
       { name: "Orcust Crescendo", count: 1 },
     ],
     extra: [{ name: "Galatea, the Orcust Automaton", count: 1 }, { name: "Dingirsu, the Orcust of the Evening Star", count: 1 }],
