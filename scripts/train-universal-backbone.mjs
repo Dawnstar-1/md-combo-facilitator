@@ -58,6 +58,9 @@ const MAX_PER_DECK = Math.max(100, Number(getFlag("max-per-deck", "2500")));
 const SEED = Number(getFlag("seed", "20261229"));
 const G1_ONLY = hasFlag("g1-only");
 const REPORT_OUT = path.resolve(ROOT, getFlag("out", path.join("data", "models", "universal-zeroshot-report.md")));
+const JSON_OUT = getFlag("json-out", "") ? path.resolve(ROOT, getFlag("json-out", "")) : "";
+const BASE_JSON = getFlag("base-json", "") ? path.resolve(ROOT, getFlag("base-json", "")) : "";
+const EVAL_LABEL = getFlag("eval-label", "Universal v3");
 
 const SYSTEM_IDS = [
   14558127, 23434538, 10045474, 42141493, 94145021, 97268402,
@@ -322,6 +325,8 @@ function buildStratifiedJsonl(filePaths, outPath, maxPerDeck, rngSeed) {
     }
   }
   const rng = mulberry32(rngSeed);
+  const sizes = [...byDeck.values()].map((a) => a.length).filter((n) => n > 0);
+  const rawTarget = sizes.length > 0 ? Math.min(maxPerDeck, Math.max(...sizes)) : maxPerDeck;
   const selected = [];
   const counts = {};
   for (const [deck, arr] of byDeck.entries()) {
@@ -329,7 +334,16 @@ function buildStratifiedJsonl(filePaths, outPath, maxPerDeck, rngSeed) {
       const j = Math.floor(rng() * (i + 1));
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
-    const take = arr.slice(0, maxPerDeck);
+    const desired = Math.min(maxPerDeck, Math.min(rawTarget, Math.floor(arr.length * 2.5)));
+    let take;
+    if (desired <= arr.length) {
+      take = arr.slice(0, desired);
+    } else {
+      take = [...arr];
+      while (take.length < desired) {
+        take.push(arr[Math.floor(rng() * arr.length)]);
+      }
+    }
     counts[deck] = `${take.length}/${arr.length}`;
     for (const l of take) selected.push(l);
   }
@@ -393,7 +407,7 @@ function pairedStats(aArr, bArr) {
 function runEvalZeroShot() {
   if (HOLDOUT_DECKS.length === 0) throw new Error("--holdout-decks is required for eval-zeroshot mode");
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "uni-zs-"));
-  const baseJson = path.join(tmpDir, "base.json");
+  const baseJson = BASE_JSON || path.join(tmpDir, "base.json");
   const baseMd = path.join(tmpDir, "base.md");
   const zsJson = path.join(tmpDir, "zs.json");
   const zsMd = path.join(tmpDir, "zs.md");
@@ -411,11 +425,16 @@ function runEvalZeroShot() {
     ];
     if (G1_ONLY) commonArgs.push("--g1-only");
 
-    console.log(`[eval-zeroshot] Running Uniform MCTS baseline (${HOLDOUT_DECKS.join(", ")})...`);
-    const rBase = spawnSync(process.execPath, [...commonArgs, "--out", baseMd, "--json-out", baseJson], { cwd: ROOT, stdio: "inherit" });
-    if (rBase.status !== 0) process.exit(rBase.status || 1);
+    if (BASE_JSON && fs.existsSync(BASE_JSON)) {
+      console.log(`[eval-zeroshot] Reusing cached Uniform MCTS baseline: ${BASE_JSON}`);
+    } else {
+      fs.mkdirSync(path.dirname(baseJson), { recursive: true });
+      console.log(`[eval-zeroshot] Running Uniform MCTS baseline (${HOLDOUT_DECKS.join(", ")})...`);
+      const rBase = spawnSync(process.execPath, [...commonArgs, "--out", baseMd, "--json-out", baseJson], { cwd: ROOT, stdio: "inherit" });
+      if (rBase.status !== 0) process.exit(rBase.status || 1);
+    }
 
-    console.log(`[eval-zeroshot] Running Zero-Shot Universal v3 backbone (${HOLDOUT_DECKS.join(", ")})...`);
+    console.log(`[eval-zeroshot] Running ${EVAL_LABEL} (${HOLDOUT_DECKS.join(", ")})...`);
     const zsArgs = [...commonArgs, "--az-g1", G1_MODEL, "--out", zsMd, "--json-out", zsJson];
     if (!G1_ONLY) zsArgs.push("--az-g2", G2_MODEL);
     const rZs = spawnSync(process.execPath, zsArgs, { cwd: ROOT, stdio: "inherit" });
@@ -427,33 +446,63 @@ function runEvalZeroShot() {
     const zMap = new Map((zData.results || []).map((r) => [r.id, r]));
 
     const lines = [
-      "# Phase 4 Zero-Shot Transfer Proof (Universal Backbone v3 vs Uniform MCTS)",
+      `# Phase 4 Zero-Shot Transfer Proof (${EVAL_LABEL} vs Uniform MCTS)`,
       "",
       `- **Holdout (Unseen) Decks:** ${HOLDOUT_DECKS.join(", ")}`,
       `- **CRN Seed:** \`${SEED}\` | **Hands/deck:** ${HANDS} | **Budget:** ${EVAL_MS}ms/hand`,
       `- **G1 Model:** \`${path.basename(G1_MODEL)}\` | **G2 Model:** \`${G1_ONLY ? "(skipped)" : path.basename(G2_MODEL)}\``,
       "",
-      "| Unseen Deck | Uniform EV | Universal v3 EV | Δ Match EV (t) | Δ G1 Pure | Δ G1 Blind HT | Δ G2 Meta |",
+      `| Unseen Deck | Uniform EV | ${EVAL_LABEL} EV | Δ Match EV (t) | Δ G1 Pure (t) | Δ G1 Blind HT (t) | Δ G2 Meta (t) |`,
       "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ];
     let sumDelta = 0, cnt = 0;
+    const deckSummaries = [];
+    const sign = (x) => (Number(x) >= 0 ? `+${Number(x).toFixed(2)}` : `${Number(x).toFixed(2)}`);
     for (const id of HOLDOUT_DECKS) {
       const b = bMap.get(id), z = zMap.get(id);
       if (!b || !z) continue;
       const pMatch = pairedStats(z.perHandMatch || [], b.perHandMatch || []);
-      const dPure = (z.g1PureScore - b.g1PureScore).toFixed(2);
-      const dHt = (z.g1HtScore - b.g1HtScore).toFixed(2);
-      const dG2 = G1_ONLY ? "n/a" : (z.g2Ev - b.g2Ev).toFixed(2);
-      const sign = (x) => (Number(x) >= 0 ? `+${x}` : `${x}`);
-      lines.push(`| ${id} | ${b.matchEv.toFixed(2)} | ${z.matchEv.toFixed(2)} | **${sign(pMatch.d.toFixed(2))}** (${pMatch.t.toFixed(2)}) | ${sign(dPure)} | ${sign(dHt)} | ${dG2 === "n/a" ? dG2 : sign(dG2)} |`);
+      const pPure = pairedStats(z.g1PureScores || [], b.g1PureScores || []);
+      const pHt = pairedStats(z.g1HtScores || [], b.g1HtScores || []);
+      const pG2 = G1_ONLY ? { d: 0, t: 0 } : pairedStats(z.g2Evs || [], b.g2Evs || []);
+      const bG2 = Number(b.g2AvgEv ?? b.g2Ev ?? 0);
+      const zG2 = Number(z.g2AvgEv ?? z.g2Ev ?? 0);
+      const dG2 = zG2 - bG2;
+      lines.push(`| ${id} | ${b.matchEv.toFixed(2)} | ${z.matchEv.toFixed(2)} | **${sign(pMatch.d)}** (${pMatch.t.toFixed(2)}) | ${sign(pPure.d)} (${pPure.t.toFixed(2)}) | ${sign(pHt.d)} (${pHt.t.toFixed(2)}) | ${G1_ONLY ? "n/a" : `${sign(dG2)} (${pG2.t.toFixed(2)})`} |`);
       sumDelta += pMatch.d;
       cnt++;
+      deckSummaries.push({
+        id,
+        uniformEv: b.matchEv,
+        modelEv: z.matchEv,
+        deltaMatch: Number(pMatch.d.toFixed(3)),
+        tMatch: Number(pMatch.t.toFixed(3)),
+        deltaPure: Number(pPure.d.toFixed(3)),
+        deltaHt: Number(pHt.d.toFixed(3)),
+        uniformG2: bG2,
+        modelG2: zG2,
+        deltaG2: Number(dG2.toFixed(3)),
+        tG2: Number(pG2.t.toFixed(3)),
+      });
     }
     const avgDelta = cnt > 0 ? sumDelta / cnt : 0;
     lines.push("");
     lines.push(`**Mean Zero-Shot Transfer Δ across ${cnt} unseen decks:** ${avgDelta >= 0 ? "+" : ""}${avgDelta.toFixed(2)} Match EV`);
     fs.mkdirSync(path.dirname(REPORT_OUT), { recursive: true });
     fs.writeFileSync(REPORT_OUT, lines.join("\n") + "\n", "utf8");
+    if (JSON_OUT) {
+      fs.mkdirSync(path.dirname(JSON_OUT), { recursive: true });
+      fs.writeFileSync(JSON_OUT, JSON.stringify({
+        label: EVAL_LABEL,
+        seed: SEED,
+        hands: HANDS,
+        evalMs: EVAL_MS,
+        g1Model: path.basename(G1_MODEL),
+        g2Model: path.basename(G2_MODEL),
+        meanDelta: Number(avgDelta.toFixed(3)),
+        decks: deckSummaries,
+      }, null, 2) + "\n", "utf8");
+    }
     console.log("\n" + lines.join("\n"));
     console.log(`\nReport saved: ${REPORT_OUT}`);
   } finally {
@@ -461,10 +510,97 @@ function runEvalZeroShot() {
   }
 }
 
+function runPromoteGate() {
+  const gen1JsonPath = path.resolve(ROOT, getFlag("gen1-json", ""));
+  const gen2JsonPath = path.resolve(ROOT, getFlag("gen2-json", ""));
+  const gen1G1 = path.resolve(ROOT, getFlag("gen1-g1", ""));
+  const gen1G2 = path.resolve(ROOT, getFlag("gen1-g2", ""));
+  const gen2G1 = path.resolve(ROOT, getFlag("gen2-g1", ""));
+  const gen2G2 = path.resolve(ROOT, getFlag("gen2-g2", ""));
+  const outG1 = path.resolve(ROOT, getFlag("out-g1", path.join("data", "models", "universal-az-g1.best.json")));
+  const outG2 = path.resolve(ROOT, getFlag("out-g2", path.join("data", "models", "universal-az-g2.best.json")));
+  const outReport = path.resolve(ROOT, getFlag("out-report", path.join("data", "models", "universal-deep-report.md")));
+  const speedDeck = getFlag("speed-deck", "");
+
+  const g1Data = JSON.parse(fs.readFileSync(gen1JsonPath, "utf8"));
+  const g2Data = JSON.parse(fs.readFileSync(gen2JsonPath, "utf8"));
+  const gen2Wins = Number(g2Data.meanDelta) > Number(g1Data.meanDelta);
+  const champLabel = gen2Wins ? "Gen-2 (Guided Self-Play)" : "Gen-1 (45s Deep Teacher)";
+  const champG1 = gen2Wins ? gen2G1 : gen1G1;
+  const champG2 = gen2Wins ? gen2G2 : gen1G2;
+  fs.mkdirSync(path.dirname(outG1), { recursive: true });
+  fs.copyFileSync(champG1, outG1);
+  fs.copyFileSync(champG2, outG2);
+
+  const g1Map = new Map((g1Data.decks || []).map((d) => [d.id, d]));
+  const g2Map = new Map((g2Data.decks || []).map((d) => [d.id, d]));
+  const ids = [...new Set([...g1Map.keys(), ...g2Map.keys()])];
+  const sign = (x) => (Number(x) >= 0 ? `+${Number(x).toFixed(2)}` : `${Number(x).toFixed(2)}`);
+  const lines = [
+    "# Phase 4A Deep Universal Backbone v3 — Promotion Gate Report",
+    "",
+    `- **Promoted Champion:** **${champLabel}** -> \`${path.basename(outG1)}\` / \`${path.basename(outG2)}\``,
+    `- **Gen-1 Mean Δ vs Uniform (5s):** **${sign(g1Data.meanDelta)} Match EV**`,
+    `- **Gen-2 Mean Δ vs Uniform (5s):** **${sign(g2Data.meanDelta)} Match EV**`,
+    `- **Unseen Holdout Set (${ids.length} decks):** ${ids.join(", ")}`,
+    "",
+    "| Unseen Deck | Uniform (5s) | Gen-1 (5s) | Gen-1 Δ (t) | Gen-2 (5s) | Gen-2 Δ (t) | Gen-2 vs Gen-1 G2 |",
+    "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
+  ];
+  for (const id of ids) {
+    const a = g1Map.get(id), b = g2Map.get(id);
+    if (!a || !b) continue;
+    lines.push(`| ${id} | ${a.uniformEv.toFixed(2)} | ${a.modelEv.toFixed(2)} | ${sign(a.deltaMatch)} (${a.tMatch.toFixed(2)}) | ${b.modelEv.toFixed(2)} | **${sign(b.deltaMatch)}** (${b.tMatch.toFixed(2)}) | ${b.modelG2.toFixed(2)} vs ${a.modelG2.toFixed(2)} |`);
+  }
+
+  if (speedDeck) {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "uni-spd-"));
+    try {
+      const sBaseJson = path.join(tmpDir, "u15.json");
+      const sChampJson = path.join(tmpDir, "c5.json");
+      console.log(`[promote-gate] Speed-equivalence probe on unseen ${speedDeck}: Champion 5s vs Uniform 15s (${HANDS}h)...`);
+      spawnSync(process.execPath, [
+        path.join(ROOT, "scripts", "benchmark-vs-meta.mjs"),
+        "--decks", speedDeck, "--seed", String(SEED), "--hands", String(HANDS),
+        "--ms", "15000", "--warmup-gens", "0", "--threads", String(THREADS), "--workers", String(WORKERS),
+        "--out", path.join(tmpDir, "u15.md"), "--json-out", sBaseJson,
+      ], { cwd: ROOT, stdio: "inherit" });
+      spawnSync(process.execPath, [
+        path.join(ROOT, "scripts", "benchmark-vs-meta.mjs"),
+        "--decks", speedDeck, "--seed", String(SEED), "--hands", String(HANDS),
+        "--ms", "5000", "--az-g1", outG1, "--az-g2", outG2,
+        "--warmup-gens", "0", "--threads", String(THREADS), "--workers", String(WORKERS),
+        "--out", path.join(tmpDir, "c5.md"), "--json-out", sChampJson,
+      ], { cwd: ROOT, stdio: "inherit" });
+      if (fs.existsSync(sBaseJson) && fs.existsSync(sChampJson)) {
+        const u = JSON.parse(fs.readFileSync(sBaseJson, "utf8")).results?.[0];
+        const c = JSON.parse(fs.readFileSync(sChampJson, "utf8")).results?.[0];
+        if (u && c) {
+          const p = pairedStats(c.perHandMatch || [], u.perHandMatch || []);
+          lines.push("");
+          lines.push("## Speed-Equivalence Probe (Unseen Deck)");
+          lines.push(`- **Deck:** \`${speedDeck}\` (${HANDS} CRN hands, \`seed=${SEED}\`)`);
+          lines.push(`- **Uniform MCTS @ 15s:** ${u.matchEv.toFixed(2)} Match EV (G1P=${u.g1PureScore.toFixed(2)}, G1HT=${u.g1HtScore.toFixed(2)}, G2=${Number(u.g2AvgEv ?? 0).toFixed(2)})`);
+          lines.push(`- **${champLabel} @ 5s:** ${c.matchEv.toFixed(2)} Match EV (G1P=${c.g1PureScore.toFixed(2)}, G1HT=${c.g1HtScore.toFixed(2)}, G2=${Number(c.g2AvgEv ?? 0).toFixed(2)})`);
+          lines.push(`- **5s Universal vs 15s Uniform Δ:** **${sign(p.d)}** (\`t=${p.t.toFixed(2)}\`)`);
+        }
+      }
+    } finally {
+      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+    }
+  }
+
+  fs.mkdirSync(path.dirname(outReport), { recursive: true });
+  fs.writeFileSync(outReport, lines.join("\n") + "\n", "utf8");
+  console.log("\n" + lines.join("\n"));
+  console.log(`\nPromotion gate report saved: ${outReport}`);
+}
+
 async function main() {
   if (MODE === "collect") await runCollect();
   else if (MODE === "train") runTrain();
   else if (MODE === "eval-zeroshot") runEvalZeroShot();
+  else if (MODE === "promote-gate") runPromoteGate();
   else if (MODE === "full") {
     await runCollect();
     runTrain();

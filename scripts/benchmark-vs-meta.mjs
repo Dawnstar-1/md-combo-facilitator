@@ -488,7 +488,9 @@ async function benchDeck(deckObj, g1Pool, g2Pool) {
 }
 
 async function main() {
-  const modeLabel = WARMUP_GENS > 0 ? `EQUAL-BUDGET PILOT WARM-UP (${WARMUP_GENS}g x ${WARMUP_HANDS}h @ ${WARMUP_MS}ms)` : "FAIR UNIFORM MCTS (0% neural bias)";
+  const modeLabel = (FIXED_AZ_G1 || FIXED_AZ_G2)
+    ? `FIXED UNIVERSAL AZ BACKBONE (${path.basename(FIXED_AZ_G1 || FIXED_AZ_G2)})`
+    : (WARMUP_GENS > 0 ? `EQUAL-BUDGET PILOT WARM-UP (${WARMUP_GENS}g x ${WARMUP_HANDS}h @ ${WARMUP_MS}ms)` : "FAIR UNIFORM MCTS (0% neural bias)");
   console.log(`=== META BENCHMARK ARENA (${modeLabel}) ===`);
   console.log(`Solvers: G1=${path.basename(G1_EXE)} | G2=${G1_ONLY ? "(skipped --g1-only)" : path.basename(G2_EXE)}`);
   console.log(`Decks: ${DECK_LIST.join(", ")} | Hands=${HANDS} | Budget=${MS_PER_HAND}ms | Threads=${THREADS} | Workers=${WORKERS}x${Math.max(1, Math.floor(THREADS / WORKERS))}t | Seed=${SEED}`);

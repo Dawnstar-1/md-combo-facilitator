@@ -18,6 +18,7 @@ on:
           - depth-audit-60s
           - depth-audit-75s
           - universal-backbone
+          - universal-backbone-deep
           - deep-overnight
           - scoreboard
           - benchmarks
@@ -87,7 +88,7 @@ jobs:
 
   parallel-cloud-matrix:
     needs: regression-gate
-    if: github.event_name == 'workflow_dispatch' && inputs.suite != 'regression-only' && inputs.suite != 'universal-backbone'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite != 'regression-only' && inputs.suite != 'universal-backbone' && inputs.suite != 'universal-backbone-deep'
     runs-on: windows-latest
     timeout-minutes: 300
     strategy:
@@ -749,4 +750,341 @@ jobs:
             data/models/universal-az-g1.json
             data/models/universal-az-g2.json
             data/models/universal-zeroshot-report.md
+          if-no-files-found: ignore
+
+  universal-deep-gen1-collect:
+    needs: regression-gate
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'universal-backbone-deep'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        deck:
+          - meta-dc-dec2026-unchained-fiendsmith
+          - branded-despia-ydk
+          - blue-eyes-primite-ydk
+          - maliss-ydk
+          - ryzeal-ydk
+          - meta-mdm-dec2026-artmage
+          - meta-dc-dec2026-synchron-ftk
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cache ProjectIgnis data
+        uses: actions/cache@v4
+        with:
+          path: C:\ProjectIgnis
+          key: projectignis-v2-2026-12-30
+      - name: Populate ProjectIgnis if missing
+        run: |
+          if (-not (Test-Path "C:\ProjectIgnis\ocgcore.dll")) {
+            New-Item -ItemType Directory -Path "C:\ProjectIgnis\repositories" -Force | Out-Null
+            git clone --depth 1 https://github.com/ProjectIgnis/CardScripts.git C:\ProjectIgnis\script
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB.git C:\ProjectIgnis\expansions
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/DeltaBagooska.git C:\ProjectIgnis\repositories\delta-bagooska
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/LFLists.git C:\ProjectIgnis\repositories\lflists
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item C:\ProjectIgnis\repositories\delta-bagooska\bin\ocgcore.dll C:\ProjectIgnis\ocgcore.dll -Force
+          } else { Write-Host "Using cached C:\ProjectIgnis" }
+      - name: Build native C# solvers
+        run: pwsh -File scripts/build-native.ps1
+      - name: Build OCG and derived caches
+        run: node scripts/build-ocg-cache.mjs --with-derived
+      - name: Collect Gen-1 Deep Teacher samples (45s)
+        env:
+          DECK: ${{ matrix.deck }}
+        run: |
+          New-Item -ItemType Directory -Path data/uni-gen1-samples -Force | Out-Null
+          node scripts/train-universal-backbone.mjs `
+            --mode collect `
+            --decks $env:DECK `
+            --g1-model data/models/uni-gen0-g1.json `
+            --g2-model data/models/uni-gen0-g2.json `
+            --out-g1 "data/uni-gen1-samples/$env:DECK-gen1-g1.jsonl" `
+            --out-g2 "data/uni-gen1-samples/$env:DECK-gen1-g2.jsonl" `
+            --hands 16 --ms 45000 --hidden 256 --threads 4 --workers 4 --seed 20261230
+      - name: Upload Gen-1 samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-deep-gen1-samples-${{ matrix.deck }}
+          path: data/uni-gen1-samples/*.jsonl
+          if-no-files-found: ignore
+
+  universal-deep-gen1-train:
+    needs: universal-deep-gen1-collect
+    if: always() && needs.universal-deep-gen1-collect.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cache ProjectIgnis data
+        uses: actions/cache@v4
+        with:
+          path: C:\ProjectIgnis
+          key: projectignis-v2-2026-12-30
+      - name: Populate ProjectIgnis if missing
+        run: |
+          if (-not (Test-Path "C:\ProjectIgnis\ocgcore.dll")) {
+            New-Item -ItemType Directory -Path "C:\ProjectIgnis\repositories" -Force | Out-Null
+            git clone --depth 1 https://github.com/ProjectIgnis/CardScripts.git C:\ProjectIgnis\script
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB.git C:\ProjectIgnis\expansions
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/DeltaBagooska.git C:\ProjectIgnis\repositories\delta-bagooska
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/LFLists.git C:\ProjectIgnis\repositories\lflists
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item C:\ProjectIgnis\repositories\delta-bagooska\bin\ocgcore.dll C:\ProjectIgnis\ocgcore.dll -Force
+          } else { Write-Host "Using cached C:\ProjectIgnis" }
+      - name: Build native C# solvers
+        run: pwsh -File scripts/build-native.ps1
+      - name: Build OCG and derived caches
+        run: node scripts/build-ocg-cache.mjs --with-derived
+      - name: Download Gen-1 samples
+        uses: actions/download-artifact@v4
+        with:
+          pattern: universal-deep-gen1-samples-*
+          path: data/uni-gen1-samples
+          merge-multiple: true
+      - name: Train Gen-1 Universal v3 Backbone
+        run: |
+          $g1Files = (Get-ChildItem data/uni-gen1-samples/*-g1.jsonl | ForEach-Object { $_.FullName }) -join ','
+          $g2Files = (Get-ChildItem data/uni-gen1-samples/*-g2.jsonl | ForEach-Object { $_.FullName }) -join ','
+          node scripts/train-universal-backbone.mjs `
+            --mode train `
+            --samples-g1 $g1Files `
+            --samples-g2 $g2Files `
+            --g1-model data/models/universal-az-g1-gen1.json `
+            --g2-model data/models/universal-az-g2-gen1.json `
+            --hidden 256 --epochs 16 --lr 0.0015 --max-per-deck 3000
+      - name: Eval Gen-1 Zero-Shot on 4 Unseen Holdout Decks (save Uniform baseline)
+        run: |
+          node scripts/train-universal-backbone.mjs `
+            --mode eval-zeroshot `
+            --eval-label "Gen-1 (45s)" `
+            --holdout-decks meta-mdm-dec2026-unchained-pure-impulse,supreme-king-pendulum-ydk,witchcrafter-endymion,meta-mdm-dec2026-branded-chaos-ritual `
+            --g1-model data/models/universal-az-g1-gen1.json `
+            --g2-model data/models/universal-az-g2-gen1.json `
+            --base-json data/models/universal-zeroshot-base.json `
+            --json-out data/models/universal-zeroshot-gen1.json `
+            --out data/models/universal-zeroshot-gen1-report.md `
+            --hands 16 --eval-ms 5000 --seed 20261229 --threads 4 --workers 4
+      - name: Upload Gen-1 models and baseline
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-deep-gen1-model
+          path: |
+            data/models/universal-az-g1-gen1.json
+            data/models/universal-az-g2-gen1.json
+            data/models/universal-zeroshot-base.json
+            data/models/universal-zeroshot-gen1.json
+            data/models/universal-zeroshot-gen1-report.md
+          if-no-files-found: ignore
+
+  universal-deep-gen2-collect:
+    needs: universal-deep-gen1-train
+    if: always() && needs.universal-deep-gen1-train.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        deck:
+          - meta-dc-dec2026-unchained-fiendsmith
+          - branded-despia-ydk
+          - blue-eyes-primite-ydk
+          - maliss-ydk
+          - ryzeal-ydk
+          - meta-mdm-dec2026-artmage
+          - meta-dc-dec2026-synchron-ftk
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cache ProjectIgnis data
+        uses: actions/cache@v4
+        with:
+          path: C:\ProjectIgnis
+          key: projectignis-v2-2026-12-30
+      - name: Populate ProjectIgnis if missing
+        run: |
+          if (-not (Test-Path "C:\ProjectIgnis\ocgcore.dll")) {
+            New-Item -ItemType Directory -Path "C:\ProjectIgnis\repositories" -Force | Out-Null
+            git clone --depth 1 https://github.com/ProjectIgnis/CardScripts.git C:\ProjectIgnis\script
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB.git C:\ProjectIgnis\expansions
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/DeltaBagooska.git C:\ProjectIgnis\repositories\delta-bagooska
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/LFLists.git C:\ProjectIgnis\repositories\lflists
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item C:\ProjectIgnis\repositories\delta-bagooska\bin\ocgcore.dll C:\ProjectIgnis\ocgcore.dll -Force
+          } else { Write-Host "Using cached C:\ProjectIgnis" }
+      - name: Build native C# solvers
+        run: pwsh -File scripts/build-native.ps1
+      - name: Build OCG and derived caches
+        run: node scripts/build-ocg-cache.mjs --with-derived
+      - name: Download Gen-1 model
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-deep-gen1-model
+          path: data/models
+      - name: Collect Gen-2 Guided Self-Play samples (30s)
+        env:
+          DECK: ${{ matrix.deck }}
+        run: |
+          New-Item -ItemType Directory -Path data/uni-gen2-samples -Force | Out-Null
+          node scripts/train-universal-backbone.mjs `
+            --mode collect `
+            --decks $env:DECK `
+            --g1-model data/models/universal-az-g1-gen1.json `
+            --g2-model data/models/universal-az-g2-gen1.json `
+            --out-g1 "data/uni-gen2-samples/$env:DECK-gen2-g1.jsonl" `
+            --out-g2 "data/uni-gen2-samples/$env:DECK-gen2-g2.jsonl" `
+            --hands 16 --ms 30000 --hidden 256 --threads 4 --workers 4 --seed 20261231
+      - name: Upload Gen-2 samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-deep-gen2-samples-${{ matrix.deck }}
+          path: data/uni-gen2-samples/*.jsonl
+          if-no-files-found: ignore
+
+  universal-deep-gen2-gate:
+    needs: [universal-deep-gen1-collect, universal-deep-gen1-train, universal-deep-gen2-collect]
+    if: always() && needs.universal-deep-gen2-collect.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cache ProjectIgnis data
+        uses: actions/cache@v4
+        with:
+          path: C:\ProjectIgnis
+          key: projectignis-v2-2026-12-30
+      - name: Populate ProjectIgnis if missing
+        run: |
+          if (-not (Test-Path "C:\ProjectIgnis\ocgcore.dll")) {
+            New-Item -ItemType Directory -Path "C:\ProjectIgnis\repositories" -Force | Out-Null
+            git clone --depth 1 https://github.com/ProjectIgnis/CardScripts.git C:\ProjectIgnis\script
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB.git C:\ProjectIgnis\expansions
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/DeltaBagooska.git C:\ProjectIgnis\repositories\delta-bagooska
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/LFLists.git C:\ProjectIgnis\repositories\lflists
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item C:\ProjectIgnis\repositories\delta-bagooska\bin\ocgcore.dll C:\ProjectIgnis\ocgcore.dll -Force
+          } else { Write-Host "Using cached C:\ProjectIgnis" }
+      - name: Build native C# solvers
+        run: pwsh -File scripts/build-native.ps1
+      - name: Build OCG and derived caches
+        run: node scripts/build-ocg-cache.mjs --with-derived
+      - name: Download Gen-1 model and baseline
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-deep-gen1-model
+          path: data/models
+      - name: Download Gen-1 samples
+        uses: actions/download-artifact@v4
+        with:
+          pattern: universal-deep-gen1-samples-*
+          path: data/uni-all-samples
+          merge-multiple: true
+      - name: Download Gen-2 samples
+        uses: actions/download-artifact@v4
+        with:
+          pattern: universal-deep-gen2-samples-*
+          path: data/uni-all-samples
+          merge-multiple: true
+      - name: Train Gen-2 on Combined Gen-1 + Gen-2 Replay Buffer
+        run: |
+          Copy-Item data/models/universal-az-g1-gen1.json data/models/universal-az-g1-gen2.json -Force
+          Copy-Item data/models/universal-az-g2-gen1.json data/models/universal-az-g2-gen2.json -Force
+          $g1Files = (Get-ChildItem data/uni-all-samples/*-g1.jsonl | ForEach-Object { $_.FullName }) -join ','
+          $g2Files = (Get-ChildItem data/uni-all-samples/*-g2.jsonl | ForEach-Object { $_.FullName }) -join ','
+          node scripts/train-universal-backbone.mjs `
+            --mode train `
+            --samples-g1 $g1Files `
+            --samples-g2 $g2Files `
+            --g1-model data/models/universal-az-g1-gen2.json `
+            --g2-model data/models/universal-az-g2-gen2.json `
+            --hidden 256 --epochs 12 --lr 0.0008 --max-per-deck 4500
+      - name: Eval Gen-2 Zero-Shot on 4 Unseen Holdout Decks (reuse baseline)
+        run: |
+          node scripts/train-universal-backbone.mjs `
+            --mode eval-zeroshot `
+            --eval-label "Gen-2 (Guided)" `
+            --holdout-decks meta-mdm-dec2026-unchained-pure-impulse,supreme-king-pendulum-ydk,witchcrafter-endymion,meta-mdm-dec2026-branded-chaos-ritual `
+            --g1-model data/models/universal-az-g1-gen2.json `
+            --g2-model data/models/universal-az-g2-gen2.json `
+            --base-json data/models/universal-zeroshot-base.json `
+            --json-out data/models/universal-zeroshot-gen2.json `
+            --out data/models/universal-zeroshot-gen2-report.md `
+            --hands 16 --eval-ms 5000 --seed 20261229 --threads 4 --workers 4
+      - name: Run Promotion Gate + Speed-Equivalence Probe (5s vs 15s)
+        run: |
+          node scripts/train-universal-backbone.mjs `
+            --mode promote-gate `
+            --gen1-json data/models/universal-zeroshot-gen1.json `
+            --gen2-json data/models/universal-zeroshot-gen2.json `
+            --gen1-g1 data/models/universal-az-g1-gen1.json `
+            --gen1-g2 data/models/universal-az-g2-gen1.json `
+            --gen2-g1 data/models/universal-az-g1-gen2.json `
+            --gen2-g2 data/models/universal-az-g2-gen2.json `
+            --out-g1 data/models/universal-az-g1.best.json `
+            --out-g2 data/models/universal-az-g2.best.json `
+            --out-report data/models/universal-deep-report.md `
+            --speed-deck witchcrafter-endymion `
+            --hands 8 --seed 20261229 --threads 4 --workers 4
+      - name: Upload Deep Universal Backbone v3 champion and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-deep-v3-results
+          path: |
+            data/models/universal-az-g1.best.json
+            data/models/universal-az-g2.best.json
+            data/models/universal-az-g1-gen1.json
+            data/models/universal-az-g2-gen1.json
+            data/models/universal-az-g1-gen2.json
+            data/models/universal-az-g2-gen2.json
+            data/models/universal-zeroshot-gen1-report.md
+            data/models/universal-zeroshot-gen2-report.md
+            data/models/universal-deep-report.md
           if-no-files-found: ignore

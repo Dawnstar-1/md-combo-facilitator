@@ -112,7 +112,7 @@ function hasNoNaNWeights(modelObj) {
 }
 
 function parseLoss(outText) {
-  const m = outText.match(/PolicyLoss=([0-9.]+)\s*\|\s*ValueMSE=([0-9.]+)\s*\|\s*Top1Acc=([0-9.]+)%/);
+  const m = outText.match(/PolicyLoss=([0-9.]+)(?:\s*\(ep1=[0-9.]+\))?\s*\|\s*ValueMSE=([0-9.]+)\s*\|\s*Top1Acc=([0-9.]+)%/);
   return m ? { pol: Number(m[1]), val: Number(m[2]), acc: Number(m[3]) } : null;
 }
 

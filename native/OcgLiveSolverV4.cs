@@ -4324,12 +4324,13 @@ public class OcgLiveSolverV4
         return res;
     }
 
-    private static void EmitAzSampleForStep(List<object> azSamples, StepRecord st, double valTarget)
+    private static void EmitAzSampleForStep(List<object> azSamples, StepRecord st, double valTarget, double sampleWeight = 1.0)
     {
         if (st.azStateBefore == null || st.azLegalKeys == null || st.azLegalKeys.Count == 0) return;
         var probs = new Dictionary<string, double>();
         const double eps = 0.08;
         double unif = eps / Math.Max(1, st.azLegalKeys.Count);
+        bool isV3 = (_azModel != null && _azModel.FeatureVersion >= 3 && st.azLegalFeats != null && st.azLegalFeats.Count == st.azLegalKeys.Count);
         TtNode tn;
         if (!string.IsNullOrEmpty(st.stateSigBefore) && _tt.TryGetValue(st.stateSigBefore, out tn))
         {
@@ -4347,7 +4348,15 @@ public class OcgLiveSolverV4
             }
             if (sumW > 0)
             {
-                foreach (var lk in st.azLegalKeys) probs[lk] = Math.Round((1.0 - eps) * (probs[lk] / sumW) + unif, 4);
+                if (isV3)
+                {
+                    foreach (var lk in st.azLegalKeys)
+                        probs[lk] = Math.Round(0.62 * (probs[lk] / sumW) + 0.30 * (lk == st.actionKey ? 1.0 : 0.0) + unif, 4);
+                }
+                else
+                {
+                    foreach (var lk in st.azLegalKeys) probs[lk] = Math.Round((1.0 - eps) * (probs[lk] / sumW) + unif, 4);
+                }
             }
             else
             {
@@ -4358,7 +4367,7 @@ public class OcgLiveSolverV4
         {
             foreach (var lk in st.azLegalKeys) probs[lk] = Math.Round((lk == st.actionKey ? (1.0 - eps) : 0.0) + unif, 4);
         }
-        if (_azModel != null && _azModel.FeatureVersion >= 3 && st.azLegalFeats != null && st.azLegalFeats.Count == st.azLegalKeys.Count)
+        if (isV3)
         {
             var actFeatsOut = new List<float[]>(st.azLegalKeys.Count);
             var actProbsOut = new List<double>(st.azLegalKeys.Count);
@@ -4374,7 +4383,8 @@ public class OcgLiveSolverV4
                 { "actFeats", actFeatsOut },
                 { "actProbs", actProbsOut },
                 { "chosen", st.actionKey },
-                { "value", Math.Round(Math.Max(0.0, Math.Min(1.0, valTarget)), 4) }
+                { "value", Math.Round(Math.Max(0.0, Math.Min(1.0, valTarget)), 4) },
+                { "weight", Math.Round(Math.Max(0.25, Math.Min(3.0, sampleWeight)), 3) }
             });
             return;
         }
@@ -4477,11 +4487,27 @@ public class OcgLiveSolverV4
                             {
                                 if (!exportedShared.Add(st.stateSigBefore)) continue;
                                 double condEv = sigWorldSum.ContainsKey(st.stateSigBefore) ? (sigWorldSum[st.stateSigBefore] / hits) : ev.EvScore;
-                                EmitAzSampleForStep(azSamples, st, condEv / 32.0);
+                                if (_azModel.FeatureVersion >= 3)
+                                {
+                                    double swV3 = (wb.IsFtk || condEv >= 16.0) ? 2.0 : (condEv >= 7.0 ? 1.5 : (condEv >= 2.0 ? 1.0 : 0.6));
+                                    EmitAzSampleForStep(azSamples, st, condEv / 16.0, swV3);
+                                }
+                                else
+                                {
+                                    EmitAzSampleForStep(azSamples, st, condEv / 32.0);
+                                }
                             }
                             else
                             {
-                                EmitAzSampleForStep(azSamples, st, wb.BestScore / 32.0);
+                                if (_azModel.FeatureVersion >= 3)
+                                {
+                                    double swV3 = (wb.IsFtk || wb.BestScore >= 16.0) ? 2.0 : (wb.BestScore >= 7.0 ? 1.5 : (wb.BestScore >= 2.0 ? 1.0 : 0.6));
+                                    EmitAzSampleForStep(azSamples, st, wb.BestScore / 16.0, swV3);
+                                }
+                                else
+                                {
+                                    EmitAzSampleForStep(azSamples, st, wb.BestScore / 32.0);
+                                }
                             }
                         }
                     }
@@ -4490,7 +4516,15 @@ public class OcgLiveSolverV4
                 {
                     foreach (var st in br.Steps)
                     {
-                        EmitAzSampleForStep(azSamples, st, br.BestScore / 32.0);
+                        if (_azModel.FeatureVersion >= 3)
+                        {
+                            double swV3 = (br.IsFtk || br.BestScore >= 16.0) ? 2.0 : (br.BestScore >= 7.0 ? 1.5 : (br.BestScore >= 2.0 ? 1.0 : 0.6));
+                            EmitAzSampleForStep(azSamples, st, br.BestScore / 16.0, swV3);
+                        }
+                        else
+                        {
+                            EmitAzSampleForStep(azSamples, st, br.BestScore / 32.0);
+                        }
                     }
                 }
             }

@@ -3011,7 +3011,10 @@ public class OcgGoingSecondSolverV3
                             var afr = new float[sr.LegalFeats[lk].Length];
                             for (int fi = 0; fi < afr.Length; fi++) afr[fi] = (float)Math.Round(sr.LegalFeats[lk][fi], 3);
                             afOut.Add(afr);
-                            apOut.Add(Math.Round((swV3 > 0.0 ? 0.92 * (rawW[lk] / swV3) : (sr.LegalKeys[lk] == sr.ChosenKey ? 0.92 : 0.0)) + uniAll, 4));
+                            double pBlended = swV3 > 0.0
+                                ? (0.62 * (rawW[lk] / swV3) + 0.30 * (sr.LegalKeys[lk] == sr.ChosenKey ? 1.0 : 0.0) + uniAll)
+                                : ((sr.LegalKeys[lk] == sr.ChosenKey ? 0.92 : 0.0) + uniAll);
+                            apOut.Add(Math.Round(pBlended, 4));
                         }
                         azSamples.Add(new Dictionary<string, object>
                         {

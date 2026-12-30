@@ -344,10 +344,13 @@ class AzTrainer
         var rng = new Random(2027 + model.generation);
         int batchSize = Math.Min(64, Math.Max(8, samples.Count / 8));
         int step = 0;
+        double firstPolLoss = 0, firstValLoss = 0;
         double lastPolLoss = 0, lastValLoss = 0, lastAcc = 0;
+        float epLr = lr;
 
         for (int ep = 0; ep < epochs; ep++)
         {
+            epLr = epochs > 1 ? lr * (0.15f + 0.85f * 0.5f * (1.0f + (float)Math.Cos(Math.PI * ep / (epochs - 1.0)))) : lr;
             for (int i = samples.Count - 1; i > 0; i--)
             {
                 int j = rng.Next(i + 1);
@@ -525,30 +528,31 @@ class AzTrainer
                 step++;
                 float b1c = 1f - (float)Math.Pow(0.9, step);
                 float b2c = 1f - (float)Math.Pow(0.999, step);
-                AdamStep(model.W1, gW1, mW1, vW1, lr, 1e-4f, b1c, b2c);
-                AdamStep(model.B1, gB1, mB1, vB1, lr, 0f, b1c, b2c);
-                AdamStep(model.W2, gW2, mW2, vW2, lr, 1e-4f, b1c, b2c);
-                AdamStep(model.B2, gB2, mB2, vB2, lr, 0f, b1c, b2c);
-                AdamStep(model.Wa, gWa, mWa, vWa, lr, 1e-4f, b1c, b2c);
-                AdamStep(model.Ba, gBa, mBa, vBa, lr, 0f, b1c, b2c);
-                AdamStep(model.Wq, gWq, mWq, vWq, lr, 1e-4f, b1c, b2c);
-                AdamStep(model.Bq, gBq, mBq, vBq, lr, 0f, b1c, b2c);
-                AdamStep(model.Wab, gWab, mWab, vWab, lr, 1e-4f, b1c, b2c);
-                AdamStep(model.Wv, gWv, mWv, vWv, lr, 1e-4f, b1c, b2c);
-                AdamStep(bvArr, gBv, mBv, vBv, lr, 0f, b1c, b2c);
+                AdamStep(model.W1, gW1, mW1, vW1, epLr, 1e-4f, b1c, b2c);
+                AdamStep(model.B1, gB1, mB1, vB1, epLr, 0f, b1c, b2c);
+                AdamStep(model.W2, gW2, mW2, vW2, epLr, 1e-4f, b1c, b2c);
+                AdamStep(model.B2, gB2, mB2, vB2, epLr, 0f, b1c, b2c);
+                AdamStep(model.Wa, gWa, mWa, vWa, epLr, 1e-4f, b1c, b2c);
+                AdamStep(model.Ba, gBa, mBa, vBa, epLr, 0f, b1c, b2c);
+                AdamStep(model.Wq, gWq, mWq, vWq, epLr, 1e-4f, b1c, b2c);
+                AdamStep(model.Bq, gBq, mBq, vBq, epLr, 0f, b1c, b2c);
+                AdamStep(model.Wab, gWab, mWab, vWab, epLr, 1e-4f, b1c, b2c);
+                AdamStep(model.Wv, gWv, mWv, vWv, epLr, 1e-4f, b1c, b2c);
+                AdamStep(bvArr, gBv, mBv, vBv, epLr, 0f, b1c, b2c);
             }
 
             lastPolLoss = sumPol / samples.Count;
             lastValLoss = sumVal / samples.Count;
             lastAcc = 100.0 * correct / samples.Count;
+            if (ep == 0) { firstPolLoss = lastPolLoss; firstValLoss = lastValLoss; }
         }
 
         model.Bv = bvArr[0];
         model.generation++;
         model.totalSamplesTrained += samples.Count;
         SaveModel(modelPath, model);
-        Console.WriteLine(string.Format("Trained Gen-{0} (v3 Universal) on {1} samples ({2} epochs) | PolicyLoss={3:F4} | ValueMSE={4:F4} | Top1Acc={5:F1}%",
-            model.generation, samples.Count, epochs, lastPolLoss, lastValLoss, lastAcc));
+        Console.WriteLine(string.Format("Trained Gen-{0} (v3 Universal) on {1} samples ({2} epochs, lr={6:F5}->end) | PolicyLoss={3:F4} (ep1={7:F4}) | ValueMSE={4:F4} | Top1Acc={5:F1}%",
+            model.generation, samples.Count, epochs, lastPolLoss, lastValLoss, lastAcc, epLr, firstPolLoss));
     }
 
     private static void AdamStep(float[] w, float[] g, float[] m, float[] v, float lr, float wd, float b1Corr, float b2Corr)
