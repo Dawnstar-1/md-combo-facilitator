@@ -157,10 +157,14 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
   const lua = readLuaCached(id, ocgScripts);
   if (!lua) return { role: "NOISE", roleScore: 0, suggestedCopies: 0, isNoise: true, isTechOnly: false, ioHints: {} };
 
+  const rawBlocks = lua.split(/Effect\.CreateEffect\s*\(/).slice(1);
+  const nonBattleBlocks = rawBlocks.filter((b) => !/EVENT_PRE_DAMAGE_CALCULATE|EVENT_BATTLE_START|EVENT_ATTACK_ANNOUNCE|EVENT_BATTLED|EVENT_BATTLE_DESTROYING/.test(b));
+  const activeLua = rawBlocks.length > 0 ? nonBattleBlocks.join("\n") : lua;
+
   const searchesDeck = (/CATEGORY_SEARCH/.test(lua) || (/CATEGORY_TOHAND/.test(lua) && /\bLOCATION_DECK\b/.test(lua))) && /Duel\.SendtoHand|IsAbleToHand/.test(lua);
   const deckSummon = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /\bLOCATION_DECK\b/.test(lua);
   const extraSummon = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /\bLOCATION_EXTRA\b/.test(lua);
-  const deckMill = /CATEGORY_TOGRAVE/.test(lua) && /\bLOCATION_DECK\b/.test(lua);
+  const deckMill = /CATEGORY_TOGRAVE/.test(activeLua) && /\bLOCATION_DECK\b/.test(activeLua);
   const handOrGySs = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /LOCATION_HAND|LOCATION_GRAVE/.test(lua);
   const inherentSelfSs = /EFFECT_SPSUMMON_PROC/.test(lua);
   const deckSet = (/CATEGORY_SET/.test(lua) || /Duel\.SSet|IsSSetable/.test(lua)) && /\bLOCATION_DECK\b/.test(lua);
@@ -168,7 +172,7 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
   const setsSameTurnTrap = deckSet && /EFFECT_TRAP_ACT_IN_SET_TURN/.test(lua);
   const activatableDeckSet = setsSpellFromDeck || setsSameTurnTrap || (deckSet && (inherentSelfSs || handOrGySs));
   const selfPop = /CATEGORY_DESTROY/.test(lua) && /LOCATION_ONFIELD|LOCATION_MZONE|LOCATION_HAND/.test(lua);
-  const quickAct = /EFFECT_TYPE_QUICK_O/.test(lua);
+  const quickAct = /EFFECT_TYPE_QUICK_O/.test(activeLua);
   const negates = /CATEGORY_NEGATE|CATEGORY_DISABLE/.test(lua);
   const destroys = /CATEGORY_DESTROY|CATEGORY_REMOVE|CATEGORY_TODECK/.test(lua);
   const draws = /CATEGORY_DRAW/.test(lua);
@@ -181,8 +185,60 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
   const hasListed = /s\.listed_names|s\.listed_series/.test(lua);
   const raceHints = extractRaceTags(lua);
 
+  // Inspect ONLY the self-SS condition body (+ helpers) so unconditional hand SS monsters
+  // (e.g. Assault Synchron whose GY trigger mentions TYPE_SYNCHRO) are never falsely flagged.
+  const getLuaFnBody = (src, fnName) => {
+    const escaped = fnName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const m = new RegExp(`function\\s+s\\.${escaped}\\s*\\([^)]*\\)([\\s\\S]*?)^end\\b`, "m").exec(src);
+    return m ? m[1] : "";
+  };
+  let needsExtraBoardToSs = false;
+  if (isMon && !isExtra && nonBattleBlocks.length > 0) {
+    for (const blk of nonBattleBlocks) {
+      const isSelfSsBlk = /EFFECT_SPSUMMON_PROC/.test(blk)
+        || (/SetRange\s*\([^)]*LOCATION_HAND/.test(blk) && /CATEGORY_SPECIAL_SUMMON/.test(blk));
+      if (!isSelfSsBlk) continue;
+      let condBody = "";
+      const namedMatch = /SetCondition\s*\(\s*s\.([A-Za-z0-9_]+)\s*\)/.exec(blk);
+      if (namedMatch) {
+        condBody = getLuaFnBody(lua, namedMatch[1]);
+        const helpers = [...condBody.matchAll(/\bs\.([A-Za-z0-9_]+)\b/g)].map((m) => m[1]);
+        for (const h of new Set(helpers)) condBody += "\n" + getLuaFnBody(lua, h);
+      } else {
+        const inlineMatch = /SetCondition\s*\(\s*function\s*\([^)]*\)([\s\S]*?)\bend\s*\)/.exec(blk);
+        if (inlineMatch) condBody = inlineMatch[1];
+      }
+      if (condBody && (
+        /CheckRemoveOverlayCard/.test(condBody)
+        || /IsSummonLocation\s*\(\s*LOCATION_EXTRA\s*\)/.test(condBody)
+        || (/LOCATION_MZONE/.test(condBody) && /TYPE_XYZ|TYPE_LINK|TYPE_SYNCHRO|TYPE_FUSION/.test(condBody))
+      )) {
+        needsExtraBoardToSs = true;
+        break;
+      }
+    }
+  }
+  const isNomi = isMon && !isExtra && /EnableReviveLimit\s*\(/.test(lua);
+  const hasNsTrigger = isMon && !isExtra && /EVENT_SUMMON_SUCCESS/.test(lua);
+  const hasHandOrGyDeckAccess = isMon && !isExtra && nonBattleBlocks.some((b) =>
+    /LOCATION_HAND|EVENT_TO_GRAVE|EVENT_REMOVE|EVENT_TO_HAND/.test(b)
+    && (
+      /CATEGORY_SEARCH/.test(b)
+      || (/CATEGORY_TOHAND/.test(b) && /\bLOCATION_DECK\b/.test(b))
+      || (/CATEGORY_SPECIAL_SUMMON/.test(b) && /\bLOCATION_DECK\b/.test(b))
+      || ((/CATEGORY_SET/.test(b) || /CATEGORY_TOGRAVE/.test(b)) && /\bLOCATION_DECK\b/.test(b) && activatableDeckSet)
+    )
+  );
+  const hasEmptyBoardMzoneIgnition = isMon && !isExtra && nonBattleBlocks.some((b) =>
+    /EFFECT_TYPE_IGNITION/.test(b)
+    && /SetRange\s*\([^)]*LOCATION_MZONE/.test(b)
+    && /\bLOCATION_DECK\b/.test(b)
+    && !/LOCATION_GRAVE/.test(b)
+  );
+  const isBoardDependentExtender = isMon && !isExtra && needsExtraBoardToSs && !hasNsTrigger && !hasHandOrGyDeckAccess && !hasEmptyBoardMzoneIgnition;
+
   const ioHints = {
-    searchesDeck, deckSummon, extraSummon, deckMill, handOrGySs, inherentSelfSs, deckSet, activatableDeckSet, selfPop, quickAct,
+    searchesDeck, deckSummon, extraSummon, deckMill, handOrGySs, inherentSelfSs, deckSet, activatableDeckSet, needsExtraBoardToSs, isBoardDependentExtender, selfPop, quickAct,
     negates, destroys, draws, setFloater, hasGyTrigger, extraNs, fusionEnabler,
     ritualEnabler, usesDiscard, raceHints,
   };
@@ -250,8 +306,20 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
   }
 
   // MONSTERS: Starter / Deck-SS / Searcher => 3x! Extender => 2-3x! GY Utility => 1-2x! High-Lv Brick => 1x!
+  // Board-dependent extenders (e.g. Star Ryzeal detaching overlay, Node Ryzeal needing Xyz, Wizard @Ignister needing ED Cyberse)
+  // with no empty-board starter effect cap at 1x EXTENDER_PLAYMAKER — never 3x ROTA_STARTER!
+  if (isBoardDependentExtender) {
+    const sc = (searchesDeck || deckSummon || activatableDeckSet) ? 84 : 72;
+    return { role: "EXTENDER_PLAYMAKER", roleScore: sc, suggestedCopies: 1, isNoise: false, isTechOnly, ioHints };
+  }
+  const hasNonBattleCoreAction = searchesDeck || deckSummon || activatableDeckSet || deckMill || selfPop;
+  if (isNomi && !hasHandOrGyDeckAccess && !hasNonBattleCoreAction) {
+    const sc = (hasGyTrigger || negates || destroys) ? 56 : 48;
+    return { role: "GY_UTILITY", roleScore: sc, suggestedCopies: 1, isNoise: false, isTechOnly, ioHints };
+  }
   // Proactive hand starters (inherent EFFECT_SPSUMMON_PROC, Ignition self-SS from hand, or hand Deck-search/SS)
   // bypass high-level brick caps (e.g., Kamura, Diabellstar, Bystial Lubellion) while reactive triggers stay 1x (e.g., Abominable).
+  const nomiCap = isNomi && !hasHandOrGyDeckAccess;
   const proactiveHandStarter = /SetRange\s*\([^)]*LOCATION_HAND/.test(lua)
     && (searchesDeck || deckSummon || activatableDeckSet || inherentSelfSs
       || (/EFFECT_TYPE_IGNITION/.test(lua) && /CATEGORY_SPECIAL_SUMMON/.test(lua)));
@@ -259,14 +327,14 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
     let sc = 108 + (searchesDeck ? 14 : 0) + (deckSummon ? 16 : 0) + (activatableDeckSet ? 14 : 0) + (extraNs ? 12 : 0) + (quickAct ? 8 : 0) + (selfPop ? 10 : 0);
     if (lv >= 1 && lv <= 4) sc += 10;
     if (lv >= 7 && !proactiveHandStarter) sc -= 12;
-    const copies = (lv <= 6 || proactiveHandStarter) ? 3 : (lv === 7 ? 2 : 1);
+    const copies = nomiCap ? 1 : ((lv <= 6 || proactiveHandStarter) ? 3 : (lv === 7 ? 2 : 1));
     return { role: "ROTA_STARTER", roleScore: sc, suggestedCopies: copies, isNoise: false, isTechOnly, ioHints };
   }
   if (handOrGySs || inherentSelfSs || selfPop || deckMill || fusionEnabler || ritualEnabler) {
     let sc = 78 + (handOrGySs ? 10 : 0) + (inherentSelfSs ? 10 : 0) + (selfPop ? 12 : 0) + (deckMill ? 12 : 0) + (quickAct ? 10 : 0) + (hasGyTrigger ? 8 : 0);
     if (lv >= 1 && lv <= 4) sc += 8;
     if (lv >= 8 && !proactiveHandStarter) sc -= 18;
-    const copies = (lv <= 6 || proactiveHandStarter) ? (quickAct || selfPop || proactiveHandStarter ? 3 : 2) : 1;
+    const copies = nomiCap ? 1 : ((lv <= 6 || proactiveHandStarter) ? (quickAct || selfPop || proactiveHandStarter ? 3 : 2) : 1);
     return { role: "EXTENDER_PLAYMAKER", roleScore: sc, suggestedCopies: copies, isNoise: false, isTechOnly, ioHints };
   }
   // Slow/trap-only Deck-Setters (cannot activate what they set this turn) -> 1x GY_UTILITY (2x only if quick/GY trigger)!

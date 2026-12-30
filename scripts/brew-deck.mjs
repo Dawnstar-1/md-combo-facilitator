@@ -466,16 +466,18 @@ function didPlayCoreCard(steps, summaryStr, coreNamesLower, coreAllNamesLower) {
   return false;
 }
 
-function computeSynergyAdjustedScore(matchEv, coreReachedRate, coreActiveUsageRate, coreSynergyLift, reachedN = 0, unreachedN = 0) {
+function computeSynergyAdjustedScore(matchEv, coreReachedRate, coreActiveUsageRate, coreSynergyLift, reachedN = 0, unreachedN = 0, hasForeignEngine = true) {
   if (SYNERGY_MODE === "soft") return { synergyEv: matchEv, penalty: 0, bonus: 0 };
   let penalty = 0;
   let bonus = 0;
   const liftReliable = reachedN >= 3 && unreachedN >= 3;
   if (SYNERGY_MODE === "strict") {
     // Fair to legitimate 50-60 card inter-bridged decks! Measures actual core participation & lift rather than raw deck size.
+    // Only apply the negative-coreLift "parasite" penalty when a foreign engine package is actually installed;
+    // pure shells cannot hijack their own core with a foreign engine.
     if (coreActiveUsageRate < 0.60) penalty += 25 * (0.60 - coreActiveUsageRate);
     if (coreReachedRate < 0.45) penalty += 25 * (0.45 - coreReachedRate);
-    if (liftReliable && coreSynergyLift < -3.0 && !(coreReachedRate >= 0.75 && coreActiveUsageRate >= 0.75)) {
+    if (hasForeignEngine && liftReliable && coreSynergyLift < -3.0 && !(coreReachedRate >= 0.75 && coreActiveUsageRate >= 0.75)) {
       penalty += Math.min(12.0, 1.5 * Math.abs(coreSynergyLift + 3.0));
     }
     if (coreActiveUsageRate >= 0.70 && coreReachedRate >= 0.55) {
@@ -672,7 +674,8 @@ async function evaluateDeckWithSynergy(label, deckObj, seedCore, g1Daemon, g2Dae
   const wAvg = avg(reachedScores);
   const woAvg = avg(unreachedScores);
   const coreSynergyLift = (wAvg !== null && woAvg !== null) ? +(wAvg - woAvg).toFixed(2) : 0;
-  const adj = computeSynergyAdjustedScore(matchEv, coreReachedRate, coreActiveUsageRate, coreSynergyLift, reachedScores.length, unreachedScores.length);
+  const hasForeignEngine = (deckObj.packagesUsed || []).length > 0;
+  const adj = computeSynergyAdjustedScore(matchEv, coreReachedRate, coreActiveUsageRate, coreSynergyLift, reachedScores.length, unreachedScores.length, hasForeignEngine);
 
   // Build sorted card impact telemetry
   const statRows = [...cardStats.values()].map((s) => {
@@ -1399,7 +1402,8 @@ async function evaluateBrewCandidateTwoStratum(label, baseDeck, candDeck, seedCo
   const avg = (arr) => arr.length > 0 ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
   const wAvg = avg(reachedScores), woAvg = avg(unreachedScores);
   const coreLift = (wAvg !== null && woAvg !== null) ? +(wAvg - woAvg).toFixed(2) : 0;
-  const adj = computeSynergyAdjustedScore(matchEv, coreReachedRate, coreActiveUsageRate, coreLift, reachedScores.length, unreachedScores.length);
+  const hasForeignEngine = (candDeck.packagesUsed || []).length > 0;
+  const adj = computeSynergyAdjustedScore(matchEv, coreReachedRate, coreActiveUsageRate, coreLift, reachedScores.length, unreachedScores.length, hasForeignEngine);
 
   return {
     label,

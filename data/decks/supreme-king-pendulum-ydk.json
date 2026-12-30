@@ -2,331 +2,316 @@
   "id": "supreme-king-pendulum-ydk",
   "name": "Supreme King Pendulum (YDK)",
   "source": "ydk",
-  "mainCount": 39,
-  "extraCount": 14,
+  "mainCount": 40,
+  "extraCount": 15,
   "mainDeck": [
     {
       "id": 69610326,
       "name": "Supreme King Dragon Darkwurm",
-      "count": 3,
       "cardType": "Monster",
       "level": 4,
       "artFile": "69610326.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 3
     },
     {
       "id": 14513273,
       "name": "Supreme King Gate Magician",
-      "count": 3,
       "cardType": "Monster",
       "level": 7,
       "artFile": "14513273.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 3
     },
     {
       "id": 96227613,
       "name": "Supreme King Gate Zero",
-      "count": 2,
       "cardType": "Monster",
       "level": 7,
       "artFile": "96227613.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 2
     },
     {
       "id": 41908872,
       "name": "Supreme King Dragon Lightwurm",
-      "count": 2,
       "cardType": "Monster",
       "level": 4,
       "artFile": "41908872.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 2
     },
     {
       "id": 41620959,
       "name": "Dragon Shrine",
-      "count": 3,
       "cardType": "Spell",
       "level": 0,
       "artFile": "41620959.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 3
     },
     {
       "id": 81439173,
       "name": "Foolish Burial",
-      "count": 1,
       "cardType": "Spell",
       "level": 0,
       "artFile": "81439173.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 82190203,
       "name": "Wings of Light",
-      "count": 2,
       "cardType": "Spell",
       "level": 0,
       "artFile": "82190203.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 2
     },
     {
       "id": 73941492,
       "name": "Harmonizing Magician",
-      "count": 3,
       "cardType": "Monster",
       "level": 4,
       "artFile": "73941492.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 3
     },
     {
       "id": 76794549,
       "name": "Astrograph Sorcerer",
-      "count": 1,
       "cardType": "Monster",
       "level": 7,
       "artFile": "76794549.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 40318957,
       "name": "Performapal Skullcrobat Joker",
-      "count": 3,
       "cardType": "Monster",
       "level": 4,
       "artFile": "40318957.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 3
     },
     {
       "id": 49684352,
       "name": "Double Iris Magician",
-      "count": 2,
       "cardType": "Monster",
       "level": 4,
       "artFile": "49684352.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 2
     },
     {
       "id": 48461764,
       "name": "Purple Poison Magician",
-      "count": 2,
       "cardType": "Monster",
       "level": 4,
       "artFile": "48461764.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 2
     },
     {
       "id": 74850403,
       "name": "Star Pendulumgraph",
-      "count": 1,
       "cardType": "Spell",
       "level": 0,
       "artFile": "74850403.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 1344018,
       "name": "Time Pendulumgraph",
-      "count": 1,
       "cardType": "Trap",
       "level": 0,
       "artFile": "1344018.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 14558127,
       "name": "Ash Blossom & Joyous Spring",
-      "count": 3,
       "cardType": "Monster",
       "level": 3,
       "artFile": "14558127.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 3
     },
     {
       "id": 23434538,
       "name": "Maxx \"C\"",
-      "count": 2,
       "cardType": "Monster",
       "level": 2,
       "artFile": "23434538.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true,
+      "count": 3
     },
     {
       "id": 10045474,
       "name": "Infinite Impermanence",
-      "count": 3,
       "cardType": "Trap",
       "level": 0,
       "artFile": "10045474.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 3
     },
     {
-      "id": 24224830,
-      "name": "Called by the Grave",
-      "count": 2,
+      "id": 65681983,
+      "name": "Crossout Designator",
       "cardType": "Spell",
       "level": 0,
-      "artFile": "24224830.jpg",
-      "hasLua": true
+      "artFile": "65681983.jpg",
+      "hasLua": true,
+      "count": 1
     }
   ],
   "extraDeck": [
     {
       "id": 24094258,
       "name": "Heavymetalfoes Electrumite",
-      "count": 1,
       "cardType": "Link",
       "level": 2,
       "artFile": "24094258.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 22125101,
       "name": "Beyond the Pendulum",
-      "count": 1,
       "cardType": "Link",
       "level": 2,
       "artFile": "22125101.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 92812851,
       "name": "Exceed the Pendulum",
-      "count": 1,
       "cardType": "Link",
       "level": 3,
       "artFile": "92812851.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
-      "id": 4280258,
-      "name": "Apollousa, Bow of the Goddess",
-      "count": 1,
+      "id": 45819647,
+      "name": "Selene, Queen of the Master Magicians",
+      "cardType": "Link",
+      "level": 3,
+      "artFile": "45819647.jpg",
+      "hasLua": true,
+      "count": 1
+    },
+    {
+      "id": 2772337,
+      "name": "Promethean Princess, Bestower of Flames",
+      "cardType": "Link",
+      "level": 3,
+      "artFile": "2772337.jpg",
+      "hasLua": true,
+      "count": 1
+    },
+    {
+      "id": 4731783,
+      "name": "A Bao A Qu, the Lightless Shadow",
       "cardType": "Link",
       "level": 4,
-      "artFile": "4280258.jpg",
-      "hasLua": true
+      "artFile": "4731783.jpg",
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 65741786,
       "name": "I:P Masquerena",
-      "count": 1,
       "cardType": "Link",
       "level": 2,
       "artFile": "65741786.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 29301450,
       "name": "S:P Little Knight",
-      "count": 1,
       "cardType": "Link",
       "level": 2,
       "artFile": "29301450.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 16691074,
       "name": "Odd-Eyes Absolute Dragon",
-      "count": 1,
       "cardType": "XYZ",
       "level": 7,
       "artFile": "16691074.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 53262004,
       "name": "Odd-Eyes Vortex Dragon",
-      "count": 1,
       "cardType": "Fusion",
       "level": 7,
       "artFile": "53262004.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 84815190,
       "name": "Baronne de Fleur",
-      "count": 1,
       "cardType": "Synchro",
       "level": 10,
       "artFile": "84815190.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 27548199,
       "name": "Borreload Savage Dragon",
-      "count": 1,
       "cardType": "Synchro",
       "level": 8,
       "artFile": "27548199.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 70771599,
       "name": "Supreme King Dragon Clear Wing",
-      "count": 1,
       "cardType": "Synchro",
       "level": 8,
       "artFile": "70771599.jpg",
-      "hasLua": true
-    },
-    {
-      "id": 43387895,
-      "name": "Supreme King Dragon Starving Venom",
-      "count": 1,
-      "cardType": "Fusion",
-      "level": 8,
-      "artFile": "43387895.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 47349116,
       "name": "Timestar Magician",
-      "count": 1,
       "cardType": "XYZ",
       "level": 4,
       "artFile": "47349116.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     },
     {
       "id": 86066372,
       "name": "Accesscode Talker",
-      "count": 1,
       "cardType": "Link",
       "level": 4,
       "artFile": "86066372.jpg",
-      "hasLua": true
+      "hasLua": true,
+      "count": 1
     }
-  ],
-  "ocgSummary": {
-    "bossCount": 8,
-    "bosses": [
-      "Beyond the Pendulum",
-      "Exceed the Pendulum",
-      "Apollousa, Bow of the Goddess",
-      "I:P Masquerena",
-      "S:P Little Knight",
-      "Odd-Eyes Vortex Dragon",
-      "Baronne de Fleur",
-      "Borreload Savage Dragon"
-    ],
-    "settableDisruptions": [
-      "Time Pendulumgraph",
-      "Infinite Impermanence",
-      "Called by the Grave"
-    ],
-    "gyDisruptions": [],
-    "defensiveNegates": [
-      "Apollousa, Bow of the Goddess",
-      "Odd-Eyes Vortex Dragon",
-      "Baronne de Fleur",
-      "Borreload Savage Dragon"
-    ],
-    "handtraps": [
-      "Ash Blossom & Joyous Spring",
-      "Maxx \"C\"",
-      "Infinite Impermanence",
-      "Called by the Grave"
-    ],
-    "relatedTokenCount": 3
-  },
-  "updatedAt": "2026-12-06T08:08:36.124Z"
+  ]
 }

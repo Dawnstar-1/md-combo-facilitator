@@ -447,21 +447,42 @@ const mockKb = {
 const rzBridgeHits = getMatchingVerifiedBridges(rzDna, rzCore, computeBanlistHash(banlist), mockKb, banlist, ocgCards, ocgScripts);
 assert("getMatchingVerifiedBridges rejects Fiend/Link bridge on Xyz-locked Ryzeal core", rzBridgeHits.length === 0, `hits=${rzBridgeHits.length}`);
 
-// --- 8. BATCH F REGRESSIONS (STAR RYZEAL DECK-SETTER, TDF BLOCK, BLUE-EYES PRIMITE, 40c ENGINE->NON-ENGINE) ---
-console.log("\n=== 8. BATCH F REGRESSIONS (DECK-SETTER, GY-ONLY TDF, PRIMITE, COMPACT PIVOT) ===");
-const starId = findId("Star Ryzeal");
-const starRc = starId ? classifyCardRole(starId, ocgCards, ocgScripts) : null;
-assert("classifyCardRole(Star Ryzeal) is ROTA_STARTER (3x, not NOISE)",
-  Boolean(starRc && !starRc.isNoise && starRc.role === "ROTA_STARTER" && starRc.suggestedCopies === 3),
-  `role=${starRc?.role} copies=${starRc?.suggestedCopies} noise=${starRc?.isNoise}`);
-const berylId = findId("Primite Dragon Ether Beryl");
-const berylRc = berylId ? classifyCardRole(berylId, ocgCards, ocgScripts) : null;
-assert("classifyCardRole(Primite Dragon Ether Beryl) is ROTA_STARTER (3x)",
-  Boolean(berylRc && !berylRc.isNoise && berylRc.role === "ROTA_STARTER" && berylRc.suggestedCopies === 3),
-  `role=${berylRc?.role} copies=${berylRc?.suggestedCopies}`);
-assert("Ryzeal pure shell includes 3x Star Ryzeal, Lightning Crash, and 0x Thunder Dragon Fusion",
-  rzCnt("Star Ryzeal") === 3 && rzPure.mainDeck.some((c) => c.name === "Lightning Crash") && !rzPure.mainDeck.some((c) => c.name === "Thunder Dragon Fusion"),
-  `Star=${rzCnt("Star Ryzeal")} LC=${rzPure.mainDeck.some((c) => c.name === "Lightning Crash")} TDF=${rzPure.mainDeck.some((c) => c.name === "Thunder Dragon Fusion")}`);
+// --- 8. BATCH F & G REGRESSIONS (BOARD-DEPENDENT EXTENDERS, GY-ONLY TDF, PRIMITE, COMPACT PIVOT, META DECK LEGALITY) ---
+console.log("\n=== 8. BATCH F/G REGRESSIONS (BOARD-DEP EXTENDERS, TDF, PRIMITE, COMPACT PIVOT, META LEGALITY) ===");
+for (const [nm, expectRole, expectCopies] of [
+  ["Star Ryzeal", "EXTENDER_PLAYMAKER", 1],
+  ["Node Ryzeal", "EXTENDER_PLAYMAKER", 1],
+  ["Palm Ryzeal", "GY_UTILITY", 1],
+  ["Wizard @Ignister", "EXTENDER_PLAYMAKER", 1],
+  ["Primite Dragon Ether Beryl", "ROTA_STARTER", 3],
+  ["Backup @Ignister", "ROTA_STARTER", 3],
+]) {
+  const cid = findId(nm);
+  const rc = cid ? classifyCardRole(cid, ocgCards, ocgScripts) : null;
+  assert(`classifyCardRole(${nm}) is ${expectRole} (${expectCopies}x, not NOISE)`,
+    Boolean(rc && !rc.isNoise && rc.role === expectRole && rc.suggestedCopies === expectCopies),
+    `role=${rc?.role} copies=${rc?.suggestedCopies} noise=${rc?.isNoise}`);
+}
+const asId = findId("Assault Synchron");
+const asRc = asId ? classifyCardRole(asId, ocgCards, ocgScripts) : null;
+assert("classifyCardRole(Assault Synchron) >= 2x (unconditional hand SS, not falsely gated)",
+  Boolean(asRc && !asRc.isNoise && asRc.suggestedCopies >= 2),
+  `role=${asRc?.role} copies=${asRc?.suggestedCopies}`);
+assert("Ryzeal pure shell includes 1x Star Ryzeal, <= 1x Palm Ryzeal, Lightning Crash, and 0x Thunder Dragon Fusion",
+  rzCnt("Star Ryzeal") === 1 && rzCnt("Palm Ryzeal") <= 1 && rzPure.mainDeck.some((c) => c.name === "Lightning Crash") && !rzPure.mainDeck.some((c) => c.name === "Thunder Dragon Fusion"),
+  `Star=${rzCnt("Star Ryzeal")} Palm=${rzCnt("Palm Ryzeal")} LC=${rzPure.mainDeck.some((c) => c.name === "Lightning Crash")} TDF=${rzPure.mainDeck.some((c) => c.name === "Thunder Dragon Fusion")}`);
+
+// Dec 2026 MD banlist legality check for refreshed meta benchmark decks
+for (const mid of ["meta-dc-dec2026-unchained-fiendsmith", "ryzeal-ydk", "branded-despia-ydk", "maliss-ydk", "supreme-king-pendulum-ydk", "blue-eyes-primite-ydk"]) {
+  const mp = path.join(ROOT, "data", "decks", `${mid}.json`);
+  const md = JSON.parse(fs.readFileSync(mp, "utf8"));
+  const mCnt = (md.mainDeck || []).reduce((a, c) => a + Number(c.count ?? 1), 0);
+  const eCnt = (md.extraDeck || []).reduce((a, c) => a + Number(c.count ?? 1), 0);
+  const leg = validateDeckLegality(md, banlist, ocgCards);
+  assert(`Meta benchmark ${mid} is legal 40M/15E under Dec 2026 banlist`,
+    leg.legal && mCnt >= 40 && mCnt <= 60 && eCnt === 15,
+    `${mCnt}M/${eCnt}E ${leg.violations.join(";")}`);
+}
 
 // Blue-Eyes + Primite priority
 const beCore = parseSeedCore(

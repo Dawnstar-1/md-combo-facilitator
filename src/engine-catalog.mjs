@@ -1747,7 +1747,7 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     const capCopies = (c, base) => Math.min(isCompact && isNonSearchUtilitySpell(c) ? 1 : base, c.limit || 3);
 
     const starters = allRel
-      .filter((c) => c.role === "ROTA_STARTER" || isActiveEngineStarter(c.id, ocgCards, ocgScripts))
+      .filter((c) => (c.role === "ROTA_STARTER" || isActiveEngineStarter(c.id, ocgCards, ocgScripts)) && (c.suggestedCopies || 1) >= 2)
       .sort((a, b) => (starterRank(b) - starterRank(a)) || (isPureSpellStarter(b) ? 1 : 0) - (isPureSpellStarter(a) ? 1 : 0) || (b.score - a.score))
       .slice(0, 6);
     const starterIdSet = new Set(starters.map((c) => Number(c.id)));
@@ -1826,25 +1826,36 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     // 4. Fill remaining Main Deck slots to targetMain with Master-Duel-legal staples (proportional ~27%!)
     addItemsRespectingLimit(main, staplePool, banlist, ocgCards, targetMain);
 
-    // 5. If still short of minSize, pull additional related cards, bridge cards, or top package
+    // 5. If still short of minSize, pull additional related cards (respecting suggestedCopies as TARGET count, not additive delta!), bridge cards, or top package
+    const deltaItems = (list, targetFn) => list
+      .map((c) => {
+        const existing = main.find((m) => m.id === Number(c.id))?.count || 0;
+        const target = Math.min(c.limit || 3, targetFn(c));
+        const delta = target - existing;
+        return delta > 0 ? makeDeckItem(c.id, delta, ocgCards, ocgScripts) : null;
+      })
+      .filter(Boolean);
     if (main.reduce((a, c) => a + c.count, 0) < minSize) {
-      const moreArch = (archCards.mainCandidates || [])
-        .filter((c) => {
-          if (isCompact && isNonSearchUtilitySpell(c)) {
-            const existing = main.find((m) => m.id === Number(c.id))?.count || 0;
-            return existing < 1;
-          }
-          return true;
-        })
-        .map((c) => makeDeckItem(c.id, capCopies(c, c.limit || 3), ocgCards, ocgScripts));
+      const moreArch = deltaItems(archCards.mainCandidates || [], (c) => {
+        if (isCompact && isNonSearchUtilitySpell(c)) return 1;
+        return capCopies(c, c.suggestedCopies || 1);
+      });
       addItemsRespectingLimit(main, moreArch, banlist, ocgCards, minSize);
     }
     if (main.reduce((a, c) => a + c.count, 0) < minSize) {
-      // Legal-minimum safety net: if capping utility spells leaves a tiny archetype short of minSize (e.g. 39c), fill from remaining staples/archetype cards.
-      const fillArch = (archCards.bridgeMain || []).concat(archCards.mainCandidates || [])
-        .filter((c) => !isNonSearchUtilitySpell(c))
-        .map((c) => makeDeckItem(c.id, c.limit || 3, ocgCards, ocgScripts));
-      addItemsRespectingLimit(main, fillArch, banlist, ocgCards, minSize);
+      // Legal-minimum safety net: pull bridge cards first, then non-board-dependent archetype cards (prefer suggestedCopies >= 2 before overriding 1-ofs!)
+      const bridgeFill = deltaItems(archCards.bridgeMain || [], (c) => Math.min(2, c.suggestedCopies || 1));
+      addItemsRespectingLimit(main, bridgeFill, banlist, ocgCards, minSize);
+      const nonBoardDepFill = deltaItems(
+        (archCards.mainCandidates || []).filter((c) => !isNonSearchUtilitySpell(c) && (c.suggestedCopies || 1) >= 2),
+        (c) => c.limit || 3,
+      );
+      addItemsRespectingLimit(main, nonBoardDepFill, banlist, ocgCards, minSize);
+      const lastResortFill = deltaItems(
+        (archCards.mainCandidates || []).filter((c) => !isNonSearchUtilitySpell(c)),
+        (c) => c.limit || 3,
+      );
+      addItemsRespectingLimit(main, lastResortFill, banlist, ocgCards, minSize);
     }
     if (main.reduce((a, c) => a + c.count, 0) < minSize && rankedPkgs.length > 0 && island !== "pure-counter") {
       addItemsRespectingLimit(main, rankedPkgs[0].pkg.main, banlist, ocgCards, minSize);
