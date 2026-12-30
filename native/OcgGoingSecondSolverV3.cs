@@ -36,11 +36,13 @@ public class OcgGoingSecondSolverV3
     private const uint TYPE_SPELL     = 0x2;
     private const uint TYPE_TRAP      = 0x4;
     private const uint TYPE_FUSION    = 0x40;
+    private const uint TYPE_RITUAL    = 0x80;
     private const uint TYPE_TUNER     = 0x1000;
     private const uint TYPE_SYNCHRO   = 0x2000;
     private const uint TYPE_QUICKPLAY = 0x10000;
     private const uint TYPE_FIELD     = 0x80000;
     private const uint TYPE_XYZ       = 0x800000;
+    private const uint TYPE_PENDULUM  = 0x1000000;
     private const uint TYPE_LINK      = 0x4000000;
 
     private const uint POS_FACEUP_ATTACK    = 0x1;
@@ -164,6 +166,7 @@ public class OcgGoingSecondSolverV3
         public int Attack, Defense;
         public string Name;
         public IntPtr SetcodesPtr;
+        public ushort[] Setcodes;
     }
 
     private class CardRef { public int Index; public byte Con; public uint Code, Loc, Seq, SumParam; public string Name; }
@@ -286,12 +289,13 @@ public class OcgGoingSecondSolverV3
     // Sparse Row-Major Residual MLP (compatible with native/az_trainer.exe at any InputDim, e.g. 350!)
     private class AzModel
     {
-        public int InputDim, HiddenDim, ActionDim, FeatureVersion;
+        public int InputDim, HiddenDim, ActionDim, ActionFeatDim, ActionEmbedDim, FeatureVersion;
         public bool UseResidual;
         public List<string> CardVocab = new List<string>();
         public Dictionary<string, int> CardToIdx = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, int> ActionToIdx = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         public float[] W1, B1, W2, B2, Wp, Bp, Wv;
+        public float[] Wa = new float[0], Ba = new float[0], Wq = new float[0], Bq = new float[0], Wab = new float[0];
         public float Bv;
 
         public void Evaluate(float[] x, List<string> legalKeys, out double[] priors, out double value)
@@ -347,6 +351,72 @@ public class OcgGoingSecondSolverV3
             if (sumE <= 0.0) { for (int k = 0; k < n; k++) priors[k] = 1.0 / n; }
             else { for (int k = 0; k < n; k++) priors[k] /= sumE; }
         }
+
+        public void EvaluateV3(float[] x, List<float[]> actFeats, out double[] priors, out double value)
+        {
+            int H = HiddenDim;
+            int xLim = Math.Min(InputDim, x.Length);
+            float[] h1 = new float[H];
+            for (int j = 0; j < H; j++) h1[j] = B1[j];
+            for (int i = 0; i < xLim; i++)
+            {
+                float xi = x[i];
+                if (xi == 0f) continue;
+                int row = i * H;
+                for (int j = 0; j < H; j++) h1[j] += xi * W1[row + j];
+            }
+            for (int j = 0; j < H; j++) if (h1[j] < 0f) h1[j] = 0f;
+
+            float[] h2 = new float[H];
+            for (int j = 0; j < H; j++) h2[j] = B2[j] + (UseResidual ? h1[j] : 0f);
+            for (int i = 0; i < H; i++)
+            {
+                float hi = h1[i];
+                if (hi == 0f) continue;
+                int row = i * H;
+                for (int j = 0; j < H; j++) h2[j] += hi * W2[row + j];
+            }
+            for (int j = 0; j < H; j++) if (h2[j] < 0f) h2[j] = 0f;
+
+            float vSum = Bv;
+            for (int i = 0; i < H; i++) vSum += h2[i] * Wv[i];
+            value = 1.0 / (1.0 + Math.Exp(-Math.Max(-10.0, Math.Min(10.0, vSum))));
+
+            int n = actFeats.Count;
+            priors = new double[n];
+            if (n == 0) return;
+            int F = ActionFeatDim, E = ActionEmbedDim;
+            float invSqrtE = 1.0f / (float)Math.Sqrt(Math.Max(1, E));
+            float[] q = new float[E];
+            for (int e = 0; e < E; e++)
+            {
+                float sum = Bq[e];
+                for (int j = 0; j < H; j++) { float hj = h2[j]; if (hj != 0f) sum += hj * Wq[j * E + e]; }
+                q[e] = sum;
+            }
+            double[] logits = new double[n];
+            double maxL = -1e9;
+            for (int k = 0; k < n; k++)
+            {
+                float[] af = actFeats[k];
+                float dotQE = 0f;
+                for (int e = 0; e < E; e++)
+                {
+                    float sum = Ba[e];
+                    for (int f = 0; f < F; f++) { float aff = af[f]; if (aff != 0f) sum += aff * Wa[f * E + e]; }
+                    if (sum > 0f) dotQE += q[e] * sum;
+                }
+                float lin = 0f;
+                for (int f = 0; f < F; f++) { float aff = af[f]; if (aff != 0f) lin += aff * Wab[f]; }
+                double ls = (dotQE * invSqrtE + lin) * 0.5; // T = 2.0 smooth inference temperature
+                logits[k] = ls;
+                if (ls > maxL) maxL = ls;
+            }
+            double sumE = 0.0;
+            for (int k = 0; k < n; k++) { priors[k] = Math.Exp(Math.Max(-20.0, logits[k] - maxL)); sumE += priors[k]; }
+            if (sumE <= 0.0) { for (int k = 0; k < n; k++) priors[k] = 1.0 / n; }
+            else { for (int k = 0; k < n; k++) priors[k] /= sumE; }
+        }
     }
 
     private class ActionStat
@@ -374,6 +444,8 @@ public class OcgGoingSecondSolverV3
         public string StateSig;
         public float[] AzState;
         public string ChosenKey;
+        public List<string> LegalKeys;
+        public List<float[]> LegalFeats;
         public TtNode Node;
         public bool IsPostBranch;
     }
@@ -549,9 +621,10 @@ public class OcgGoingSecondSolverV3
                 scs[scs.Length - 1] = 0;
                 IntPtr ptr = Marshal.AllocHGlobal(scs.Length * 2);
                 for (int i = 0; i < scs.Length; i++) Marshal.WriteInt16(ptr, i * 2, (short)scs[i]);
+                ushort[] nzScs = (scArr != null && scArr.Count > 0) ? scArr.Cast<object>().Select(v => Convert.ToUInt16(v)).Where(v => v != 0).ToArray() : new ushort[0];
                 _cards[id] = new CardEntry
                 {
-                    Code = id, Alias = Convert.ToUInt32(o["al"]), SetcodesPtr = ptr,
+                    Code = id, Alias = Convert.ToUInt32(o["al"]), SetcodesPtr = ptr, Setcodes = nzScs,
                     Type = Convert.ToUInt32(o["t"]), Level = Convert.ToUInt32(o["lv"]),
                     Attribute = Convert.ToUInt32(o["at"]), Race = ulong.Parse(Convert.ToString(o["ra"])),
                     Attack = Convert.ToInt32(o["ak"]), Defense = Convert.ToInt32(o["df"]),
@@ -589,27 +662,322 @@ public class OcgGoingSecondSolverV3
         {
             InputDim = Convert.ToInt32(obj["inputDim"]),
             HiddenDim = Convert.ToInt32(obj["hiddenDim"]),
-            ActionDim = Convert.ToInt32(obj["actionDim"]),
+            ActionDim = obj.ContainsKey("actionDim") ? Convert.ToInt32(obj["actionDim"]) : 0,
+            ActionFeatDim = obj.ContainsKey("actionFeatDim") ? Convert.ToInt32(obj["actionFeatDim"]) : 0,
+            ActionEmbedDim = obj.ContainsKey("actionEmbedDim") ? Convert.ToInt32(obj["actionEmbedDim"]) : 0,
             FeatureVersion = obj.ContainsKey("featureVersion") ? Convert.ToInt32(obj["featureVersion"]) : 2,
             UseResidual = obj.ContainsKey("useResidual") && Convert.ToBoolean(obj["useResidual"]),
             W1 = ToFloatArr(obj["W1"]), B1 = ToFloatArr(obj["B1"]),
             W2 = ToFloatArr(obj["W2"]), B2 = ToFloatArr(obj["B2"]),
-            Wp = ToFloatArr(obj["Wp"]), Bp = ToFloatArr(obj["Bp"]),
+            Wp = obj.ContainsKey("Wp") ? ToFloatArr(obj["Wp"]) : new float[0],
+            Bp = obj.ContainsKey("Bp") ? ToFloatArr(obj["Bp"]) : new float[0],
+            Wa = obj.ContainsKey("Wa") ? ToFloatArr(obj["Wa"]) : new float[0],
+            Ba = obj.ContainsKey("Ba") ? ToFloatArr(obj["Ba"]) : new float[0],
+            Wq = obj.ContainsKey("Wq") ? ToFloatArr(obj["Wq"]) : new float[0],
+            Bq = obj.ContainsKey("Bq") ? ToFloatArr(obj["Bq"]) : new float[0],
+            Wab = obj.ContainsKey("Wab") ? ToFloatArr(obj["Wab"]) : new float[0],
             Wv = ToFloatArr(obj["Wv"]), Bv = Convert.ToSingle(obj["Bv"])
         };
-        var cv = obj["cardVocab"] as ArrayList;
+        var cv = obj.ContainsKey("cardVocab") ? obj["cardVocab"] as ArrayList : null;
         if (cv != null) for (int i = 0; i < cv.Count; i++) { string nm = Convert.ToString(cv[i]); m.CardVocab.Add(nm); m.CardToIdx[nm] = i; }
-        var av = obj["actionVocab"] as ArrayList;
+        var av = obj.ContainsKey("actionVocab") ? obj["actionVocab"] as ArrayList : null;
         if (av != null) for (int i = 0; i < av.Count; i++) m.ActionToIdx[Convert.ToString(av[i])] = i;
         _azModel = m;
         _loadedModelPath = modelPath;
         _loadedModelMtime = mt;
     }
 
+    private static Dictionary<uint, int> _cardCapabilities = new Dictionary<uint, int>();
+    private const int UNIV_OWN_DIM = 224;
+    private const int UNIV_ACT_DIM = 32;
+
+    private static int GetCardCap(uint code, string name)
+    {
+        int cap;
+        if (_cardCapabilities.TryGetValue(code, out cap)) return cap;
+        cap = 0;
+        if (!string.IsNullOrEmpty(name))
+        {
+            if (_gyActiveNames.Contains(name)) cap |= (1 << 4);
+            if (_dynamicBosses.ContainsKey(name) || _settableDisruptions.ContainsKey(name) || _gyDisruptions.ContainsKey(name)) cap |= (1 << 5);
+            if (_nonComboHandtraps.Contains(name)) cap |= (1 << 6);
+            if (_g2Breakers.Contains(name)) cap |= (1 << 7);
+            if (_chainDodgers.Contains(name) || _tributeDodgerWcs.Contains(name)) cap |= (1 << 8);
+            if (_settableComboCards.Contains(name)) cap |= (1 << 9);
+        }
+        return cap;
+    }
+
+    private static int CountSetBits(uint v)
+    {
+        int c = 0;
+        while (v != 0) { c += (int)(v & 1u); v >>= 1; }
+        return c;
+    }
+
+    private static bool SharesSetcode(ushort[] a, ushort[] b)
+    {
+        if (a == null || b == null || a.Length == 0 || b.Length == 0) return false;
+        for (int i = 0; i < a.Length; i++)
+        {
+            ushort sa = a[i]; if (sa == 0) continue;
+            for (int j = 0; j < b.Length; j++) if (b[j] == sa) return true;
+        }
+        return false;
+    }
+
+    private static void FillZoneFeaturesV3(float[] x, int offset, List<ZoneCard> zone, bool isExtraZone, bool isMZone)
+    {
+        if (zone == null || zone.Count == 0) return;
+        int n = zone.Count;
+        int mon = 0, spl = 0, trp = 0, tun = 0, nonTunMain = 0, pend = 0, exType = 0;
+        int lv14 = 0, lv58 = 0, lv9p = 0, lnk = 0, xyz = 0, synFusRit = 0;
+        double sumAtk = 0.0; int maxAtk = 0, monAtkCnt = 0;
+        int totalOv = 0;
+        var scCounts = new Dictionary<ushort, int>();
+        var lvCounts = new Dictionary<uint, int>();
+        var attrs = new HashSet<uint>();
+        int[] capBits = new int[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 15 };
+        int[] capHits = new int[capBits.Length];
+        int graveFusRit = 0;
+
+        foreach (var zc in zone)
+        {
+            CardEntry ce;
+            _cards.TryGetValue(zc.Code, out ce);
+            uint tp = zc.Type != 0 ? zc.Type : (ce != null ? ce.Type : 0u);
+            uint lv = zc.Level != 0 ? zc.Level : (ce != null ? ce.Level : 0u);
+            bool isMon = (tp & TYPE_MONSTER) != 0;
+            bool isEx = (tp & (TYPE_FUSION | TYPE_SYNCHRO | TYPE_XYZ | TYPE_LINK)) != 0;
+            if (isMon)
+            {
+                mon++;
+                if ((tp & TYPE_TUNER) != 0) tun++;
+                else if (!isEx) nonTunMain++;
+                if ((tp & TYPE_PENDULUM) != 0) pend++;
+                if (isEx) exType++;
+                if ((tp & TYPE_LINK) != 0)
+                {
+                    lnk++;
+                    int lr = (ce != null && ce.LinkMarker != 0) ? CountSetBits(ce.LinkMarker) : (int)Math.Min(6u, lv);
+                    if (lr >= 3) lv9p++; else lv14++;
+                }
+                else
+                {
+                    if ((tp & TYPE_XYZ) != 0) xyz++;
+                    if ((tp & (TYPE_SYNCHRO | TYPE_FUSION | TYPE_RITUAL)) != 0) synFusRit++;
+                    if (lv >= 1 && lv <= 4) lv14++;
+                    else if (lv >= 5 && lv <= 8) lv58++;
+                    else if (lv >= 9) lv9p++;
+                    if (lv > 0) { int lc; lvCounts.TryGetValue(lv, out lc); lvCounts[lv] = lc + 1; }
+                }
+                int ak = zc.Attack > 0 ? zc.Attack : (ce != null && ce.Attack > 0 ? ce.Attack : 0);
+                if (ak > 0) { sumAtk += ak; monAtkCnt++; if (ak > maxAtk) maxAtk = ak; }
+                if (ce != null && ce.Attribute != 0) attrs.Add(ce.Attribute);
+            }
+            else if ((tp & TYPE_SPELL) != 0) spl++;
+            else if ((tp & TYPE_TRAP) != 0) trp++;
+
+            totalOv += zc.OverlayCount;
+            if (ce != null && ce.Setcodes != null)
+            {
+                foreach (ushort sc in ce.Setcodes)
+                {
+                    if (sc == 0) continue;
+                    int cnt; scCounts.TryGetValue(sc, out cnt); scCounts[sc] = cnt + 1;
+                }
+            }
+            int cap = GetCardCap(zc.Code, zc.Name);
+            for (int bi = 0; bi < capBits.Length; bi++) if ((cap & (1 << capBits[bi])) != 0) capHits[bi]++;
+            if ((cap & ((1 << 14) | (1 << 12))) != 0) graveFusRit++;
+        }
+
+        int maxSc = 0; foreach (var kv in scCounts) if (kv.Value > maxSc) maxSc = kv.Value;
+        int maxLv = 0; foreach (var kv in lvCounts) if (kv.Value > maxLv) maxLv = kv.Value;
+
+        x[offset + 0] = Math.Min(1.5f, n / (isExtraZone ? 15f : 6f));
+        x[offset + 1] = Math.Min(1.5f, mon / 5f);
+        x[offset + 2] = Math.Min(1.5f, spl / 5f);
+        x[offset + 3] = Math.Min(1.5f, trp / 5f);
+        x[offset + 4] = Math.Min(1.5f, tun / 3f);
+        x[offset + 5] = Math.Min(1.5f, nonTunMain / 4f);
+        x[offset + 6] = Math.Min(1.5f, pend / 3f);
+        x[offset + 7] = Math.Min(1.5f, exType / (isExtraZone ? 15f : 4f));
+        x[offset + 8] = Math.Min(1.5f, lv14 / 4f);
+        x[offset + 9] = Math.Min(1.5f, lv58 / 4f);
+        x[offset + 10] = Math.Min(1.5f, lv9p / 3f);
+        x[offset + 11] = Math.Min(1.5f, lnk / 4f);
+        x[offset + 12] = Math.Min(1.5f, xyz / 4f);
+        x[offset + 13] = Math.Min(1.5f, synFusRit / 4f);
+        x[offset + 14] = monAtkCnt > 0 ? Math.Min(1.5f, (float)((sumAtk / monAtkCnt) / 3000.0)) : 0f;
+        x[offset + 15] = Math.Min(1.5f, maxAtk / 4000f);
+        for (int bi = 0; bi < capBits.Length; bi++) x[offset + 16 + bi] = Math.Min(1.5f, capHits[bi] / 3f);
+        x[offset + 28] = Math.Min(1.5f, graveFusRit / 3f);
+        x[offset + 29] = Math.Min(1.5f, maxSc / 4f);
+        x[offset + 30] = Math.Min(1.5f, maxLv / 3f);
+        x[offset + 31] = isMZone ? Math.Min(1.5f, totalOv / 6f) : Math.Min(1.5f, attrs.Count / 6f);
+    }
+
+    private static void FillOwnStateV3(float[] x, BoardState b, DuelTracker tr, int stepIdx, int curMp2Int)
+    {
+        FillZoneFeaturesV3(x, 0, b.Hand, false, false);
+        FillZoneFeaturesV3(x, 32, b.MZone, false, true);
+        FillZoneFeaturesV3(x, 64, b.SZone, false, false);
+        FillZoneFeaturesV3(x, 96, b.GY, false, false);
+        FillZoneFeaturesV3(x, 128, b.Banished, false, false);
+        FillZoneFeaturesV3(x, 160, b.Extra, true, false);
+
+        int g = 192;
+        x[g + 0] = Math.Min(1.5f, tr.SummonCount / 10f);
+        x[g + 1] = tr.NsUsed ? 1f : 0f;
+        x[g + 2] = tr.FuwalosFired ? 1f : 0f;
+        x[g + 3] = tr.OppFiredCount > 0 ? 1f : 0f;
+        x[g + 4] = Math.Min(1.5f, tr.DrawsDuringCombo / 4f);
+        x[g + 5] = Math.Min(1.5f, stepIdx / 36f);
+        x[g + 6] = Math.Min(1.5f, b.Hand.Count / 7f);
+        x[g + 7] = Math.Min(1.5f, b.MZone.Count / 6f);
+        foreach (var fn in tr.OppFiredCards)
+        {
+            if (fn.IndexOf("Ash Blossom", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 8] = 1f;
+            if (fn.IndexOf("Impermanence", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 9] = 1f;
+            if (fn.IndexOf("Droll", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 10] = 1f;
+            if (fn.IndexOf("Nibiru", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 11] = 1f;
+            if (fn.IndexOf("Ghost Ogre", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 12] = 1f;
+            if (fn.IndexOf("Maxx", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 13] = 1f;
+            if (fn.IndexOf("Fydraulis", StringComparison.OrdinalIgnoreCase) >= 0 || fn.IndexOf("Purulia", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 14] = 1f;
+        }
+        x[g + 15] = 0f;
+
+        int t = 208;
+        int mainM = b.MZone.Count(c => c.Seq < 5);
+        int mainS = b.SZone.Count(c => c.Seq < 5);
+        bool hasTuner = b.MZone.Any(c => (c.Type & TYPE_TUNER) != 0);
+        bool hasNonTuner = b.MZone.Any(c => (c.Type & TYPE_TUNER) == 0 && (c.Type & TYPE_MONSTER) != 0);
+        var mzLvs = new Dictionary<uint, int>();
+        int totAtk = 0;
+        foreach (var c in b.MZone)
+        {
+            if ((c.Pos & POS_FACEUP_ATTACK) != 0 && c.Attack > 0) totAtk += c.Attack;
+            if ((c.Type & (TYPE_XYZ | TYPE_LINK)) == 0 && c.Level > 0)
+            {
+                int lc; mzLvs.TryGetValue(c.Level, out lc); mzLvs[c.Level] = lc + 1;
+            }
+        }
+        bool hasSameLv = mzLvs.Values.Any(v => v >= 2);
+        int pendInS = b.SZone.Count(c => (c.Type & TYPE_PENDULUM) != 0 && (c.Seq == 0 || c.Seq == 4));
+        int overlap = 0;
+        var fgCodes = new HashSet<ushort>();
+        foreach (var c in b.MZone) { CardEntry ce; if (_cards.TryGetValue(c.Code, out ce) && ce.Setcodes != null) foreach (var sc in ce.Setcodes) if (sc != 0) fgCodes.Add(sc); }
+        foreach (var c in b.GY) { CardEntry ce; if (_cards.TryGetValue(c.Code, out ce) && ce.Setcodes != null) foreach (var sc in ce.Setcodes) if (sc != 0) fgCodes.Add(sc); }
+        if (fgCodes.Count > 0)
+        {
+            foreach (var c in b.Hand)
+            {
+                CardEntry ce;
+                if (_cards.TryGetValue(c.Code, out ce) && ce.Setcodes != null && ce.Setcodes.Any(sc => sc != 0 && fgCodes.Contains(sc))) overlap++;
+            }
+        }
+
+        x[t + 0] = Math.Max(0f, (5 - mainM) / 5f);
+        x[t + 1] = Math.Max(0f, (5 - mainS) / 5f);
+        x[t + 2] = (hasTuner && hasNonTuner) ? 1f : 0f;
+        x[t + 3] = hasSameLv ? 1f : 0f;
+        x[t + 4] = Math.Min(1.5f, pendInS / 2f);
+        x[t + 5] = Math.Min(1.5f, curMp2Int / 6f);
+        x[t + 6] = Math.Min(1.5f, totAtk / 8000f);
+        x[t + 7] = Math.Min(1.5f, Math.Max(0, tr.P0LP) / 8000f);
+        x[t + 8] = Math.Min(1.5f, Math.Max(0, tr.P1LP) / 8000f);
+        x[t + 9] = 0f;
+        x[t + 10] = b.Hand.Count > 0 ? Math.Min(1.5f, (float)overlap / b.Hand.Count) : 0f;
+        x[t + 11] = b.Extra.Any(e => (e.Type & TYPE_LINK) != 0) ? 1f : 0f;
+        x[t + 12] = b.Extra.Any(e => (e.Type & TYPE_SYNCHRO) != 0) ? 1f : 0f;
+        x[t + 13] = b.Extra.Any(e => (e.Type & TYPE_XYZ) != 0) ? 1f : 0f;
+        x[t + 14] = b.Extra.Any(e => (e.Type & TYPE_FUSION) != 0) ? 1f : 0f;
+        x[t + 15] = stepIdx == 0 ? 1f : 0f;
+    }
+
+    private static float[] EncodeActionV3(string key, string actType, uint code, uint loc, string cardName, BoardState b, DuelTracker tr)
+    {
+        var a = new float[UNIV_ACT_DIM];
+        bool isBp = (key == "ENTER_BP" || actType == "BP");
+        bool isStop = (key == "STOP" || actType == "STOP");
+        CardEntry ce;
+        _cards.TryGetValue(code, out ce);
+        uint tp = ce != null ? ce.Type : 0u;
+        bool isEx = (tp & (TYPE_FUSION | TYPE_SYNCHRO | TYPE_XYZ | TYPE_LINK)) != 0;
+
+        if (actType == "NS") a[0] = 1f;
+        else if (actType == "SP" || actType == "SS")
+        {
+            if ((tp & TYPE_SYNCHRO) != 0) a[3] = 1f;
+            else if ((tp & TYPE_XYZ) != 0) a[4] = 1f;
+            else if ((tp & TYPE_FUSION) != 0) a[5] = 1f;
+            else a[1] = 1f;
+        }
+        else if (actType == "LINK") a[2] = 1f;
+        else if (actType == "ACT") a[7] = 1f;
+        else a[8] = 1f;
+
+        if (loc == LOCATION_HAND) a[9] = 1f;
+        else if (loc == LOCATION_MZONE) a[10] = 1f;
+        else if (loc == LOCATION_SZONE) a[11] = 1f;
+        else if (loc == LOCATION_GRAVE || loc == LOCATION_REMOVED) a[12] = 1f;
+        a[13] = 0f;
+        if (isBp) a[14] = 1f;
+        if (isStop) a[15] = 1f;
+
+        if (isBp)
+        {
+            int totAtk = 0;
+            foreach (var m in b.MZone) if ((m.Pos & POS_FACEUP_ATTACK) != 0 && m.Attack > 0) totAtk += m.Attack;
+            a[31] = Math.Min(2.0f, totAtk / 8000f);
+            return a;
+        }
+        if (isStop) return a;
+
+        if ((tp & TYPE_MONSTER) != 0) a[16] = 1f;
+        if ((tp & TYPE_SPELL) != 0) a[17] = 1f;
+        if ((tp & TYPE_TRAP) != 0) a[18] = 1f;
+        if ((tp & TYPE_TUNER) != 0) a[19] = 1f;
+        if (isEx) a[20] = 1f;
+        if (ce != null)
+        {
+            int lr = (tp & TYPE_LINK) != 0 ? (ce.LinkMarker != 0 ? CountSetBits(ce.LinkMarker) : (int)Math.Min(6u, ce.Level)) : (int)(ce.Level & 0xffu);
+            a[21] = Math.Min(1.5f, lr / 12f);
+            a[22] = ce.Attack > 0 ? Math.Min(1.5f, ce.Attack / 4000f) : 0f;
+        }
+        int cap = GetCardCap(code, cardName);
+        if ((cap & (1 << 0)) != 0) a[23] = 1f;
+        if ((cap & (1 << 2)) != 0) a[24] = 1f;
+        if ((cap & (1 << 3)) != 0) a[25] = 1f;
+        if ((cap & (1 << 4)) != 0) a[26] = 1f;
+        if ((cap & (1 << 5)) != 0) a[27] = 1f;
+        if ((cap & (1 << 7)) != 0) a[28] = 1f;
+        if ((cap & (1 << 10)) != 0) a[29] = 1f;
+        if ((cap & ((1 << 11) | (1 << 14) | (1 << 15))) != 0) a[30] = 1f;
+
+        bool syn = false;
+        if (ce != null && ce.Setcodes != null && b != null)
+        {
+            foreach (var z in new[] { b.Hand, b.MZone, b.GY })
+            {
+                foreach (var zc in z)
+                {
+                    if (zc.Code == code) continue;
+                    CardEntry oce;
+                    if (_cards.TryGetValue(zc.Code, out oce) && SharesSetcode(ce.Setcodes, oce.Setcodes)) { syn = true; break; }
+                }
+                if (syn) break;
+            }
+        }
+        a[31] = syn ? 1f : 0f;
+        return a;
+    }
+
     private static void LoadProfile(Dictionary<string, object> cfg)
     {
         _dynamicBosses.Clear(); _settableDisruptions.Clear(); _gyDisruptions.Clear(); _bossFuelRules.Clear();
-        _nonComboHandtraps.Clear(); _oppTurnOnlyActs.Clear(); _gyActiveNames.Clear(); _chainDodgers.Clear(); _g2Breakers.Clear(); _settableComboCards.Clear();
+        _nonComboHandtraps.Clear(); _oppTurnOnlyActs.Clear(); _gyActiveNames.Clear(); _chainDodgers.Clear(); _g2Breakers.Clear(); _settableComboCards.Clear(); _cardCapabilities.Clear();
         foreach (var s in new[] { "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Ghost Ogre & Snow Rabbit", "Ghost Belle & Haunted Mansion", "Maxx \"C\"", "Mulcharmy Fuwalos", "Mulcharmy Purulia", "Mulcharmy Meowls", "Nibiru, the Primal Being", "Effect Veiler", "Fydraulis Harmonia" })
             _nonComboHandtraps.Add(s);
 
@@ -726,6 +1094,14 @@ public class OcgGoingSecondSolverV3
                 };
             }
         }
+        if (prof.ContainsKey("cardCapabilities") && prof["cardCapabilities"] is Dictionary<string, object>)
+        {
+            foreach (var kv in (Dictionary<string, object>)prof["cardCapabilities"])
+            {
+                uint cid;
+                if (uint.TryParse(kv.Key, out cid)) _cardCapabilities[cid] = Convert.ToInt32(kv.Value);
+            }
+        }
     }
 
     private static List<CardRef> GetOpenG2Cl2Responses(IntPtr duel, DuelTracker tr, List<CardRef> chains)
@@ -814,46 +1190,55 @@ public class OcgGoingSecondSolverV3
         };
     }
 
-    // Universal 350-dim State Encoder: [Own 310-dim v2 Features] + [40 Card-ID-Free Decomposed Opponent Interaction & Tempo Features]
-    private static float[] EncodeState(AzModel az, BoardState b, DuelTracker tr, int step, bool canBattle)
+    // Universal State Encoder: v2 [Own 310-dim + 40 Opp] OR v3 [Universal 224-dim + 40 Opp = 264 dims]
+    private static float[] EncodeState(AzModel az, BoardState b, DuelTracker tr, int step, bool canBattle, int curMp2Int = 0)
     {
         float[] x = new float[az.InputDim];
-        int C = az.CardVocab.Count;
-        int g = C * 6;
-        // 1. Own-Deck 310-dim features (EXACT parity with OcgLiveSolver.cs so v3-selene warm-start transfers cleanly!)
-        foreach (var c in b.Hand) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 0] += 0.34f; }
-        foreach (var c in b.MZone) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 1] += 0.5f; }
-        foreach (var c in b.SZone) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 2] += 0.5f; }
-        foreach (var c in b.GY) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 3] += 0.34f; }
-        foreach (var c in b.Banished) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 4] += 0.34f; }
-        foreach (var c in b.Extra) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 5] += 0.5f; }
-
-        if (g + 16 <= x.Length)
+        int o;
+        if (az.FeatureVersion >= 3)
         {
-            x[g + 0] = Math.Min(1.5f, tr.SummonCount / 10f);
-            x[g + 1] = tr.NsUsed ? 1f : 0f;
-            x[g + 2] = tr.FuwalosFired ? 1f : 0f;
-            x[g + 3] = tr.OppFiredCount > 0 ? 1f : 0f;
-            x[g + 4] = Math.Min(1.5f, tr.DrawsDuringCombo / 4f);
-            x[g + 5] = Math.Min(1.5f, step / 36f);
-            x[g + 6] = Math.Min(1.5f, b.Hand.Count / 7f);
-            x[g + 7] = Math.Min(1.5f, b.MZone.Count / 6f);
-            // Zero-peeking fired-HT flags (strictly only cards opponent has ALREADY revealed/fired!)
-            foreach (var fn in tr.OppFiredCards)
+            FillOwnStateV3(x, b, tr, step, curMp2Int);
+            o = UNIV_OWN_DIM;
+        }
+        else
+        {
+            int C = az.CardVocab.Count;
+            int g = C * 6;
+            // 1. Own-Deck 310-dim features (EXACT parity with OcgLiveSolver.cs so v3-selene warm-start transfers cleanly!)
+            foreach (var c in b.Hand) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 0] += 0.34f; }
+            foreach (var c in b.MZone) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 1] += 0.5f; }
+            foreach (var c in b.SZone) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 2] += 0.5f; }
+            foreach (var c in b.GY) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 3] += 0.34f; }
+            foreach (var c in b.Banished) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 4] += 0.34f; }
+            foreach (var c in b.Extra) { int i; if (az.CardToIdx.TryGetValue(c.Name, out i) && i * 6 + 5 < g) x[i * 6 + 5] += 0.5f; }
+
+            if (g + 16 <= x.Length)
             {
-                if (fn.IndexOf("Ash Blossom", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 8] = 1f;
-                if (fn.IndexOf("Impermanence", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 9] = 1f;
-                if (fn.IndexOf("Droll", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 10] = 1f;
-                if (fn.IndexOf("Nibiru", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 11] = 1f;
-                if (fn.IndexOf("Ghost Ogre", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 12] = 1f;
-                if (fn.IndexOf("Maxx", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 13] = 1f;
-                if (fn.IndexOf("Fydraulis", StringComparison.OrdinalIgnoreCase) >= 0 || fn.IndexOf("Purulia", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 14] = 1f;
+                x[g + 0] = Math.Min(1.5f, tr.SummonCount / 10f);
+                x[g + 1] = tr.NsUsed ? 1f : 0f;
+                x[g + 2] = tr.FuwalosFired ? 1f : 0f;
+                x[g + 3] = tr.OppFiredCount > 0 ? 1f : 0f;
+                x[g + 4] = Math.Min(1.5f, tr.DrawsDuringCombo / 4f);
+                x[g + 5] = Math.Min(1.5f, step / 36f);
+                x[g + 6] = Math.Min(1.5f, b.Hand.Count / 7f);
+                x[g + 7] = Math.Min(1.5f, b.MZone.Count / 6f);
+                // Zero-peeking fired-HT flags (strictly only cards opponent has ALREADY revealed/fired!)
+                foreach (var fn in tr.OppFiredCards)
+                {
+                    if (fn.IndexOf("Ash Blossom", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 8] = 1f;
+                    if (fn.IndexOf("Impermanence", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 9] = 1f;
+                    if (fn.IndexOf("Droll", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 10] = 1f;
+                    if (fn.IndexOf("Nibiru", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 11] = 1f;
+                    if (fn.IndexOf("Ghost Ogre", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 12] = 1f;
+                    if (fn.IndexOf("Maxx", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 13] = 1f;
+                    if (fn.IndexOf("Fydraulis", StringComparison.OrdinalIgnoreCase) >= 0 || fn.IndexOf("Purulia", StringComparison.OrdinalIgnoreCase) >= 0) x[g + 14] = 1f;
+                }
+                x[g + 15] = 0f;
             }
-            x[g + 15] = 0f;
+            o = g + 16;
         }
 
-        // 2. Universal Card-ID-Free Opponent Interaction & Tempo Features (40 dims starting at oBase = g + 16!)
-        int o = g + 16;
+        // 2. Universal Card-ID-Free Opponent Interaction & Tempo Features (40 dims starting at o!)
         if (o + OPP_FEATURE_DIM <= x.Length)
         {
             int omni = 0, monNeg = 0, stNeg = 0, tgtRem = 0, ntRem = 0, gyDis = 0, tagOut = 0, floaters = 0;
@@ -1798,7 +2183,7 @@ public class OcgGoingSecondSolverV3
         return Math.Max(0.0, Math.Min(90.0, baseScore - stepCount * 0.04));
     }
 
-    private static int PickTtChoice(string stateKey, List<string> keys, List<DecisionRecord> decisions, int stepIdx, Random rng, int worldIdx, float[] azState, bool isRoot, out TtNode outNode)
+    private static int PickTtChoice(string stateKey, List<string> keys, List<DecisionRecord> decisions, int stepIdx, Random rng, int worldIdx, float[] azState, bool isRoot, out TtNode outNode, List<float[]> azActFeats = null)
     {
         TtNode node = _tt.GetOrAdd(stateKey, _ => new TtNode());
         outNode = node;
@@ -1806,7 +2191,10 @@ public class OcgGoingSecondSolverV3
         if (az != null && azState != null && node.Priors == null)
         {
             double[] pr; double nv;
-            az.Evaluate(azState, keys, out pr, out nv);
+            if (az.FeatureVersion >= 3 && azActFeats != null && azActFeats.Count == keys.Count)
+                az.EvaluateV3(azState, azActFeats, out pr, out nv);
+            else
+                az.Evaluate(azState, keys, out pr, out nv);
             var map = new Dictionary<string, double>(keys.Count);
             for (int i = 0; i < keys.Count; i++) map[keys[i]] = pr[i];
             lock (node) { if (node.Priors == null) { node.Priors = map; node.NetValue = nv; } }
@@ -2076,6 +2464,8 @@ public class OcgGoingSecondSolverV3
                 var labels = new List<string>();
                 var actCards = new List<string>();
                 var actTypes = new List<string>();
+                var actCodes = new List<uint>();
+                var actLocs = new List<uint>();
                 var seen = new HashSet<string>();
 
                 foreach (var sp in p.SpSummons)
@@ -2085,21 +2475,21 @@ public class OcgGoingSecondSolverV3
                     if (!seen.Add(k)) continue;
                     CardEntry ce;
                     string at = (_cards.TryGetValue(sp.Code, out ce) && (ce.Type & TYPE_LINK) != 0) ? "LINK" : "SP";
-                    keys.Add(k); codes.Add((sp.Index << 16) | 1); labels.Add("Special Summon " + sp.Name); actCards.Add(sp.Name); actTypes.Add(at);
+                    keys.Add(k); codes.Add((sp.Index << 16) | 1); labels.Add("Special Summon " + sp.Name); actCards.Add(sp.Name); actTypes.Add(at); actCodes.Add(sp.Code); actLocs.Add(sp.Loc);
                 }
                 foreach (var act in p.Activates)
                 {
                     if (_nonComboHandtraps.Contains(act.Name) || _oppTurnOnlyActs.Contains(act.Name)) continue;
                     string k = "ACT:" + act.Name + "@" + act.Loc;
                     if (!seen.Add(k)) continue;
-                    keys.Add(k); codes.Add((act.Index << 16) | 5); labels.Add("Activate " + act.Name); actCards.Add(act.Name); actTypes.Add("ACT");
+                    keys.Add(k); codes.Add((act.Index << 16) | 5); labels.Add("Activate " + act.Name); actCards.Add(act.Name); actTypes.Add("ACT"); actCodes.Add(act.Code); actLocs.Add(act.Loc);
                 }
                 foreach (var sm in p.Summons)
                 {
                     if (_nonComboHandtraps.Contains(sm.Name) && board.MZone.Count == 0 && board.Extra.All(e => (e.Type & (TYPE_LINK | TYPE_SYNCHRO | TYPE_XYZ)) == 0)) continue;
                     string k = "NS:" + sm.Name;
                     if (!seen.Add(k)) continue;
-                    keys.Add(k); codes.Add((sm.Index << 16) | 0); labels.Add("Normal Summon " + sm.Name); actCards.Add(sm.Name); actTypes.Add("NS");
+                    keys.Add(k); codes.Add((sm.Index << 16) | 0); labels.Add("Normal Summon " + sm.Name); actCards.Add(sm.Name); actTypes.Add("NS"); actCodes.Add(sm.Code); actLocs.Add(sm.Loc);
                 }
                 bool meaningfulBp = false;
                 if (p.CanBattle && !enteredBattle)
@@ -2114,7 +2504,7 @@ public class OcgGoingSecondSolverV3
                     }));
                     if (meaningfulBp)
                     {
-                        keys.Add("ENTER_BP"); codes.Add(6); labels.Add("[Enter Battle Phase]"); actCards.Add(""); actTypes.Add("BP");
+                        keys.Add("ENTER_BP"); codes.Add(6); labels.Add("[Enter Battle Phase]"); actCards.Add(""); actTypes.Add("BP"); actCodes.Add(0); actLocs.Add(0);
                     }
                 }
                 if (tr.CurrentPhase == PHASE_MAIN2 || (tr.CurrentPhase == PHASE_MAIN1 && !meaningfulBp))
@@ -2124,18 +2514,25 @@ public class OcgGoingSecondSolverV3
                         if (!_settableDisruptions.ContainsKey(ss.Name) && !_settableComboCards.Contains(ss.Name)) continue;
                         string k = "SET:" + ss.Name;
                         if (!seen.Add(k)) continue;
-                        keys.Add(k); codes.Add((ss.Index << 16) | 4); labels.Add("Set " + ss.Name); actCards.Add(ss.Name); actTypes.Add("SET");
+                        keys.Add(k); codes.Add((ss.Index << 16) | 4); labels.Add("Set " + ss.Name); actCards.Add(ss.Name); actTypes.Add("SET"); actCodes.Add(ss.Code); actLocs.Add(ss.Loc);
                     }
                     if (tr.CurrentPhase == PHASE_MAIN2 || keys.Count == 0)
                     {
-                        keys.Add("STOP"); codes.Add(7); labels.Add("[End Turn]"); actCards.Add(""); actTypes.Add("STOP");
+                        keys.Add("STOP"); codes.Add(7); labels.Add("[End Turn]"); actCards.Add(""); actTypes.Add("STOP"); actCodes.Add(0); actLocs.Add(0);
                     }
                 }
                 if (keys.Count == 0) { if (traceMe) DiagLog("EXIT_NO_KEYS step=" + step); break; }
 
-                float[] azState = (_azModel != null) ? EncodeState(_azModel, board, tr, step, p.CanBattle && !enteredBattle) : null;
+                float[] azState = (_azModel != null) ? EncodeState(_azModel, board, tr, step, p.CanBattle && !enteredBattle, curMp2) : null;
+                List<float[]> azActFeats = null;
+                if (_azModel != null && _azModel.FeatureVersion >= 3)
+                {
+                    azActFeats = new List<float[]>(keys.Count);
+                    for (int ai = 0; ai < keys.Count; ai++)
+                        azActFeats.Add(EncodeActionV3(keys[ai], actTypes[ai], actCodes[ai], actLocs[ai], actCards[ai], board, tr));
+                }
                 TtNode chosenNode;
-                int pickA = PickTtChoice(sig, keys, decisions, step, rng, worldIdx, azState, step == 0, out chosenNode);
+                int pickA = PickTtChoice(sig, keys, decisions, step, rng, worldIdx, azState, step == 0, out chosenNode, azActFeats);
 
                 if (_exportAzSamples && azState != null)
                 {
@@ -2144,6 +2541,8 @@ public class OcgGoingSecondSolverV3
                         StateSig = sig,
                         AzState = azState,
                         ChosenKey = keys[pickA],
+                        LegalKeys = (_azModel != null && _azModel.FeatureVersion >= 3) ? new List<string>(keys) : null,
+                        LegalFeats = (_azModel != null && _azModel.FeatureVersion >= 3) ? azActFeats : null,
                         Node = chosenNode,
                         IsPostBranch = (tr.OppFiredCount > 0 || tr.DrawsDuringCombo > 0)
                     });
@@ -2589,16 +2988,56 @@ public class OcgGoingSecondSolverV3
                     double valTarget = Math.Max(0.0, Math.Min(1.0, condEv / 100.0));
                     var stRound = new float[sr.AzState.Length];
                     for (int k = 0; k < stRound.Length; k++) stRound[k] = (float)Math.Round(sr.AzState[k], 3);
-                    azSamples.Add(new Dictionary<string, object>
+                    if (_azModel.FeatureVersion >= 3 && sr.LegalKeys != null && sr.LegalFeats != null && sr.LegalKeys.Count == sr.LegalFeats.Count && sr.LegalKeys.Count > 0)
                     {
-                        { "sid", runId + "|" + sr.StateSig },
-                        { "state", stRound },
-                        { "chosen", sr.ChosenKey },
-                        { "policy", finalPol },
-                        { "value", Math.Round(valTarget, 4) },
-                        { "evScore", Math.Round(condEv, 2) },
-                        { "weight", wb.IsOtk ? 1.8 : (wb.BoardCleared ? 1.4 : 1.0) }
-                    });
+                        var afOut = new List<float[]>(sr.LegalKeys.Count);
+                        var apOut = new List<double>(sr.LegalKeys.Count);
+                        var rawW = new double[sr.LegalKeys.Count];
+                        double swV3 = 0.0;
+                        lock (sr.Node)
+                        {
+                            for (int lk = 0; lk < sr.LegalKeys.Count; lk++)
+                            {
+                                ActionStat ast;
+                                double wv3 = (sr.Node.Actions.TryGetValue(sr.LegalKeys[lk], out ast) && ast.Visits > 0) ? Math.Pow(ast.Visits, 0.75) : 0.0;
+                                if (sr.LegalKeys[lk] == sr.ChosenKey && wv3 <= 0.0) wv3 = 1.0;
+                                rawW[lk] = wv3;
+                                swV3 += wv3;
+                            }
+                        }
+                        double uniAll = 0.08 / sr.LegalKeys.Count;
+                        for (int lk = 0; lk < sr.LegalKeys.Count; lk++)
+                        {
+                            var afr = new float[sr.LegalFeats[lk].Length];
+                            for (int fi = 0; fi < afr.Length; fi++) afr[fi] = (float)Math.Round(sr.LegalFeats[lk][fi], 3);
+                            afOut.Add(afr);
+                            apOut.Add(Math.Round((swV3 > 0.0 ? 0.92 * (rawW[lk] / swV3) : (sr.LegalKeys[lk] == sr.ChosenKey ? 0.92 : 0.0)) + uniAll, 4));
+                        }
+                        azSamples.Add(new Dictionary<string, object>
+                        {
+                            { "sid", runId + "|" + sr.StateSig },
+                            { "state", stRound },
+                            { "actFeats", afOut },
+                            { "actProbs", apOut },
+                            { "chosen", sr.ChosenKey },
+                            { "value", Math.Round(valTarget, 4) },
+                            { "evScore", Math.Round(condEv, 2) },
+                            { "weight", wb.IsOtk ? 1.8 : (wb.BoardCleared ? 1.4 : 1.0) }
+                        });
+                    }
+                    else
+                    {
+                        azSamples.Add(new Dictionary<string, object>
+                        {
+                            { "sid", runId + "|" + sr.StateSig },
+                            { "state", stRound },
+                            { "chosen", sr.ChosenKey },
+                            { "policy", finalPol },
+                            { "value", Math.Round(valTarget, 4) },
+                            { "evScore", Math.Round(condEv, 2) },
+                            { "weight", wb.IsOtk ? 1.8 : (wb.BoardCleared ? 1.4 : 1.0) }
+                        });
+                    }
                 }
             }
         }

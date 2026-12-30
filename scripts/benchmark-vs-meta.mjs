@@ -51,6 +51,8 @@ const SEED = Number(getFlag("seed", "9102026"));
 const G1_ONLY = hasFlag("g1-only");
 const OUT_PATH = getFlag("out", path.join("data", "models", "meta-benchmark-report.md"));
 const JSON_OUT_PATH = getFlag("json-out", "");
+const FIXED_AZ_G1 = getFlag("az-g1", "") ? path.resolve(ROOT, getFlag("az-g1", "")) : "";
+const FIXED_AZ_G2 = getFlag("az-g2", "") ? path.resolve(ROOT, getFlag("az-g2", "")) : "";
 
 if (DECK_LIST.length === 0) {
   console.error("Usage: node scripts/benchmark-vs-meta.mjs --decks d1,d2 [--hands 8] [--ms 5000] [--threads 6] [--g1-only] [--out path.md]");
@@ -336,7 +338,9 @@ async function benchDeck(deckObj, g1Pool, g2Pool) {
   const leg = validateDeckLegality(deckObj, activeBanlist, ocgCards);
   const htCount = uniProf.spendableT1Hts.reduce((acc, h) => acc + (deckObj.mainDeck.find((c) => c.id === h.id)?.count || 0), 0);
 
-  const warmup = await runEqualBudgetWarmup(deckObj, mainDeckIds, extraDeckIds, deckProfile, cardsSubset, scriptsSubset, g1Pool, g2Pool);
+  const warmup = (FIXED_AZ_G1 || FIXED_AZ_G2)
+    ? { g1ModelPath: FIXED_AZ_G1, g2ModelPath: FIXED_AZ_G2, cleanup: () => {} }
+    : await runEqualBudgetWarmup(deckObj, mainDeckIds, extraDeckIds, deckProfile, cardsSubset, scriptsSubset, g1Pool, g2Pool);
   const g1PureScores = [], g1PureInts = [], g1PureFtks = [];
   const g1HtScores = [], g1HtInts = [], g1HtFtks = [];
   const g2Evs = [], g2Clrs = [], g2Otks = [], g2Mp2s = [];

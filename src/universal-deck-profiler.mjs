@@ -117,6 +117,7 @@ export function buildUniversalDeckProfile(mainDeckIds, extraDeckIds, ocgCards, o
   const drawPhaseQuickPlays = [];
   const chainDodgers = [];
   const settableComboCards = [];
+  const cardCapabilities = {};
 
   for (const id of uniqAll) {
     const card = ocgCards[String(id)];
@@ -207,9 +208,41 @@ export function buildUniversalDeckProfile(mainDeckIds, extraDeckIds, ocgCards, o
     // 8. Universal Settable Combo Cards (e.g. Unchained Set-floaters like Abomination's Prison / Escape / Syncretism, or Set-turn traps)
     const isSetFloater = /POS_FACEDOWN|IsPreviousPosition/.test(lua) && /EVENT_DESTROYED/.test(lua);
     const isSetTurnTrap = isTrap && /EFFECT_TRAP_ACT_IN_SET_TURN/.test(lua);
-    if ((isSpell || isTrap) && (isSetFloater || isSetTurnTrap)) {
+    const isSettableCombo = (isSpell || isTrap) && (isSetFloater || isSetTurnTrap);
+    if (isSettableCombo) {
       settableComboCards.push({ id, name });
     }
+
+    // 9. Universal Lua Capability Bitmask (card-ID-free semantic flags for Universal AlphaZero v3)
+    const isTributeDodger = isMonster && !isExtra && (/Cost\.SelfTribute|TributeAndDiscardCost|Duel\.Release\s*\([^)]*(?:REASON_COST|c\b)/i.test(lua) && /EFFECT_TYPE_QUICK_O/.test(lua));
+    const isG2Breaker = Boolean(
+      KNOWN_BREAKER_IDS.has(id)
+      || ((isSpell || isTrap) && targetsOppOrField && !ocgProfile.handtraps?.includes(name))
+      || (isMonster && (p.omniNegate || p.monsterNegate || p.targetedRemoval || p.nonTargetedRemoval) && !isHandtrap && (isExtra || (t & TYPE_QUICKPLAY) || Number(card.lv || 0) >= 5))
+    );
+    const isChainDodger = Boolean(KNOWN_CHAIN_DODGER_IDS.has(id) || (hasQuickOrQp && hasDodgeAction && !isHandtrap && !isExtra));
+    const isGyActive = Boolean(
+      ocgProfile.gyActiveNames?.includes(name)
+      || (/LOCATION_GRAVE/.test(lua) && /EFFECT_TYPE_IGNITION|EFFECT_TYPE_TRIGGER|EFFECT_TYPE_QUICK/.test(lua))
+    );
+    let cap = 0;
+    if (hasSearch) cap |= (1 << 0);
+    if (hasDraw) cap |= (1 << 1);
+    if (hasSS && !isHandtrap) cap |= (1 << 2);
+    if (summonsFromDeckOrEd && !isHandtrap) cap |= (1 << 3);
+    if (isGyActive) cap |= (1 << 4);
+    if (bossFuelRules[name]) cap |= (1 << 5);
+    if (isHandtrap) cap |= (1 << 6);
+    if (isG2Breaker) cap |= (1 << 7);
+    if (isChainDodger || isTributeDodger) cap |= (1 << 8);
+    if (isSettableCombo) cap |= (1 << 9);
+    if (/CATEGORY_DAMAGE/.test(lua) && !isHandtrap) cap |= (1 << 10);
+    if (/CATEGORY_DESTROY|CATEGORY_HANDES/.test(lua) && /LOCATION_HAND|LOCATION_ONFIELD|LOCATION_MZONE/.test(lua) && !isHandtrap) cap |= (1 << 11);
+    if (/Fusion\.SummonEffTG|Ritual\.Operation|CATEGORY_FUSION_SUMMON/.test(lua)) cap |= (1 << 12);
+    if (isQuickPlaySpell && hasDpValue && !isMainPhaseLocked) cap |= (1 << 13);
+    if (/CATEGORY_TOGRAVE/.test(lua) && /LOCATION_DECK/.test(lua) && !isHandtrap) cap |= (1 << 14);
+    if (hasSS && /LOCATION_GRAVE|LOCATION_REMOVED/.test(lua) && !isHandtrap) cap |= (1 << 15);
+    cardCapabilities[String(id)] = cap;
   }
 
   // Deduplicate lists cleanly
@@ -233,6 +266,7 @@ export function buildUniversalDeckProfile(mainDeckIds, extraDeckIds, ocgCards, o
     drawPhaseQuickPlays: dedup(drawPhaseQuickPlays),
     chainDodgers: dedup(chainDodgers),
     settableComboCards: dedup(settableComboCards),
+    cardCapabilities,
   };
 }
 
@@ -258,6 +292,7 @@ export function buildMergedSolverProfile(mainDeckIds, extraDeckIds, ocgCards, oc
     settableComboCards: uniProf.settableComboCards.map((x) => x.name),
     g2Breakers: uniProf.g2Breakers.map((x) => x.name),
     bossFuelRules: uniProf.bossFuelRules,
+    cardCapabilities: uniProf.cardCapabilities,
   };
   return { deckProfile, uniProf };
 }

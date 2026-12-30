@@ -21,16 +21,19 @@ const SYNTAX_TARGETS = [
   "src/engine-catalog.mjs",
   "src/goal-package-synthesizer.mjs",
   "src/deck-invariants.mjs",
+  "src/universal-deck-profiler.mjs",
   "src/solver-pool.mjs",
   "scripts/build-ocg-cache.mjs",
   "scripts/brew-deck.mjs",
   "scripts/optimize-decklist.mjs",
   "scripts/benchmark-vs-meta.mjs",
   "scripts/audit-depth-bias.mjs",
+  "scripts/train-universal-backbone.mjs",
   "scripts/verify-invariants.mjs",
   "scripts/verify-goal-synthesizer.mjs",
   "scripts/verify-islands.mjs",
   "scripts/verify-solver-probes.mjs",
+  "scripts/verify-universal-az.mjs",
 ];
 
 function runStep(title, cmd, cmdArgs, opts = {}) {
@@ -87,8 +90,10 @@ console.log("  " + (isl.stdout.trim().split("\n").pop() || ""));
 if (!SKIP_PROBES) {
   const prb = runStep("verify-solver-probes.mjs (Tier 2 Golden Live-Duel Probes)", process.execPath, [path.join(ROOT, "scripts/verify-solver-probes.mjs")]);
   console.log("  " + (prb.stdout.trim().split("\n").pop() || ""));
+  const uaz = runStep("verify-universal-az.mjs (Tier 2B Universal AZ v3)", process.execPath, [path.join(ROOT, "scripts/verify-universal-az.mjs")]);
+  console.log("  " + (uaz.stdout.trim().split("\n").pop() || ""));
 } else {
-  console.log("  SKIP: verify-solver-probes.mjs (--skip-probes)");
+  console.log("  SKIP: verify-solver-probes.mjs + verify-universal-az.mjs (--skip-probes)");
 }
 
 // 4. Optional Fast Live Parallel Brew-Zero Smoke Test
