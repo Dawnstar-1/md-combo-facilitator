@@ -1,0 +1,401 @@
+{
+  "id": "ryzeal-cloud-s9-brew",
+  "name": "ryzeal-cloud-s9 (Brew-Zero | ftk-lock)",
+  "source": "brew-zero",
+  "island": "ftk-lock",
+  "goalPackagesUsed": [
+    "floodgate-19891310"
+  ],
+  "packagesUsed": [],
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 8633261,
+      "name": "Ice Ryzeal",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "8633261.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 1,
+      "flexible": false,
+      "locked": true
+    },
+    {
+      "id": 34022970,
+      "name": "Ext Ryzeal",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "34022970.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 1,
+      "flexible": false,
+      "locked": true
+    },
+    {
+      "id": 35844557,
+      "name": "Sword Ryzeal",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "35844557.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 1,
+      "flexible": false,
+      "locked": true
+    },
+    {
+      "id": 7477101,
+      "name": "Seventh Tachyon",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "7477101.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 85106525,
+      "name": "Bonfire",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "85106525.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 89753095,
+      "name": "Lightning Crash",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "89753095.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 33787730,
+      "name": "Ryzeal Plasma Hole",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "33787730.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 53276089,
+      "name": "Ryzeal Mass Driver",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "53276089.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 84433129,
+      "name": "Star Ryzeal",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "84433129.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 72238166,
+      "name": "Node Ryzeal",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "72238166.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 6798031,
+      "name": "Ryzeal Cross",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "6798031.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 60394026,
+      "name": "Ryzeal Plugin",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "60394026.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 61116514,
+      "name": "Palm Ryzeal",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "61116514.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 100
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 99
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 95
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 90
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 88
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "94145021.jpg",
+      "hasLua": true,
+      "limit": 2,
+      "prio": 85
+    },
+    {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "97268402.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 82
+    },
+    {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "59438930.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 80
+    },
+    {
+      "id": 25311006,
+      "name": "Triple Tactics Talent",
+      "count": 2,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "25311006.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 78
+    },
+    {
+      "id": 24299458,
+      "name": "Forbidden Droplet",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "24299458.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 76
+    },
+    {
+      "id": 27204311,
+      "name": "Nibiru, the Primal Being",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 11,
+      "artFile": "27204311.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 74
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 34909328,
+      "name": "Ryzeal Detonator",
+      "count": 2,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "34909328.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 7511613,
+      "name": "Ryzeal Duo Drive",
+      "count": 2,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "7511613.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 2061963,
+      "name": "Number 104: Masquerade",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "2061963.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 19891310,
+      "name": "Geargiagear Gigant XG",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 3,
+      "artFile": "19891310.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 29423048,
+      "name": "Infernal Flame Banshee",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "29423048.jpg",
+      "hasLua": true,
+      "score": 62
+    },
+    {
+      "id": 46772449,
+      "name": "Evilswarm Exciton Knight",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "46772449.jpg",
+      "hasLua": true,
+      "score": 60
+    },
+    {
+      "id": 55285840,
+      "name": "Time Thief Redoer",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "55285840.jpg",
+      "hasLua": true,
+      "score": 58
+    },
+    {
+      "id": 6983839,
+      "name": "Tornado Dragon",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "6983839.jpg",
+      "hasLua": true,
+      "score": 56
+    },
+    {
+      "id": 93039339,
+      "name": "Super Starslayer TY-PHON - Sky Crisis",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 12,
+      "artFile": "93039339.jpg",
+      "hasLua": true,
+      "score": 54
+    },
+    {
+      "id": 66011101,
+      "name": "Number 60: Dugares the Timeless",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "66011101.jpg",
+      "hasLua": true,
+      "score": 52
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "29301450.jpg",
+      "hasLua": true,
+      "score": 32
+    },
+    {
+      "id": 65741786,
+      "name": "I:P Masquerena",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "65741786.jpg",
+      "hasLua": true,
+      "score": 20
+    },
+    {
+      "id": 98127546,
+      "name": "Underworld Goddess of the Closed World",
+      "count": 1,
+      "cardType": "Link",
+      "level": 5,
+      "artFile": "98127546.jpg",
+      "hasLua": true,
+      "score": 16
+    }
+  ],
+  "updatedAt": "2026-12-30T01:07:36.392Z"
+}

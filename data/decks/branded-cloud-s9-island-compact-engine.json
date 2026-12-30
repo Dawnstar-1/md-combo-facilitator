@@ -1,0 +1,355 @@
+{
+  "id": "branded-cloud-s9-island-compact-engine",
+  "name": "branded-cloud-s9 (Brew-Zero | compact-engine)",
+  "source": "brew-zero",
+  "island": "compact-engine",
+  "goalPackagesUsed": [],
+  "packagesUsed": [
+    "bystial-dragon"
+  ],
+  "mainCount": 42,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 62962630,
+      "name": "Aluber the Jester of Despia",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "62962630.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 68468459,
+      "name": "Fallen of Albaz",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "68468459.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 1,
+      "flexible": false,
+      "locked": true
+    },
+    {
+      "id": 44362883,
+      "name": "Branded Fusion",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "44362883.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 1,
+      "flexible": false,
+      "locked": true
+    },
+    {
+      "id": 33854624,
+      "name": "Bystial Magnamhut",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "33854624.jpg",
+      "hasLua": true,
+      "pkg": "bystial-dragon"
+    },
+    {
+      "id": 6637331,
+      "name": "Bystial Druiswurm",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "6637331.jpg",
+      "hasLua": true,
+      "pkg": "bystial-dragon"
+    },
+    {
+      "id": 60242223,
+      "name": "Bystial Saronir",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 6,
+      "artFile": "60242223.jpg",
+      "hasLua": true,
+      "pkg": "bystial-dragon"
+    },
+    {
+      "id": 29948294,
+      "name": "Branded in High Spirits",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "29948294.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 36637374,
+      "name": "Branded Opening",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "36637374.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 17751597,
+      "name": "Branded Retribution",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "17751597.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 60442460,
+      "name": "Branded Befallen",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "60442460.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 19271881,
+      "name": "Brightest, Blazing, Branded King",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "19271881.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 81555617,
+      "name": "Ad Libitum of Despia",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 8,
+      "artFile": "81555617.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 36577931,
+      "name": "Despian Tragedy",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "36577931.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 45883110,
+      "name": "Guiding Quem, the Virtuous",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "45883110.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 55273560,
+      "name": "Incredible Ecclesia, the Virtuous",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "55273560.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 45484331,
+      "name": "Springans Kitt",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "45484331.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 90179822,
+      "name": "Despian Comedy",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "90179822.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 100
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 99
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 95
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 90
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 88
+    },
+    {
+      "id": 27204311,
+      "name": "Nibiru, the Primal Being",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 11
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 44146295,
+      "name": "Mirrorjade the Iceblade Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "44146295.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 87746184,
+      "name": "Albion the Branded Dragon",
+      "count": 2,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "87746184.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 53971455,
+      "name": "Despian Luluwalilith",
+      "count": 2,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "53971455.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 78397661,
+      "name": "Ecclesia and the Dark Dragon",
+      "count": 2,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "78397661.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 72272462,
+      "name": "Despian Quaeritis",
+      "count": 2,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "72272462.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 74405783,
+      "name": "The Three Champions of Swordsoul",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "74405783.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 18666161,
+      "name": "Despian Proskenion",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 11,
+      "artFile": "18666161.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 51409648,
+      "name": "Rindbrumm the Striking Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "51409648.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 41373230,
+      "name": "Titaniklad the Ash Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "41373230.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 1906812,
+      "name": "Sprind the Irondash Dragon",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "1906812.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 11321089,
+      "name": "Guardian Chimera",
+      "count": 1,
+      "cardType": "Fusion",
+      "level": 9,
+      "artFile": "11321089.jpg",
+      "hasLua": true,
+      "score": 64
+    }
+  ],
+  "updatedAt": "2026-12-30T01:07:33.030Z"
+}

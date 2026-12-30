@@ -14,6 +14,7 @@ on:
           - multi-brew
           - extra-mechanics
           - depth-audit
+          - depth-audit-s9
           - deep-overnight
           - scoreboard
           - benchmarks
@@ -191,7 +192,17 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-unchained") {
-            if ($env:SUITE -eq "depth-audit") {
+            if ($env:SUITE -eq "depth-audit-s9") {
+              node scripts/audit-depth-bias.mjs `
+                --label s9-unchained `
+                --meta meta-dc-dec2026-unchained-fiendsmith `
+                --brews unchained-cloud-s9-brew,unchained-cloud-s9-island-compact-engine `
+                --seed 20261229 --hands 24 `
+                --shallow-ms 3000 --deep-ms 15000 `
+                --deep-warmup-gens 3 --deep-warmup-hands 8 --deep-warmup-ms 5000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-depth-audit-s9-unchained.md
+            } elseif ($env:SUITE -eq "depth-audit") {
               node scripts/audit-depth-bias.mjs `
                 --label unchained `
                 --meta meta-dc-dec2026-unchained-fiendsmith `
@@ -222,7 +233,17 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-synchron") {
-            if ($env:SUITE -eq "depth-audit") {
+            if ($env:SUITE -eq "depth-audit-s9") {
+              node scripts/audit-depth-bias.mjs `
+                --label 45s-synchron `
+                --meta meta-dc-dec2026-synchron-ftk `
+                --brews synchron-cloud-s9-brew `
+                --seed 20261229 --hands 12 `
+                --shallow-ms 3000 --deep-ms 45000 `
+                --deep-warmup-gens 4 --deep-warmup-hands 8 --deep-warmup-ms 6000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-depth-audit-45s-synchron.md
+            } elseif ($env:SUITE -eq "depth-audit") {
               node scripts/audit-depth-bias.mjs `
                 --label synchron `
                 --meta meta-dc-dec2026-synchron-ftk `
@@ -253,7 +274,17 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-ryzeal") {
-            if ($env:SUITE -eq "depth-audit") {
+            if ($env:SUITE -eq "depth-audit-s9") {
+              node scripts/audit-depth-bias.mjs `
+                --label s9-ryzeal `
+                --meta ryzeal-ydk `
+                --brews ryzeal-cloud-s9-brew `
+                --seed 20261229 --hands 24 `
+                --shallow-ms 3000 --deep-ms 15000 `
+                --deep-warmup-gens 3 --deep-warmup-hands 8 --deep-warmup-ms 5000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-depth-audit-s9-ryzeal.md
+            } elseif ($env:SUITE -eq "depth-audit") {
               node scripts/audit-depth-bias.mjs `
                 --label ryzeal `
                 --meta ryzeal-ydk `
@@ -277,7 +308,17 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-branded") {
-            if ($env:SUITE -eq "depth-audit") {
+            if ($env:SUITE -eq "depth-audit-s9") {
+              node scripts/audit-depth-bias.mjs `
+                --label 45s-branded `
+                --meta branded-despia-ydk `
+                --brews branded-cloud-s9-brew,branded-cloud-s9-island-compact-engine `
+                --seed 20261229 --hands 12 `
+                --shallow-ms 3000 --deep-ms 45000 `
+                --deep-warmup-gens 4 --deep-warmup-hands 8 --deep-warmup-ms 6000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-depth-audit-45s-branded.md
+            } elseif ($env:SUITE -eq "depth-audit") {
               node scripts/audit-depth-bias.mjs `
                 --label branded `
                 --meta branded-despia-ydk `
@@ -349,7 +390,17 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-pendulum") {
-            if ($env:SUITE -eq "depth-audit") {
+            if ($env:SUITE -eq "depth-audit-s9") {
+              node scripts/audit-depth-bias.mjs `
+                --label 45s-pendulum `
+                --meta supreme-king-pendulum-ydk `
+                --brews pendulum-cloud-s8-brew `
+                --seed 20261229 --hands 12 `
+                --shallow-ms 3000 --deep-ms 45000 `
+                --deep-warmup-gens 4 --deep-warmup-hands 8 --deep-warmup-ms 6000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-depth-audit-45s-pendulum.md
+            } elseif ($env:SUITE -eq "depth-audit") {
               node scripts/audit-depth-bias.mjs `
                 --label pendulum `
                 --meta supreme-king-pendulum-ydk `
