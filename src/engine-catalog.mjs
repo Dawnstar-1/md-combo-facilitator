@@ -1306,6 +1306,8 @@ export function scorePackageCompatibility(pkg, coreDna, seedCore, graphRes = nul
   if (millRaceHit) raceAxisScore += 36;
   if (extraNsHit) raceAxisScore += 34;
   score += Math.min(65, raceAxisScore);
+  // Direct Race+Attribute tutor bridge (e.g. Backup @Ignister searching DARK Cyberse -> Maliss!)
+  if (searchRaceHit && searchAttrHit) score += 30;
   if (io.queriesLv2 && (coreDna.levels?.["2"] || 0) >= 3) score += 115;
   if (io.queriesNormalMon && coreDna.hasNormalMonsters) score += 145;
   if (io.setsNormalTrapFromDeck && coreDna.hasNormalTraps) score += 38;
@@ -1419,6 +1421,22 @@ export function getSynergisticExtraDeckPool(coreDna, ocgCards, ocgScripts, banli
       { name: "Crimson Dragon", base: 46 },
       { name: "Bystial Dis Pater", base: 44 },
     ] : []),
+    ...((coreDna.raceTags || []).includes("cyberse") || coreDna.isCyberse ? [
+      { name: "Link Decoder", base: 50 },
+      { name: "Linguriboh", base: 46 },
+      { name: "Cyberse Wicckid", base: 46 },
+      { name: "G Golem Crystal Heart", base: 44 },
+      { name: "Transcode Talker", base: 46 },
+      { name: "Firewall Dragon", base: 44 },
+      { name: "Allied Code Talker @Ignister", base: 44 },
+    ] : []),
+    ...((coreDna.raceTags || []).includes("dragon") ? [
+      { name: "Hieratic Seal of the Heavenly Spheres", base: 48 },
+      { name: "Lightstorm Dragon", base: 44 },
+      { name: "Ancient Fairy Dragon", base: 38 },
+      { name: "Stardust Sifr Divine Dragon", base: 44 },
+      { name: "Cosmic Blazar Dragon", base: 44 },
+    ] : []),
     { name: "A Bao A Qu, the Lightless Shadow", base: coreDna.isFiend ? 46 : 28 },
     { name: "Goblin's Crazy Beast", base: coreDna.isFiend ? 26 : 16 },
     { name: "Knightmare Gryphon", base: coreDna.isFiend ? 34 : 24 },
@@ -1484,12 +1502,14 @@ export function getDefaultStaplePool(ocgCards, ocgScripts, banlist) {
     { name: "Infinite Impermanence", count: 3, prio: 95 },
     { name: "Crossout Designator", count: 1, prio: 90 },
     { name: "Mulcharmy Fuwalos", count: 3, prio: 88 },
-    { name: "Droll & Lock Bird", count: 2, prio: 85 },
-    { name: "Effect Veiler", count: 2, prio: 82 },
-    { name: "Ghost Ogre & Snow Rabbit", count: 2, prio: 80 },
+    { name: "Droll & Lock Bird", count: 3, prio: 85 },
+    { name: "Effect Veiler", count: 3, prio: 82 },
+    { name: "Ghost Ogre & Snow Rabbit", count: 3, prio: 80 },
     { name: "Triple Tactics Talent", count: 2, prio: 78 },
-    { name: "Forbidden Droplet", count: 2, prio: 76 },
-    { name: "Nibiru, the Primal Being", count: 1, prio: 74 },
+    { name: "Forbidden Droplet", count: 3, prio: 76 },
+    { name: "Nibiru, the Primal Being", count: 2, prio: 74 },
+    { name: "Ghost Belle & Haunted Mansion", count: 2, prio: 72 },
+    { name: "Triple Tactics Thrust", count: 1, prio: 70 },
   ];
   const out = [];
   for (const s of raw) {
@@ -1747,7 +1767,7 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     const capCopies = (c, base) => Math.min(isCompact && isNonSearchUtilitySpell(c) ? 1 : base, c.limit || 3);
 
     const starters = allRel
-      .filter((c) => (c.role === "ROTA_STARTER" || isActiveEngineStarter(c.id, ocgCards, ocgScripts)) && (c.suggestedCopies || 1) >= 2)
+      .filter((c) => c.role === "ROTA_STARTER" || (isActiveEngineStarter(c.id, ocgCards, ocgScripts) && (c.suggestedCopies || 1) >= 2))
       .sort((a, b) => (starterRank(b) - starterRank(a)) || (isPureSpellStarter(b) ? 1 : 0) - (isPureSpellStarter(a) ? 1 : 0) || (b.score - a.score))
       .slice(0, 6);
     const starterIdSet = new Set(starters.map((c) => Number(c.id)));
@@ -1796,11 +1816,33 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
       const hasDeckSs = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /\bLOCATION_DECK\b/.test(lua);
       const hasFieldDestr = /CATEGORY_DESTROY/.test(lua) && /LOCATION_ONFIELD|LOCATION_MZONE/.test(lua);
       if ((hasDeckSearch || (isMon && hasDeckSs)) && !hasFieldDestr && !isFieldOrCont) return true;
+      // Draw-2 on-field Ignition + Banish self-SS monsters (e.g. Maliss <P> Chessy Cat)
+      if (isMon && (Number(c.lv || 0) & 0xff) <= 4
+        && /EFFECT_TYPE_IGNITION/.test(lua) && /SetRange\s*\([^)]*LOCATION_MZONE/.test(lua)
+        && /CATEGORY_DRAW/.test(lua) && /Duel\.Draw\s*\([^,]+,\s*2\b/.test(lua)
+        && /EVENT_REMOVE/.test(lua)) return true;
       if (isMon && /SetRange\s*\([^)]*LOCATION_HAND/.test(lua)
         && (/EFFECT_SPSUMMON_PROC/.test(lua) || (/EFFECT_TYPE_IGNITION/.test(lua) && /CATEGORY_SPECIAL_SUMMON/.test(lua)))
         && (hasDeckSearch || hasDeckSs)) return true;
       return false;
     };
+    // Reserve explicit named Main Deck targets required by seed-core Deck searchers/senders
+    // (e.g. Spirit with Eyes of Blue -> Mausoleum of White) so a core searcher never ships with 0 targets!
+    const requiredSeedTargets = [];
+    const reqSeen = new Set();
+    for (const sc of [...(seedCore.main || []), ...(seedCore.extra || [])]) {
+      const qs = extractDeckQueries(sc.id, ocgCards, ocgScripts);
+      for (const q of qs || []) {
+        for (const tid of q.codes || []) {
+          if (reqSeen.has(tid)) continue;
+          const tco = ocgCards?.[String(tid)];
+          if (!tco || tco.al || (Number(tco.t || 0) & TYPE_EXTRA_MASK) !== 0) continue;
+          if (getCardLimit(tid, banlist, ocgCards) <= 0) continue;
+          reqSeen.add(tid);
+          requiredSeedTargets.push(makeDeckItem(tid, 1, ocgCards, ocgScripts));
+        }
+      }
+    }
     const flexCoreStarterBoosts = (seedCore.main || [])
       .filter((c) => c.flexible && Number(c.maxCount || 0) > Number(c.count || 0) && isProactiveCoreStarter(c.id))
       .map((c) => {
@@ -1812,6 +1854,7 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     const roleOrderedMain = [
       ...flexCoreStarterBoosts,
       ...starters.slice(0, 2).map((c) => makeDeckItem(c.id, capCopies(c, c.suggestedCopies || 3), ocgCards, ocgScripts)),
+      ...requiredSeedTargets,
       ...reservedTraps.map((c) => makeDeckItem(c.id, 1, ocgCards, ocgScripts)),
       ...oneOfExtenders.map((c) => makeDeckItem(c.id, 1, ocgCards, ocgScripts)),
       ...starters.slice(2).map((c) => makeDeckItem(c.id, capCopies(c, c.suggestedCopies || 3), ocgCards, ocgScripts)),

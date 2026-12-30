@@ -1,5 +1,7 @@
 # Benchmark Ledger (Held-Out Cloud Scoreboard)
 
+> **Progress & Scientific Validity:** See [PROGRESS_ROADMAP.md](PROGRESS_ROADMAP.md) for the 7-mechanic trajectory (`s4 → s7`) and the **3-Check Anti-Solver-Bias Protocol** (`3s vs 15s` depth-invariance test).
+
 Every row uses the **fixed, never-tuned-on held-out seed `20261229`** (`24` CRN hands/regime @ `5000ms`, `4` workers, equal-budget `2g × 8h @ 4000ms` pilot warm-up per deck) on GitHub Actions `windows-latest` (`ocg_live_solver_v4_5.exe` / `ocg_going_second_v3_3.exe`).
 
 ## Run `52481110318` — Commit `7e11503` (2026-12-29, Post-Batch-A Baseline)

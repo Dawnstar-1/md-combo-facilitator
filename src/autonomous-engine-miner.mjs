@@ -326,6 +326,20 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
   }
 
   // MONSTERS: Starter / Deck-SS / Searcher => 3x! Extender => 2-3x! GY Utility => 1-2x! High-Lv Brick => 1x!
+  // Target-reactive-only monsters (e.g. Priestess with Eyes of Blue, Maiden with Eyes of Blue) require being targeted
+  // to access the Deck — never classify them as 3x ROTA_STARTER!
+  // Truncate each block at RegisterEffect so helper functions appended to the last block never bleed across effects.
+  const effectHeaders = nonBattleBlocks.map((b) => {
+    const ri = b.indexOf("RegisterEffect");
+    return ri >= 0 ? b.slice(0, ri) : b;
+  });
+  const isTargetReactiveOnly = /EVENT_BECOME_TARGET/.test(lua)
+    && !effectHeaders.some((hdr) => !/EVENT_BECOME_TARGET/.test(hdr)
+      && /CATEGORY_SEARCH|CATEGORY_TOHAND|CATEGORY_SPECIAL_SUMMON|CATEGORY_SET/.test(hdr)
+      && (/LOCATION_DECK/.test(hdr) || /CATEGORY_SEARCH/.test(hdr)));
+  if (isTargetReactiveOnly) {
+    return { role: "GY_UTILITY", roleScore: 46, suggestedCopies: 1, isNoise: false, isTechOnly, ioHints };
+  }
   // Board-dependent extenders (e.g. Star Ryzeal detaching overlay, Node Ryzeal needing Xyz, Wizard @Ignister needing ED Cyberse)
   // with no empty-board starter effect cap at 1x EXTENDER_PLAYMAKER — never 3x ROTA_STARTER!
   if (isBoardDependentExtender) {

@@ -805,6 +805,7 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
       if (/s\.material_trap\s*=/.test(lua)) return false;
       const mainIdSet = new Set();
       let pendulumCount = 0;
+      let toonCount = 0;
       for (const item of mainDeckItems || []) {
         const cid = Number(item.id);
         const co = ocgCards?.[String(cid)];
@@ -812,11 +813,12 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
         const al = Number(co?.al || 0);
         if (al > 0) mainIdSet.add(al);
         if (co && (Number(co.t || 0) & 0x1000000) !== 0) pendulumCount += (item.count || 1);
+        if (co && (Number(co.t || 0) & 0x400000) !== 0) toonCount += (item.count || 1);
       }
-      const procLines = lua.split(/\r?\n/).filter((ln) => /Fusion\.AddProc(?:Mix|Code2|CodeRep)\s*\(/.test(ln));
+      const procLines = lua.split(/\r?\n/).filter((ln) => /Fusion\.AddProc(?:Mix|MixN|Code2|CodeRep)\s*\(/.test(ln));
       for (const ln of procLines) {
-        const reqIds = [...new Set([...ln.matchAll(/\b(\d{5,9})\b/g)].map((m) => Number(m[1])).filter((n) => n >= 10000))];
-        if (reqIds.length >= 2 && reqIds.some((rid) => !mainIdSet.has(rid))) {
+        const reqIds = [...new Set([...ln.matchAll(/\b(\d{6,9})\b/g)].map((m) => Number(m[1])).filter((n) => n >= 100000))];
+        if (reqIds.length >= 1 && reqIds.some((rid) => !mainIdSet.has(rid))) {
           return false;
         }
         // Check explicit race requirements inside Fusion.AddProcMix (e.g. Blazing Bombardment Beast: Machine + Pyro)
@@ -827,6 +829,7 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
         // Check explicit Pendulum material requirement (e.g. Master Spirit Tech Force - Pendulum Ruler)
         if (/TYPE_PENDULUM/.test(ln) && pendulumCount < 4) return false;
       }
+      if (/TYPE_TOON/.test(lua) && toonCount < 2) return false;
     }
     if (hasFusionEnabler) return true;
     if (/dark magician of destruction|phantom of yubel|fiendsmith's lacrima|chimeratech/i.test(name)) return true;

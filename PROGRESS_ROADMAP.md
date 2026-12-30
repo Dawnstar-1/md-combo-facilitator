@@ -1,0 +1,96 @@
+# Brew-Zero & Witchcrafter-Zero — Progress Roadmap & Scientific Validity Guide
+
+**Last Updated:** `2026-12-29` | **Current Milestone:** Batch I (`s8` launching) | **Active Goal:** Zero-hardcoding, Lean-verified Yu-Gi-Oh! Master Duel deckbuilding that **genuinely matches and beats human competitive lists** across all 7 summoning mechanics — *not* merely lists that our current AlphaZero/MCTS pilot finds easier to play.
+
+> **Related Docs:** [BENCHMARK_LEDGER.md](BENCHMARK_LEDGER.md) (fixed-seed `20261229` official scores) · [STATE_AND_FIX_LOG.md](STATE_AND_FIX_LOG.md) (engineering changelog) · [CLOUD_SETUP.md](CLOUD_SETUP.md) (GitHub Actions runner guide)
+
+---
+
+## 1. Visual Roadmap
+
+```mermaid
+flowchart LR
+  P0["Phase 0: Native Solvers & Lean 4\n(ocg_live_solver_v4_5, g2_v3_3,\nOptimizerTheorems.lean)"]
+  P1["Phase 1: Hygiene & CI Gate\n(Batches A-E: 3-Tier Suite,\nSummonability, Lock Extraction)"]
+  P2["Phase 2: Human-Parity Deckbuilding\n(Batches F-I: 7 Mechanics,\nLegal Dec 2026 Meta, Role Classifier)"]
+  P3["Phase 3: Anti-Solver-Bias Audit\n(Depth-Scaling 3s vs 15s,\nHeld-Out 20261229 24h Scoreboards)"]
+  P4["Phase 4: Beyond-Human Discovery\n(Full AlphaZero Graduation,\nNovel Engines & FTK Lines)"]
+
+  P0 --> P1 --> P2 --> P3 --> P4
+```
+
+| Phase | Status | Core Deliverable | Proof / Exit Criteria |
+| :--- | :---: | :--- | :--- |
+| **Phase 0** | **Done** | Native C# `ocgcore.dll` G1/G2 solvers, Residual AlphaZero trainer, Lean 4 acceptance/CRN theorems | `0 sorryAx`, Open-CL2 chains, live `v3-selene` (`9.34`) & `v3-g2b` (`61.63 EV`) |
+| **Phase 1 (Batches A–E)** | **Done** | 3-Tier CI gate, autonomous 19,337-card engine miner, lock & summonability checks, umbrella suppression, bridge isolation | `156/156` assertions PASS, 9/9 `s4` Cloud brews clean |
+| **Phase 2 (Batches F–I)** | **Active (`I`)** | Activatable deck-setters, immediate Spell ROTAs, board-dependent `1x` extenders, `EFFECT_TYPE_ACTIVATE` scoping, Deck-banish starters, self-wipe guard, `2x` core ED, named seed targets, Race+Attr tutor bonus, Dec 2026 legal meta benchmarks | **All 7/7 mechanics** produce structurally clean, human-competitive Dec 2026 lists (`190+` assertions PASS) |
+| **Phase 3 (Next)** | **Queued** | **Anti-Solver-Bias Depth-Scaling Audit** (`3s/0g` vs `15s/3g` equal warm-up) + held-out `seed=20261229` `24h` scoreboard across all 7 mechanics | Wins persist (or grow) at **deeper search** with paired `t >= 1.5` and zero brick/artifact flags |
+| **Phase 4** | **Planned** | Full AlphaZero graduation (`train-deck.mjs`) on certified `s8+` winners, deep FTK/combo discovery, & real human-vs-brew Duel testing | Certified list beats human Dec 2026 tournament builds on held-out seeds AND in manual/ladder play |
+
+---
+
+## 2. 7-Mechanic Progress Trajectory (`s4 → s7`, Cloud Phase 2B Playoffs)
+
+> *Note:* `s4`/`s5` compared `ryzeal-ydk`, `branded-despia-ydk`, `maliss-ydk`, and `supreme-king-pendulum-ydk` against **pre-banlist** lists. Starting in **Batch G (`s6`)**, **all** meta comparisons are strictly **Dec 2026 MD-legal `40M/15E`** (except the 2 exact scraped tournament snapshots noted in `STATE_AND_FIX_LOG.md`). Single-run Phase 2B numbers are directional; official certification uses the fixed-seed `20261229` ledger below.
+
+| Mechanic | Deck | `s4` Match EV (Δ Meta) | `s5` Match EV (Δ Meta) | `s6` Match EV (Δ Legal Meta) | `s7` Match EV (Δ Legal Meta) | Structural Status (`s7`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Fusion** | Branded | `53.90` (`+1.21`*) | `46.28` (`-7.53`*) | `55.66` (`-0.98`) | **`57.82` (`+2.47` WIN)** | Clean `40c` pure Branded (`2x Albion`, `CoreUsed=100%`) |
+| **Synchro** | Synchron | `43.91` (`+1.80`) | `51.30` (`+4.35`) | `49.70` (`+7.12`) | **`52.44` (`+8.45` WIN)** | Clean `41c`, `+1 Starjunk Synchron` (`CoreReach=90%`) |
+| **Xyz** | Ryzeal | `49.72` (`-13.58`*) | `52.66` (`-11.33`*) | `52.03` (`+3.41`) | **`50.70` (`+3.56` WIN)** | Fixed `1x Star / 1x Node / 1x Palm / 2x Detonator / 2x Duo Drive` *(Batch I removes `2x Dark Hole Dragon` fill)* |
+| **Pendulum** | Supreme King | `41.95` (`+3.51`*) | `38.31` (`-0.78`*) | `39.68` (`+6.91`) | **`45.99` (`+12.72` WIN)** | Clean `40c`, `2x Beyond the Pendulum` *(pilot-bias check queued)* |
+| **Link** | Unchained | `49.52` (`-1.82` / `-0.79`) | `50.82` (`-1.49` / `-1.95`) | `48.77` (`-4.61` / `-2.49`) | **`49.89` (`-1.90` / `-0.10` TIE)** | `3x Reincarnation`, `0x Wailing`, `2x Yama`, `1x Caesar`, `88%` Clr vs `75%` |
+| **Normal/Synchro** | Blue-Eyes | `47.09` (`-7.14`) | `50.92` (`-3.81`) | `49.72` (`-7.53`) | **`52.63` (`-3.87`)** | `Primite` wins both phases, `0x Rage`, `2x Spirit Link/Synchro` *(Batch I adds `Mausoleum`, fixes `Priestess` & `Toon Ultimate`)* |
+| **Cyberse/Link** | Maliss | `50.39` (`-9.83`*) | `51.39` (`-6.09`*) | `51.86` (`-5.08`) | `49.93` (`-7.79`) | `3x Underground`, `2x Crypter/Binder` *(Batch I fixes `@Ignister` tutor rank, `3x Chessy Cat`, & Cyberse ED pool)* |
+
+*\* Pre-banlist meta benchmark.*
+
+---
+
+## 3. Critical Question: *"Are We Building Better Decks, or Just Solver-Friendly Decks?"*
+
+**This is the single most important scientific risk in the entire project — and the honest answer today is: *both* are happening depending on the deck.**
+
+When our search budget is `5s/hand` with `0–2` warm-up generations, the solver systematically **over-rates** simple, linear, low-branching decks (where random/shallow MCTS finds near-optimal lines immediately) and **under-rates** deep, combinatorial, high-ceiling decks (where missing one non-obvious intermediate step tanks the rollout score).
+
+### Honest Per-Deck Audit (`s7` Winners)
+
+| Deck | Verdict Today | Why? (Concrete Evidence) |
+| :--- | :---: | :--- |
+| **Unchained** (`-0.10` vs MDM Pure, `-1.90` vs DC #61) | **High structural confidence** | Near-identical human skeleton (`3x Aruha, 3x Prison, 3x Reincarnation, 3x Sharvara, 3x Shma, 2x Yama, 1x Caesar, 2x Dominus Impulse, 0x Wailing`). *Residual gap on `seed=20261229` (`s5` vs DC #61) needs re-measuring with **`s7`**, not `s5`.* |
+| **Branded** (`+2.47` vs legal `branded-despia-ydk`) | **Mixed — verify at depth** | Pure `40c` Branded + `3x High Spirits` + `2x Albion` is structurally great, *but* `branded-despia-ydk` runs deeper `Cartesia/Granguignol/Lubellion` lines that shallow `5s` MCTS can under-pilot. Needs a `3s vs 15s` depth check. |
+| **Ryzeal** (`+3.56` vs legal `ryzeal-ydk`) | **Mostly real, 1 artifact found** | Core ratios (`1x Ice/Ext/Sword/Star/Node/Palm`, `2x Detonator/Duo Drive`, `3x Lightning Crash`) match Dec 2026 MD meta. **However**, `s7` included **`2x Dark Hole Dragon` (`play=0%`)** because `staplePool` was slightly too small — fixed in Batch I. |
+| **Blue-Eyes** (`-3.87` vs `blue-eyes-primite-ydk`) | **Real structural gap closing** | `Core + Primite` (`3x Ether Beryl`, `3x Lordly Lode`, `0x Rage`, `2x Spirit`) is genuinely converging toward human Blue-Eyes Primite. Batch I fixes the remaining 3 structural bugs (`Mausoleum of White`, `Priestess`, `Blue-Eyes Toon Ultimate Dragon`). |
+| **Maliss** (`-7.79` vs legal `maliss-ydk`) | **Real gap (solver sees it!)** | Notice the solver *correctly* scored human `maliss-ydk` **`+7.79` higher** because `maliss-ydk` runs `@Ignister` (`Backup/Wizard`), `3x Chessy Cat`, and Cyberse Link climbers (`Link Decoder`/`Transcode`/`Allied Code Talker`). Fixed in Batch I. |
+| **Synchron** (`+8.45` brew / `+1.01` scoreboard vs DC #48) | **High pilot-bias risk** | On `cloud-scoreboard-synchron.md` (`5s`), DC #48 **never hit its 8,000-damage FTK** (topped out at `5500` burn!). Our brewed Synchro-spam/handtrap deck plays much more forgivingly inside a `5s` MCTS budget than a fragile FTK route. |
+| **Supreme King Pendulum** (`+12.72` vs `supreme-king-pendulum-ydk`) | **High pilot-bias risk** | Pendulum decks have massive branching factor (`Electrumite → Astrograph → Scale swaps`). The `+12.72` margin likely reflects **simpler handtrap-dense `40c` plays better at `5s`**, not that cutting `Dragon Shrine`/`Harmonizing`/`Skullcrobat Joker` is objectively stronger in human hands. |
+
+### The 3-Check Anti-Solver-Bias Protocol (Phase 3 Certification Gate)
+
+Before **any** brewed deck is officially declared *"better than human competitive meta"* in [BENCHMARK_LEDGER.md](BENCHMARK_LEDGER.md), it must pass **all three** checks:
+
+1. **Check 1 — Structural Sanity & Zero Dead-Card Audit:**
+   - Every core/engine ED target has `>= 1` legal Main Deck material/target (enforced via `extractDeckQueries` & `canDeckSummonExtraCard`).
+   - Zero `play=0%` filler bricks (e.g., `Dark Hole Dragon`, `Blue-Eyes Toon Ultimate Dragon`, `Rage with Eyes of Blue`) and zero unsummonable ED slots.
+   - Compare card overlap & engine choices directly against top Dec 2026 tournament lists — any *intentional* divergence must be explainable by live Duel telemetry, not missing search/role metadata.
+2. **Check 2 — Compute-Scaling / Depth-Invariance Test (`3s/0-gen` vs `15s/3-gen`):**
+   - Benchmark `(Brew Winner, Human Meta)` on the **same fixed hands** at **two** compute budgets:
+     - **Shallow:** `3000ms`, uniform MCTS (`0` warm-up gens)
+     - **Deep:** `15000ms`, equal-budget AlphaZero warm-up (`3` gens, `8–10` hands)
+   - **Interpretation:**
+     - `Δ(Brew - Meta)` **stays positive or grows** at `15s` → **Likely genuine deck advantage.**
+     - `Δ(Brew - Meta)` **shrinks or flips negative** at `15s` → **Pilot-depth bias detected!** (The human deck is actually stronger; our solver just needs deeper search or a stronger AlphaZero pilot before trusting deck edits on that archetype.)
+3. **Check 3 — Held-Out Fixed-Seed Multi-Regime Gate (`seed=20261229`, `24` hands/regime):**
+   - Must hold across **G1 Pure**, **G1 Blind HT**, and **G2 Meta** on untouched seeds with paired **`t >= 1.5`** — preventing single-seed playoff luck and one-dimensional "glass cannon" overfitting.
+
+---
+
+## 4. Exact Next Steps (From Here to True Beyond-Human Decks)
+
+- [x] **Batch F (`42315f5`):** Activatable deck-setters, immediate Spell ROTAs, `Primite` priority, compact `40c` Turn-0 pivots.
+- [x] **Batch G (`dab288d`):** Lua board-dependent `1x` extenders (`Star/Node/Palm Ryzeal`, `Wizard @Ignister`), pure-shell exemption, Dec 2026 legal meta refresh.
+- [x] **Batch H (`5154d2f`):** `EFFECT_TYPE_ACTIVATE` scoping, Deck-banish starters, self-wipe guard, Cont/Field ROTA scaling, `2x` core ED (`Yama`, `Spirit`, `Crypter/Binder`).
+- [ ] **Batch I (`s8` — Current):** `EVENT_BECOME_TARGET` guard (`Priestess`), `AddProcMixN`/`TYPE_TOON` block (`Blue-Eyes Toon Ultimate Dragon`), explicit seed-core target reservation (`Mausoleum of White`), Race+Attr tutor bonus (`@Ignister` → Maliss), `Chessy Cat` draw-2 starter scaling, Cyberse/Dragon ED pools, expanded `staplePool` (`0x Dark Hole Dragon`).
+- [ ] **Phase 3 (Post-`s8`):** Run the **3-Check Anti-Solver-Bias Depth-Scaling Audit** (`3s vs 15s`, `seed=20261229`) on all 7 `s8` winners vs Dec 2026 legal Meta and lock certified results in [BENCHMARK_LEDGER.md](BENCHMARK_LEDGER.md).
+- [ ] **Phase 3b (If Depth-Bias Appears on Synchron/Pendulum/Branded):** Train a deeper shared/per-archetype AlphaZero pilot (`train-deck.mjs` Stages A–C) **first**, then re-run Brew-Zero mutation selection using the stronger pilot so high-ceiling lines (FTKs, Electrumite loops, Cartesia lines) are fairly valued!
+- [ ] **Phase 4:** Graduate certified `s8+` winners into full AlphaZero training + Stage D2 beyond-human tech discovery.

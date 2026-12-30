@@ -1,15 +1,15 @@
 {
   "version": 2,
-  "builtAt": "2026-12-30T04:06:49.768Z",
+  "builtAt": "2026-12-30T05:16:09.351Z",
   "banlistHash": "ba2d8faa21",
-  "buildMs": 13525,
+  "buildMs": 15427,
   "stats": {
     "totalScripted": 19337,
     "discardedCount": 6783,
     "techOnlyCount": 2085,
     "metaSeedCount": 43,
-    "decklistMinedCount": 21,
-    "autoMinedCount": 330,
+    "decklistMinedCount": 22,
+    "autoMinedCount": 329,
     "bridgeCount": 375,
     "totalEngines": 394
   },
@@ -5657,6 +5657,94 @@
       "banlistHash": "ac777071ec"
     },
     {
+      "id": "deck-sc-146",
+      "label": "Dogmatika",
+      "source": "decklist-mined",
+      "setcode": 326,
+      "main": [
+        {
+          "id": 73355772,
+          "name": "Dogmatika Fleurdelis, the Thunderbolt",
+          "count": 1,
+          "cardType": "Monster",
+          "level": 8
+        },
+        {
+          "id": 45883110,
+          "name": "Guiding Quem, the Virtuous",
+          "count": 3,
+          "cardType": "Monster",
+          "level": 4
+        },
+        {
+          "id": 16693934,
+          "name": "Quadogmatika Beast",
+          "count": 1,
+          "cardType": "Trap",
+          "level": 0
+        }
+      ],
+      "extra": [],
+      "protectedExtra": [],
+      "tags": [
+        "spellcaster",
+        "light",
+        "tuner",
+        "free-ss"
+      ],
+      "io": {
+        "races": [
+          "spellcaster"
+        ],
+        "attrs": [
+          "light"
+        ],
+        "levels": [
+          4,
+          8
+        ],
+        "needsNs": false,
+        "extraNsRaces": [],
+        "locksRace": [],
+        "locksAttr": [],
+        "locksExtraType": [],
+        "canPopOwnCard": false,
+        "canMillGenericRaces": [],
+        "canSearchGenericRaces": [],
+        "canSearchAttrs": [],
+        "deckSsRaces": [],
+        "edMatHubs": [],
+        "hasFusionEnabler": false,
+        "hasRitualEnabler": false,
+        "hasTuner": true,
+        "usesDiscard": false,
+        "discardsForEffect": false,
+        "triggersOnDiscardByEffect": false,
+        "triggersOnBanished": false,
+        "triggersOnSpellActivation": false,
+        "playsQpFromHandBothTurns": false,
+        "quickPlayRatio": 0,
+        "queriesLv2": false,
+        "queriesNormalMon": false,
+        "setsNormalTrapFromDeck": false,
+        "usesGy": false,
+        "hasStandaloneDisrupt": false,
+        "starterCount": 4,
+        "brickCount": 0,
+        "mainCount": 5,
+        "extraCount": 0,
+        "engineQuality": 62
+      },
+      "engineQuality": 62,
+      "status": "untested",
+      "trials": 0,
+      "bestLift": 0,
+      "avgDeltaEv": 0,
+      "bestSynergyEv": 0,
+      "dnaOutcomes": {},
+      "banlistHash": "ba2d8faa21"
+    },
+    {
       "id": "deck-sc-17",
       "label": "Synchro",
       "source": "decklist-mined",
@@ -10302,131 +10390,6 @@
       "banlistHash": "ac777071ec"
     },
     {
-      "id": "auto-sc-9",
-      "label": "Neos",
-      "source": "auto-mined",
-      "setcode": 9,
-      "main": [
-        {
-          "id": 18302224,
-          "name": "Reverse of Neos",
-          "count": 3,
-          "cardType": "Spell",
-          "level": 0
-        },
-        {
-          "id": 13256226,
-          "name": "Elemental HERO Spirit of Neos",
-          "count": 3,
-          "cardType": "Monster",
-          "level": 7
-        },
-        {
-          "id": 14088859,
-          "name": "Neos Fusion",
-          "count": 2,
-          "cardType": "Spell",
-          "level": 0
-        },
-        {
-          "id": 11913700,
-          "name": "Instant Neo Space",
-          "count": 1,
-          "cardType": "Spell",
-          "level": 0
-        },
-        {
-          "id": 100000102,
-          "name": "Neos Spiral Force",
-          "count": 1,
-          "cardType": "Trap",
-          "level": 0
-        }
-      ],
-      "extra": [
-        {
-          "id": 28677304,
-          "name": "Elemental HERO Dark Neos",
-          "count": 1,
-          "cardType": "Fusion",
-          "level": 7
-        },
-        {
-          "id": 160018065,
-          "name": "Elemental HERO Pulse Neos",
-          "count": 1,
-          "cardType": "Fusion",
-          "level": 7
-        },
-        {
-          "id": 5128859,
-          "name": "Elemental HERO Marine Neos",
-          "count": 1,
-          "cardType": "Fusion",
-          "level": 8
-        }
-      ],
-      "protectedExtra": [],
-      "tags": [
-        "warrior",
-        "light",
-        "destroy",
-        "gy",
-        "fusion",
-        "free-ss"
-      ],
-      "io": {
-        "races": [
-          "warrior"
-        ],
-        "attrs": [
-          "light"
-        ],
-        "levels": [
-          7
-        ],
-        "needsNs": false,
-        "extraNsRaces": [],
-        "locksRace": [],
-        "locksAttr": [],
-        "locksExtraType": [],
-        "canPopOwnCard": true,
-        "canMillGenericRaces": [],
-        "canSearchGenericRaces": [],
-        "canSearchAttrs": [],
-        "deckSsRaces": [],
-        "edMatHubs": [],
-        "hasFusionEnabler": true,
-        "hasRitualEnabler": false,
-        "hasTuner": false,
-        "usesDiscard": false,
-        "discardsForEffect": false,
-        "triggersOnDiscardByEffect": false,
-        "triggersOnBanished": false,
-        "triggersOnSpellActivation": false,
-        "playsQpFromHandBothTurns": false,
-        "quickPlayRatio": 0.3,
-        "queriesLv2": false,
-        "queriesNormalMon": true,
-        "setsNormalTrapFromDeck": false,
-        "usesGy": true,
-        "hasStandaloneDisrupt": true,
-        "starterCount": 6,
-        "brickCount": 0,
-        "mainCount": 10,
-        "extraCount": 3,
-        "engineQuality": 95
-      },
-      "engineQuality": 95,
-      "status": "untested",
-      "trials": 0,
-      "bestLift": 0,
-      "avgDeltaEv": 0,
-      "bestSynergyEv": 0,
-      "dnaOutcomes": {},
-      "banlistHash": "ac777071ec"
-    },
-    {
       "id": "auto-sc-1c6",
       "label": "Imprisoned Deity",
       "source": "auto-mined",
@@ -14893,13 +14856,6 @@
           "count": 1,
           "cardType": "Fusion",
           "level": 10
-        },
-        {
-          "id": 71808988,
-          "name": "Blue-Eyes Toon Ultimate Dragon",
-          "count": 1,
-          "cardType": "Fusion",
-          "level": 12
         }
       ],
       "protectedExtra": [],
@@ -14949,7 +14905,7 @@
         "starterCount": 6,
         "brickCount": 1,
         "mainCount": 8,
-        "extraCount": 2,
+        "extraCount": 1,
         "engineQuality": 88
       },
       "engineQuality": 88,
@@ -16439,111 +16395,6 @@
         "brickCount": 1,
         "mainCount": 10,
         "extraCount": 1,
-        "engineQuality": 87
-      },
-      "engineQuality": 87,
-      "status": "untested",
-      "trials": 0,
-      "bestLift": 0,
-      "avgDeltaEv": 0,
-      "bestSynergyEv": 0,
-      "dnaOutcomes": {},
-      "banlistHash": "ac777071ec"
-    },
-    {
-      "id": "auto-sc-146",
-      "label": "Dogmatika",
-      "source": "auto-mined",
-      "setcode": 326,
-      "main": [
-        {
-          "id": 60303688,
-          "name": "Dogmatika Ecclesia, the Virtuous",
-          "count": 3,
-          "cardType": "Monster",
-          "level": 4
-        },
-        {
-          "id": 73355772,
-          "name": "Dogmatika Fleurdelis, the Thunderbolt",
-          "count": 3,
-          "cardType": "Monster",
-          "level": 8
-        },
-        {
-          "id": 22073844,
-          "name": "Dogmatika Nexus",
-          "count": 1,
-          "cardType": "Monster",
-          "level": 11
-        },
-        {
-          "id": 30394645,
-          "name": "Dogmatika Lawbringer",
-          "count": 2,
-          "cardType": "Monster",
-          "level": 8
-        },
-        {
-          "id": 42158279,
-          "name": "Dogmatikaturgy",
-          "count": 1,
-          "cardType": "Trap",
-          "level": 0
-        }
-      ],
-      "extra": [],
-      "protectedExtra": [],
-      "tags": [
-        "spellcaster",
-        "light",
-        "destroy",
-        "gy",
-        "ritual",
-        "free-ss"
-      ],
-      "io": {
-        "races": [
-          "spellcaster"
-        ],
-        "attrs": [
-          "light"
-        ],
-        "levels": [
-          4,
-          8,
-          11
-        ],
-        "needsNs": false,
-        "extraNsRaces": [],
-        "locksRace": [],
-        "locksAttr": [],
-        "locksExtraType": [],
-        "canPopOwnCard": true,
-        "canMillGenericRaces": [],
-        "canSearchGenericRaces": [],
-        "canSearchAttrs": [],
-        "deckSsRaces": [],
-        "edMatHubs": [],
-        "hasFusionEnabler": false,
-        "hasRitualEnabler": true,
-        "hasTuner": false,
-        "usesDiscard": false,
-        "discardsForEffect": false,
-        "triggersOnDiscardByEffect": false,
-        "triggersOnBanished": false,
-        "triggersOnSpellActivation": false,
-        "playsQpFromHandBothTurns": false,
-        "quickPlayRatio": 0,
-        "queriesLv2": false,
-        "queriesNormalMon": false,
-        "setsNormalTrapFromDeck": false,
-        "usesGy": true,
-        "hasStandaloneDisrupt": true,
-        "starterCount": 6,
-        "brickCount": 0,
-        "mainCount": 10,
-        "extraCount": 0,
         "engineQuality": 87
       },
       "engineQuality": 87,
@@ -19892,6 +19743,116 @@
       "bestSynergyEv": 0,
       "dnaOutcomes": {},
       "banlistHash": "ac777071ec"
+    },
+    {
+      "id": "auto-sc-197",
+      "label": "Nouvelles",
+      "source": "auto-mined",
+      "setcode": 407,
+      "main": [
+        {
+          "id": 26223582,
+          "name": "Buerillabaisse de Nouvelles",
+          "count": 3,
+          "cardType": "Monster",
+          "level": 1
+        },
+        {
+          "id": 29251488,
+          "name": "Chef de Nouvelles",
+          "count": 3,
+          "cardType": "Monster",
+          "level": 3
+        },
+        {
+          "id": 15001940,
+          "name": "Foie Glasya de Nouvelles",
+          "count": 1,
+          "cardType": "Monster",
+          "level": 4
+        },
+        {
+          "id": 53618197,
+          "name": "Confiras de Nouvelles",
+          "count": 1,
+          "cardType": "Monster",
+          "level": 2
+        },
+        {
+          "id": 61944066,
+          "name": "Nouvelles Recipe Book \"Recettes de Nouvellez\"",
+          "count": 1,
+          "cardType": "Spell",
+          "level": 0
+        }
+      ],
+      "extra": [],
+      "protectedExtra": [],
+      "tags": [
+        "beast-warrior",
+        "fiend",
+        "warrior",
+        "dark",
+        "light",
+        "destroy",
+        "free-ss"
+      ],
+      "io": {
+        "races": [
+          "beast-warrior",
+          "fiend",
+          "warrior"
+        ],
+        "attrs": [
+          "dark",
+          "light"
+        ],
+        "levels": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "needsNs": false,
+        "extraNsRaces": [],
+        "locksRace": [],
+        "locksAttr": [],
+        "locksExtraType": [],
+        "canPopOwnCard": true,
+        "canMillGenericRaces": [],
+        "canSearchGenericRaces": [],
+        "canSearchAttrs": [],
+        "deckSsRaces": [],
+        "edMatHubs": [],
+        "hasFusionEnabler": false,
+        "hasRitualEnabler": false,
+        "hasTuner": false,
+        "usesDiscard": false,
+        "discardsForEffect": false,
+        "triggersOnDiscardByEffect": false,
+        "triggersOnBanished": false,
+        "triggersOnSpellActivation": false,
+        "playsQpFromHandBothTurns": false,
+        "quickPlayRatio": 0,
+        "queriesLv2": false,
+        "queriesNormalMon": false,
+        "setsNormalTrapFromDeck": false,
+        "usesGy": false,
+        "hasStandaloneDisrupt": true,
+        "starterCount": 6,
+        "brickCount": 0,
+        "mainCount": 9,
+        "extraCount": 0,
+        "engineQuality": 81
+      },
+      "engineQuality": 81,
+      "status": "untested",
+      "trials": 0,
+      "bestLift": 0,
+      "avgDeltaEv": 0,
+      "bestSynergyEv": 0,
+      "dnaOutcomes": {},
+      "banlistHash": "ba2d8faa21"
     },
     {
       "id": "auto-sc-1c9",
@@ -30927,13 +30888,6 @@
       ],
       "extra": [
         {
-          "id": 33652635,
-          "name": "Gladiator Beast Domitianus",
-          "count": 1,
-          "cardType": "Fusion",
-          "level": 10
-        },
-        {
           "id": 72246674,
           "name": "Gladiator Beast Dareios",
           "count": 1,
@@ -30946,10 +30900,18 @@
           "count": 1,
           "cardType": "Fusion",
           "level": 12
+        },
+        {
+          "id": 62000467,
+          "name": "Gladiator Beast Dragases",
+          "count": 1,
+          "cardType": "Link",
+          "level": 2
         }
       ],
       "protectedExtra": [
-        "Gladiator Beast Dareios"
+        "Gladiator Beast Dareios",
+        "Gladiator Beast Dragases"
       ],
       "tags": [
         "beast",
@@ -31162,15 +31124,7 @@
           "level": 0
         }
       ],
-      "extra": [
-        {
-          "id": 71808988,
-          "name": "Blue-Eyes Toon Ultimate Dragon",
-          "count": 1,
-          "cardType": "Fusion",
-          "level": 12
-        }
-      ],
+      "extra": [],
       "protectedExtra": [],
       "tags": [
         "winged-beast",
@@ -31222,7 +31176,7 @@
         "starterCount": 6,
         "brickCount": 1,
         "mainCount": 10,
-        "extraCount": 1,
+        "extraCount": 0,
         "engineQuality": 69
       },
       "engineQuality": 69,
@@ -32109,6 +32063,108 @@
       "bestSynergyEv": 0,
       "dnaOutcomes": {},
       "banlistHash": "ba2d8faa21"
+    },
+    {
+      "id": "auto-sc-9",
+      "label": "Neos",
+      "source": "auto-mined",
+      "setcode": 9,
+      "main": [
+        {
+          "id": 18302224,
+          "name": "Reverse of Neos",
+          "count": 3,
+          "cardType": "Spell",
+          "level": 0
+        },
+        {
+          "id": 13256226,
+          "name": "Elemental HERO Spirit of Neos",
+          "count": 3,
+          "cardType": "Monster",
+          "level": 7
+        },
+        {
+          "id": 14088859,
+          "name": "Neos Fusion",
+          "count": 2,
+          "cardType": "Spell",
+          "level": 0
+        },
+        {
+          "id": 11913700,
+          "name": "Instant Neo Space",
+          "count": 1,
+          "cardType": "Spell",
+          "level": 0
+        },
+        {
+          "id": 100000102,
+          "name": "Neos Spiral Force",
+          "count": 1,
+          "cardType": "Trap",
+          "level": 0
+        }
+      ],
+      "extra": [],
+      "protectedExtra": [],
+      "tags": [
+        "warrior",
+        "light",
+        "gy",
+        "fusion",
+        "free-ss"
+      ],
+      "io": {
+        "races": [
+          "warrior"
+        ],
+        "attrs": [
+          "light"
+        ],
+        "levels": [
+          7
+        ],
+        "needsNs": false,
+        "extraNsRaces": [],
+        "locksRace": [],
+        "locksAttr": [],
+        "locksExtraType": [],
+        "canPopOwnCard": false,
+        "canMillGenericRaces": [],
+        "canSearchGenericRaces": [],
+        "canSearchAttrs": [],
+        "deckSsRaces": [],
+        "edMatHubs": [],
+        "hasFusionEnabler": true,
+        "hasRitualEnabler": false,
+        "hasTuner": false,
+        "usesDiscard": false,
+        "discardsForEffect": false,
+        "triggersOnDiscardByEffect": false,
+        "triggersOnBanished": false,
+        "triggersOnSpellActivation": false,
+        "playsQpFromHandBothTurns": false,
+        "quickPlayRatio": 0.3,
+        "queriesLv2": false,
+        "queriesNormalMon": true,
+        "setsNormalTrapFromDeck": false,
+        "usesGy": true,
+        "hasStandaloneDisrupt": false,
+        "starterCount": 6,
+        "brickCount": 0,
+        "mainCount": 10,
+        "extraCount": 0,
+        "engineQuality": 67
+      },
+      "engineQuality": 67,
+      "status": "untested",
+      "trials": 0,
+      "bestLift": 0,
+      "avgDeltaEv": 0,
+      "bestSynergyEv": 0,
+      "dnaOutcomes": {},
+      "banlistHash": "ac777071ec"
     },
     {
       "id": "auto-sc-16f",
@@ -33229,6 +33285,139 @@
         "brickCount": 0,
         "mainCount": 11,
         "extraCount": 2,
+        "engineQuality": 66
+      },
+      "engineQuality": 66,
+      "status": "untested",
+      "trials": 0,
+      "bestLift": 0,
+      "avgDeltaEv": 0,
+      "bestSynergyEv": 0,
+      "dnaOutcomes": {},
+      "banlistHash": "ba2d8faa21"
+    },
+    {
+      "id": "auto-sc-64",
+      "label": "Harpie",
+      "source": "auto-mined",
+      "setcode": 100,
+      "main": [
+        {
+          "id": 90238142,
+          "name": "Harpie Channeler",
+          "count": 3,
+          "cardType": "Monster",
+          "level": 4
+        },
+        {
+          "id": 39392286,
+          "name": "Harpie Perfumer",
+          "count": 3,
+          "cardType": "Monster",
+          "level": 4
+        },
+        {
+          "id": 66386380,
+          "name": "Harpie Oracle",
+          "count": 2,
+          "cardType": "Monster",
+          "level": 4
+        },
+        {
+          "id": 6924874,
+          "name": "Harpie's Pet Baby Dragon",
+          "count": 2,
+          "cardType": "Monster",
+          "level": 4
+        },
+        {
+          "id": 65664792,
+          "name": "Harpie Lady Elegance",
+          "count": 1,
+          "cardType": "Trap",
+          "level": 0
+        }
+      ],
+      "extra": [
+        {
+          "id": 85696777,
+          "name": "Harpie Conductor",
+          "count": 1,
+          "cardType": "Link",
+          "level": 2
+        },
+        {
+          "id": 85909450,
+          "name": "Harpie's Pet Phantasmal Dragon",
+          "count": 1,
+          "cardType": "XYZ",
+          "level": 4
+        },
+        {
+          "id": 160322002,
+          "name": "Harpie Lady Feather Duster",
+          "count": 1,
+          "cardType": "Fusion",
+          "level": 5
+        }
+      ],
+      "protectedExtra": [
+        "Harpie Conductor"
+      ],
+      "tags": [
+        "winged-beast",
+        "dragon",
+        "wind",
+        "destroy",
+        "gy",
+        "discard",
+        "free-ss"
+      ],
+      "io": {
+        "races": [
+          "winged-beast",
+          "dragon"
+        ],
+        "attrs": [
+          "wind"
+        ],
+        "levels": [
+          4
+        ],
+        "needsNs": false,
+        "extraNsRaces": [],
+        "locksRace": [],
+        "locksAttr": [],
+        "locksExtraType": [],
+        "canPopOwnCard": true,
+        "canMillGenericRaces": [],
+        "canSearchGenericRaces": [],
+        "canSearchAttrs": [
+          "wind"
+        ],
+        "deckSsRaces": [
+          "dragon"
+        ],
+        "edMatHubs": [],
+        "hasFusionEnabler": false,
+        "hasRitualEnabler": false,
+        "hasTuner": false,
+        "usesDiscard": true,
+        "discardsForEffect": false,
+        "triggersOnDiscardByEffect": false,
+        "triggersOnBanished": false,
+        "triggersOnSpellActivation": false,
+        "playsQpFromHandBothTurns": false,
+        "quickPlayRatio": 0,
+        "queriesLv2": false,
+        "queriesNormalMon": true,
+        "setsNormalTrapFromDeck": false,
+        "usesGy": true,
+        "hasStandaloneDisrupt": false,
+        "starterCount": 6,
+        "brickCount": 0,
+        "mainCount": 11,
+        "extraCount": 3,
         "engineQuality": 66
       },
       "engineQuality": 66,
@@ -34438,97 +34627,6 @@
       "bestSynergyEv": 0,
       "dnaOutcomes": {},
       "banlistHash": "ac777071ec"
-    },
-    {
-      "id": "auto-sc-197",
-      "label": "Nouvelles",
-      "source": "auto-mined",
-      "setcode": 407,
-      "main": [
-        {
-          "id": 26223582,
-          "name": "Buerillabaisse de Nouvelles",
-          "count": 3,
-          "cardType": "Monster",
-          "level": 1
-        },
-        {
-          "id": 29251488,
-          "name": "Chef de Nouvelles",
-          "count": 3,
-          "cardType": "Monster",
-          "level": 3
-        },
-        {
-          "id": 61944066,
-          "name": "Nouvelles Recipe Book \"Recettes de Nouvellez\"",
-          "count": 1,
-          "cardType": "Spell",
-          "level": 0
-        }
-      ],
-      "extra": [],
-      "protectedExtra": [],
-      "tags": [
-        "beast-warrior",
-        "fiend",
-        "dark",
-        "light",
-        "free-ss"
-      ],
-      "io": {
-        "races": [
-          "beast-warrior",
-          "fiend"
-        ],
-        "attrs": [
-          "dark",
-          "light"
-        ],
-        "levels": [
-          1,
-          3
-        ],
-        "needsNs": false,
-        "extraNsRaces": [],
-        "locksRace": [],
-        "locksAttr": [],
-        "locksExtraType": [],
-        "canPopOwnCard": false,
-        "canMillGenericRaces": [],
-        "canSearchGenericRaces": [],
-        "canSearchAttrs": [],
-        "deckSsRaces": [],
-        "edMatHubs": [],
-        "hasFusionEnabler": false,
-        "hasRitualEnabler": false,
-        "hasTuner": false,
-        "usesDiscard": false,
-        "discardsForEffect": false,
-        "triggersOnDiscardByEffect": false,
-        "triggersOnBanished": false,
-        "triggersOnSpellActivation": false,
-        "playsQpFromHandBothTurns": false,
-        "quickPlayRatio": 0,
-        "queriesLv2": false,
-        "queriesNormalMon": false,
-        "setsNormalTrapFromDeck": false,
-        "usesGy": false,
-        "hasStandaloneDisrupt": false,
-        "starterCount": 6,
-        "brickCount": 0,
-        "mainCount": 7,
-        "extraCount": 0,
-        "engineQuality": 64
-      },
-      "engineQuality": 64,
-      "status": "untested",
-      "trials": 0,
-      "bestLift": 0,
-      "avgDeltaEv": 0,
-      "bestSynergyEv": 0,
-      "dnaOutcomes": {},
-      "banlistHash": "ba2d8faa21"
     },
     {
       "id": "auto-sc-578",
@@ -37763,139 +37861,6 @@
         "brickCount": 0,
         "mainCount": 11,
         "extraCount": 1,
-        "engineQuality": 58
-      },
-      "engineQuality": 58,
-      "status": "untested",
-      "trials": 0,
-      "bestLift": 0,
-      "avgDeltaEv": 0,
-      "bestSynergyEv": 0,
-      "dnaOutcomes": {},
-      "banlistHash": "ba2d8faa21"
-    },
-    {
-      "id": "auto-sc-64",
-      "label": "Harpie",
-      "source": "auto-mined",
-      "setcode": 100,
-      "main": [
-        {
-          "id": 90238142,
-          "name": "Harpie Channeler",
-          "count": 3,
-          "cardType": "Monster",
-          "level": 4
-        },
-        {
-          "id": 39392286,
-          "name": "Harpie Perfumer",
-          "count": 3,
-          "cardType": "Monster",
-          "level": 4
-        },
-        {
-          "id": 66386380,
-          "name": "Harpie Oracle",
-          "count": 2,
-          "cardType": "Monster",
-          "level": 4
-        },
-        {
-          "id": 6924874,
-          "name": "Harpie's Pet Baby Dragon",
-          "count": 2,
-          "cardType": "Monster",
-          "level": 4
-        },
-        {
-          "id": 65664792,
-          "name": "Harpie Lady Elegance",
-          "count": 1,
-          "cardType": "Trap",
-          "level": 0
-        }
-      ],
-      "extra": [
-        {
-          "id": 85696777,
-          "name": "Harpie Conductor",
-          "count": 1,
-          "cardType": "Link",
-          "level": 2
-        },
-        {
-          "id": 85909450,
-          "name": "Harpie's Pet Phantasmal Dragon",
-          "count": 1,
-          "cardType": "XYZ",
-          "level": 4
-        },
-        {
-          "id": 160021044,
-          "name": "Harpie Lady 3 & 1",
-          "count": 1,
-          "cardType": "Fusion",
-          "level": 8
-        }
-      ],
-      "protectedExtra": [
-        "Harpie Conductor"
-      ],
-      "tags": [
-        "winged-beast",
-        "dragon",
-        "wind",
-        "destroy",
-        "gy",
-        "discard",
-        "free-ss"
-      ],
-      "io": {
-        "races": [
-          "winged-beast",
-          "dragon"
-        ],
-        "attrs": [
-          "wind"
-        ],
-        "levels": [
-          4
-        ],
-        "needsNs": false,
-        "extraNsRaces": [],
-        "locksRace": [],
-        "locksAttr": [],
-        "locksExtraType": [],
-        "canPopOwnCard": true,
-        "canMillGenericRaces": [],
-        "canSearchGenericRaces": [],
-        "canSearchAttrs": [
-          "wind"
-        ],
-        "deckSsRaces": [
-          "dragon"
-        ],
-        "edMatHubs": [],
-        "hasFusionEnabler": false,
-        "hasRitualEnabler": false,
-        "hasTuner": false,
-        "usesDiscard": true,
-        "discardsForEffect": false,
-        "triggersOnDiscardByEffect": false,
-        "triggersOnBanished": false,
-        "triggersOnSpellActivation": false,
-        "playsQpFromHandBothTurns": false,
-        "quickPlayRatio": 0,
-        "queriesLv2": false,
-        "queriesNormalMon": false,
-        "setsNormalTrapFromDeck": false,
-        "usesGy": true,
-        "hasStandaloneDisrupt": false,
-        "starterCount": 6,
-        "brickCount": 0,
-        "mainCount": 11,
-        "extraCount": 3,
         "engineQuality": 58
       },
       "engineQuality": 58,
@@ -58610,7 +58575,7 @@
       "selfPop": false,
       "extraNs": false,
       "isHandtrap": false,
-      "roleScore": 142
+      "roleScore": 46
     },
     "18294799": {
       "id": 18294799,
@@ -62330,7 +62295,7 @@
       "selfPop": true,
       "extraNs": false,
       "isHandtrap": false,
-      "roleScore": 108
+      "roleScore": 46
     },
     "35269904": {
       "id": 35269904,
@@ -62635,7 +62600,7 @@
       "selfPop": false,
       "extraNs": false,
       "isHandtrap": false,
-      "roleScore": 156
+      "roleScore": 46
     },
     "36890111": {
       "id": 36890111,
@@ -73379,7 +73344,7 @@
       "selfPop": false,
       "extraNs": false,
       "isHandtrap": false,
-      "roleScore": 142
+      "roleScore": 46
     },
     "88307361": {
       "id": 88307361,

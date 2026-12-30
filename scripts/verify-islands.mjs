@@ -587,5 +587,34 @@ assert("Maliss pure shell scales Underground=3 and runs 2x Hearts Crypter + 2x W
   && (malPure.extraDeck.find((c) => c.name === "Maliss <Q> White Binder")?.count || 0) === 2,
   `Underground=${malPure.mainDeck.find((c) => c.name === "Maliss in Underground")?.count || 0} Crypter=${malPure.extraDeck.find((c) => c.name === "Maliss <Q> Hearts Crypter")?.count || 0} Binder=${malPure.extraDeck.find((c) => c.name === "Maliss <Q> White Binder")?.count || 0}`);
 
+// --- 10. BATCH I REGRESSIONS (PRIESTESS, TOON ULTIMATE, MAUSOLEUM, @IGNISTER, CHESSY CAT, DARK HOLE DRAGON) ---
+console.log("\n=== 10. BATCH I REGRESSIONS (TARGET-REACTIVE, NAMED FUSION, MAUSOLEUM, @IGNISTER, STAPLES) ===");
+const prId = findId("Priestess with Eyes of Blue");
+const prRc = prId ? classifyCardRole(prId, ocgCards, ocgScripts) : null;
+assert("classifyCardRole(Priestess with Eyes of Blue) is GY_UTILITY (1x, not ROTA_STARTER)",
+  Boolean(prRc && prRc.role === "GY_UTILITY" && prRc.suggestedCopies === 1),
+  `role=${prRc?.role} copies=${prRc?.suggestedCopies}`);
+const bePure = beBuilt.shells[0].deck;
+assert("canDeckSummonExtraCard rejects Blue-Eyes Toon Ultimate Dragon on Blue-Eyes core",
+  !canDeckSummonExtraCard(findId("Blue-Eyes Toon Ultimate Dragon"), bePure.mainDeck, ocgCards, ocgScripts));
+assert("Blue-Eyes Primite shell has 1x Mausoleum of White, 0x Toon Ultimate, 0x Priestess, and Hieratic Seal in ED",
+  Boolean(bePrimShell
+    && bePrimShell.deck.mainDeck.some((c) => c.name === "Mausoleum of White")
+    && !bePrimShell.deck.extraDeck.some((c) => c.name === "Blue-Eyes Toon Ultimate Dragon")
+    && !bePrimShell.deck.mainDeck.some((c) => c.name === "Priestess with Eyes of Blue")
+    && beEd.some((c) => c.name === "Hieratic Seal of the Heavenly Spheres")),
+  bePrimShell ? `Maus=${bePrimShell.deck.mainDeck.some((c) => c.name === "Mausoleum of White")} Toon=${bePrimShell.deck.extraDeck.some((c) => c.name === "Blue-Eyes Toon Ultimate Dragon")} Priest=${bePrimShell.deck.mainDeck.some((c) => c.name === "Priestess with Eyes of Blue")}` : "missing");
+const malTopMetaSeed = (malBuilt.rankedPackages || []).find((x) => x.pkg.source === "meta-seed")?.pkg?.id;
+const cyberseClimbers = new Set(["Link Decoder", "Linguriboh", "Cyberse Wicckid", "Transcode Talker", "G Golem Crystal Heart", "Firewall Dragon", "Allied Code Talker @Ignister"]);
+const malCyberseEdCnt = malPure.extraDeck.filter((c) => cyberseClimbers.has(c.name)).length;
+assert("Maliss ranks @Ignister #1 among meta-seed packages, scales Chessy Cat=3, and includes >=2 Cyberse ED climbers",
+  malTopMetaSeed === "ignister-cyberse"
+  && (malPure.mainDeck.find((c) => c.name === "Maliss <P> Chessy Cat")?.count || 0) === 3
+  && malCyberseEdCnt >= 2,
+  `topMetaSeed=${malTopMetaSeed} Chessy=${malPure.mainDeck.find((c) => c.name === "Maliss <P> Chessy Cat")?.count || 0} cyberseEd=${malCyberseEdCnt}`);
+assert("Ryzeal pure shell has 0x Dark Hole Dragon and keeps 1x Bonfire",
+  !rzPure.mainDeck.some((c) => c.name === "Dark Hole Dragon") && rzPure.mainDeck.some((c) => c.name === "Bonfire"),
+  `DHD=${rzCnt("Dark Hole Dragon")} Bonfire=${rzCnt("Bonfire")}`);
+
 console.log(`\n=== VERIFY-ISLANDS: ${passed} passed, ${failed} failed (${((Date.now() - t0) / 1000).toFixed(1)}s) ===`);
 process.exit(failed > 0 ? 1 : 0);
