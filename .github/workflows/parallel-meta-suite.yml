@@ -20,6 +20,7 @@ on:
           - universal-backbone
           - universal-backbone-deep
           - universal-backbone-gen3
+          - universal-brew-s10
           - deep-overnight
           - scoreboard
           - benchmarks
@@ -89,7 +90,7 @@ jobs:
 
   parallel-cloud-matrix:
     needs: regression-gate
-    if: github.event_name == 'workflow_dispatch' && inputs.suite != 'regression-only' && inputs.suite != 'universal-backbone' && inputs.suite != 'universal-backbone-deep' && inputs.suite != 'universal-backbone-gen3'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite != 'regression-only' && inputs.suite != 'universal-backbone' && inputs.suite != 'universal-backbone-deep' && inputs.suite != 'universal-backbone-gen3' && inputs.suite != 'universal-brew-s10'
     runs-on: windows-latest
     timeout-minutes: 300
     strategy:
@@ -1271,4 +1272,98 @@ jobs:
             data/models/universal-zeroshot-gen2-check-report.md
             data/models/universal-zeroshot-gen3-report.md
             data/models/universal-gen3-report.md
+          if-no-files-found: ignore
+
+  universal-brew-s10:
+    needs: regression-gate
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'universal-brew-s10'
+    runs-on: windows-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - archetype: unchained
+            name: unchained-cloud-s10
+            core: "Unchained Soul of Shyama:2+,Unchained Twins - Sarama:1+,Unchained Twins - Rakea:1+,Unchained Twins - Aruha:1+,Unchained Soul Lord of Yama:1+,D/D/D Wave High King Caesar:1+,Reincarnation of the Unchained:2+"
+            meta: "meta-dc-dec2026-unchained-fiendsmith,meta-mdm-dec2026-unchained-pure-impulse"
+          - archetype: synchron
+            name: synchron-cloud-s10
+            core: "Junk Synchron:1+,Junk Meister:1+,Synchro Fellowship:1+,Assault Synchron:1+,Junk Speeder:1+"
+            meta: "meta-dc-dec2026-synchron-ftk"
+          - archetype: ryzeal
+            name: ryzeal-cloud-s10
+            core: "Ice Ryzeal:1+,Ext Ryzeal:1+,Sword Ryzeal:1+,Ryzeal Detonator:1+,Ryzeal Duo Drive:1+"
+            meta: "ryzeal-ydk"
+          - archetype: branded
+            name: branded-cloud-s10
+            core: "Aluber the Jester of Despia:1+,Fallen of Albaz:1+,Branded Fusion:1+,Mirrorjade the Iceblade Dragon:1+,Albion the Branded Dragon:1+"
+            meta: "branded-despia-ydk,meta-mdm-dec2026-branded-chaos-ritual"
+          - archetype: maliss
+            name: maliss-cloud-s10
+            core: "Maliss <P> Dormouse:1+,Maliss <P> White Rabbit:1+,Maliss <P> Chessy Cat:1+,Maliss in Underground:1+,Maliss <Q> Hearts Crypter:1+,Maliss <Q> White Binder:1+"
+            meta: "maliss-ydk"
+          - archetype: blue-eyes
+            name: blue-eyes-cloud-s10
+            core: "Blue-Eyes White Dragon:2+,Sage with Eyes of Blue:1+,Maiden of White:1+,Wishes for Eyes of Blue:1+,Spirit with Eyes of Blue:1+,Blue-Eyes Spirit Dragon:1+"
+            meta: "blue-eyes-primite-ydk"
+          - archetype: pendulum
+            name: pendulum-cloud-s10
+            core: "Supreme King Dragon Darkwurm:1+,Supreme King Gate Magician:1+,Supreme King Gate Zero:1+,Supreme King Dragon Lightwurm:1+,Heavymetalfoes Electrumite:1+,Beyond the Pendulum:1+"
+            meta: "supreme-king-pendulum-ydk"
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cache ProjectIgnis data
+        uses: actions/cache@v4
+        with:
+          path: C:\ProjectIgnis
+          key: projectignis-v2-2026-12-30
+      - name: Populate ProjectIgnis if missing
+        run: |
+          if (-not (Test-Path "C:\ProjectIgnis\ocgcore.dll")) {
+            New-Item -ItemType Directory -Path "C:\ProjectIgnis\repositories" -Force | Out-Null
+            git clone --depth 1 https://github.com/ProjectIgnis/CardScripts.git C:\ProjectIgnis\script
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB.git C:\ProjectIgnis\expansions
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/DeltaBagooska.git C:\ProjectIgnis\repositories\delta-bagooska
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/LFLists.git C:\ProjectIgnis\repositories\lflists
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item C:\ProjectIgnis\repositories\delta-bagooska\bin\ocgcore.dll C:\ProjectIgnis\ocgcore.dll -Force
+          } else { Write-Host "Using cached C:\ProjectIgnis" }
+      - name: Build native C# solvers
+        run: pwsh -File scripts/build-native.ps1
+      - name: Build OCG and derived caches
+        run: node scripts/build-ocg-cache.mjs --with-derived
+      - name: Brew ${{ matrix.archetype }} with Universal AlphaZero v3 Gen-3 Champion
+        env:
+          BREW_NAME: ${{ matrix.name }}
+          CORE: ${{ matrix.core }}
+          META: ${{ matrix.meta }}
+        run: |
+          node scripts/brew-deck.mjs `
+            --core "$env:CORE" `
+            --name "$env:BREW_NAME" `
+            --fair-only --universal-backbone --max-shells 10 `
+            --hands 10 --ms 5000 --playoff-ms 10000 --fair-evo-rounds 3 --island-elites 3 `
+            --playoff-warmup-gens 2 --playoff-warmup-hands 8 --playoff-warmup-ms 5000 `
+            --benchmark-meta "$env:META" `
+            --threads 4 --workers 4
+      - name: Upload s10 brew results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-s10-${{ matrix.archetype }}
+          path: |
+            data/decks/*cloud-s10*
+            data/models/*cloud-s10*
           if-no-files-found: ignore

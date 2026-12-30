@@ -127,6 +127,15 @@ const PLAYOFF_WARMUP_GENS = Math.max(0, Number(getFlag("playoff-warmup-gens", "0
 const PLAYOFF_WARMUP_HANDS = Math.max(2, Number(getFlag("playoff-warmup-hands", "8")));
 const PLAYOFF_WARMUP_MS = Math.max(1500, Number(getFlag("playoff-warmup-ms", "4000")));
 const PLAYOFF_MS = Math.max(1500, Number(getFlag("playoff-ms", String(MS_PER_HAND))));
+const USE_UNIVERSAL_BACKBONE = hasFlag("universal-backbone") || Boolean(getFlag("universal-g1", "")) || Boolean(getFlag("universal-g2", ""));
+const DEFAULT_UNI_G1 = path.join(MODELS_DIR, "universal-az-g1.best.json");
+const DEFAULT_UNI_G2 = path.join(MODELS_DIR, "universal-az-g2.best.json");
+const UNIVERSAL_G1 = USE_UNIVERSAL_BACKBONE ? path.resolve(ROOT, getFlag("universal-g1", DEFAULT_UNI_G1)) : "";
+const UNIVERSAL_G2 = USE_UNIVERSAL_BACKBONE ? path.resolve(ROOT, getFlag("universal-g2", DEFAULT_UNI_G2)) : "";
+if (USE_UNIVERSAL_BACKBONE && (!fs.existsSync(UNIVERSAL_G1) || !fs.existsSync(UNIVERSAL_G2))) {
+  console.error(`ERROR: --universal-backbone requested, but model files not found: ${UNIVERSAL_G1} / ${UNIVERSAL_G2}`);
+  process.exit(1);
+}
 const GRADUATE = hasFlag("graduate");
 const NO_KB = hasFlag("no-kb");
 const RETEST_PRUNED = hasFlag("retest-pruned");
@@ -496,12 +505,26 @@ function computeSynergyAdjustedScore(matchEv, coreReachedRate, coreActiveUsageRa
   };
 }
 
+const _modelFeatureVersionCache = new Map();
+function isUniversalV3Model(modelPath) {
+  if (!modelPath || !fs.existsSync(modelPath)) return false;
+  if (_modelFeatureVersionCache.has(modelPath)) return _modelFeatureVersionCache.get(modelPath);
+  let isV3 = false;
+  try {
+    const raw = JSON.parse(fs.readFileSync(modelPath, "utf8"));
+    isV3 = Number(raw.featureVersion || 1) >= 3;
+  } catch {}
+  _modelFeatureVersionCache.set(modelPath, isV3);
+  return isV3;
+}
+
 function prepareExpandedModelPair(deckObj, g1Path, g2Path) {
   if (!g1Path && !g2Path) return { g1Path: "", g2Path: "", g1Obj: null, g2Obj: null, added: [], cleanup: () => {} };
   const allNames = [...new Set([...(deckObj.mainDeck || []).map((c) => c.name), ...(deckObj.extraDeck || []).map((c) => c.name)])];
   const tmpFiles = [];
   const expandSlot = (srcPath, tag) => {
     if (!srcPath || !fs.existsSync(srcPath)) return { path: "", obj: null, added: [] };
+    if (isUniversalV3Model(srcPath)) return { path: srcPath, obj: null, added: [] };
     const srcObj = JSON.parse(fs.readFileSync(srcPath, "utf8"));
     const vocab = new Set((srcObj.cardVocab || []).map((n) => String(n).toLowerCase()));
     const missing = allNames.filter((n) => n && !vocab.has(n.toLowerCase()));
@@ -776,6 +799,7 @@ async function runPilotBurst(deckObj, g1Path, g2Path, g1Daemon, g2Daemon, cycle,
   const { deckProfile } = buildMergedSolverProfile(mainDeckIds, extraDeckIds, ocgCards, ocgScripts);
   const { cardsSubset, scriptsSubset } = buildSlimDb(mainDeckIds, extraDeckIds, deckProfile);
 
+  const trainEpochs = (isUniversalV3Model(g1Path) || isUniversalV3Model(g2Path)) ? "4" : "1";
   for (let g = 1; g <= gens; g++) {
     let addedG1 = 0, addedG2 = 0;
     const g1Base = { mainDeck: mainDeckIds, extraDeck: extraDeckIds, azModelPath: g1Path, cardsSubset, scriptsSubset, deckProfile };
@@ -797,7 +821,7 @@ async function runPilotBurst(deckObj, g1Path, g2Path, g1Daemon, g2Daemon, cycle,
       const tmp = path.join(os.tmpdir(), `brew_g1_c${cycle}_g${g}_${process.pid}.jsonl`);
       try {
         fs.writeFileSync(tmp, g1Buf.map((x) => JSON.stringify(x)).join("\n") + "\n", "utf8");
-        execFileSync(TRAINER_EXE, ["train", g1Path, tmp, "1", String(TRAIN_LR)], { stdio: "ignore" });
+        execFileSync(TRAINER_EXE, ["train", g1Path, tmp, trainEpochs, String(TRAIN_LR)], { stdio: "ignore" });
       } finally { try { if (fs.existsSync(tmp)) fs.unlinkSync(tmp); } catch {} }
     }
 
@@ -820,7 +844,7 @@ async function runPilotBurst(deckObj, g1Path, g2Path, g1Daemon, g2Daemon, cycle,
       const tmp = path.join(os.tmpdir(), `brew_g2_c${cycle}_g${g}_${process.pid}.jsonl`);
       try {
         fs.writeFileSync(tmp, g2Buf.map((x) => JSON.stringify(x)).join("\n") + "\n", "utf8");
-        execFileSync(TRAINER_EXE, ["train", g2Path, tmp, "1", String(TRAIN_LR)], { stdio: "ignore" });
+        execFileSync(TRAINER_EXE, ["train", g2Path, tmp, trainEpochs, String(TRAIN_LR)], { stdio: "ignore" });
       } finally { try { if (fs.existsSync(tmp)) fs.unlinkSync(tmp); } catch {} }
     }
     console.log(`  [${opts.tag || `Pilot Burst C${cycle}`} G${g}/${gens}] G1 +${addedG1}s (buf=${g1Buf.length}) | G2 +${addedG2}s (buf=${g2Buf.length})`);
@@ -829,7 +853,7 @@ async function runPilotBurst(deckObj, g1Path, g2Path, g1Daemon, g2Daemon, cycle,
 
 async function warmupTempPilotPair(deckObj, g1Pool, g2Pool, seedTag) {
   if (PLAYOFF_WARMUP_GENS <= 0 || !fs.existsSync(TRAINER_EXE)) {
-    return { g1Path: "", g2Path: "", cleanup: () => {} };
+    return { g1Path: UNIVERSAL_G1, g2Path: UNIVERSAL_G2, cleanup: () => {} };
   }
   const stamp = `${process.pid}_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
   const tmpDeck = path.join(os.tmpdir(), `brew_po_deck_${stamp}.json`);
@@ -840,12 +864,17 @@ async function warmupTempPilotPair(deckObj, g1Pool, g2Pool, seedTag) {
   };
   try {
     fs.writeFileSync(tmpDeck, JSON.stringify(deckObj), "utf8");
-    initBrewModels(tmpDeck, tmpG1, tmpG2);
+    if (USE_UNIVERSAL_BACKBONE && fs.existsSync(UNIVERSAL_G1) && fs.existsSync(UNIVERSAL_G2)) {
+      fs.copyFileSync(UNIVERSAL_G1, tmpG1);
+      fs.copyFileSync(UNIVERSAL_G2, tmpG2);
+    } else {
+      initBrewModels(tmpDeck, tmpG1, tmpG2);
+    }
     await runPilotBurst(deckObj, tmpG1, tmpG2, g1Pool, g2Pool, seedTag, [], [], {
       gens: PLAYOFF_WARMUP_GENS,
       hands: PLAYOFF_WARMUP_HANDS,
       ms: PLAYOFF_WARMUP_MS,
-      tag: `PlayoffWarmup[${deckObj.island || deckObj.id}]`,
+      tag: `${USE_UNIVERSAL_BACKBONE ? "UniWarmup" : "PlayoffWarmup"}[${deckObj.island || deckObj.id}]`,
     });
     return { g1Path: tmpG1, g2Path: tmpG2, cleanup };
   } catch (err) {
@@ -1316,10 +1345,10 @@ async function evaluateBrewCandidateTwoStratum(label, baseDeck, candDeck, seedCo
   const sg1 = pickStrat(g1A, g1B, evalHands);
   const sg2 = pickStrat(g2A, g2B, evalHands);
 
-  const bG1Req = { mainDeck: bExp.mainDeckIds, extraDeck: bExp.extraDeckIds, azModelPath: "", cardsSubset: bDb.cardsSubset, scriptsSubset: bDb.scriptsSubset, deckProfile: bProfBundle.deckProfile };
-  const cG1Req = { mainDeck: cExp.mainDeckIds, extraDeck: cExp.extraDeckIds, azModelPath: "", cardsSubset: cDb.cardsSubset, scriptsSubset: cDb.scriptsSubset, deckProfile: cProfBundle.deckProfile };
-  const bG2Req = { mainDeck: bExp.mainDeckIds, extraDeck: bExp.extraDeckIds, deckProfile: bProfBundle.deckProfile, azModelPath: "" };
-  const cG2Req = { mainDeck: cExp.mainDeckIds, extraDeck: cExp.extraDeckIds, deckProfile: cProfBundle.deckProfile, azModelPath: "" };
+  const bG1Req = { mainDeck: bExp.mainDeckIds, extraDeck: bExp.extraDeckIds, azModelPath: UNIVERSAL_G1, cardsSubset: bDb.cardsSubset, scriptsSubset: bDb.scriptsSubset, deckProfile: bProfBundle.deckProfile };
+  const cG1Req = { mainDeck: cExp.mainDeckIds, extraDeck: cExp.extraDeckIds, azModelPath: UNIVERSAL_G1, cardsSubset: cDb.cardsSubset, scriptsSubset: cDb.scriptsSubset, deckProfile: cProfBundle.deckProfile };
+  const bG2Req = { mainDeck: bExp.mainDeckIds, extraDeck: bExp.extraDeckIds, deckProfile: bProfBundle.deckProfile, azModelPath: UNIVERSAL_G2 };
+  const cG2Req = { mainDeck: cExp.mainDeckIds, extraDeck: cExp.extraDeckIds, deckProfile: cProfBundle.deckProfile, azModelPath: UNIVERSAL_G2 };
 
   const allG1Slots = [...sg1.selA.map((s) => ({ s, isA: true })), ...sg1.selB.map((s) => ({ s, isA: false }))];
   const g1Tasks = [];
@@ -1452,7 +1481,7 @@ function fmtRow(r) {
 async function main() {
   console.log(`=== BREW-ZERO: IMMUTABLE CORE -> FULL DECK EVOLUTION [${BREW_NAME}] ===`);
   console.log(`Solvers: G1=${path.basename(G1_EXE)} | G2=${path.basename(G2_EXE)} | Banlist=${activeBanlist.name}`);
-  console.log(`Config: Size=${MIN_SIZE}-${MAX_SIZE} | Synergy=${SYNERGY_MODE} | Shells=${MAX_SHELLS} | FairIslands=${ISLAND_ELITES}x${FAIR_EVO_ROUNDS}r | CoEvo=${COEVO_CYCLES}c | Eval=${HANDS}G1+${HANDS}G2 @ ${MS_PER_HAND}ms | Threads=${THREADS} | Workers=${WORKERS}x${Math.max(1, Math.floor(THREADS / WORKERS))}t${FAIR_ONLY ? " | FAIR-ONLY" : ""}`);
+  console.log(`Config: Size=${MIN_SIZE}-${MAX_SIZE} | Synergy=${SYNERGY_MODE} | Shells=${MAX_SHELLS} | FairIslands=${ISLAND_ELITES}x${FAIR_EVO_ROUNDS}r | CoEvo=${COEVO_CYCLES}c | Eval=${HANDS}G1+${HANDS}G2 @ ${MS_PER_HAND}ms | Threads=${THREADS} | Workers=${WORKERS}x${Math.max(1, Math.floor(THREADS / WORKERS))}t${FAIR_ONLY ? " | FAIR-ONLY" : ""}${USE_UNIVERSAL_BACKBONE ? ` | UNIVERSAL-V3(${path.basename(UNIVERSAL_G1)})` : ""}`);
 
   const seedCore = parseSeedCore(CORE_ARG, CORE_YDK ? path.resolve(ROOT, CORE_YDK) : "", ocgCards, ocgScripts, activeBanlist);
   if (seedCore.main.length === 0 && seedCore.extra.length === 0) {
@@ -1569,7 +1598,7 @@ async function main() {
       const screenRows = [];
       for (let i = 0; i < shells.length; i++) {
         const s = shells[i];
-        const res = await evaluateDeckWithSynergy(s.deck.name, s.deck, seedCore, g1Daemon, g2Daemon, "", "", { hands: screenHands, ms: screenMs, seedBase: SEED });
+        const res = await evaluateDeckWithSynergy(s.deck.name, s.deck, seedCore, g1Daemon, g2Daemon, UNIVERSAL_G1, UNIVERSAL_G2, { hands: screenHands, ms: screenMs, seedBase: SEED });
         screenRows.push({ shell: s.deck, res });
         console.log(`  [1A ${i + 1}/${shells.length}] ${fmtRow(res)}`);
       }
@@ -1596,7 +1625,7 @@ async function main() {
       console.log(`\n--- PHASE 1B: ISLAND-DIVERSE DEEP FINALS (${finalists.length} finalists across ${seenIslands.size} islands x ${HANDS}G1+${HANDS}G2 @ ${MS_PER_HAND}ms, fresh seeds) ---`);
       for (let i = 0; i < finalists.length; i++) {
         const f = finalists[i];
-        const res = await evaluateDeckWithSynergy(f.shell.name, f.shell, seedCore, g1Daemon, g2Daemon, "", "", { hands: HANDS, ms: MS_PER_HAND, seedBase: SEED + 200000 });
+        const res = await evaluateDeckWithSynergy(f.shell.name, f.shell, seedCore, g1Daemon, g2Daemon, UNIVERSAL_G1, UNIVERSAL_G2, { hands: HANDS, ms: MS_PER_HAND, seedBase: SEED + 200000 });
         p1Rows.push({ shell: f.shell, res });
         console.log(`  [1B ${i + 1}/${finalists.length}] ${fmtRow(res)}`);
       }
@@ -1616,7 +1645,7 @@ async function main() {
       console.log(`\n--- PHASE 1: MULTI-SHELL MCTS TOURNAMENT (${shells.length} legal shells) ---`);
       for (let i = 0; i < shells.length; i++) {
         const s = shells[i];
-        const res = await evaluateDeckWithSynergy(s.deck.name, s.deck, seedCore, g1Daemon, g2Daemon);
+        const res = await evaluateDeckWithSynergy(s.deck.name, s.deck, seedCore, g1Daemon, g2Daemon, UNIVERSAL_G1, UNIVERSAL_G2);
         p1Rows.push({ shell: s.deck, res });
         console.log(`  [${i + 1}/${shells.length}] ${fmtRow(res)}`);
       }
@@ -1659,7 +1688,7 @@ async function main() {
           for (let islIdx = 0; islIdx < activeIslandKeys.length; islIdx++) {
             const isl = activeIslandKeys[islIdx];
             const st = islandStates[isl];
-            const incRes = await evaluateDeckWithSynergy(`Incumbent R${r}`, st.deck, seedCore, g1Daemon, g2Daemon, "", "", { hands: HANDS, ms: MS_PER_HAND, seedBase: roundSeed });
+            const incRes = await evaluateDeckWithSynergy(`Incumbent R${r}`, st.deck, seedCore, g1Daemon, g2Daemon, UNIVERSAL_G1, UNIVERSAL_G2, { hands: HANDS, ms: MS_PER_HAND, seedBase: roundSeed });
             st.res = incRes;
             console.log(`    [INC ${isl}] ${fmtRow(incRes)}`);
             const allMuts = proposeBrewMutations(st.deck, seedCore, arch, rankedPackages, edPool, staples, fairRng, incRes.cardTelemetry, { knowledge, banlistHash, engineIndex, coreDna: dna, goalPackages }, isl);
@@ -1714,7 +1743,7 @@ async function main() {
     const playoffIslands = Object.entries(islandStates);
     if (playoffIslands.length > 0 && fairPlayoffRows.length === 0) {
       const playoffSeed = SEED + 400000;
-      const poMode = PLAYOFF_WARMUP_GENS > 0 ? `PLAYOFF WARMUP ${PLAYOFF_WARMUP_GENS}g x ${PLAYOFF_WARMUP_HANDS}h @ ${PLAYOFF_WARMUP_MS}ms` : "Uniform MCTS";
+      const poMode = `${USE_UNIVERSAL_BACKBONE ? "Universal v3 + " : ""}${PLAYOFF_WARMUP_GENS > 0 ? `PLAYOFF WARMUP ${PLAYOFF_WARMUP_GENS}g x ${PLAYOFF_WARMUP_HANDS}h @ ${PLAYOFF_WARMUP_MS}ms` : "Uniform MCTS"}`;
       console.log(`\n--- PHASE 2B: FAIR CROSS-ISLAND PLAYOFF (${playoffIslands.length} evolved islands x ${HANDS}G1+${HANDS}G2 @ ${PLAYOFF_MS}ms, CRN seed=${playoffSeed}, ${poMode}) ---`);
       const livePlayoff = [];
       let poIdx = 0;
@@ -1888,6 +1917,7 @@ async function main() {
     `- **Generated:** ${new Date().toISOString()}`,
     `- **Banlist:** ${activeBanlist.name} | **Final Legality:** ${finalLeg.legal ? "LEGAL" : "ILLEGAL: " + finalLeg.violations.join("; ")}`,
     `- **Synergy Mode:** \`${SYNERGY_MODE}\` | **Final Deck Size:** ${bestDeck.mainCount} Main / ${bestDeck.extraCount} Extra`,
+    `- **Pilot Backbone:** ${USE_UNIVERSAL_BACKBONE ? `Universal AlphaZero v3 (\`${path.basename(UNIVERSAL_G1)}\` / \`${path.basename(UNIVERSAL_G2)}\`)` : "Uniform MCTS"}`,
     `- **Cross-Run Knowledge Update:** ${kbSummaryLine}`,
     `- **Immutable Core:** ${seedCore.main.map((c) => `${c.count}x ${c.name}`).concat(seedCore.extra.map((c) => `${c.count}x ${c.name} (ED)`)).join(", ")}`,
     `- **Final Score:** \`SYNERGY_EV=${bestRes.synergyEv}\` | \`MATCH_EV=${bestRes.matchEv}\` | Core Reach=${bestRes.coreReachedPct}% | Core Used=${bestRes.coreUsedPct}% | Core Lift=${bestRes.coreLift >= 0 ? "+" : ""}${bestRes.coreLift}`,
