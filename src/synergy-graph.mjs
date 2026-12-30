@@ -653,7 +653,10 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
     const mAt = Number(mc.at || 0);
     if (mName.includes("fydraulis harmonia")) hasFydraulis = true;
     if (mName.includes("rank-up-magic")) hasRum = true;
-    if (mName.includes("fiendsmith")) hasFiendsmith = true;
+    if (mName.includes("fiendsmith")) {
+      hasFiendsmith = true;
+      hasFusionEnabler = true;
+    }
     if (mt & TYPE_MONSTER) {
       monsterTotal += cnt;
       if ((mt & 0x1000) && !T1_SPENDABLE_HT_IDS.has(Number(item.id))) tuners += cnt;
@@ -714,7 +717,7 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
       + lines.filter((ln) => /Link\.AddProcedure|Xyz\.AddProcedure|Synchro\.AddProcedure|Fusion\.AddProc|matfilter|lfilter|mfilter|ffilter/i.test(ln)).join("\n");
     // Only treat IsSetCard inside the procedure / material filter block as a hard summon requirement
     const filterFnBlocks = [];
-    const fnRe = /function\s+s\.(matfilter|lfilter|mfilter|ffilter|sfilter)\b[\s\S]*?\nend/gi;
+    const fnRe = /function\s+s\.(matfilter|lfilter|mfilter|ffilter|sfilter|xyzfilter)\b[\s\S]*?\nend/gi;
     let fm;
     while ((fm = fnRe.exec(lua)) !== null) filterFnBlocks.push(fm[0]);
     const procLineMatches = lines.filter((ln) => /(Link\.AddProcedure|Xyz\.AddProcedure|Synchro\.AddProcedure|Fusion\.AddProc).*IsSetCard/i.test(ln));
@@ -728,7 +731,7 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
       if (val > 0) reqSetcodes.add(val);
     }
     // Check inline Link/Xyz/Fusion AddProcedure calls with a single-line anonymous function(c,...) return c:IsSetCard(...)
-    const inlineRe = /(?:Link|Xyz|Synchro|Fusion)\.AddProc\w*\s*\([^;]*?IsSetCard\s*\(\s*(SET_[A-Z0-9_]+|0x[0-9a-fA-F]+)/g;
+    const inlineRe = /(?:Link|Xyz|Synchro|Fusion)\.AddProc\w*\s*\([^\r\n;]*?IsSetCard\s*\(\s*(SET_[A-Z0-9_]+|0x[0-9a-fA-F]+)/g;
     while ((sm = inlineRe.exec(procSlice)) !== null) {
       const tok = sm[1];
       const val = tok.startsWith("0x") ? (parseInt(tok, 16) & 0xfff) : (setConst.get(tok) || 0);
@@ -752,21 +755,25 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
     }
   }
 
-  // 4. Synchro
-  if (t & TYPE_SYNCHRO) {
-    return tuners >= 2;
-  }
-
-  // Helper: collect required RACE_* constants from Link/Xyz procedure call & material check/filter functions
+  // Helper: extract ONLY procedure lines and helper functions they reference
+  const extractProcHelperText = (luaText, procRegex) => {
+    const procLines = luaText.split(/\r?\n/).filter((ln) => procRegex.test(ln));
+    const chunks = [...procLines];
+    const fnNames = new Set();
+    for (const ln of procLines) {
+      for (const m of ln.matchAll(/\bs\.([A-Za-z0-9_]+)\b/g)) fnNames.add(m[1]);
+    }
+    for (const fn of fnNames) {
+      const fnRe = new RegExp(`function\\s+s\\.${fn}\\b[\\s\\S]*?\\nend`, "g");
+      let fm;
+      while ((fm = fnRe.exec(luaText)) !== null) chunks.push(fm[0]);
+    }
+    return chunks.join("\n");
+  };
   const collectRequiredRaceCodes = (luaText, procRegex) => {
     const req = new Set();
     if (!luaText || !procRegex.test(luaText)) return req;
-    const chunks = [luaText.slice(0, 1200)];
-    const fnRe = /function\s+s\.(lcheck|lfilter|matfilter|mfilter|ffilter|sfilter|xyzfilter)\b[\s\S]*?\nend/gi;
-    let fm;
-    while ((fm = fnRe.exec(luaText)) !== null) chunks.push(fm[0]);
-    const procLines = luaText.split(/\r?\n/).filter((ln) => procRegex.test(ln));
-    const checkText = [...chunks, ...procLines].join("\n");
+    const checkText = extractProcHelperText(luaText, procRegex);
     for (const [constName, codeStr] of Object.entries(RACE_NAME_TO_BIT)) {
       if (new RegExp(`\\b${constName}\\b`).test(checkText)) req.add(codeStr);
     }
@@ -778,14 +785,45 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
     for (const codeStr of reqCodes) total += (raceCounts.get(codeStr) || 0);
     return total >= 4;
   };
+  const ATTR_NAME_TO_BIT = {
+    ATTRIBUTE_EARTH: 1,
+    ATTRIBUTE_WATER: 2,
+    ATTRIBUTE_FIRE: 4,
+    ATTRIBUTE_WIND: 8,
+    ATTRIBUTE_LIGHT: 16,
+    ATTRIBUTE_DARK: 32,
+  };
+
+  // 4. Synchro
+  if (t & TYPE_SYNCHRO) {
+    if (tuners < 2) return false;
+    if (lua && /Synchro\.AddProcedure\s*\(/.test(lua)) {
+      const procText = extractProcHelperText(lua, /Synchro\.AddProcedure\s*\(/);
+      const reqAttrs = [];
+      for (const [attrName, bit] of Object.entries(ATTR_NAME_TO_BIT)) {
+        if (new RegExp(`\\b${attrName}\\b`).test(procText)) reqAttrs.push(bit);
+      }
+      if (reqAttrs.length > 0) {
+        let attrTotal = 0;
+        for (const bit of reqAttrs) attrTotal += (attrCounts.get(bit) || 0);
+        if (attrTotal < 4) return false;
+      }
+    }
+    return true;
+  }
 
   // 5. Xyz
   if (t & TYPE_XYZ) {
     if (lua && /Xyz\.AddProcedure\s*\(/.test(lua)) {
+      const procText = extractProcHelperText(lua, /Xyz\.AddProcedure\s*\(/);
+      // Alternate overlay onto any Xyz monster (e.g., Divine Arsenal AA-ZEUS - Sky Thunder), excluding archetype-locked rank-ups (e.g., D/D/D Marksman King Tell)
+      if (/TYPE_XYZ/.test(procText) && !/IsSetCard/.test(procText)) {
+        return [...lvCounts.values()].some((cnt) => cnt >= 4);
+      }
       const reqRaces = collectRequiredRaceCodes(lua, /Xyz\.AddProcedure\s*\(/);
       if (!satisfiesRaceUnion(reqRaces)) return false;
     }
-    return (lvCounts.get(lv) || 0) >= 4;
+    return (lvCounts.get(lv) || 0) >= (lv >= 7 ? 3 : 4);
   }
 
   // 6. Link strict material checks
@@ -833,7 +871,7 @@ export function canDeckSummonExtraCard(edCardId, mainDeckItems, ocgCards, ocgScr
     }
     if (hasFusionEnabler) return true;
     if (/dark magician of destruction|phantom of yubel|fiendsmith's lacrima|chimeratech/i.test(name)) return true;
-    if (/Fusion\.AddContactProc|aux\.AddFusionProc.*LOCATION_GRAVE|aux\.AddContactFusion/i.test(lua)) return true;
+    if (/Fusion\.AddContactProc|aux\.AddFusionProc.*LOCATION_GRAVE|aux\.AddContactFusion|EFFECT_SPSUMMON_PROC/i.test(lua)) return true;
     if (hasFiendsmith && low.includes("fiendsmith")) return true;
     return false;
   }

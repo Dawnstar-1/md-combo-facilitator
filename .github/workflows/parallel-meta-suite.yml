@@ -204,8 +204,8 @@ jobs:
             } elseif ($env:SUITE -eq "multi-brew") {
               node scripts/brew-deck.mjs `
                 --core "Unchained Soul of Shyama:2+,Unchained Twins - Sarama:1+,Unchained Twins - Rakea:1+,Unchained Twins - Aruha:1+,Unchained Soul Lord of Yama:1+,D/D/D Wave High King Caesar:1+,Reincarnation of the Unchained:2+" `
-                --name unchained-cloud-s8 --fair-only --max-shells 10 `
-                --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+                --name unchained-cloud-s9 --fair-only --max-shells 10 `
+                --hands 10 --ms 5000 --playoff-ms 10000 --fair-evo-rounds 3 --island-elites 3 `
                 --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
                 --benchmark-meta meta-dc-dec2026-unchained-fiendsmith,meta-mdm-dec2026-unchained-pure-impulse `
                 --threads 4 --workers 4
@@ -235,8 +235,8 @@ jobs:
             } elseif ($env:SUITE -eq "multi-brew") {
               node scripts/brew-deck.mjs `
                 --core "Junk Synchron:1+,Junk Meister:1+,Synchro Fellowship:1+,Assault Synchron:1+,Junk Speeder:1+" `
-                --name synchron-cloud-s8 --fair-only --max-shells 10 `
-                --hands 10 --ms 6000 --fair-evo-rounds 3 --island-elites 3 `
+                --name synchron-cloud-s9 --fair-only --max-shells 10 `
+                --hands 10 --ms 6000 --playoff-ms 10000 --fair-evo-rounds 3 --island-elites 3 `
                 --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
                 --benchmark-meta meta-dc-dec2026-synchron-ftk `
                 --threads 4 --workers 4
@@ -266,8 +266,8 @@ jobs:
             } elseif ($env:SUITE -eq "multi-brew") {
               node scripts/brew-deck.mjs `
                 --core "Ice Ryzeal:1+,Ext Ryzeal:1+,Sword Ryzeal:1+,Ryzeal Detonator:1+,Ryzeal Duo Drive:1+" `
-                --name ryzeal-cloud-s8 --fair-only --max-shells 10 `
-                --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+                --name ryzeal-cloud-s9 --fair-only --max-shells 10 `
+                --hands 10 --ms 5000 --playoff-ms 10000 --fair-evo-rounds 3 --island-elites 3 `
                 --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
                 --benchmark-meta ryzeal-ydk `
                 --threads 4 --workers 4
@@ -290,8 +290,8 @@ jobs:
             } elseif ($env:SUITE -eq "multi-brew") {
               node scripts/brew-deck.mjs `
                 --core "Aluber the Jester of Despia:1+,Fallen of Albaz:1+,Branded Fusion:1+,Mirrorjade the Iceblade Dragon:1+,Albion the Branded Dragon:1+" `
-                --name branded-cloud-s8 --fair-only --max-shells 10 `
-                --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+                --name branded-cloud-s9 --fair-only --max-shells 10 `
+                --hands 10 --ms 5000 --playoff-ms 10000 --fair-evo-rounds 3 --island-elites 3 `
                 --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
                 --benchmark-meta branded-despia-ydk `
                 --threads 4 --workers 4
@@ -314,8 +314,8 @@ jobs:
             } elseif ($env:SUITE -eq "extra-mechanics") {
               node scripts/brew-deck.mjs `
                 --core "Maliss <P> Dormouse:1+,Maliss <P> White Rabbit:1+,Maliss <P> Chessy Cat:1+,Maliss in Underground:1+,Maliss <Q> Hearts Crypter:1+,Maliss <Q> White Binder:1+" `
-                --name maliss-cloud-s8 --fair-only --max-shells 10 `
-                --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+                --name maliss-cloud-s9 --fair-only --max-shells 10 `
+                --hands 10 --ms 5000 --playoff-ms 10000 --fair-evo-rounds 3 --island-elites 3 `
                 --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
                 --benchmark-meta maliss-ydk `
                 --threads 4 --workers 4
@@ -338,8 +338,8 @@ jobs:
             } elseif ($env:SUITE -eq "extra-mechanics") {
               node scripts/brew-deck.mjs `
                 --core "Blue-Eyes White Dragon:2+,Sage with Eyes of Blue:1+,Maiden of White:1+,Wishes for Eyes of Blue:1+,Spirit with Eyes of Blue:1+,Blue-Eyes Spirit Dragon:1+" `
-                --name blue-eyes-cloud-s8 --fair-only --max-shells 10 `
-                --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+                --name blue-eyes-cloud-s9 --fair-only --max-shells 10 `
+                --hands 10 --ms 5000 --playoff-ms 10000 --fair-evo-rounds 3 --island-elites 3 `
                 --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
                 --benchmark-meta blue-eyes-primite-ydk `
                 --threads 4 --workers 4
@@ -362,8 +362,8 @@ jobs:
             } elseif ($env:SUITE -eq "extra-mechanics") {
               node scripts/brew-deck.mjs `
                 --core "Supreme King Dragon Darkwurm:1+,Supreme King Gate Magician:1+,Supreme King Gate Zero:1+,Supreme King Dragon Lightwurm:1+,Heavymetalfoes Electrumite:1+,Beyond the Pendulum:1+" `
-                --name pendulum-cloud-s8 --fair-only --max-shells 10 `
-                --hands 10 --ms 5000 --fair-evo-rounds 3 --island-elites 3 `
+                --name pendulum-cloud-s9 --fair-only --max-shells 10 `
+                --hands 10 --ms 5000 --playoff-ms 10000 --fair-evo-rounds 3 --island-elites 3 `
                 --playoff-warmup-gens $env:WARMUP_GENS --playoff-warmup-hands 8 --playoff-warmup-ms 4000 `
                 --benchmark-meta supreme-king-pendulum-ydk `
                 --threads 4 --workers 4

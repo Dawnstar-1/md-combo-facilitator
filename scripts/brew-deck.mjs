@@ -126,6 +126,7 @@ const TRAIN_LR = Number(getFlag("lr", "0.0004"));
 const PLAYOFF_WARMUP_GENS = Math.max(0, Number(getFlag("playoff-warmup-gens", "0")));
 const PLAYOFF_WARMUP_HANDS = Math.max(2, Number(getFlag("playoff-warmup-hands", "8")));
 const PLAYOFF_WARMUP_MS = Math.max(1500, Number(getFlag("playoff-warmup-ms", "4000")));
+const PLAYOFF_MS = Math.max(1500, Number(getFlag("playoff-ms", String(MS_PER_HAND))));
 const GRADUATE = hasFlag("graduate");
 const NO_KB = hasFlag("no-kb");
 const RETEST_PRUNED = hasFlag("retest-pruned");
@@ -477,7 +478,7 @@ function computeSynergyAdjustedScore(matchEv, coreReachedRate, coreActiveUsageRa
     // pure shells cannot hijack their own core with a foreign engine.
     if (coreActiveUsageRate < 0.60) penalty += 25 * (0.60 - coreActiveUsageRate);
     if (coreReachedRate < 0.45) penalty += 25 * (0.45 - coreReachedRate);
-    if (hasForeignEngine && liftReliable && coreSynergyLift < -3.0 && !(coreReachedRate >= 0.75 && coreActiveUsageRate >= 0.75)) {
+    if (hasForeignEngine && liftReliable && coreSynergyLift < -3.0 && !(coreReachedRate >= 0.55 && coreActiveUsageRate >= 0.65)) {
       penalty += Math.min(12.0, 1.5 * Math.abs(coreSynergyLift + 3.0));
     }
     if (coreActiveUsageRate >= 0.70 && coreReachedRate >= 0.55) {
@@ -1683,6 +1684,8 @@ async function main() {
               console.log(`    [CONF ${isl} ${ok ? "✅" : "❌"} ${cpm.deltaMatchEv >= 0 ? "+" : ""}${cpm.deltaMatchEv} t=${cpm.pairedT >= 0 ? "+" : ""}${cpm.pairedT} G1P=${cpm.deltaG1Pure} G1H=${cpm.deltaG1Ht} Brk=${cpm.deltaG1Bricks} G2=${cpm.deltaG2Ev}] ${finalist.m.desc}${ok ? "" : " | BLOCKED: " + [...gate.reasons, ...(conf.penalty > (incRes.penalty || 0) + 2.0 ? [`penalty ${conf.penalty}>${incRes.penalty}`] : [])].join("; ")}`);
               if (ok) {
                 st.deck = cloneDeck(finalist.m.deck);
+                st.deck.id = `${BREW_NAME}-island-${isl}`;
+                st.deck.name = `${BREW_NAME} (Brew-Zero | ${isl})`;
                 st.deck.island = isl;
                 st.deck.mainCount = st.deck.mainDeck.reduce((a, x) => a + Number(x.count ?? 1), 0);
                 st.deck.extraCount = st.deck.extraDeck.reduce((a, x) => a + Number(x.count ?? 1), 0);
@@ -1712,15 +1715,17 @@ async function main() {
     if (playoffIslands.length > 0 && fairPlayoffRows.length === 0) {
       const playoffSeed = SEED + 400000;
       const poMode = PLAYOFF_WARMUP_GENS > 0 ? `PLAYOFF WARMUP ${PLAYOFF_WARMUP_GENS}g x ${PLAYOFF_WARMUP_HANDS}h @ ${PLAYOFF_WARMUP_MS}ms` : "Uniform MCTS";
-      console.log(`\n--- PHASE 2B: FAIR CROSS-ISLAND PLAYOFF (${playoffIslands.length} evolved islands x ${HANDS}G1+${HANDS}G2 @ ${MS_PER_HAND}ms, CRN seed=${playoffSeed}, ${poMode}) ---`);
+      console.log(`\n--- PHASE 2B: FAIR CROSS-ISLAND PLAYOFF (${playoffIslands.length} evolved islands x ${HANDS}G1+${HANDS}G2 @ ${PLAYOFF_MS}ms, CRN seed=${playoffSeed}, ${poMode}) ---`);
       const livePlayoff = [];
       let poIdx = 0;
       for (const [isl, st] of playoffIslands) {
         poIdx++;
+        st.deck.id = `${BREW_NAME}-island-${isl}`;
+        st.deck.name = `${BREW_NAME} (Brew-Zero | ${isl})`;
         const wm = await warmupTempPilotPair(st.deck, g1Daemon, g2Daemon, 900 + poIdx);
         let res;
         try {
-          res = await evaluateDeckWithSynergy(`Island[${isl}] Final`, st.deck, seedCore, g1Daemon, g2Daemon, wm.g1Path, wm.g2Path, { hands: HANDS, ms: MS_PER_HAND, seedBase: playoffSeed });
+          res = await evaluateDeckWithSynergy(`Island[${isl}] Final`, st.deck, seedCore, g1Daemon, g2Daemon, wm.g1Path, wm.g2Path, { hands: HANDS, ms: PLAYOFF_MS, seedBase: playoffSeed });
           if (res._exp) res._exp.cleanup();
         } finally {
           wm.cleanup();
@@ -1756,7 +1761,7 @@ async function main() {
           const wm = await warmupTempPilotPair(mDeck, g1Daemon, g2Daemon, 950 + mIdx);
           let mRes;
           try {
-            mRes = await evaluateDeckWithSynergy(mDeck.name || mid, mDeck, seedCore, g1Daemon, g2Daemon, wm.g1Path, wm.g2Path, { hands: HANDS, ms: MS_PER_HAND, seedBase: playoffSeed });
+            mRes = await evaluateDeckWithSynergy(mDeck.name || mid, mDeck, seedCore, g1Daemon, g2Daemon, wm.g1Path, wm.g2Path, { hands: HANDS, ms: PLAYOFF_MS, seedBase: playoffSeed });
             if (mRes._exp) mRes._exp.cleanup();
           } finally {
             wm.cleanup();

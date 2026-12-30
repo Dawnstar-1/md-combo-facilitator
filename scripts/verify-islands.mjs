@@ -616,5 +616,29 @@ assert("Ryzeal pure shell has 0x Dark Hole Dragon and keeps 1x Bonfire",
   !rzPure.mainDeck.some((c) => c.name === "Dark Hole Dragon") && rzPure.mainDeck.some((c) => c.name === "Bonfire"),
   `DHD=${rzCnt("Dark Hole Dragon")} Bonfire=${rzCnt("Bonfire")}`);
 
+// --- 11. BATCH J REGRESSIONS (ED SUMMONABILITY FALSE POSITIVES & STRICT TRUE NEGATIVES) ---
+console.log("\n=== 11. BATCH J REGRESSIONS (ED SUMMONABILITY PRECISION) ===");
+const loadDeckJson = (id) => JSON.parse(fs.readFileSync(path.join(ROOT, "data", "decks", `${id}.json`), "utf8"));
+const bjCases = [
+  ["ryzeal-ydk", "Traptrix Rafflesia", true],
+  ["ryzeal-ydk", "Infernal Flame Banshee", true],
+  ["ryzeal-ydk", "Divine Arsenal AA-ZEUS - Sky Thunder", true],
+  ["blue-eyes-cloud-s8-brew", "Number 38: Hope Harbinger Dragon Titanic Galaxy", true],
+  ["blue-eyes-primite-ydk", "Blue-Eyes Tyrant Dragon", true],
+  ["supreme-king-pendulum-ydk", "Odd-Eyes Absolute Dragon", true],
+  ["meta-dc-dec2026-unchained-fiendsmith", "The Duke of Demise", true],
+  ["branded-cloud-s8-brew", "Hieratic Seal of the Heavenly Spheres", false],
+  ["unchained-cloud-s8-brew", "D/D/D Abyss King Gilgamesh", false],
+  ["blue-eyes-cloud-s8-brew", "Blue-Eyes Toon Ultimate Dragon", false],
+];
+for (const [dId, edName, expectOk] of bjCases) {
+  const dp = path.join(ROOT, "data", "decks", `${dId}.json`);
+  if (!fs.existsSync(dp)) continue;
+  const dObj = loadDeckJson(dId);
+  const edId = findId(edName);
+  const actual = edId ? canDeckSummonExtraCard(edId, dObj.mainDeck, ocgCards, ocgScripts) : false;
+  assert(`canDeckSummonExtraCard(${edName} on ${dId}) === ${expectOk}`, actual === expectOk, `got=${actual}`);
+}
+
 console.log(`\n=== VERIFY-ISLANDS: ${passed} passed, ${failed} failed (${((Date.now() - t0) / 1000).toFixed(1)}s) ===`);
 process.exit(failed > 0 ? 1 : 0);
