@@ -50,6 +50,7 @@ const WARMUP_LR = Math.max(1e-6, Number(getFlag("warmup-lr", "0.0005")));
 const SEED = Number(getFlag("seed", "9102026"));
 const G1_ONLY = hasFlag("g1-only");
 const OUT_PATH = getFlag("out", path.join("data", "models", "meta-benchmark-report.md"));
+const JSON_OUT_PATH = getFlag("json-out", "");
 
 if (DECK_LIST.length === 0) {
   console.error("Usage: node scripts/benchmark-vs-meta.mjs --decks d1,d2 [--hands 8] [--ms 5000] [--threads 6] [--g1-only] [--out path.md]");
@@ -475,6 +476,9 @@ async function benchDeck(deckObj, g1Pool, g2Pool) {
     g2Mp2: g2Mp2s.length > 0 ? +meanAndSe(g2Mp2s).mean.toFixed(2) : 0,
     matchEv,
     perHandMatch,
+    g1PureScores,
+    g1HtScores,
+    g2Evs,
     bestBurnSample,
   };
 }
@@ -510,17 +514,53 @@ async function main() {
     `| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |`,
   ];
 
+  const jsonResults = [];
   for (let i = 0; i < results.length; i++) {
     const r = results[i];
     let deltaStr = "—";
+    let pairedDeltaVsRef = null;
+    let pairedTVsRef = null;
     if (i > 0) {
       const diffs = r.perHandMatch.map((x, k) => x - ref.perHandMatch[k]);
       const st = meanAndSe(diffs);
       const t = st.mean / Math.max(0.05, st.se);
+      pairedDeltaVsRef = +st.mean.toFixed(4);
+      pairedTVsRef = +t.toFixed(4);
       deltaStr = `**${st.mean >= 0 ? "+" : ""}${st.mean.toFixed(2)}** (t=${t >= 0 ? "+" : ""}${t.toFixed(2)})`;
     }
     const g2Str = G1_ONLY ? "—" : `${r.g2AvgEv} / ${r.g2ClrPct}% / ${r.g2OtkPct}% / ${r.g2Mp2}`;
     lines.push(`| **${r.name}** (\`${r.id}\`) | ${r.mainCount}M/${r.extraCount}E (${r.htCount} HT) | ${r.legal ? "LEGAL" : "SNAP"} | ${r.g1PureScore} / ${r.g1PureInt} / ${r.g1PureFtkPct}% / ${r.g1PureMaxBurn} (brk ${r.g1PureBricks}) | ${r.g1HtScore} / ${r.g1HtInt} / ${r.g1HtFtkPct}% / ${r.g1HtMaxBurn} (brk ${r.g1HtBricks}) | ${g2Str} | **${r.matchEv}** | ${deltaStr} |`);
+    jsonResults.push({
+      id: r.id,
+      name: r.name,
+      mainCount: r.mainCount,
+      extraCount: r.extraCount,
+      htCount: r.htCount,
+      legal: r.legal,
+      violations: r.violations,
+      g1PureScore: r.g1PureScore,
+      g1PureInt: r.g1PureInt,
+      g1PureFtkPct: r.g1PureFtkPct,
+      g1PureMaxBurn: r.g1PureMaxBurn,
+      g1PureBricks: r.g1PureBricks,
+      g1HtScore: r.g1HtScore,
+      g1HtInt: r.g1HtInt,
+      g1HtFtkPct: r.g1HtFtkPct,
+      g1HtMaxBurn: r.g1HtMaxBurn,
+      g1HtBricks: r.g1HtBricks,
+      g1Norm: r.g1Norm,
+      g2AvgEv: r.g2AvgEv,
+      g2ClrPct: r.g2ClrPct,
+      g2OtkPct: r.g2OtkPct,
+      g2Mp2: r.g2Mp2,
+      matchEv: r.matchEv,
+      pairedDeltaVsRef,
+      pairedTVsRef,
+      perHandMatch: r.perHandMatch,
+      g1PureScores: r.g1PureScores,
+      g1HtScores: r.g1HtScores,
+      g2Evs: r.g2Evs,
+    });
   }
 
   for (const r of results) {
@@ -537,6 +577,30 @@ async function main() {
   const outFile = path.resolve(ROOT, OUT_PATH);
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, lines.join("\n") + "\n", "utf8");
+  if (JSON_OUT_PATH) {
+    const jsonFile = path.resolve(ROOT, JSON_OUT_PATH);
+    fs.mkdirSync(path.dirname(jsonFile), { recursive: true });
+    fs.writeFileSync(
+      jsonFile,
+      JSON.stringify(
+        {
+          generated: new Date().toISOString(),
+          seed: SEED,
+          hands: HANDS,
+          ms: MS_PER_HAND,
+          warmupGens: WARMUP_GENS,
+          warmupHands: WARMUP_HANDS,
+          warmupMs: WARMUP_MS,
+          g1Only: G1_ONLY,
+          results: jsonResults,
+        },
+        null,
+        2
+      ) + "\n",
+      "utf8"
+    );
+    console.log(`=== BENCHMARK JSON -> ${jsonFile} ===`);
+  }
   console.log(`\n=== BENCHMARK COMPLETE -> ${outFile} ===`);
   for (const l of lines.slice(5, 6 + results.length)) console.log(l);
 }

@@ -1,6 +1,6 @@
 # Brew-Zero & Witchcrafter-Zero — Progress Roadmap & Scientific Validity Guide
 
-**Last Updated:** `2026-12-29` | **Current Milestone:** Batch I (`s8` launching) | **Active Goal:** Zero-hardcoding, Lean-verified Yu-Gi-Oh! Master Duel deckbuilding that **genuinely matches and beats human competitive lists** across all 7 summoning mechanics — *not* merely lists that our current AlphaZero/MCTS pilot finds easier to play.
+**Last Updated:** `2026-12-30` | **Current Milestone:** Phase 3 (`depth-audit` launching on `s8` 7/7 winners) | **Active Goal:** Zero-hardcoding, Lean-verified Yu-Gi-Oh! Master Duel deckbuilding that **genuinely matches and beats human competitive lists** across all 7 summoning mechanics — *not* merely lists that our current AlphaZero/MCTS pilot finds easier to play.
 
 > **Related Docs:** [BENCHMARK_LEDGER.md](BENCHMARK_LEDGER.md) (fixed-seed `20261229` official scores) · [STATE_AND_FIX_LOG.md](STATE_AND_FIX_LOG.md) (engineering changelog) · [CLOUD_SETUP.md](CLOUD_SETUP.md) (GitHub Actions runner guide)
 
@@ -23,25 +23,25 @@ flowchart LR
 | :--- | :---: | :--- | :--- |
 | **Phase 0** | **Done** | Native C# `ocgcore.dll` G1/G2 solvers, Residual AlphaZero trainer, Lean 4 acceptance/CRN theorems | `0 sorryAx`, Open-CL2 chains, live `v3-selene` (`9.34`) & `v3-g2b` (`61.63 EV`) |
 | **Phase 1 (Batches A–E)** | **Done** | 3-Tier CI gate, autonomous 19,337-card engine miner, lock & summonability checks, umbrella suppression, bridge isolation | `156/156` assertions PASS, 9/9 `s4` Cloud brews clean |
-| **Phase 2 (Batches F–I)** | **Active (`I`)** | Activatable deck-setters, immediate Spell ROTAs, board-dependent `1x` extenders, `EFFECT_TYPE_ACTIVATE` scoping, Deck-banish starters, self-wipe guard, `2x` core ED, named seed targets, Race+Attr tutor bonus, Dec 2026 legal meta benchmarks | **All 7/7 mechanics** produce structurally clean, human-competitive Dec 2026 lists (`190+` assertions PASS) |
-| **Phase 3 (Next)** | **Queued** | **Anti-Solver-Bias Depth-Scaling Audit** (`3s/0g` vs `15s/3g` equal warm-up) + held-out `seed=20261229` `24h` scoreboard across all 7 mechanics | Wins persist (or grow) at **deeper search** with paired `t >= 1.5` and zero brick/artifact flags |
+| **Phase 2 (Batches F–I)** | **Done** | Activatable deck-setters, immediate Spell ROTAs, board-dependent `1x` extenders, `EFFECT_TYPE_ACTIVATE` scoping, Deck-banish starters, self-wipe guard, `2x` core ED, named seed targets, Race+Attr tutor bonus, Dec 2026 legal meta benchmarks | **All 7/7 `s8` mechanics** complete: **4 outright wins** (`Maliss +4.06`, `Ryzeal +6.36`, `Synchron +2.27`, `Pendulum +9.76`), **2 virtual ties** (`Blue-Eyes -0.41`, `Branded -0.41`), `Unchained` `compact-engine` Fiendsmith `50.98` (vs Pure `48.08`); `188/188` assertions PASS |
+| **Phase 3 (Active)** | **Active** | **Anti-Solver-Bias Depth-Scaling Audit** (`scripts/audit-depth-bias.mjs`: `3s/0g` vs `15s/3g` equal warm-up) + held-out `seed=20261229` `24h` scoreboard across all 7 mechanics | Wins persist (or grow) at **deeper search** with paired `t >= 1.5` and zero brick/artifact flags |
 | **Phase 4** | **Planned** | Full AlphaZero graduation (`train-deck.mjs`) on certified `s8+` winners, deep FTK/combo discovery, & real human-vs-brew Duel testing | Certified list beats human Dec 2026 tournament builds on held-out seeds AND in manual/ladder play |
 
 ---
 
-## 2. 7-Mechanic Progress Trajectory (`s4 → s7`, Cloud Phase 2B Playoffs)
+## 2. 7-Mechanic Progress Trajectory (`s4 → s8`, Cloud Phase 2B Playoffs)
 
-> *Note:* `s4`/`s5` compared `ryzeal-ydk`, `branded-despia-ydk`, `maliss-ydk`, and `supreme-king-pendulum-ydk` against **pre-banlist** lists. Starting in **Batch G (`s6`)**, **all** meta comparisons are strictly **Dec 2026 MD-legal `40M/15E`** (except the 2 exact scraped tournament snapshots noted in `STATE_AND_FIX_LOG.md`). Single-run Phase 2B numbers are directional; official certification uses the fixed-seed `20261229` ledger below.
+> *Note:* `s4`/`s5` compared `ryzeal-ydk`, `branded-despia-ydk`, `maliss-ydk`, and `supreme-king-pendulum-ydk` against **pre-banlist** lists. Starting in **Batch G (`s6`)**, **all** meta comparisons are strictly **Dec 2026 MD-legal `40M/15E`** (except the 2 exact scraped tournament snapshots noted in `STATE_AND_FIX_LOG.md`). Single-run Phase 2B numbers are directional; official certification uses the fixed-seed `20261229` **Phase 3 `depth-audit`** below.
 
-| Mechanic | Deck | `s4` Match EV (Δ Meta) | `s5` Match EV (Δ Meta) | `s6` Match EV (Δ Legal Meta) | `s7` Match EV (Δ Legal Meta) | Structural Status (`s7`) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Fusion** | Branded | `53.90` (`+1.21`*) | `46.28` (`-7.53`*) | `55.66` (`-0.98`) | **`57.82` (`+2.47` WIN)** | Clean `40c` pure Branded (`2x Albion`, `CoreUsed=100%`) |
-| **Synchro** | Synchron | `43.91` (`+1.80`) | `51.30` (`+4.35`) | `49.70` (`+7.12`) | **`52.44` (`+8.45` WIN)** | Clean `41c`, `+1 Starjunk Synchron` (`CoreReach=90%`) |
-| **Xyz** | Ryzeal | `49.72` (`-13.58`*) | `52.66` (`-11.33`*) | `52.03` (`+3.41`) | **`50.70` (`+3.56` WIN)** | Fixed `1x Star / 1x Node / 1x Palm / 2x Detonator / 2x Duo Drive` *(Batch I removes `2x Dark Hole Dragon` fill)* |
-| **Pendulum** | Supreme King | `41.95` (`+3.51`*) | `38.31` (`-0.78`*) | `39.68` (`+6.91`) | **`45.99` (`+12.72` WIN)** | Clean `40c`, `2x Beyond the Pendulum` *(pilot-bias check queued)* |
-| **Link** | Unchained | `49.52` (`-1.82` / `-0.79`) | `50.82` (`-1.49` / `-1.95`) | `48.77` (`-4.61` / `-2.49`) | **`49.89` (`-1.90` / `-0.10` TIE)** | `3x Reincarnation`, `0x Wailing`, `2x Yama`, `1x Caesar`, `88%` Clr vs `75%` |
-| **Normal/Synchro** | Blue-Eyes | `47.09` (`-7.14`) | `50.92` (`-3.81`) | `49.72` (`-7.53`) | **`52.63` (`-3.87`)** | `Primite` wins both phases, `0x Rage`, `2x Spirit Link/Synchro` *(Batch I adds `Mausoleum`, fixes `Priestess` & `Toon Ultimate`)* |
-| **Cyberse/Link** | Maliss | `50.39` (`-9.83`*) | `51.39` (`-6.09`*) | `51.86` (`-5.08`) | `49.93` (`-7.79`) | `3x Underground`, `2x Crypter/Binder` *(Batch I fixes `@Ignister` tutor rank, `3x Chessy Cat`, & Cyberse ED pool)* |
+| Mechanic | Deck | `s4` Match EV (Δ Meta) | `s5` Match EV (Δ Meta) | `s6` Match EV (Δ Legal Meta) | `s7` Match EV (Δ Legal Meta) | `s8` Match EV (Δ Legal Meta) | Structural Status (`s8`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Cyberse/Link** | Maliss | `50.39` (`-9.83`*) | `51.39` (`-6.09`*) | `51.86` (`-5.08`) | `49.93` (`-7.79`) | **`63.73` (`+4.06` WIN)** | `40M`, `Pure + 2x Impulse`, `3x Chessy Cat`, Cyberse Link ED; all 3 islands beat meta |
+| **Xyz** | Ryzeal | `49.72` (`-13.58`*) | `52.66` (`-11.33`*) | `52.03` (`+3.41`) | `50.70` (`+3.56` WIN) | **`55.66` (`+6.36` WIN)** | `40M`, `0x Dark Hole Dragon`, `1x Bonfire`, `1x Star/Node/Palm`, `2x Detonator/Duo Drive` |
+| **Synchro** | Synchron | `43.91` (`+1.80`) | `51.30` (`+4.35`) | `49.70` (`+7.12`) | `52.44` (`+8.45` WIN) | **`48.08` (`+2.27` WIN)** | `40M`, `G1=5.18` vs `4.46`, `G2=52.99` vs `54.46` *(depth-audit queued!)* |
+| **Pendulum** | Supreme King | `41.95` (`+3.51`*) | `38.31` (`-0.78`*) | `39.68` (`+6.91`) | `45.99` (`+12.72` WIN) | **`43.82` (`+9.76` WIN)** | `42M`, `3x Double Iris`, `2x Lightwurm`, `2x Z-ARC` *(depth-audit queued!)* |
+| **Normal/Synchro** | Blue-Eyes | `47.09` (`-7.14`) | `50.92` (`-3.81`) | `49.72` (`-7.53`) | `52.63` (`-3.87`) | **`55.12` (`-0.41` TIE)** | `42M`, `Primite`, `1x Mausoleum` (MVP), `0x Priestess`, `0x Toon Ultimate`, `Hieratic Seal` |
+| **Fusion** | Branded | `53.90` (`+1.21`*) | `46.28` (`-7.53`*) | `55.66` (`-0.98`) | `57.82` (`+2.47` WIN) | **`53.84` (`-0.41` TIE)** | `40M`, `Predap` tail in winner (`53.84`); `compact-engine` Bystial hit `53.36` (`85%` Clr) |
+| **Link** | Unchained | `49.52` (`-1.82` / `-0.79`) | `50.82` (`-1.49` / `-1.95`) | `48.77` (`-4.61` / `-2.49`) | `49.89` (`-1.90` / `-0.10` TIE) | **`48.08` (`-2.65` / `-2.05`)** | `40M`, clean core (`3x Aruha/Reincarnation`, `0x Wailing`); Fiendsmith island hit **`50.98`** |
 
 *\* Pre-banlist meta benchmark.*
 
@@ -90,7 +90,7 @@ Before **any** brewed deck is officially declared *"better than human competitiv
 - [x] **Batch F (`42315f5`):** Activatable deck-setters, immediate Spell ROTAs, `Primite` priority, compact `40c` Turn-0 pivots.
 - [x] **Batch G (`dab288d`):** Lua board-dependent `1x` extenders (`Star/Node/Palm Ryzeal`, `Wizard @Ignister`), pure-shell exemption, Dec 2026 legal meta refresh.
 - [x] **Batch H (`5154d2f`):** `EFFECT_TYPE_ACTIVATE` scoping, Deck-banish starters, self-wipe guard, Cont/Field ROTA scaling, `2x` core ED (`Yama`, `Spirit`, `Crypter/Binder`).
-- [ ] **Batch I (`s8` — Current):** `EVENT_BECOME_TARGET` guard (`Priestess`), `AddProcMixN`/`TYPE_TOON` block (`Blue-Eyes Toon Ultimate Dragon`), explicit seed-core target reservation (`Mausoleum of White`), Race+Attr tutor bonus (`@Ignister` → Maliss), `Chessy Cat` draw-2 starter scaling, Cyberse/Dragon ED pools, expanded `staplePool` (`0x Dark Hole Dragon`).
-- [ ] **Phase 3 (Post-`s8`):** Run the **3-Check Anti-Solver-Bias Depth-Scaling Audit** (`3s vs 15s`, `seed=20261229`) on all 7 `s8` winners vs Dec 2026 legal Meta and lock certified results in [BENCHMARK_LEDGER.md](BENCHMARK_LEDGER.md).
+- [x] **Batch I (`106a1f6`, `s8` — 7/7 Complete):** `EVENT_BECOME_TARGET` guard (`0x Priestess`), `AddProcMixN`/`TYPE_TOON` block (`0x Toon Ultimate`), explicit seed-core target reservation (`1x Mausoleum`), Race+Attr tutor bonus (`@Ignister` #1 for Maliss), `3x Chessy Cat`, Cyberse/Dragon ED pools, expanded `staplePool` (`0x Dark Hole Dragon`, `1x Bonfire`). Results: **Maliss `+4.06` WIN**, **Ryzeal `+6.36` WIN**, **Synchron `+2.27` WIN**, **Pendulum `+9.76` WIN**, **Blue-Eyes `-0.41` TIE**, **Branded `-0.41` TIE**, **Unchained `-2.05` / `-2.65` (Fiendsmith island `50.98`)**.
+- [ ] **Phase 3 (`depth-audit` — Active):** Running `scripts/audit-depth-bias.mjs` (**3-Check Anti-Solver-Bias Depth-Scaling Audit**: Check 1 structural/overlap, Check 2A `3s/0g`, Check 2B+3 `15s/3g` held-out `seed=20261229`, `24h/regime`) across all 7 `s8` winners (plus Unchained Fiendsmith & Branded Bystial islands) vs Dec 2026 legal Meta.
 - [ ] **Phase 3b (If Depth-Bias Appears on Synchron/Pendulum/Branded):** Train a deeper shared/per-archetype AlphaZero pilot (`train-deck.mjs` Stages A–C) **first**, then re-run Brew-Zero mutation selection using the stronger pilot so high-ceiling lines (FTKs, Electrumite loops, Cartesia lines) are fairly valued!
 - [ ] **Phase 4:** Graduate certified `s8+` winners into full AlphaZero training + Stage D2 beyond-human tech discovery.

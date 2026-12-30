@@ -1,0 +1,334 @@
+{
+  "id": "pendulum-cloud-s8-brew",
+  "name": "pendulum-cloud-s8 (Brew-Zero | compact-engine)",
+  "source": "brew-zero",
+  "island": "compact-engine",
+  "goalPackagesUsed": [],
+  "packagesUsed": [
+    "deck-sc-f2"
+  ],
+  "mainCount": 42,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 69610326,
+      "name": "Supreme King Dragon Darkwurm",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "69610326.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 14513273,
+      "name": "Supreme King Gate Magician",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 7,
+      "artFile": "14513273.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 96227613,
+      "name": "Supreme King Gate Zero",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 7,
+      "artFile": "96227613.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 41908872,
+      "name": "Supreme King Dragon Lightwurm",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "41908872.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 49684352,
+      "name": "Double Iris Magician",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "49684352.jpg",
+      "hasLua": true,
+      "pkg": "deck-sc-f2"
+    },
+    {
+      "id": 1344018,
+      "name": "Time Pendulumgraph",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "1344018.jpg",
+      "hasLua": true,
+      "pkg": "deck-sc-f2"
+    },
+    {
+      "id": 74850403,
+      "name": "Star Pendulumgraph",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "74850403.jpg",
+      "hasLua": true,
+      "pkg": "deck-sc-f2"
+    },
+    {
+      "id": 58092907,
+      "name": "Performapal Celestial Magician",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "58092907.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 96733134,
+      "name": "Supreme King Dragon Odd-Eyes",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 8,
+      "artFile": "96733134.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 84869738,
+      "name": "Supreme Rage",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "84869738.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 92428405,
+      "name": "Soul of the Supreme King",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "92428405.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 22211622,
+      "name": "Supreme King Gate Infinity",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 7,
+      "artFile": "22211622.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 1186447,
+      "name": "Horoscope Sorcerer, the Stargazer Magician",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 5,
+      "artFile": "1186447.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 48171151,
+      "name": "Astrograph Sorcerer, the Starfrost Magician",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 7,
+      "artFile": "48171151.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 73941492,
+      "name": "Harmonizing Magician",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "73941492.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 100
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 99
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 95
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 90
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 88
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 24094258,
+      "name": "Heavymetalfoes Electrumite",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "24094258.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 1,
+      "flexible": false,
+      "locked": true
+    },
+    {
+      "id": 22125101,
+      "name": "Beyond the Pendulum",
+      "count": 2,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "22125101.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 48654267,
+      "name": "Supreme King Z-ARC - Synchro Universe",
+      "count": 2,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "48654267.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 58074177,
+      "name": "Odd-Eyes Wing Dragon",
+      "count": 2,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "58074177.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 47349116,
+      "name": "Timestar Magician",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "47349116.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 59400890,
+      "name": "Dark Magician of Destruction",
+      "count": 2,
+      "cardType": "Fusion",
+      "level": 8,
+      "artFile": "59400890.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 30095833,
+      "name": "Odd-Eyes Rebellion Xyz Dragon",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 7,
+      "artFile": "30095833.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 67865534,
+      "name": "Magician of Hope",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "67865534.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 70771599,
+      "name": "Supreme King Dragon Clear Wing",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "70771599.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 42160203,
+      "name": "Supreme King Dragon Dark Rebellion",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 4,
+      "artFile": "42160203.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "29301450.jpg",
+      "hasLua": true,
+      "score": 54
+    }
+  ],
+  "updatedAt": "2026-12-29T23:21:55.678Z"
+}

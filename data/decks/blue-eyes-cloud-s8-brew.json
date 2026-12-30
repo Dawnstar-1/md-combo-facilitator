@@ -1,0 +1,338 @@
+{
+  "id": "blue-eyes-cloud-s8-brew",
+  "name": "blue-eyes-cloud-s8 (Brew-Zero | compact-engine)",
+  "source": "brew-zero",
+  "island": "compact-engine",
+  "goalPackagesUsed": [],
+  "packagesUsed": [
+    "primite"
+  ],
+  "mainCount": 42,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 89631139,
+      "name": "Blue-Eyes White Dragon",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 8,
+      "artFile": "89631139.jpg",
+      "hasLua": false,
+      "minCount": 2,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 8240199,
+      "name": "Sage with Eyes of Blue",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "8240199.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 17947697,
+      "name": "Maiden of White",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "17947697.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 80326401,
+      "name": "Wishes for Eyes of Blue",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "80326401.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 56506740,
+      "name": "Primite Lordly Lode",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "56506740.jpg",
+      "hasLua": true,
+      "pkg": "primite"
+    },
+    {
+      "id": 63198739,
+      "name": "Primite Dragon Ether Beryl",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "63198739.jpg",
+      "hasLua": true,
+      "pkg": "primite"
+    },
+    {
+      "id": 29095457,
+      "name": "Primite Drillbeam",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "29095457.jpg",
+      "hasLua": true,
+      "pkg": "primite"
+    },
+    {
+      "id": 17725109,
+      "name": "Roar of the Blue-Eyed Dragons",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "17725109.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 93437091,
+      "name": "Bingo Machine, Go!!!",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "93437091.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 62089826,
+      "name": "True Light",
+      "count": 2,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "62089826.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 24382602,
+      "name": "Mausoleum of White",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "24382602.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 22634473,
+      "name": "Destined Rivals",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "22634473.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 43219114,
+      "name": "Majesty of the White Dragons",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "43219114.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 57043986,
+      "name": "Blue-Eyes Solid Dragon",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 8,
+      "artFile": "57043986.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 100
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 99
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 95
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 90
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 88
+    },
+    {
+      "id": 27204311,
+      "name": "Nibiru, the Primal Being",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 11
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 42097666,
+      "name": "Spirit with Eyes of Blue",
+      "count": 2,
+      "cardType": "Link",
+      "level": 1,
+      "artFile": "42097666.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 59822133,
+      "name": "Blue-Eyes Spirit Dragon",
+      "count": 2,
+      "cardType": "Synchro",
+      "level": 9,
+      "artFile": "59822133.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 89604813,
+      "name": "Blue-Eyes Ultimate Spirit Dragon",
+      "count": 2,
+      "cardType": "Synchro",
+      "level": 12,
+      "artFile": "89604813.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 2129638,
+      "name": "Blue-Eyes Twin Burst Dragon",
+      "count": 2,
+      "cardType": "Fusion",
+      "level": 10,
+      "artFile": "2129638.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 24361622,
+      "name": "Hieratic Seal of the Heavenly Spheres",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "24361622.jpg",
+      "hasLua": true,
+      "score": 64
+    },
+    {
+      "id": 30983281,
+      "name": "Accel Synchro Stardust Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "30983281.jpg",
+      "hasLua": true,
+      "score": 60
+    },
+    {
+      "id": 50954680,
+      "name": "Crystal Wing Synchro Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 8,
+      "artFile": "50954680.jpg",
+      "hasLua": true,
+      "score": 56
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "29301450.jpg",
+      "hasLua": true,
+      "score": 54
+    },
+    {
+      "id": 25862681,
+      "name": "Ancient Fairy Dragon",
+      "count": 1,
+      "cardType": "Synchro",
+      "level": 7,
+      "artFile": "25862681.jpg",
+      "hasLua": true,
+      "score": 54
+    },
+    {
+      "id": 63767246,
+      "name": "Number 38: Hope Harbinger Dragon Titanic Galaxy",
+      "count": 1,
+      "cardType": "XYZ",
+      "level": 8,
+      "artFile": "63767246.jpg",
+      "hasLua": true,
+      "score": 38
+    },
+    {
+      "id": 65741786,
+      "name": "I:P Masquerena",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "65741786.jpg",
+      "hasLua": true,
+      "score": 24
+    }
+  ],
+  "updatedAt": "2026-12-29T23:21:56.947Z"
+}

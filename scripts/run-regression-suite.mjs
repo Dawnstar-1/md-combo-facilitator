@@ -26,6 +26,7 @@ const SYNTAX_TARGETS = [
   "scripts/brew-deck.mjs",
   "scripts/optimize-decklist.mjs",
   "scripts/benchmark-vs-meta.mjs",
+  "scripts/audit-depth-bias.mjs",
   "scripts/verify-invariants.mjs",
   "scripts/verify-goal-synthesizer.mjs",
   "scripts/verify-islands.mjs",

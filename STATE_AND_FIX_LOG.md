@@ -825,3 +825,20 @@ The user's `unchained-brew-v3-optimized-v3` run appeared to finish cleanly witho
 - **Created [PROGRESS_ROADMAP.md](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/PROGRESS_ROADMAP.md)** (Mermaid roadmap, `s4 → s7` 7-mechanic trajectory, honest audit of real deck strength vs AlphaZero/MCTS pilot bias, and **3-Check Anti-Solver-Bias Protocol**) and linked it from [BENCHMARK_LEDGER.md](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/BENCHMARK_LEDGER.md).
 - **Rebuilt `data/engine-index.json`** (`19,337` scripted, `394` engines, `6,783` noise) & bumped workflow `s7 → s8`.
 - **Full Gate Results:** `12/12` syntax PASS, Lean 4 `0 sorryAx`, `verify-invariants` **`38/38`**, `verify-goal-synthesizer` **`20/20`**, `verify-islands` **`100/100`**, `verify-solver-probes` **`30/30`** (**`188/188` JS assertions PASS**, `56.3s`, `LEFTOVER_PROCS=0`).
+
+---
+
+## Batch I (`s8`) Cloud Results & Phase 3 `depth-audit` Suite (`2026-12-30 00:12 CST`)
+
+- **Cloud Runs (`106a1f6` — 3/3 GREEN: `52635577843` push gate, `52635588792` `multi-brew s8`, `52635594274` `extra-mechanics s8`):**
+  - **Maliss (`40M/15E`):** **`63.73` (`+4.06` WIN** vs `maliss-ydk` `59.67`, `+13.80` jump over `s7`) — `Pure + 2x Dominus Impulse`, `3x Chessy Cat`, Cyberse Link ED (`Link Decoder`, `Linguriboh`, `Cyberse Wicckid`, `G Golem Crystal Heart`, `Allied Code Talker @Ignister`); `@Ignister` ranked #1 (`compat=175`).
+  - **Ryzeal (`40M/15E`):** **`55.66` (`+6.36` WIN** vs `ryzeal-ydk` `49.30`, `+4.96` over `s7`) — **`0x Dark Hole Dragon`**, **`1x Bonfire`**, `1x Star/Node/Palm`, `2x Detonator/Duo Drive`, clean real staples.
+  - **Blue-Eyes (`42M/15E`):** **`55.12` (`-0.41` TIE** vs `blue-eyes-primite-ydk` `55.53`, `+2.49` over `s7`) — `Primite` (`100%` Reach/Used), **`1x Mausoleum of White`** (`play=250%` MVP), **`0x Priestess`**, **`0x Toon Ultimate`**, **`1x Hieratic Seal`**.
+  - **Branded (`40M/15E`):** **`53.84` (`-0.41` TIE** vs `branded-despia-ydk` `54.25`); `compact-engine` Bystial swap (`+17.16, t=4.45`) hit `53.36` (`85%` Clr, `60.73` G2 EV).
+  - **Unchained (`40M/15E`):** **`48.08` (`-2.65` vs DC #61 `50.73` / `-2.05` vs MDM Pure `50.13`)**; `compact-engine` Fiendsmith swap (`+4.51, t=1.25`) hit **`50.98`** (above both meta lists!).
+  - **Synchron (`40M/15E`):** **`48.08` (`+2.27` WIN** vs DC #48 `45.81`, `G1=5.18` vs `4.46`, `G2=52.99` vs `54.46`, `CoreReach=95%`, `CoreUsed=100%`).
+  - **Pendulum (`42M/15E`):** **`43.82` (`+9.76` WIN** vs `supreme-king-pendulum-ydk` `34.06`).
+- **Phase 3 Anti-Solver-Bias Depth-Scaling Audit Built:**
+  - Added `--json-out` (plus `g1PureScores`, `g1HtScores`, `g2Evs`, `pairedDeltaVsRef`, `pairedTVsRef`) to [benchmark-vs-meta.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/benchmark-vs-meta.mjs).
+  - Created [audit-depth-bias.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/audit-depth-bias.mjs) automating all 3 checks: Check 1 (legality, `canDeckSummonExtraCard`, multiset overlap & exact card diffs), Check 2A (`3s/0g` uniform MCTS), and Check 2B+3 (`15s/3g × 8h @ 5s` equal-budget warm-up on held-out `seed=20261229`, `24h/regime`) with transparent depth-drift verdicts (`PASS`, `BIAS ALERT`, `BORDERLINE/TIE`, `STRUCTURAL GAP`, `FAIL`).
+  - Wired `suite=depth-audit` across all 7 mechanic shards in [.github/workflows/parallel-meta-suite.yml](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/.github/workflows/parallel-meta-suite.yml) (evaluating `s8` winners + `unchained-cloud-s8-island-compact-engine`, `meta-mdm-dec2026-unchained-pure-impulse`, and `branded-cloud-s8-island-compact-engine`) and added `scripts/audit-depth-bias.mjs` to `SYNTAX_TARGETS` in [run-regression-suite.mjs](file:///C:/Users/agywork/.gemini/antigravity/scratch/md-combo-facilitator/scripts/run-regression-suite.mjs).

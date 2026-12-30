@@ -1,0 +1,354 @@
+{
+  "id": "maliss-cloud-s8-brew",
+  "name": "maliss-cloud-s8 (Brew-Zero | pure-counter)",
+  "source": "brew-zero",
+  "island": "pure-counter",
+  "goalPackagesUsed": [
+    "counter-40366667"
+  ],
+  "packagesUsed": [],
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 32061192,
+      "name": "Maliss <P> Dormouse",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "32061192.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 1,
+      "flexible": false,
+      "locked": true
+    },
+    {
+      "id": 69272449,
+      "name": "Maliss <P> White Rabbit",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "69272449.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 96676583,
+      "name": "Maliss <P> Chessy Cat",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "96676583.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 68337209,
+      "name": "Maliss in Underground",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "68337209.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 40366667,
+      "name": "Dominus Impulse",
+      "count": 2,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "40366667.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 93453053,
+      "name": "Maliss in the Mirror",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "93453053.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 43839002,
+      "name": "Cynet Backdoor",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "43839002.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 94722358,
+      "name": "Maliss <C> MTP-07",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "94722358.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 57111661,
+      "name": "Maliss <C> TB-11",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "57111661.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 20726052,
+      "name": "Maliss <C> GWC-06",
+      "count": 1,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "20726052.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 20938824,
+      "name": "Maliss <P> March Hare",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "20938824.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 57160136,
+      "name": "Cynet Mining",
+      "count": 3,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "57160136.jpg",
+      "hasLua": true
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 3,
+      "artFile": "14558127.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 100
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1,
+      "cardType": "Monster",
+      "level": 2,
+      "artFile": "23434538.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 99
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3,
+      "cardType": "Trap",
+      "level": 0,
+      "artFile": "10045474.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 95
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1,
+      "cardType": "Spell",
+      "level": 0,
+      "artFile": "65681983.jpg",
+      "hasLua": true,
+      "limit": 1,
+      "prio": 90
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3,
+      "cardType": "Monster",
+      "level": 4,
+      "artFile": "42141493.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 88
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "94145021.jpg",
+      "hasLua": true,
+      "limit": 2,
+      "prio": 85
+    },
+    {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "count": 2,
+      "cardType": "Monster",
+      "level": 1,
+      "artFile": "97268402.jpg",
+      "hasLua": true,
+      "limit": 3,
+      "prio": 82
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 21848500,
+      "name": "Maliss <Q> Hearts Crypter",
+      "count": 2,
+      "cardType": "Link",
+      "level": 3,
+      "artFile": "21848500.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 95454996,
+      "name": "Maliss <Q> White Binder",
+      "count": 2,
+      "cardType": "Link",
+      "level": 3,
+      "artFile": "95454996.jpg",
+      "hasLua": true,
+      "minCount": 1,
+      "maxCount": 3,
+      "flexible": true,
+      "locked": true
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "29301450.jpg",
+      "hasLua": true,
+      "score": 72
+    },
+    {
+      "id": 30342076,
+      "name": "Link Decoder",
+      "count": 1,
+      "cardType": "Link",
+      "level": 1,
+      "artFile": "30342076.jpg",
+      "hasLua": true,
+      "score": 68
+    },
+    {
+      "id": 24842059,
+      "name": "Linguriboh",
+      "count": 1,
+      "cardType": "Link",
+      "level": 1,
+      "artFile": "24842059.jpg",
+      "hasLua": true,
+      "score": 64
+    },
+    {
+      "id": 52698008,
+      "name": "Cyberse Wicckid",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "52698008.jpg",
+      "hasLua": true,
+      "score": 64
+    },
+    {
+      "id": 61668670,
+      "name": "G Golem Crystal Heart",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "61668670.jpg",
+      "hasLua": true,
+      "score": 62
+    },
+    {
+      "id": 39138610,
+      "name": "Allied Code Talker @Ignister",
+      "count": 1,
+      "cardType": "Link",
+      "level": 5,
+      "artFile": "39138610.jpg",
+      "hasLua": true,
+      "score": 62
+    },
+    {
+      "id": 65741786,
+      "name": "I:P Masquerena",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "65741786.jpg",
+      "hasLua": true,
+      "score": 60
+    },
+    {
+      "id": 38342335,
+      "name": "Knightmare Unicorn",
+      "count": 1,
+      "cardType": "Link",
+      "level": 3,
+      "artFile": "38342335.jpg",
+      "hasLua": true,
+      "score": 50
+    },
+    {
+      "id": 86066372,
+      "name": "Accesscode Talker",
+      "count": 1,
+      "cardType": "Link",
+      "level": 4,
+      "artFile": "86066372.jpg",
+      "hasLua": true,
+      "score": 50
+    },
+    {
+      "id": 4731783,
+      "name": "A Bao A Qu, the Lightless Shadow",
+      "count": 1,
+      "cardType": "Link",
+      "level": 4,
+      "artFile": "4731783.jpg",
+      "hasLua": true,
+      "score": 46
+    },
+    {
+      "id": 2857636,
+      "name": "Knightmare Phoenix",
+      "count": 1,
+      "cardType": "Link",
+      "level": 2,
+      "artFile": "2857636.jpg",
+      "hasLua": true,
+      "score": 44
+    }
+  ],
+  "updatedAt": "2026-12-29T23:21:40.687Z"
+}
