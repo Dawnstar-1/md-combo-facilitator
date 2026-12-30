@@ -1,0 +1,206 @@
+{
+  "id": "meta-mdm-dec2026-branded",
+  "name": "MDM Dec 2026 Master I Branded (Look sun no glare)",
+  "sourceUrl": "https://www.masterduelmeta.com/top-decks/master-i/december-2026/branded/look-sun-no-glare/VoW7x",
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3
+    },
+    {
+      "id": 45484331,
+      "name": "Springans Kitt",
+      "count": 1
+    },
+    {
+      "id": 26084285,
+      "name": "Gravekeeper's Watcher",
+      "count": 1
+    },
+    {
+      "id": 60303688,
+      "name": "Dogmatika Ecclesia, the Virtuous",
+      "count": 1
+    },
+    {
+      "id": 68468459,
+      "name": "Fallen of Albaz",
+      "count": 1
+    },
+    {
+      "id": 62962630,
+      "name": "Aluber the Jester of Despia",
+      "count": 3
+    },
+    {
+      "id": 55273560,
+      "name": "Incredible Ecclesia, the Virtuous",
+      "count": 2
+    },
+    {
+      "id": 19096726,
+      "name": "Tri-Brigade Mercourier",
+      "count": 1
+    },
+    {
+      "id": 95515789,
+      "name": "Blazing Cartesia, the Virtuous",
+      "count": 2
+    },
+    {
+      "id": 45883110,
+      "name": "Guiding Quem, the Virtuous",
+      "count": 1
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3
+    },
+    {
+      "id": 73819701,
+      "name": "Fallen of the White Dragon",
+      "count": 1
+    },
+    {
+      "id": 33854624,
+      "name": "Bystial Magnamhut",
+      "count": 1
+    },
+    {
+      "id": 25451383,
+      "name": "Albion the Shrouded Dragon",
+      "count": 1
+    },
+    {
+      "id": 27204311,
+      "name": "Nibiru, the Primal Being",
+      "count": 1
+    },
+    {
+      "id": 75500286,
+      "name": "Gold Sarcophagus",
+      "count": 1
+    },
+    {
+      "id": 1984618,
+      "name": "Nadir Servant",
+      "count": 2
+    },
+    {
+      "id": 44362883,
+      "name": "Branded Fusion",
+      "count": 1
+    },
+    {
+      "id": 48130397,
+      "name": "Super Polymerization",
+      "count": 2
+    },
+    {
+      "id": 24299458,
+      "name": "Forbidden Droplet",
+      "count": 1
+    },
+    {
+      "id": 36637374,
+      "name": "Branded Opening",
+      "count": 1
+    },
+    {
+      "id": 29948294,
+      "name": "Branded in High Spirits",
+      "count": 3
+    },
+    {
+      "id": 30271097,
+      "name": "The Fallen & The Virtuous",
+      "count": 2
+    },
+    {
+      "id": 17751597,
+      "name": "Branded Retribution",
+      "count": 1
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 11765832,
+      "name": "Garura, Wings of Resonant Life",
+      "count": 1
+    },
+    {
+      "id": 41373230,
+      "name": "Titaniklad the Ash Dragon",
+      "count": 1
+    },
+    {
+      "id": 87746184,
+      "name": "Albion the Branded Dragon",
+      "count": 2
+    },
+    {
+      "id": 44146295,
+      "name": "Mirrorjade the Iceblade Dragon",
+      "count": 1
+    },
+    {
+      "id": 3410461,
+      "name": "Alba-Lenatus the Abyss Dragon",
+      "count": 1
+    },
+    {
+      "id": 70534340,
+      "name": "Lubellion the Searing Dragon",
+      "count": 1
+    },
+    {
+      "id": 24915933,
+      "name": "Granguignol the Dusk Dragon",
+      "count": 1
+    },
+    {
+      "id": 51409648,
+      "name": "Rindbrumm the Striking Dragon",
+      "count": 1
+    },
+    {
+      "id": 72578374,
+      "name": "Khaos Starsource Dragon",
+      "count": 1
+    },
+    {
+      "id": 76666602,
+      "name": "The Dragon that Devours the Dogma",
+      "count": 2
+    },
+    {
+      "id": 101305085,
+      "name": "Mixousia the Confounder",
+      "count": 1
+    },
+    {
+      "id": 78397661,
+      "name": "Ecclesia and the Dark Dragon",
+      "count": 1
+    },
+    {
+      "id": 74405783,
+      "name": "The Three Brave Swordsouls",
+      "count": 1
+    }
+  ]
+}

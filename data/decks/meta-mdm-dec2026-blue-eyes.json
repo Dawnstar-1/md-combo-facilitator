@@ -1,0 +1,166 @@
+{
+  "id": "meta-mdm-dec2026-blue-eyes",
+  "name": "MDM Dec 2026 Master I Blue-Eyes Primite (Bg5w2jllXUANxwa)",
+  "sourceUrl": "https://www.masterduelmeta.com/top-decks/master-i/december-2026/blue-eyes/bg5w2jllxuanxwa/5tXzE",
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 89631139,
+      "name": "Blue-Eyes White Dragon",
+      "count": 2
+    },
+    {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "count": 2
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2
+    },
+    {
+      "id": 8240199,
+      "name": "Sage with Eyes of Blue",
+      "count": 3
+    },
+    {
+      "id": 17947697,
+      "name": "Maiden of White",
+      "count": 3
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1
+    },
+    {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "count": 2
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3
+    },
+    {
+      "id": 63198739,
+      "name": "Primite Dragon Ether Beryl",
+      "count": 3
+    },
+    {
+      "id": 54332792,
+      "name": "Neo Kaiser Sea Horse",
+      "count": 2
+    },
+    {
+      "id": 17725109,
+      "name": "Roar of the Blue-Eyed Dragons",
+      "count": 1
+    },
+    {
+      "id": 80326401,
+      "name": "Wishes for Eyes of Blue",
+      "count": 3
+    },
+    {
+      "id": 24382602,
+      "name": "Mausoleum of White",
+      "count": 1
+    },
+    {
+      "id": 56506740,
+      "name": "Primite Lordly Lode",
+      "count": 3
+    },
+    {
+      "id": 29095457,
+      "name": "Primite Drillbeam",
+      "count": 1
+    },
+    {
+      "id": 43219114,
+      "name": "Majesty of the White Dragons",
+      "count": 1
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3
+    },
+    {
+      "id": 97045737,
+      "name": "Dominus Purge",
+      "count": 3
+    },
+    {
+      "id": 62089826,
+      "name": "True Light",
+      "count": 1
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 11443677,
+      "name": "Blue-Eyes Tyrant Dragon",
+      "count": 1
+    },
+    {
+      "id": 56532353,
+      "name": "Neo Blue-Eyes Ultimate Dragon",
+      "count": 1
+    },
+    {
+      "id": 33698022,
+      "name": "Black Rose Moonlight Dragon",
+      "count": 1
+    },
+    {
+      "id": 43321985,
+      "name": "Ancient Fairy Life Dragon",
+      "count": 1
+    },
+    {
+      "id": 59822133,
+      "name": "Blue-Eyes Spirit Dragon",
+      "count": 3
+    },
+    {
+      "id": 10515412,
+      "name": "Lightstorm Dragon",
+      "count": 1
+    },
+    {
+      "id": 84815190,
+      "name": "Baronne de Fleur",
+      "count": 1
+    },
+    {
+      "id": 26268488,
+      "name": "Stardust Sifr Divine Dragon",
+      "count": 1
+    },
+    {
+      "id": 63436931,
+      "name": "Crimson Dragon",
+      "count": 1
+    },
+    {
+      "id": 89604813,
+      "name": "Blue-Eyes Ultimate Spirit Dragon",
+      "count": 1
+    },
+    {
+      "id": 42097666,
+      "name": "Spirit with Eyes of Blue",
+      "count": 2
+    },
+    {
+      "id": 24361622,
+      "name": "Hieratic Seal of the Heavenly Spheres",
+      "count": 1
+    }
+  ]
+}

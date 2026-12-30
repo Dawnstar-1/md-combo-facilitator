@@ -1,0 +1,186 @@
+{
+  "id": "meta-mdm-dec2026-pendulum-magician",
+  "name": "MDM Dec 2026 Master I Pendulum Magician (Adagio)",
+  "sourceUrl": "https://www.masterduelmeta.com/top-decks/master-i/december-2026/pendulum-magician/adagio/74Kc7",
+  "mainCount": 43,
+  "extraCount": 14,
+  "mainDeck": [
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1
+    },
+    {
+      "id": 82224646,
+      "name": "Performapal Odd-Eyes Synchron",
+      "count": 1
+    },
+    {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "count": 2
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3
+    },
+    {
+      "id": 72714461,
+      "name": "Wisdom-Eye Magician",
+      "count": 3
+    },
+    {
+      "id": 40318957,
+      "name": "Performapal Skullcrobat Joker",
+      "count": 3
+    },
+    {
+      "id": 73941492,
+      "name": "Harmonizing Magician",
+      "count": 2
+    },
+    {
+      "id": 49684352,
+      "name": "Double Iris Magician",
+      "count": 3
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3
+    },
+    {
+      "id": 94415058,
+      "name": "Stargazer Magician",
+      "count": 1
+    },
+    {
+      "id": 1186447,
+      "name": "Horoscope Sorcerer, the Stargazer Magician",
+      "count": 3
+    },
+    {
+      "id": 14920218,
+      "name": "Oafdragon Magician",
+      "count": 1
+    },
+    {
+      "id": 17330916,
+      "name": "Performapal Monkeyboard",
+      "count": 3
+    },
+    {
+      "id": 39016067,
+      "name": "Wind Unicorn Parallel, the Dracoslayer",
+      "count": 1
+    },
+    {
+      "id": 76794549,
+      "name": "Astrograph Sorcerer",
+      "count": 3
+    },
+    {
+      "id": 48171151,
+      "name": "Astrograph Sorcerer, the Star Magician",
+      "count": 3
+    },
+    {
+      "id": 75787708,
+      "name": "Odd-Eyes Pendulum Dragon of the Four Heavenly Dragons",
+      "count": 1
+    },
+    {
+      "id": 25311006,
+      "name": "Triple Tactics Talent",
+      "count": 1
+    },
+    {
+      "id": 74850403,
+      "name": "Star Pendulumgraph",
+      "count": 1
+    },
+    {
+      "id": 41350417,
+      "name": "Dark Magical Curtain",
+      "count": 1
+    },
+    {
+      "id": 1344018,
+      "name": "Time Pendulumgraph",
+      "count": 1
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 53262004,
+      "name": "Odd-Eyes Vortex Dragon",
+      "count": 1
+    },
+    {
+      "id": 43387895,
+      "name": "Supreme King Dragon Starving Venom",
+      "count": 1
+    },
+    {
+      "id": 59400890,
+      "name": "Dark Magician of Destruction",
+      "count": 1
+    },
+    {
+      "id": 18239909,
+      "name": "Ignister Prominence, the Blasting Dracoslayer",
+      "count": 1
+    },
+    {
+      "id": 84815190,
+      "name": "Baronne de Fleur",
+      "count": 1
+    },
+    {
+      "id": 28781003,
+      "name": "Raider's Knight",
+      "count": 1
+    },
+    {
+      "id": 64276752,
+      "name": "Arc Rebellion Xyz Dragon",
+      "count": 1
+    },
+    {
+      "id": 24094258,
+      "name": "Heavymetalfoes Electrumite",
+      "count": 2
+    },
+    {
+      "id": 22125101,
+      "name": "Beyond the Pendulum",
+      "count": 1
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1
+    },
+    {
+      "id": 92812851,
+      "name": "Exceed the Pendulum",
+      "count": 1
+    },
+    {
+      "id": 65330383,
+      "name": "Knightmare Gryphon",
+      "count": 1
+    },
+    {
+      "id": 86066372,
+      "name": "Accesscode Talker",
+      "count": 1
+    }
+  ]
+}

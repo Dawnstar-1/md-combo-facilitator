@@ -1,4 +1,4 @@
-// Master Duel Banlist & Deck Legality Module (Dec 2026 default + custom .lflist.conf support)
+// Master Duel Banlist & Deck Legality Module (Exact Jan 8, 2027 official list + custom .lflist.conf support)
 // Enforces 0/1/2/3 copy limits, alias sharing, 40-60 Main Deck, and 0-15 Extra Deck.
 //
 // CLI:
@@ -12,111 +12,252 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const DEFAULT_BANLIST_JSON = path.join(ROOT, "data", "md-banlist.json");
-const OCG_LFLIST_REF = "C:\\ProjectIgnis\\repositories\\lflists\\OCG.lflist.conf";
 
-const MD_OVERRIDES_DEC_2026 = {
+// Exact official Master Duel Forbidden & Limited List (effective January 8, 2027)
+// Source: https://www.masterduelmeta.com/forbidden-limited-list (113 Forbidden, 80 Limited, 18 Semi-Limited)
+const MD_BANLIST_JAN_2027 = {
   0: [
-    "Secreterion Dragon",
-    "Beatrice, Lady of the Eternal",
-    "Apollousa, Bow of the Goddess",
-    "Chaos Ruler, the Chaotic Magical Dragon",
-    "Crystron Halqifibrax",
     "Abyss Dweller",
+    "Agido the Ancient Sentinel",
+    "Amazoness Archer",
+    "Anti-Spell Fragrance",
+    "Apollousa, Bow of the Goddess",
+    "Appointer of the Red Lotus",
+    "Archlord Kristya",
+    "Artifact Mjollnir",
     "Artifact Scythe",
-    "Knightmare Mermaid",
-    "Mystic Mine",
-    "Imperial Order",
-    "Vanity's Emptiness",
-    "Summon Limit",
-    "Block Dragon",
-    "Toadally Awesome",
-    "Union Carrier",
-    "Terraforming",
-    "Instant Fusion",
-    "Pot of Greed",
-    "Graceful Charity",
-    "Delinquent Duo",
-    "Painful Choice",
-    "Substitoad",
+    "Barrier Statue of the Drought",
+    "Barrier Statue of the Stormwinds",
+    "Beatrice, Lady of the Eternal",
+    "Blackwing - Gofu the Vague Shadow",
+    "Branded Expulsion",
+    "Butterfly Dagger - Elma",
     "Called by the Grave",
+    "Cannon Soldier",
+    "Cannon Soldier MK-2",
+    "Card of Demise",
+    "Card of Safe Return",
+    "Catapult Turtle",
+    "Chaos Ruler, the Chaotic Magical Dragon",
+    "Cold Wave",
+    "Confiscation",
+    "Crystron Halqifibrax",
+    "Cyber-Stein",
+    "Dandylion",
+    "Delinquent Duo",
+    "Dimension Fusion",
+    "Dimension Shifter",
+    "Divine Sword - Phoenix Blade",
+    "Djinn Releaser of Rituals",
+    "Dracotail Phryxul",
+    "Evilswarm Ouroboros",
+    "Fiber Jar",
+    "Fishborg Blaster",
+    "Fossil Dyna Pachycephalo",
+    "Giant Trunade",
+    "Gimmick Puppet Nightmare",
+    "Go! - D/D/D Divine Zero King Rage",
+    "Graceful Charity",
+    "Grinder Golem",
+    "Guardragon Agarpain",
+    "Guardragon Elpy",
+    "Harpie's Feather Storm",
+    "Hot Red Dragon Archfiend King Calamity",
+    "Ido the Supreme Magical Force",
+    "Imperial Order",
+    "Jowgen the Spiritualist",
+    "Kaiser Colosseum",
+    "Kelbek the Ancient Vanguard",
+    "Knightmare Corruptor Iblee",
+    "Last Turn",
+    "Last Will",
+    "Lavalval Chain",
+    "Level Eater",
+    "Life Equalizer",
+    "Linkross",
+    "Lyrilusc - Independent Nightingale",
+    "Magical Explosion",
+    "Magical Scientist",
+    "Maliss <Q> Red Ransom",
+    "Mass Driver",
+    "Mirage of Nightmare",
+    "Mystic Mine",
+    "Naturia Rosewhip",
+    "Number 16: Shock Master",
+    "Number 41: Bagooska the Terribly Tired Tapir",
+    "Number 67: Pair-a-Dice Smasher",
+    "Number 86: Heroic Champion - Rhongomyniad",
+    "Number 89: Diablosis the Mind Hacker",
+    "Number 95: Galaxy-Eyes Dark Matter Dragon",
+    "Number S0: Utopic ZEXAL",
+    "Outer Entity Azathot",
+    "Painful Choice",
+    "Performapal Five-Rainbow Magician",
+    "Phantasmal Lord Ultimitl Bishbaalkin",
+    "Phoenixian Cluster Amaryllis",
+    "Pot of Greed",
+    "Pot of Prosperity",
+    "Primeval Planet Perlereino",
+    "Protectcode Talker",
+    "Protector of the Sanctuary",
+    "PSY-Framelord Omega",
+    "Return from the Different Dimension",
+    "Royal Oppression",
+    "Ryzeal Cross",
+    "Secret Village of the Spellcasters",
+    "Secreterion Dragon",
+    "Self-Destruct Button",
+    "Set Rotation",
+    "Sixth Sense",
+    "Smoke Grenade of the Thief",
+    "Soul Charge",
+    "Spell Canceller",
+    "Substitoad",
+    "Summon Limit",
+    "Superheavy Samurai Soulbreaker Armor",
+    "Synchro Overtake",
+    "Tearlaments Merrli",
+    "Tempest Magician",
+    "Terraforming",
+    "The Forceful Sentry",
+    "The Tyrant Neptune",
+    "Toadally Awesome",
+    "Toon Cannon Soldier",
+    "Topologic Gumblar Dragon",
+    "Trap Dustshoot",
+    "True King of All Calamities",
+    "Ultimate Offering",
+    "Union Carrier",
+    "Vanity's Emptiness",
+    "Wind-Up Hunter",
   ],
   1: [
-    "Maxx \"C\"",
-    "Crossout Designator",
-    "S:P Little Knight",
-    "Kashtira Fenrir",
-    "Fallen of the White Dragon",
-    "Ketu Dracotail",
-    "Obedience Schooled",
-    "One for One",
-    "Foolish Burial",
-    "Reinforcement of the Army",
-    "Harpie's Feather Duster",
-    "Monster Reborn",
-    "Change of Heart",
-    "Skill Drain",
-    "Gozen Match",
-    "Rivalry of Warlords",
-    "There Can Be Only One",
-    "Anti-Spell Fragrance",
-    "Dimension Shifter",
-    "Pot of Prosperity",
-    "Pot of Extravagance",
-    "Pot of Desires",
-    "WANTED: Seeker of Sinful Spoils",
+    "Allure of Darkness",
+    "Amano-Iwato",
+    "Blaze Fenix, the Burning Bombardment Bird",
     "Bonfire",
     "Branded Fusion",
-    "Rite of Aramesir",
-    "Water Enchantress of the Temple",
     "Bystial Magnamhut",
-    "Bystial Druiswurm",
-    "Bystial Baldrake",
-    "Phantom of Yubel",
-    "Moon of the Closed Heaven",
+    "Card Destruction",
+    "Crossout Designator",
+    "Cupsy☆Yummy",
+    "Dracotail Lukias",
+    "Elfnote Power Patron",
+    "Elfnote Tinia",
+    "Exodia the Forbidden One",
+    "Ext Ryzeal",
+    "Fairy Tail - Snow",
+    "Fallen of the White Dragon",
+    "Floowandereeze and the Magnificent Map",
+    "Foolish Burial",
+    "Foolish Burial Goods",
+    "Gold Sarcophagus",
+    "Gozen Match",
+    "Harpie's Feather Duster",
+    "Heavy Storm",
+    "Herald of Orange Light",
+    "Herald of the Arc Light",
+    "Inspector Boarder",
+    "Instant Fusion",
+    "Keldo the Sacred Protector",
+    "Ketu Dracotail",
+    "Kewl Tune Cue",
+    "Kewl Tune Mix",
+    "Kewl Tune Reco",
+    "Kewl Tune Rotary",
+    "Left Arm of the Forbidden One",
+    "Left Leg of the Forbidden One",
+    "Maliss <P> Chessy Cat",
+    "Maliss <P> Dormouse",
+    "Maliss <P> White Rabbit",
+    "Maliss in Underground",
+    "Maxx \"C\"",
+    "Mitsurugi Prayers",
+    "Monster Reborn",
+    "Mudora the Sword Oracle",
+    "Obedience Schooled",
+    "One Day of Peace",
+    "One for One",
+    "Perfectron Hydradrive Dragon",
+    "Pot of Duality",
+    "Pot of Extravagance",
     "Predaplant Verte Anaconda",
+    "Premature Burial",
+    "Pressured Planet Wraitsoth",
+    "PSY-Framegear Gamma",
+    "Radiant Typhoon Vision",
+    "Rahu Dracotail",
+    "Reinforcement of the Army",
+    "Right Arm of the Forbidden One",
+    "Right Leg of the Forbidden One",
+    "Rivalry of Warlords",
+    "Runick Destruction",
+    "Runick Fountain",
+    "Sangen Kaimen",
+    "Sangen Summoning",
+    "Skill Drain",
+    "Sky Striker Mecha - Hornet Drones",
+    "Snake-Eye Ash",
+    "Solemn Judgment",
+    "Solemn Strike",
+    "Solemn Warning",
+    "Superheavy Samurai Soulpiercer",
+    "Sword Ryzeal",
+    "Synchro Zone",
+    "Tearlaments Kashtira",
+    "Tearlaments Kitkallos",
+    "Tearlaments Sulliek",
+    "Tenpai Dragon Chundra",
+    "That Grass Looks Greener",
+    "There Can Be Only One",
+    "WANTED: Seeker of Sinful Spoils",
     "Zoodiac Broadbull",
   ],
   2: [
+    "Ame no Habakiri no Mitsurugi",
+    "D.D. Dynamite",
+    "Dracotail Mululu",
     "Droll & Lock Bird",
-    "Fiendsmith Engraver",
+    "K9-66a Jokul",
     "Kashtira Unicorn",
-    "Nadir Servant",
-    "Emergency Teleport",
-    "PSY-Framegear Gamma",
-    "Gold Sarcophagus",
-    "Lightning Storm",
-  ],
-  3: [
-    "Ash Blossom & Joyous Spring",
-    "Infinite Impermanence",
-    "Mulcharmy Fuwalos",
-    "Mulcharmy Purulia",
-    "Forbidden Droplet",
+    "Kewl Tune Synchro",
+    "Marshmao☆Yummy",
+    "Necroface",
+    "Radiant Typhoon Chant",
+    "Red Reboot",
+    "Runick Freezing Curses",
+    "Runick Slumber",
+    "Runick Tip",
     "Super Polymerization",
-    "Triple Tactics Talent",
-    "Triple Tactics Thrust",
-    "Spright Elf",
-    "Spright Starter",
-    "Effect Veiler",
-    "Ghost Ogre & Snow Rabbit",
-    "Ghost Belle & Haunted Mansion",
-    "Nibiru, the Primal Being",
-    "Unchained Soul of Sharvara",
-    "Vanquish Soul Jiaolong",
-    "Treasures of the Kings",
-    "Baronne de Fleur",
-    "Borreload Savage Dragon",
-    "Red-Eyes Dark Dragoon",
+    "Tearlaments Scheiren",
+    "The Fallen & The Virtuous",
+    "Zoodiac Ratpier",
   ],
 };
 
+function normName(s) {
+  return String(s || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[<>]/g, "")
+    .replace(/[☆★♪♫]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function findIdsByName(name, ocgCards) {
   const low = String(name || "").trim().toLowerCase();
-  const ids = [];
+  const exact = [];
   for (const [idStr, c] of Object.entries(ocgCards || {})) {
-    if ((c?.n || "").toLowerCase() === low) ids.push(Number(idStr));
+    if ((c?.n || "").toLowerCase() === low) exact.push(Number(idStr));
   }
-  return ids;
+  if (exact.length > 0) return exact;
+  const target = normName(name);
+  const fuzzy = [];
+  for (const [idStr, c] of Object.entries(ocgCards || {})) {
+    if (normName(c?.n) === target) fuzzy.push(Number(idStr));
+  }
+  return fuzzy;
 }
 
 export function parseLflistConf(filePath) {
@@ -136,41 +277,39 @@ export function parseLflistConf(filePath) {
 export function buildDefaultMdBanlist(ocgCards) {
   const limitsById = {};
   const limitsByName = {};
+  const unresolved = [];
 
-  // 1. Seed universally banned/limited classics from read-only EDOPro OCG lflist if available
-  if (fs.existsSync(OCG_LFLIST_REF)) {
-    const ocgMap = parseLflistConf(OCG_LFLIST_REF);
-    for (const [id, lim] of ocgMap.entries()) {
-      limitsById[String(id)] = lim;
-      const c = ocgCards?.[String(id)];
-      if (c?.n) limitsByName[c.n.toLowerCase()] = lim;
-    }
-  }
-
-  // 2. Apply accurate Dec 2026 Master Duel overrides (both by ID + alias + normalized name)
-  for (const [limStr, names] of Object.entries(MD_OVERRIDES_DEC_2026)) {
+  for (const [limStr, names] of Object.entries(MD_BANLIST_JAN_2027)) {
     const lim = Number(limStr);
     for (const nm of names) {
       const low = nm.toLowerCase();
-      if (lim === 3) delete limitsByName[low];
-      else limitsByName[low] = lim;
+      limitsByName[low] = lim;
       const ids = findIdsByName(nm, ocgCards);
+      if (ids.length === 0) {
+        unresolved.push(`${nm} (${lim})`);
+        continue;
+      }
       for (const id of ids) {
-        if (lim === 3) delete limitsById[String(id)];
-        else limitsById[String(id)] = lim;
+        limitsById[String(id)] = lim;
         const c = ocgCards?.[String(id)];
+        if (c?.n) limitsByName[c.n.toLowerCase()] = lim;
+        // Only propagate banlist limit to true alternate arts (identical name), NOT "always treated as" different cards
+        // (e.g., Fallen of the White Dragon=1 must NOT falsely cap Fallen of Albaz=3!).
         if (c?.al) {
-          if (lim === 3) delete limitsById[String(c.al)];
-          else limitsById[String(c.al)] = lim;
+          const ac = ocgCards?.[String(c.al)];
+          if (ac?.n && ac.n.toLowerCase() === (c.n || "").toLowerCase()) {
+            limitsById[String(c.al)] = lim;
+          }
         }
       }
     }
   }
 
   return {
-    name: "Master Duel (Dec 2026)",
+    name: "Master Duel (Jan 8, 2027)",
     generatedAt: new Date().toISOString(),
-    baseRef: fs.existsSync(OCG_LFLIST_REF) ? OCG_LFLIST_REF : "none",
+    baseRef: "masterduelmeta.com/forbidden-limited-list (effective 2027-01-08)",
+    unresolved,
     limitsById,
     limitsByName,
   };
@@ -213,8 +352,13 @@ export function getCardLimit(idOrName, banlist, ocgCards) {
     const idStr = String(Number(idOrName));
     if (Object.prototype.hasOwnProperty.call(byId, idStr)) return byId[idStr];
     const c = ocgCards?.[idStr];
-    if (c?.al && Object.prototype.hasOwnProperty.call(byId, String(c.al))) return byId[String(c.al)];
     if (c?.n && Object.prototype.hasOwnProperty.call(byName, c.n.toLowerCase())) return byName[c.n.toLowerCase()];
+    if (c?.al) {
+      const ac = ocgCards?.[String(c.al)];
+      if (ac?.n && ac.n.toLowerCase() === (c.n || "").toLowerCase() && Object.prototype.hasOwnProperty.call(byId, String(c.al))) {
+        return byId[String(c.al)];
+      }
+    }
     return 3;
   }
   const low = String(idOrName || "").trim().toLowerCase();
@@ -233,21 +377,36 @@ export function validateDeckLegality(deckObj, banlist, ocgCards) {
   if (mainCount > 60) violations.push(`Main Deck too large (${mainCount} > 60)`);
   if (extraCount > 15) violations.push(`Extra Deck too large (${extraCount} > 15)`);
 
-  // Aggregate copies across Main + Extra sharing canonical name / alias
-  const totals = new Map();
-  const sampleId = new Map();
+  // 1. Check per-card-ID / exact-name limit (e.g., Fallen of the White Dragon <= 1, Fallen of Albaz <= 3)
+  const perNameTotals = new Map();
+  const perNameSample = new Map();
+  // 2. Check combined alias-shared copy limit (max 3 across "always treated as" cards like Albaz + Fallen of the White Dragon)
+  const aliasTotals = new Map();
+  const aliasSample = new Map();
   for (const c of [...mainList, ...extraList]) {
     const entry = ocgCards?.[String(c.id)];
-    const canon = (entry?.al && ocgCards?.[String(entry.al)]?.n) || c.name || entry?.n || `#${c.id}`;
-    const key = canon.toLowerCase();
-    totals.set(key, (totals.get(key) || 0) + (c.count || 1));
-    if (!sampleId.has(key)) sampleId.set(key, { id: c.id, name: canon });
+    const cnt = c.count || 1;
+    const ownName = entry?.n || c.name || `#${c.id}`;
+    const ownKey = ownName.toLowerCase();
+    perNameTotals.set(ownKey, (perNameTotals.get(ownKey) || 0) + cnt);
+    if (!perNameSample.has(ownKey)) perNameSample.set(ownKey, { id: c.id, name: ownName });
+
+    const canon = (entry?.al && ocgCards?.[String(entry.al)]?.n) || ownName;
+    const canonKey = canon.toLowerCase();
+    aliasTotals.set(canonKey, (aliasTotals.get(canonKey) || 0) + cnt);
+    if (!aliasSample.has(canonKey)) aliasSample.set(canonKey, { name: canon });
   }
-  for (const [key, cnt] of totals.entries()) {
-    const { id, name } = sampleId.get(key);
+  for (const [key, cnt] of perNameTotals.entries()) {
+    const { id, name } = perNameSample.get(key);
     const lim = getCardLimit(id, banlist, ocgCards);
     if (cnt > lim) {
       violations.push(`${name}: ${cnt}x exceeds limit ${lim}x`);
+    }
+  }
+  for (const [key, cnt] of aliasTotals.entries()) {
+    if (cnt > 3) {
+      const { name } = aliasSample.get(key);
+      violations.push(`${name} (shared name): ${cnt}x exceeds limit 3x`);
     }
   }
   return { legal: violations.length === 0, mainCount, extraCount, violations };
@@ -289,21 +448,34 @@ if (isDirectCli) {
   if (args.includes("--build") || !fs.existsSync(DEFAULT_BANLIST_JSON)) {
     const built = buildDefaultMdBanlist(ocgCards);
     fs.writeFileSync(DEFAULT_BANLIST_JSON, JSON.stringify(built, null, 2), "utf8");
-    console.log(`Built ${path.relative(ROOT, DEFAULT_BANLIST_JSON)} (${Object.keys(built.limitsById).length} ID entries, ${Object.keys(built.limitsByName).length} name entries)`);
+    console.log(`Built ${path.relative(ROOT, DEFAULT_BANLIST_JSON)} (${Object.keys(built.limitsById).length} ID entries, ${Object.keys(built.limitsByName).length} name entries, unresolved=${(built.unresolved || []).length})`);
+    if ((built.unresolved || []).length > 0) {
+      console.log(`  UNRESOLVED: ${built.unresolved.join(", ")}`);
+    }
     const probes = [
       'Maxx "C"',
       "Crossout Designator",
       "Called by the Grave",
+      "Dominus Impulse",
+      "Emergency Teleport",
       "Fiendsmith Engraver",
-      "Droll & Lock Bird",
-      "Secreterion Dragon",
-      "Moon of the Closed Heaven",
-      "Unchained Soul of Sharvara",
-      "Ash Blossom & Joyous Spring",
+      "Protectcode Talker",
+      "Ice Ryzeal",
+      "Ext Ryzeal",
+      "Sword Ryzeal",
+      "Ryzeal Cross",
+      "Maliss <P> White Rabbit",
+      "Maliss <P> Chessy Cat",
+      "Maliss <P> Dormouse",
+      "Maliss in Underground",
+      "Maliss <Q> Red Ransom",
       "S:P Little Knight",
-      "Triple Tactics Talent",
-      "Forbidden Droplet",
-      "Pot of Greed",
+      "PSY-Framegear Gamma",
+      "Instant Fusion",
+      "Super Polymerization",
+      "Synchro Overtake",
+      "The Fallen & The Virtuous",
+      "Secreterion Dragon",
     ];
     for (const p of probes) {
       console.log(`  ${p.padEnd(30)} => ${getCardLimit(p, built, ocgCards)}`);

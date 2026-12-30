@@ -1,0 +1,211 @@
+{
+  "id": "meta-mdm-dec2026-maliss",
+  "name": "MDM Dec 2026 Master I Maliss (Himekami)",
+  "sourceUrl": "https://www.masterduelmeta.com/top-decks/master-i/december-2026/maliss/himekami/D1P9t",
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1
+    },
+    {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "count": 2
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3
+    },
+    {
+      "id": 73642296,
+      "name": "Ghost Belle & Haunted Mansion",
+      "count": 1
+    },
+    {
+      "id": 96676583,
+      "name": "Maliss <P> Chessy Cat",
+      "count": 1
+    },
+    {
+      "id": 32061192,
+      "name": "Maliss <P> Dormouse",
+      "count": 1
+    },
+    {
+      "id": 20938824,
+      "name": "Maliss <P> March Hare",
+      "count": 3
+    },
+    {
+      "id": 69272449,
+      "name": "Maliss <P> White Rabbit",
+      "count": 1
+    },
+    {
+      "id": 30118811,
+      "name": "Backup @Ignister",
+      "count": 3
+    },
+    {
+      "id": 83566725,
+      "name": "The Phantom Knights of Doomed Soleret",
+      "count": 3
+    },
+    {
+      "id": 26084285,
+      "name": "Gravekeeper's Watcher",
+      "count": 1
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 2
+    },
+    {
+      "id": 3723262,
+      "name": "Wizard @Ignister",
+      "count": 1
+    },
+    {
+      "id": 6637331,
+      "name": "Bystial Druiswurm",
+      "count": 1
+    },
+    {
+      "id": 33854624,
+      "name": "Bystial Magnamhut",
+      "count": 1
+    },
+    {
+      "id": 64865,
+      "name": "Cyberse Code Magician",
+      "count": 3
+    },
+    {
+      "id": 75500286,
+      "name": "Gold Sarcophagus",
+      "count": 1
+    },
+    {
+      "id": 1475311,
+      "name": "Allure of Darkness",
+      "count": 1
+    },
+    {
+      "id": 68337209,
+      "name": "Maliss in Underground",
+      "count": 1
+    },
+    {
+      "id": 20726052,
+      "name": "Maliss <C> GWC-06",
+      "count": 1
+    },
+    {
+      "id": 94722358,
+      "name": "Maliss <C> MTP-07",
+      "count": 1
+    },
+    {
+      "id": 57111661,
+      "name": "Maliss <C> TB-11",
+      "count": 1
+    },
+    {
+      "id": 40366667,
+      "name": "Dominus Impulse",
+      "count": 3
+    },
+    {
+      "id": 85257384,
+      "name": "The Phantom Knights of Umbrage Veil",
+      "count": 1
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 21848500,
+      "name": "Maliss <Q> Hearts Crypter",
+      "count": 1
+    },
+    {
+      "id": 39138610,
+      "name": "Allied Code Talker @Ignister",
+      "count": 1
+    },
+    {
+      "id": 98978921,
+      "name": "Link Spider",
+      "count": 1
+    },
+    {
+      "id": 60303245,
+      "name": "Salamangreat Almiraj",
+      "count": 1
+    },
+    {
+      "id": 24842059,
+      "name": "Linguriboh",
+      "count": 1
+    },
+    {
+      "id": 30342076,
+      "name": "Link Decoder",
+      "count": 1
+    },
+    {
+      "id": 58699500,
+      "name": "Cherubini, Ebon Angel of the Burning Abyss",
+      "count": 1
+    },
+    {
+      "id": 52698008,
+      "name": "Cyberse Wicckid",
+      "count": 1
+    },
+    {
+      "id": 59859086,
+      "name": "Splash Mage",
+      "count": 1
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1
+    },
+    {
+      "id": 9763474,
+      "name": "Haggard Lizardose",
+      "count": 1
+    },
+    {
+      "id": 46947713,
+      "name": "Transcode Talker",
+      "count": 1
+    },
+    {
+      "id": 95454996,
+      "name": "Maliss <Q> White Binder",
+      "count": 1
+    },
+    {
+      "id": 5043010,
+      "name": "Firewall Dragon",
+      "count": 1
+    },
+    {
+      "id": 86066372,
+      "name": "Accesscode Talker",
+      "count": 1
+    }
+  ]
+}

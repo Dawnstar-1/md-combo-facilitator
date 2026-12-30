@@ -1,0 +1,201 @@
+{
+  "id": "meta-mdm-dec2026-artmage",
+  "name": "MDM Dec 2026 2nd Place Artmage (Kiinzin)",
+  "sourceUrl": "https://www.masterduelmeta.com/top-decks/community-tournaments/cloudy-city-master-weekly/70/artmage/kiinzin/S_Z38",
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 23829452,
+      "name": "Artmage Power Patron",
+      "count": 1
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3
+    },
+    {
+      "id": 97434754,
+      "name": "Artmage Litera",
+      "count": 1
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3
+    },
+    {
+      "id": 97556336,
+      "name": "Medius the Pure",
+      "count": 2
+    },
+    {
+      "id": 60946049,
+      "name": "Artmage Graflare",
+      "count": 1
+    },
+    {
+      "id": 34541940,
+      "name": "Artmage Finmel",
+      "count": 1
+    },
+    {
+      "id": 10266279,
+      "name": "Junoldo the Shadespirit Power Patron",
+      "count": 1
+    },
+    {
+      "id": 43871165,
+      "name": "Jupredo the Shademachine Power Patron",
+      "count": 1
+    },
+    {
+      "id": 17473466,
+      "name": "Nervedo the Shadebeast Power Patron",
+      "count": 3
+    },
+    {
+      "id": 27204311,
+      "name": "Nibiru, the Primal Being",
+      "count": 1
+    },
+    {
+      "id": 70488851,
+      "name": "Vidolium the Unstable Power Patron of Unity",
+      "count": 2
+    },
+    {
+      "id": 74011784,
+      "name": "Artmage Varnish -Alteration-",
+      "count": 1
+    },
+    {
+      "id": 25311006,
+      "name": "Triple Tactics Talent",
+      "count": 2
+    },
+    {
+      "id": 26237713,
+      "name": "Pendulum Treasure",
+      "count": 3
+    },
+    {
+      "id": 25661743,
+      "name": "Prohibited Power Patron Portal - Terminus",
+      "count": 3
+    },
+    {
+      "id": 36709484,
+      "name": "Theorealize Past Lull",
+      "count": 1
+    },
+    {
+      "id": 74733322,
+      "name": "Artmage Academic Arcane Arts Acropolis",
+      "count": 1
+    },
+    {
+      "id": 1122030,
+      "name": "Artmage Vandalism -Assault-",
+      "count": 1
+    },
+    {
+      "id": 48130397,
+      "name": "Super Polymerization",
+      "count": 2
+    },
+    {
+      "id": 23599634,
+      "name": "Artmage Pact -Awakening-",
+      "count": 1
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 3
+    },
+    {
+      "id": 44654994,
+      "name": "Artmage Impasto -Recapture-",
+      "count": 1
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 54757758,
+      "name": "Mudragon of the Swamp",
+      "count": 1
+    },
+    {
+      "id": 74631897,
+      "name": "Artmage Non-Finito",
+      "count": 2
+    },
+    {
+      "id": 69946549,
+      "name": "Predaplant Dragostapelia",
+      "count": 1
+    },
+    {
+      "id": 27184601,
+      "name": "Artmage Diactorus",
+      "count": 1
+    },
+    {
+      "id": 53589300,
+      "name": "Nerva the Power Patron of Creation",
+      "count": 1
+    },
+    {
+      "id": 33166263,
+      "name": "Hyperinvoked Aeon",
+      "count": 1
+    },
+    {
+      "id": 5914858,
+      "name": "Junora the Power Patron of Tuning",
+      "count": 1
+    },
+    {
+      "id": 70636044,
+      "name": "Varudras, the Final Bringer of the End Times",
+      "count": 1
+    },
+    {
+      "id": 68231287,
+      "name": "Jupiter the Power Patron of Destruction",
+      "count": 1
+    },
+    {
+      "id": 22125101,
+      "name": "Beyond the Pendulum",
+      "count": 1
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "count": 1
+    },
+    {
+      "id": 31822037,
+      "name": "Purification Power Patron",
+      "count": 1
+    },
+    {
+      "id": 4993187,
+      "name": "W:P Fancy Ball",
+      "count": 1
+    },
+    {
+      "id": 27519978,
+      "name": "Charmer Quartet in Bloom",
+      "count": 1
+    }
+  ]
+}

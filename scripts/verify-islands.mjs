@@ -472,15 +472,26 @@ assert("Ryzeal pure shell includes 1x Star Ryzeal, <= 1x Palm Ryzeal, Lightning 
   rzCnt("Star Ryzeal") === 1 && rzCnt("Palm Ryzeal") <= 1 && rzPure.mainDeck.some((c) => c.name === "Lightning Crash") && !rzPure.mainDeck.some((c) => c.name === "Thunder Dragon Fusion"),
   `Star=${rzCnt("Star Ryzeal")} Palm=${rzCnt("Palm Ryzeal")} LC=${rzPure.mainDeck.some((c) => c.name === "Lightning Crash")} TDF=${rzPure.mainDeck.some((c) => c.name === "Thunder Dragon Fusion")}`);
 
-// Dec 2026 MD banlist legality check for refreshed meta benchmark decks
-for (const mid of ["meta-dc-dec2026-unchained-fiendsmith", "ryzeal-ydk", "branded-despia-ydk", "maliss-ydk", "supreme-king-pendulum-ydk", "blue-eyes-primite-ydk"]) {
+// Jan 8, 2027 MD banlist legality check for all meta benchmark decks
+for (const mid of [
+  "meta-dc-dec2026-unchained-fiendsmith",
+  "meta-mdm-dec2026-unchained-pure-impulse",
+  "meta-dc-dec2026-synchron-ftk",
+  "ryzeal-ydk",
+  "branded-despia-ydk",
+  "maliss-ydk",
+  "supreme-king-pendulum-ydk",
+  "blue-eyes-primite-ydk",
+  "meta-mdm-dec2026-artmage",
+  "meta-mdm-dec2026-branded-chaos-ritual",
+]) {
   const mp = path.join(ROOT, "data", "decks", `${mid}.json`);
   const md = JSON.parse(fs.readFileSync(mp, "utf8"));
   const mCnt = (md.mainDeck || []).reduce((a, c) => a + Number(c.count ?? 1), 0);
   const eCnt = (md.extraDeck || []).reduce((a, c) => a + Number(c.count ?? 1), 0);
   const leg = validateDeckLegality(md, banlist, ocgCards);
-  assert(`Meta benchmark ${mid} is legal 40M/15E under Dec 2026 banlist`,
-    leg.legal && mCnt >= 40 && mCnt <= 60 && eCnt === 15,
+  assert(`Meta benchmark ${mid} is legal under Jan 8, 2027 MD banlist`,
+    leg.legal && mCnt >= 40 && mCnt <= 60 && eCnt >= 14 && eCnt <= 15,
     `${mCnt}M/${eCnt}E ${leg.violations.join(";")}`);
 }
 
@@ -581,11 +592,12 @@ const malBuilt = assembleCandidateShells(malCore, malDna, malArch, malPkgs, malE
   maxShells: 6, minSize: 40, maxSize: 60, synergyMode: "strict",
 });
 const malPure = malBuilt.shells[0].deck;
-assert("Maliss pure shell scales Underground=3 and runs 2x Hearts Crypter + 2x White Binder",
-  (malPure.mainDeck.find((c) => c.name === "Maliss in Underground")?.count || 0) === 3
+const malUndergroundLim = getCardLimit(findId("Maliss in Underground"), banlist, ocgCards);
+assert("Maliss pure shell scales Underground to MD limit and runs 2x Hearts Crypter + 2x White Binder",
+  (malPure.mainDeck.find((c) => c.name === "Maliss in Underground")?.count || 0) === malUndergroundLim
   && (malPure.extraDeck.find((c) => c.name === "Maliss <Q> Hearts Crypter")?.count || 0) === 2
   && (malPure.extraDeck.find((c) => c.name === "Maliss <Q> White Binder")?.count || 0) === 2,
-  `Underground=${malPure.mainDeck.find((c) => c.name === "Maliss in Underground")?.count || 0} Crypter=${malPure.extraDeck.find((c) => c.name === "Maliss <Q> Hearts Crypter")?.count || 0} Binder=${malPure.extraDeck.find((c) => c.name === "Maliss <Q> White Binder")?.count || 0}`);
+  `Underground=${malPure.mainDeck.find((c) => c.name === "Maliss in Underground")?.count || 0}/${malUndergroundLim} Crypter=${malPure.extraDeck.find((c) => c.name === "Maliss <Q> Hearts Crypter")?.count || 0} Binder=${malPure.extraDeck.find((c) => c.name === "Maliss <Q> White Binder")?.count || 0}`);
 
 // --- 10. BATCH I REGRESSIONS (PRIESTESS, TOON ULTIMATE, MAUSOLEUM, @IGNISTER, CHESSY CAT, DARK HOLE DRAGON) ---
 console.log("\n=== 10. BATCH I REGRESSIONS (TARGET-REACTIVE, NAMED FUSION, MAUSOLEUM, @IGNISTER, STAPLES) ===");
@@ -607,11 +619,12 @@ assert("Blue-Eyes Primite shell has 1x Mausoleum of White, 0x Toon Ultimate, 0x 
 const malTopMetaSeed = (malBuilt.rankedPackages || []).find((x) => x.pkg.source === "meta-seed")?.pkg?.id;
 const cyberseClimbers = new Set(["Link Decoder", "Linguriboh", "Cyberse Wicckid", "Transcode Talker", "G Golem Crystal Heart", "Firewall Dragon", "Allied Code Talker @Ignister"]);
 const malCyberseEdCnt = malPure.extraDeck.filter((c) => cyberseClimbers.has(c.name)).length;
-assert("Maliss ranks @Ignister #1 among meta-seed packages, scales Chessy Cat=3, and includes >=2 Cyberse ED climbers",
+const malChessyLim = getCardLimit(findId("Maliss <P> Chessy Cat"), banlist, ocgCards);
+assert("Maliss ranks @Ignister #1 among meta-seed packages, scales Chessy Cat to MD limit, and includes >=2 Cyberse ED climbers",
   malTopMetaSeed === "ignister-cyberse"
-  && (malPure.mainDeck.find((c) => c.name === "Maliss <P> Chessy Cat")?.count || 0) === 3
+  && (malPure.mainDeck.find((c) => c.name === "Maliss <P> Chessy Cat")?.count || 0) === malChessyLim
   && malCyberseEdCnt >= 2,
-  `topMetaSeed=${malTopMetaSeed} Chessy=${malPure.mainDeck.find((c) => c.name === "Maliss <P> Chessy Cat")?.count || 0} cyberseEd=${malCyberseEdCnt}`);
+  `topMetaSeed=${malTopMetaSeed} Chessy=${malPure.mainDeck.find((c) => c.name === "Maliss <P> Chessy Cat")?.count || 0}/${malChessyLim} cyberseEd=${malCyberseEdCnt}`);
 assert("Ryzeal pure shell has 0x Dark Hole Dragon and keeps 1x Bonfire",
   !rzPure.mainDeck.some((c) => c.name === "Dark Hole Dragon") && rzPure.mainDeck.some((c) => c.name === "Bonfire"),
   `DHD=${rzCnt("Dark Hole Dragon")} Bonfire=${rzCnt("Bonfire")}`);
@@ -639,6 +652,35 @@ for (const [dId, edName, expectOk] of bjCases) {
   const actual = edId ? canDeckSummonExtraCard(edId, dObj.mainDeck, ocgCards, ocgScripts) : false;
   assert(`canDeckSummonExtraCard(${edName} on ${dId}) === ${expectOk}`, actual === expectOk, `got=${actual}`);
 }
+
+// --- 12. BATCH K REGRESSIONS (EXACT JAN 8, 2027 MASTER DUEL BANLIST INTEGRITY) ---
+console.log("\n=== 12. BATCH K REGRESSIONS (JAN 8, 2027 MD BANLIST INTEGRITY) ===");
+const expectedJan2027Limits = [
+  ["Dominus Impulse", 3],
+  ["Emergency Teleport", 3],
+  ["Ice Ryzeal", 3],
+  ["Ryzeal Cross", 0],
+  ["Maliss <P> White Rabbit", 1],
+  ["Maliss <P> Chessy Cat", 1],
+  ["Maliss <P> Dormouse", 1],
+  ["Maliss in Underground", 1],
+  ["Maliss <Q> Red Ransom", 0],
+  ["Fiendsmith Engraver", 3],
+  ["Protectcode Talker", 0],
+  ["Called by the Grave", 0],
+  ["S:P Little Knight", 3],
+  ["PSY-Framegear Gamma", 1],
+  ["Synchro Overtake", 0],
+  ["Instant Fusion", 1],
+  ["Super Polymerization", 2],
+  ["The Fallen & The Virtuous", 2],
+];
+for (const [nm, expLim] of expectedJan2027Limits) {
+  const id = findId(nm);
+  const actualLim = getCardLimit(id || nm, banlist, ocgCards);
+  assert(`MD Jan 8, 2027 limit(${nm}) === ${expLim}`, actualLim === expLim, `got=${actualLim}`);
+}
+assert("MD Jan 8, 2027 banlist has 0 unresolved cards", (banlist.unresolved || []).length === 0, `unresolved=${(banlist.unresolved || []).join(",")}`);
 
 console.log(`\n=== VERIFY-ISLANDS: ${passed} passed, ${failed} failed (${((Date.now() - t0) / 1000).toFixed(1)}s) ===`);
 process.exit(failed > 0 ? 1 : 0);

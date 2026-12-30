@@ -1,0 +1,226 @@
+{
+  "id": "meta-mdm-jun2026-ryzeal-zoodiac",
+  "name": "MDM Jun 2026 WCS DLv.Max Ryzeal Zoodiac (MysticPlum)",
+  "sourceUrl": "https://www.masterduelmeta.com/top-decks/wcs-2026-qualifiers-dlv.-max/june-2026/ryzeal/mysticplum/dmFcJ",
+  "mainCount": 40,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 1
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1
+    },
+    {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "count": 1
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 1
+    },
+    {
+      "id": 73642296,
+      "name": "Ghost Belle & Haunted Mansion",
+      "count": 1
+    },
+    {
+      "id": 78872731,
+      "name": "Zoodiac Ratpier",
+      "count": 2
+    },
+    {
+      "id": 82496097,
+      "name": "Time Thief Bezel Ship",
+      "count": 1
+    },
+    {
+      "id": 56308388,
+      "name": "Time Thief Winder",
+      "count": 3
+    },
+    {
+      "id": 67972302,
+      "name": "Sakitama",
+      "count": 1
+    },
+    {
+      "id": 66401502,
+      "name": "Vanquish Soul Pantera",
+      "count": 1
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 2
+    },
+    {
+      "id": 34022970,
+      "name": "Ext Ryzeal",
+      "count": 1
+    },
+    {
+      "id": 8633261,
+      "name": "Ice Ryzeal",
+      "count": 3
+    },
+    {
+      "id": 72238166,
+      "name": "Node Ryzeal",
+      "count": 1
+    },
+    {
+      "id": 84433129,
+      "name": "Star Ryzeal",
+      "count": 1
+    },
+    {
+      "id": 35844557,
+      "name": "Sword Ryzeal",
+      "count": 1
+    },
+    {
+      "id": 25311006,
+      "name": "Triple Tactics Talent",
+      "count": 1
+    },
+    {
+      "id": 23153227,
+      "name": "Seventh Ascension",
+      "count": 3
+    },
+    {
+      "id": 85106525,
+      "name": "Bonfire",
+      "count": 1
+    },
+    {
+      "id": 7477101,
+      "name": "Seventh Tachyon",
+      "count": 3
+    },
+    {
+      "id": 46060017,
+      "name": "Zoodiac Barrage",
+      "count": 3
+    },
+    {
+      "id": 60394026,
+      "name": "Ryzeal Plugin",
+      "count": 1
+    },
+    {
+      "id": 24224830,
+      "name": "Called by the Grave",
+      "count": 1
+    },
+    {
+      "id": 65681983,
+      "name": "Crossout Designator",
+      "count": 1
+    },
+    {
+      "id": 24299458,
+      "name": "Forbidden Droplet",
+      "count": 1
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 1
+    },
+    {
+      "id": 53276089,
+      "name": "Ryzeal Mass Driver",
+      "count": 1
+    },
+    {
+      "id": 76587747,
+      "name": "Time Thief Retrograde",
+      "count": 1
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 581014,
+      "name": "Daigusto Emeral",
+      "count": 1
+    },
+    {
+      "id": 2061963,
+      "name": "Number 104: Masquerade",
+      "count": 1
+    },
+    {
+      "id": 46772449,
+      "name": "Evilswarm Exciton Knight",
+      "count": 1
+    },
+    {
+      "id": 85115440,
+      "name": "Zoodiac Broadbull",
+      "count": 1
+    },
+    {
+      "id": 48905153,
+      "name": "Zoodiac Drident",
+      "count": 1
+    },
+    {
+      "id": 11510448,
+      "name": "Zoodiac Tigermortar",
+      "count": 1
+    },
+    {
+      "id": 66011101,
+      "name": "Number 60: Dugares the Timeless",
+      "count": 1
+    },
+    {
+      "id": 59208943,
+      "name": "Time Thief Perpetua",
+      "count": 1
+    },
+    {
+      "id": 55285840,
+      "name": "Time Thief Redoer",
+      "count": 1
+    },
+    {
+      "id": 34909328,
+      "name": "Ryzeal Detonator",
+      "count": 1
+    },
+    {
+      "id": 7511613,
+      "name": "Ryzeal Duo Drive",
+      "count": 1
+    },
+    {
+      "id": 40673853,
+      "name": "Vallon, the Super Psy Skyblaster",
+      "count": 1
+    },
+    {
+      "id": 9940036,
+      "name": "Mereologic Aggregator",
+      "count": 1
+    },
+    {
+      "id": 90448279,
+      "name": "Divine Arsenal AA-ZEUS - Sky Thunder",
+      "count": 1
+    },
+    {
+      "id": 93039339,
+      "name": "Super Starslayer TY-PHON - Sky Crisis",
+      "count": 1
+    }
+  ]
+}

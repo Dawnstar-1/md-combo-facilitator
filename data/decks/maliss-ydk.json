@@ -1,206 +1,133 @@
 {
   "id": "maliss-ydk",
-  "name": "Maliss (YDK)",
-  "source": "ydk",
+  "name": "MDM Dec 2026 Master I Maliss (Himekami)",
+  "sourceUrl": "https://www.masterduelmeta.com/top-decks/master-i/december-2026/maliss/himekami/D1P9t",
   "mainCount": 40,
   "extraCount": 15,
   "mainDeck": [
     {
-      "id": 32061192,
-      "name": "Maliss <P> Dormouse",
-      "cardType": "Monster",
-      "level": 3,
-      "artFile": "32061192.jpg",
-      "hasLua": true,
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
       "count": 1
     },
     {
-      "id": 69272449,
-      "name": "Maliss <P> White Rabbit",
-      "cardType": "Monster",
-      "level": 3,
-      "artFile": "69272449.jpg",
-      "hasLua": true,
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "count": 2
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
       "count": 3
+    },
+    {
+      "id": 73642296,
+      "name": "Ghost Belle & Haunted Mansion",
+      "count": 1
     },
     {
       "id": 96676583,
       "name": "Maliss <P> Chessy Cat",
-      "cardType": "Monster",
-      "level": 3,
-      "artFile": "96676583.jpg",
-      "hasLua": true,
-      "count": 3
+      "count": 1
+    },
+    {
+      "id": 32061192,
+      "name": "Maliss <P> Dormouse",
+      "count": 1
     },
     {
       "id": 20938824,
       "name": "Maliss <P> March Hare",
-      "cardType": "Monster",
-      "level": 3,
-      "artFile": "20938824.jpg",
-      "hasLua": true,
+      "count": 3
+    },
+    {
+      "id": 69272449,
+      "name": "Maliss <P> White Rabbit",
       "count": 1
     },
     {
       "id": 30118811,
       "name": "Backup @Ignister",
-      "cardType": "Monster",
-      "level": 3,
-      "artFile": "30118811.jpg",
-      "hasLua": true,
       "count": 3
     },
     {
-      "id": 3723262,
-      "name": "Wizard @Ignister",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "3723262.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 68337209,
-      "name": "Maliss in Underground",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "68337209.jpg",
-      "hasLua": true,
+      "id": 83566725,
+      "name": "The Phantom Knights of Doomed Soleret",
       "count": 3
     },
     {
-      "id": 93453053,
-      "name": "Maliss in the Mirror",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "93453053.jpg",
-      "hasLua": true,
-      "count": 2
-    },
-    {
-      "id": 20726052,
-      "name": "Maliss <C> GWC-06",
-      "cardType": "Trap",
-      "level": 0,
-      "artFile": "20726052.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 94722358,
-      "name": "Maliss <C> MTP-07",
-      "cardType": "Trap",
-      "level": 0,
-      "artFile": "94722358.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 57111661,
-      "name": "Maliss <C> TB-11",
-      "cardType": "Trap",
-      "level": 0,
-      "artFile": "57111661.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 75500286,
-      "name": "Gold Sarcophagus",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "75500286.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 57160136,
-      "name": "Cynet Mining",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "57160136.jpg",
-      "hasLua": true,
-      "count": 3
-    },
-    {
-      "id": 6637331,
-      "name": "Bystial Druiswurm",
-      "cardType": "Monster",
-      "level": 6,
-      "artFile": "6637331.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 33854624,
-      "name": "Bystial Magnamhut",
-      "cardType": "Monster",
-      "level": 6,
-      "artFile": "33854624.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 14558127,
-      "name": "Ash Blossom & Joyous Spring",
-      "cardType": "Monster",
-      "level": 3,
-      "artFile": "14558127.jpg",
-      "hasLua": true,
-      "count": 3
-    },
-    {
-      "id": 23434538,
-      "name": "Maxx \"C\"",
-      "cardType": "Monster",
-      "level": 2,
-      "artFile": "23434538.jpg",
-      "hasLua": true,
+      "id": 26084285,
+      "name": "Gravekeeper's Watcher",
       "count": 1
     },
     {
       "id": 42141493,
       "name": "Mulcharmy Fuwalos",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "42141493.jpg",
-      "hasLua": true,
-      "count": 3
-    },
-    {
-      "id": 94145021,
-      "name": "Droll & Lock Bird",
-      "cardType": "Monster",
-      "level": 1,
-      "artFile": "94145021.jpg",
-      "hasLua": true,
       "count": 2
     },
     {
-      "id": 10045474,
-      "name": "Infinite Impermanence",
-      "cardType": "Trap",
-      "level": 0,
-      "artFile": "10045474.jpg",
-      "hasLua": true,
+      "id": 3723262,
+      "name": "Wizard @Ignister",
+      "count": 1
+    },
+    {
+      "id": 6637331,
+      "name": "Bystial Druiswurm",
+      "count": 1
+    },
+    {
+      "id": 33854624,
+      "name": "Bystial Magnamhut",
+      "count": 1
+    },
+    {
+      "id": 64865,
+      "name": "Cyberse Code Magician",
       "count": 3
+    },
+    {
+      "id": 75500286,
+      "name": "Gold Sarcophagus",
+      "count": 1
+    },
+    {
+      "id": 1475311,
+      "name": "Allure of Darkness",
+      "count": 1
+    },
+    {
+      "id": 68337209,
+      "name": "Maliss in Underground",
+      "count": 1
+    },
+    {
+      "id": 20726052,
+      "name": "Maliss <C> GWC-06",
+      "count": 1
+    },
+    {
+      "id": 94722358,
+      "name": "Maliss <C> MTP-07",
+      "count": 1
+    },
+    {
+      "id": 57111661,
+      "name": "Maliss <C> TB-11",
+      "count": 1
     },
     {
       "id": 40366667,
       "name": "Dominus Impulse",
-      "cardType": "Trap",
-      "level": 0,
-      "artFile": "40366667.jpg",
-      "hasLua": true,
-      "count": 1
+      "count": 3
     },
     {
-      "id": 65681983,
-      "name": "Crossout Designator",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "65681983.jpg",
-      "hasLua": true,
+      "id": 85257384,
+      "name": "The Phantom Knights of Umbrage Veil",
       "count": 1
     }
   ],
@@ -208,118 +135,76 @@
     {
       "id": 21848500,
       "name": "Maliss <Q> Hearts Crypter",
-      "cardType": "Link",
-      "level": 3,
-      "artFile": "21848500.jpg",
-      "hasLua": true,
-      "count": 2
-    },
-    {
-      "id": 95454996,
-      "name": "Maliss <Q> White Binder",
-      "cardType": "Link",
-      "level": 3,
-      "artFile": "95454996.jpg",
-      "hasLua": true,
-      "count": 2
+      "count": 1
     },
     {
       "id": 39138610,
       "name": "Allied Code Talker @Ignister",
-      "cardType": "Link",
-      "level": 5,
-      "artFile": "39138610.jpg",
-      "hasLua": true,
       "count": 1
     },
     {
-      "id": 61668670,
-      "name": "G Golem Crystal Heart",
-      "cardType": "Link",
-      "level": 2,
-      "artFile": "61668670.jpg",
-      "hasLua": true,
+      "id": 98978921,
+      "name": "Link Spider",
       "count": 1
     },
     {
-      "id": 46947713,
-      "name": "Transcode Talker",
-      "cardType": "Link",
-      "level": 3,
-      "artFile": "46947713.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 30342076,
-      "name": "Link Decoder",
-      "cardType": "Link",
-      "level": 1,
-      "artFile": "30342076.jpg",
-      "hasLua": true,
+      "id": 60303245,
+      "name": "Salamangreat Almiraj",
       "count": 1
     },
     {
       "id": 24842059,
       "name": "Linguriboh",
-      "cardType": "Link",
-      "level": 1,
-      "artFile": "24842059.jpg",
-      "hasLua": true,
+      "count": 1
+    },
+    {
+      "id": 30342076,
+      "name": "Link Decoder",
+      "count": 1
+    },
+    {
+      "id": 58699500,
+      "name": "Cherubini, Ebon Angel of the Burning Abyss",
       "count": 1
     },
     {
       "id": 52698008,
       "name": "Cyberse Wicckid",
-      "cardType": "Link",
-      "level": 2,
-      "artFile": "52698008.jpg",
-      "hasLua": true,
       "count": 1
     },
     {
-      "id": 65741786,
-      "name": "I:P Masquerena",
-      "cardType": "Link",
-      "level": 2,
-      "artFile": "65741786.jpg",
-      "hasLua": true,
+      "id": 59859086,
+      "name": "Splash Mage",
       "count": 1
     },
     {
       "id": 29301450,
       "name": "S:P Little Knight",
-      "cardType": "Link",
-      "level": 2,
-      "artFile": "29301450.jpg",
-      "hasLua": true,
+      "count": 1
+    },
+    {
+      "id": 9763474,
+      "name": "Haggard Lizardose",
+      "count": 1
+    },
+    {
+      "id": 46947713,
+      "name": "Transcode Talker",
+      "count": 1
+    },
+    {
+      "id": 95454996,
+      "name": "Maliss <Q> White Binder",
       "count": 1
     },
     {
       "id": 5043010,
       "name": "Firewall Dragon",
-      "cardType": "Link",
-      "level": 4,
-      "artFile": "5043010.jpg",
-      "hasLua": true,
       "count": 1
     },
     {
       "id": 86066372,
       "name": "Accesscode Talker",
-      "cardType": "Link",
-      "level": 4,
-      "artFile": "86066372.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 98127546,
-      "name": "Underworld Goddess of the Closed World",
-      "cardType": "Link",
-      "level": 5,
-      "artFile": "98127546.jpg",
-      "hasLua": true,
       "count": 1
     }
   ]

@@ -1,334 +1,220 @@
 {
   "id": "ryzeal-ydk",
-  "name": "Ryzeal (YDK)",
-  "source": "ydk",
+  "name": "MDM Jun 2026 WCS DLv.Max Ryzeal Zoodiac (MysticPlum) [Jan8-legal]",
+  "sourceUrl": "https://www.masterduelmeta.com/top-decks/wcs-2026-qualifiers-dlv.-max/june-2026/ryzeal/mysticplum/dmFcJ",
   "mainCount": 40,
   "extraCount": 15,
   "mainDeck": [
     {
-      "id": 8633261,
-      "name": "Ice Ryzeal",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "8633261.jpg",
-      "hasLua": true,
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
       "count": 1
-    },
-    {
-      "id": 34022970,
-      "name": "Ext Ryzeal",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "34022970.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 35844557,
-      "name": "Sword Ryzeal",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "35844557.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 84433129,
-      "name": "Star Ryzeal",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "84433129.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 72238166,
-      "name": "Node Ryzeal",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "72238166.jpg",
-      "hasLua": true,
-      "count": 2
-    },
-    {
-      "id": 61116514,
-      "name": "Palm Ryzeal",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "61116514.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 85106525,
-      "name": "Bonfire",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "85106525.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 7477101,
-      "name": "Seventh Tachyon",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "7477101.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 89753095,
-      "name": "Lightning Crash",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "89753095.jpg",
-      "hasLua": true,
-      "count": 3
-    },
-    {
-      "id": 6798031,
-      "name": "Ryzeal Cross",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "6798031.jpg",
-      "hasLua": true,
-      "count": 2
-    },
-    {
-      "id": 60394026,
-      "name": "Ryzeal Plugin",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "60394026.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 33787730,
-      "name": "Ryzeal Plasma Hole",
-      "cardType": "Trap",
-      "level": 0,
-      "artFile": "33787730.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 89558743,
-      "name": "Small World",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "89558743.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 25311006,
-      "name": "Triple Tactics Talent",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "25311006.jpg",
-      "hasLua": true,
-      "count": 2
-    },
-    {
-      "id": 14558127,
-      "name": "Ash Blossom & Joyous Spring",
-      "cardType": "Monster",
-      "level": 3,
-      "artFile": "14558127.jpg",
-      "hasLua": true,
-      "count": 3
     },
     {
       "id": 23434538,
       "name": "Maxx \"C\"",
-      "cardType": "Monster",
-      "level": 2,
-      "artFile": "23434538.jpg",
-      "hasLua": true,
+      "count": 1
+    },
+    {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "count": 1
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 2
+    },
+    {
+      "id": 73642296,
+      "name": "Ghost Belle & Haunted Mansion",
+      "count": 1
+    },
+    {
+      "id": 78872731,
+      "name": "Zoodiac Ratpier",
+      "count": 2
+    },
+    {
+      "id": 82496097,
+      "name": "Time Thief Bezel Ship",
+      "count": 1
+    },
+    {
+      "id": 56308388,
+      "name": "Time Thief Winder",
+      "count": 3
+    },
+    {
+      "id": 67972302,
+      "name": "Sakitama",
+      "count": 1
+    },
+    {
+      "id": 66401502,
+      "name": "Vanquish Soul Pantera",
       "count": 1
     },
     {
       "id": 42141493,
       "name": "Mulcharmy Fuwalos",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "42141493.jpg",
-      "hasLua": true,
-      "count": 3
-    },
-    {
-      "id": 94145021,
-      "name": "Droll & Lock Bird",
-      "cardType": "Monster",
-      "level": 1,
-      "artFile": "94145021.jpg",
-      "hasLua": true,
       "count": 2
     },
     {
-      "id": 97268402,
-      "name": "Effect Veiler",
-      "cardType": "Monster",
-      "level": 1,
-      "artFile": "97268402.jpg",
-      "hasLua": true,
+      "id": 34022970,
+      "name": "Ext Ryzeal",
+      "count": 1
+    },
+    {
+      "id": 8633261,
+      "name": "Ice Ryzeal",
       "count": 3
     },
     {
-      "id": 10045474,
-      "name": "Infinite Impermanence",
-      "cardType": "Trap",
-      "level": 0,
-      "artFile": "10045474.jpg",
-      "hasLua": true,
+      "id": 72238166,
+      "name": "Node Ryzeal",
+      "count": 1
+    },
+    {
+      "id": 84433129,
+      "name": "Star Ryzeal",
+      "count": 1
+    },
+    {
+      "id": 35844557,
+      "name": "Sword Ryzeal",
+      "count": 1
+    },
+    {
+      "id": 25311006,
+      "name": "Triple Tactics Talent",
+      "count": 1
+    },
+    {
+      "id": 23153227,
+      "name": "Seventh Ascension",
       "count": 3
     },
     {
-      "id": 59438930,
-      "name": "Ghost Ogre & Snow Rabbit",
-      "cardType": "Monster",
-      "level": 3,
-      "artFile": "59438930.jpg",
-      "hasLua": true,
+      "id": 85106525,
+      "name": "Bonfire",
+      "count": 1
+    },
+    {
+      "id": 7477101,
+      "name": "Seventh Tachyon",
       "count": 3
     },
     {
-      "id": 27204311,
-      "name": "Nibiru, the Primal Being",
-      "cardType": "Monster",
-      "level": 11,
-      "artFile": "27204311.jpg",
-      "hasLua": true,
-      "count": 2
+      "id": 46060017,
+      "name": "Zoodiac Barrage",
+      "count": 3
+    },
+    {
+      "id": 60394026,
+      "name": "Ryzeal Plugin",
+      "count": 1
     },
     {
       "id": 65681983,
       "name": "Crossout Designator",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "65681983.jpg",
-      "hasLua": true,
+      "count": 1
+    },
+    {
+      "id": 24299458,
+      "name": "Forbidden Droplet",
+      "count": 1
+    },
+    {
+      "id": 10045474,
+      "name": "Infinite Impermanence",
+      "count": 1
+    },
+    {
+      "id": 53276089,
+      "name": "Ryzeal Mass Driver",
+      "count": 1
+    },
+    {
+      "id": 76587747,
+      "name": "Time Thief Retrograde",
       "count": 1
     }
   ],
   "extraDeck": [
     {
-      "id": 34909328,
-      "name": "Ryzeal Detonator",
-      "cardType": "XYZ",
-      "level": 4,
-      "artFile": "34909328.jpg",
-      "hasLua": true,
-      "count": 2
-    },
-    {
-      "id": 7511613,
-      "name": "Ryzeal Duo Drive",
-      "cardType": "XYZ",
-      "level": 4,
-      "artFile": "7511613.jpg",
-      "hasLua": true,
-      "count": 2
+      "id": 581014,
+      "name": "Daigusto Emeral",
+      "count": 1
     },
     {
       "id": 2061963,
       "name": "Number 104: Masquerade",
-      "cardType": "XYZ",
-      "level": 4,
-      "artFile": "2061963.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 9940036,
-      "name": "Mereologic Aggregator",
-      "cardType": "XYZ",
-      "level": 9,
-      "artFile": "9940036.jpg",
-      "hasLua": true,
       "count": 1
     },
     {
       "id": 46772449,
       "name": "Evilswarm Exciton Knight",
-      "cardType": "XYZ",
-      "level": 4,
-      "artFile": "46772449.jpg",
-      "hasLua": true,
       "count": 1
     },
     {
-      "id": 6983839,
-      "name": "Tornado Dragon",
-      "cardType": "XYZ",
-      "level": 4,
-      "artFile": "6983839.jpg",
-      "hasLua": true,
+      "id": 85115440,
+      "name": "Zoodiac Broadbull",
       "count": 1
     },
     {
-      "id": 55285840,
-      "name": "Time Thief Redoer",
-      "cardType": "XYZ",
-      "level": 4,
-      "artFile": "55285840.jpg",
-      "hasLua": true,
+      "id": 48905153,
+      "name": "Zoodiac Drident",
       "count": 1
     },
     {
-      "id": 6511113,
-      "name": "Traptrix Rafflesia",
-      "cardType": "XYZ",
-      "level": 4,
-      "artFile": "6511113.jpg",
-      "hasLua": true,
+      "id": 11510448,
+      "name": "Zoodiac Tigermortar",
       "count": 1
     },
     {
       "id": 66011101,
       "name": "Number 60: Dugares the Timeless",
-      "cardType": "XYZ",
-      "level": 4,
-      "artFile": "66011101.jpg",
-      "hasLua": true,
       "count": 1
     },
     {
-      "id": 29423048,
-      "name": "Infernal Flame Banshee",
-      "cardType": "XYZ",
-      "level": 4,
-      "artFile": "29423048.jpg",
-      "hasLua": true,
+      "id": 59208943,
+      "name": "Time Thief Perpetua",
+      "count": 1
+    },
+    {
+      "id": 55285840,
+      "name": "Time Thief Redoer",
+      "count": 1
+    },
+    {
+      "id": 34909328,
+      "name": "Ryzeal Detonator",
+      "count": 1
+    },
+    {
+      "id": 7511613,
+      "name": "Ryzeal Duo Drive",
+      "count": 1
+    },
+    {
+      "id": 40673853,
+      "name": "Vallon, the Super Psy Skyblaster",
+      "count": 1
+    },
+    {
+      "id": 9940036,
+      "name": "Mereologic Aggregator",
       "count": 1
     },
     {
       "id": 90448279,
       "name": "Divine Arsenal AA-ZEUS - Sky Thunder",
-      "cardType": "XYZ",
-      "level": 12,
-      "artFile": "90448279.jpg",
-      "hasLua": true,
       "count": 1
     },
     {
       "id": 93039339,
       "name": "Super Starslayer TY-PHON - Sky Crisis",
-      "cardType": "XYZ",
-      "level": 12,
-      "artFile": "93039339.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 29301450,
-      "name": "S:P Little Knight",
-      "cardType": "Link",
-      "level": 2,
-      "artFile": "29301450.jpg",
-      "hasLua": true,
       "count": 1
     }
   ]

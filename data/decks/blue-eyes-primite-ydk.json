@@ -1,280 +1,165 @@
 {
   "id": "blue-eyes-primite-ydk",
-  "name": "Blue-Eyes Primite (YDK)",
-  "source": "ydk",
+  "name": "MDM Dec 2026 Master I Blue-Eyes Primite (Bg5w2jllXUANxwa)",
+  "sourceUrl": "https://www.masterduelmeta.com/top-decks/master-i/december-2026/blue-eyes/bg5w2jllxuanxwa/5tXzE",
   "mainCount": 40,
   "extraCount": 15,
   "mainDeck": [
     {
       "id": 89631139,
       "name": "Blue-Eyes White Dragon",
-      "cardType": "Monster",
-      "level": 8,
-      "artFile": "89631139.jpg",
-      "hasLua": false,
+      "count": 2
+    },
+    {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "count": 2
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
       "count": 2
     },
     {
       "id": 8240199,
       "name": "Sage with Eyes of Blue",
-      "cardType": "Monster",
-      "level": 1,
-      "artFile": "8240199.jpg",
-      "hasLua": true,
       "count": 3
     },
     {
       "id": 17947697,
       "name": "Maiden of White",
-      "cardType": "Monster",
-      "level": 1,
-      "artFile": "17947697.jpg",
-      "hasLua": true,
-      "count": 3
-    },
-    {
-      "id": 54332792,
-      "name": "Neo Kaiser Sea Horse",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "54332792.jpg",
-      "hasLua": true,
-      "count": 2
-    },
-    {
-      "id": 80326401,
-      "name": "Wishes for Eyes of Blue",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "80326401.jpg",
-      "hasLua": true,
-      "count": 3
-    },
-    {
-      "id": 17725109,
-      "name": "Roar of the Blue-Eyed Dragons",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "17725109.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 24382602,
-      "name": "Mausoleum of White",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "24382602.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 62089826,
-      "name": "True Light",
-      "cardType": "Trap",
-      "level": 0,
-      "artFile": "62089826.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 43219114,
-      "name": "Majesty of the White Dragons",
-      "cardType": "Trap",
-      "level": 0,
-      "artFile": "43219114.jpg",
-      "hasLua": true,
-      "count": 1
-    },
-    {
-      "id": 63198739,
-      "name": "Primite Dragon Ether Beryl",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "63198739.jpg",
-      "hasLua": true,
-      "count": 3
-    },
-    {
-      "id": 56506740,
-      "name": "Primite Lordly Lode",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "56506740.jpg",
-      "hasLua": true,
-      "count": 3
-    },
-    {
-      "id": 29095457,
-      "name": "Primite Drillbeam",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "29095457.jpg",
-      "hasLua": true,
-      "count": 2
-    },
-    {
-      "id": 14558127,
-      "name": "Ash Blossom & Joyous Spring",
-      "cardType": "Monster",
-      "level": 3,
-      "artFile": "14558127.jpg",
-      "hasLua": true,
       "count": 3
     },
     {
       "id": 23434538,
       "name": "Maxx \"C\"",
-      "cardType": "Monster",
-      "level": 2,
-      "artFile": "23434538.jpg",
-      "hasLua": true,
       "count": 1
     },
     {
-      "id": 42141493,
-      "name": "Mulcharmy Fuwalos",
-      "cardType": "Monster",
-      "level": 4,
-      "artFile": "42141493.jpg",
-      "hasLua": true,
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "count": 2
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
       "count": 3
     },
     {
-      "id": 97268402,
-      "name": "Effect Veiler",
-      "cardType": "Monster",
-      "level": 1,
-      "artFile": "97268402.jpg",
-      "hasLua": true,
+      "id": 63198739,
+      "name": "Primite Dragon Ether Beryl",
       "count": 3
+    },
+    {
+      "id": 54332792,
+      "name": "Neo Kaiser Sea Horse",
+      "count": 2
+    },
+    {
+      "id": 17725109,
+      "name": "Roar of the Blue-Eyed Dragons",
+      "count": 1
+    },
+    {
+      "id": 80326401,
+      "name": "Wishes for Eyes of Blue",
+      "count": 3
+    },
+    {
+      "id": 24382602,
+      "name": "Mausoleum of White",
+      "count": 1
+    },
+    {
+      "id": 56506740,
+      "name": "Primite Lordly Lode",
+      "count": 3
+    },
+    {
+      "id": 29095457,
+      "name": "Primite Drillbeam",
+      "count": 1
+    },
+    {
+      "id": 43219114,
+      "name": "Majesty of the White Dragons",
+      "count": 1
     },
     {
       "id": 10045474,
       "name": "Infinite Impermanence",
-      "cardType": "Trap",
-      "level": 0,
-      "artFile": "10045474.jpg",
-      "hasLua": true,
       "count": 3
-    },
-    {
-      "id": 65681983,
-      "name": "Crossout Designator",
-      "cardType": "Spell",
-      "level": 0,
-      "artFile": "65681983.jpg",
-      "hasLua": true,
-      "count": 1
     },
     {
       "id": 97045737,
       "name": "Dominus Purge",
-      "cardType": "Trap",
-      "level": 0,
-      "artFile": "97045737.jpg",
-      "hasLua": true,
+      "count": 3
+    },
+    {
+      "id": 62089826,
+      "name": "True Light",
       "count": 1
     }
   ],
   "extraDeck": [
     {
-      "id": 42097666,
-      "name": "Spirit with Eyes of Blue",
-      "cardType": "Link",
-      "level": 1,
-      "artFile": "42097666.jpg",
-      "hasLua": true,
-      "count": 2
-    },
-    {
-      "id": 24361622,
-      "name": "Hieratic Seal of the Heavenly Spheres",
-      "cardType": "Link",
-      "level": 2,
-      "artFile": "24361622.jpg",
-      "hasLua": true,
+      "id": 11443677,
+      "name": "Blue-Eyes Tyrant Dragon",
       "count": 1
     },
     {
-      "id": 29301450,
-      "name": "S:P Little Knight",
-      "cardType": "Link",
-      "level": 2,
-      "artFile": "29301450.jpg",
-      "hasLua": true,
+      "id": 56532353,
+      "name": "Neo Blue-Eyes Ultimate Dragon",
+      "count": 1
+    },
+    {
+      "id": 33698022,
+      "name": "Black Rose Moonlight Dragon",
+      "count": 1
+    },
+    {
+      "id": 43321985,
+      "name": "Ancient Fairy Life Dragon",
       "count": 1
     },
     {
       "id": 59822133,
       "name": "Blue-Eyes Spirit Dragon",
-      "cardType": "Synchro",
-      "level": 9,
-      "artFile": "59822133.jpg",
-      "hasLua": true,
       "count": 3
     },
     {
-      "id": 89604813,
-      "name": "Blue-Eyes Ultimate Spirit Dragon",
-      "cardType": "Synchro",
-      "level": 12,
-      "artFile": "89604813.jpg",
-      "hasLua": true,
-      "count": 2
+      "id": 10515412,
+      "name": "Lightstorm Dragon",
+      "count": 1
     },
     {
-      "id": 63436931,
-      "name": "Crimson Dragon",
-      "cardType": "Synchro",
-      "level": 12,
-      "artFile": "63436931.jpg",
-      "hasLua": true,
+      "id": 84815190,
+      "name": "Baronne de Fleur",
       "count": 1
     },
     {
       "id": 26268488,
       "name": "Stardust Sifr Divine Dragon",
-      "cardType": "Synchro",
-      "level": 12,
-      "artFile": "26268488.jpg",
-      "hasLua": true,
       "count": 1
     },
     {
-      "id": 21123811,
-      "name": "Cosmic Blazar Dragon",
-      "cardType": "Synchro",
-      "level": 12,
-      "artFile": "21123811.jpg",
-      "hasLua": true,
+      "id": 63436931,
+      "name": "Crimson Dragon",
       "count": 1
     },
     {
-      "id": 10515412,
-      "name": "Lightstorm Dragon",
-      "cardType": "Synchro",
-      "level": 9,
-      "artFile": "10515412.jpg",
-      "hasLua": true,
+      "id": 89604813,
+      "name": "Blue-Eyes Ultimate Spirit Dragon",
       "count": 1
     },
     {
-      "id": 25862681,
-      "name": "Ancient Fairy Dragon",
-      "cardType": "Synchro",
-      "level": 7,
-      "artFile": "25862681.jpg",
-      "hasLua": true,
-      "count": 1
+      "id": 42097666,
+      "name": "Spirit with Eyes of Blue",
+      "count": 2
     },
     {
-      "id": 11443677,
-      "name": "Blue-Eyes Tyrant Dragon",
-      "cardType": "Fusion",
-      "level": 8,
-      "artFile": "11443677.jpg",
-      "hasLua": true,
+      "id": 24361622,
+      "name": "Hieratic Seal of the Heavenly Spheres",
       "count": 1
     }
   ]

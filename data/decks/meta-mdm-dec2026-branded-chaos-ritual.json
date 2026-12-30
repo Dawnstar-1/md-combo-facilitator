@@ -1,0 +1,211 @@
+{
+  "id": "meta-mdm-dec2026-branded-chaos-ritual",
+  "name": "MDM Dec 2026 1st Place Branded Chaos Ritual (ReleaseTheCrken)",
+  "sourceUrl": "https://www.masterduelmeta.com/top-decks/community-tournaments/cloudy-city-master-weekly/70/branded-chaos-ritual/releasethecrken/HD0rK",
+  "mainCount": 42,
+  "extraCount": 15,
+  "mainDeck": [
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "count": 2
+    },
+    {
+      "id": 97462632,
+      "name": "Griffoh",
+      "count": 3
+    },
+    {
+      "id": 23434538,
+      "name": "Maxx \"C\"",
+      "count": 1
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "count": 3
+    },
+    {
+      "id": 60303688,
+      "name": "Dogmatika Ecclesia, the Virtuous",
+      "count": 1
+    },
+    {
+      "id": 68468459,
+      "name": "Fallen of Albaz",
+      "count": 1
+    },
+    {
+      "id": 55273560,
+      "name": "Incredible Ecclesia, the Virtuous",
+      "count": 1
+    },
+    {
+      "id": 95515789,
+      "name": "Blazing Cartesia, the Virtuous",
+      "count": 1
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "count": 3
+    },
+    {
+      "id": 73819701,
+      "name": "Fallen of the White Dragon",
+      "count": 1
+    },
+    {
+      "id": 50073633,
+      "name": "Celtic Mystic",
+      "count": 1
+    },
+    {
+      "id": 33854624,
+      "name": "Bystial Magnamhut",
+      "count": 1
+    },
+    {
+      "id": 24088928,
+      "name": "Skull Archfiend of Chaos",
+      "count": 1
+    },
+    {
+      "id": 70088809,
+      "name": "Fydraulis Harmonia",
+      "count": 3
+    },
+    {
+      "id": 82344137,
+      "name": "Phara the Primordial Goddess",
+      "count": 1
+    },
+    {
+      "id": 98684220,
+      "name": "Black Chaos",
+      "count": 3
+    },
+    {
+      "id": 27204311,
+      "name": "Nibiru, the Primal Being",
+      "count": 1
+    },
+    {
+      "id": 70405001,
+      "name": "Black Luster Soldier - Soldier of Light and Darkness",
+      "count": 1
+    },
+    {
+      "id": 44001993,
+      "name": "Magician of Dark Chaos - Black Chaos",
+      "count": 1
+    },
+    {
+      "id": 1984618,
+      "name": "Nadir Servant",
+      "count": 2
+    },
+    {
+      "id": 24461358,
+      "name": "Ragged Records of Rites",
+      "count": 2
+    },
+    {
+      "id": 33599853,
+      "name": "Light and Darkness Ritual",
+      "count": 1
+    },
+    {
+      "id": 29948294,
+      "name": "Branded in High Spirits",
+      "count": 2
+    },
+    {
+      "id": 30271097,
+      "name": "The Fallen & The Virtuous",
+      "count": 2
+    },
+    {
+      "id": 101402064,
+      "name": "Spell Shattering Sword",
+      "count": 1
+    },
+    {
+      "id": 24749710,
+      "name": "Mind Shuffle",
+      "count": 2
+    }
+  ],
+  "extraDeck": [
+    {
+      "id": 41373230,
+      "name": "Titaniklad the Ash Dragon",
+      "count": 1
+    },
+    {
+      "id": 87746184,
+      "name": "Albion the Branded Dragon",
+      "count": 1
+    },
+    {
+      "id": 72272462,
+      "name": "Despian Quaeritis",
+      "count": 1
+    },
+    {
+      "id": 44146295,
+      "name": "Mirrorjade the Iceblade Dragon",
+      "count": 1
+    },
+    {
+      "id": 24915933,
+      "name": "Granguignol the Dusk Dragon",
+      "count": 1
+    },
+    {
+      "id": 51409648,
+      "name": "Rindbrumm the Striking Dragon",
+      "count": 1
+    },
+    {
+      "id": 76666602,
+      "name": "The Dragon that Devours the Dogma",
+      "count": 1
+    },
+    {
+      "id": 101305085,
+      "name": "Mixousia the Confounder",
+      "count": 1
+    },
+    {
+      "id": 93125329,
+      "name": "Golden Cloud Beast - Malong",
+      "count": 1
+    },
+    {
+      "id": 78397661,
+      "name": "Ecclesia and the Dark Dragon",
+      "count": 1
+    },
+    {
+      "id": 74405783,
+      "name": "The Three Brave Swordsouls",
+      "count": 1
+    },
+    {
+      "id": 76636978,
+      "name": "Stardust Dragon - Victim Sanctuary",
+      "count": 2
+    },
+    {
+      "id": 22850702,
+      "name": "Chaos Angel",
+      "count": 1
+    },
+    {
+      "id": 53971455,
+      "name": "Despian Luluwalilith",
+      "count": 1
+    }
+  ]
+}
