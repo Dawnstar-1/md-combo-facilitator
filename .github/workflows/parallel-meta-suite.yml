@@ -15,6 +15,7 @@ on:
           - extra-mechanics
           - depth-audit
           - depth-audit-s9
+          - depth-audit-60s
           - deep-overnight
           - scoreboard
           - benchmarks
@@ -192,7 +193,17 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-unchained") {
-            if ($env:SUITE -eq "depth-audit-s9") {
+            if ($env:SUITE -eq "depth-audit-60s") {
+              node scripts/audit-depth-bias.mjs `
+                --label 60s-unchained `
+                --meta meta-dc-dec2026-unchained-fiendsmith `
+                --brews meta-mdm-dec2026-unchained-pure-impulse,unchained-cloud-s9-island-compact-engine `
+                --seed 20261229 --hands 12 `
+                --shallow-ms 3000 --deep-ms 60000 `
+                --deep-warmup-gens 5 --deep-warmup-hands 8 --deep-warmup-ms 8000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-depth-audit-60s-unchained.md
+            } elseif ($env:SUITE -eq "depth-audit-s9") {
               node scripts/audit-depth-bias.mjs `
                 --label s9-unchained `
                 --meta meta-dc-dec2026-unchained-fiendsmith `
@@ -233,7 +244,17 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-synchron") {
-            if ($env:SUITE -eq "depth-audit-s9") {
+            if ($env:SUITE -eq "depth-audit-60s") {
+              node scripts/audit-depth-bias.mjs `
+                --label 60s-synchron `
+                --meta meta-dc-dec2026-synchron-ftk `
+                --brews synchron-cloud-s9-brew `
+                --seed 20261229 --hands 12 `
+                --shallow-ms 3000 --deep-ms 60000 `
+                --deep-warmup-gens 5 --deep-warmup-hands 8 --deep-warmup-ms 8000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-depth-audit-60s-synchron.md
+            } elseif ($env:SUITE -eq "depth-audit-s9") {
               node scripts/audit-depth-bias.mjs `
                 --label 45s-synchron `
                 --meta meta-dc-dec2026-synchron-ftk `
@@ -308,7 +329,17 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-branded") {
-            if ($env:SUITE -eq "depth-audit-s9") {
+            if ($env:SUITE -eq "depth-audit-60s") {
+              node scripts/audit-depth-bias.mjs `
+                --label 60s-branded `
+                --meta branded-despia-ydk `
+                --brews meta-mdm-dec2026-branded-chaos-ritual,branded-cloud-s9-island-compact-engine `
+                --seed 20261229 --hands 12 `
+                --shallow-ms 3000 --deep-ms 60000 `
+                --deep-warmup-gens 5 --deep-warmup-hands 8 --deep-warmup-ms 8000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-depth-audit-60s-branded.md
+            } elseif ($env:SUITE -eq "depth-audit-s9") {
               node scripts/audit-depth-bias.mjs `
                 --label 45s-branded `
                 --meta branded-despia-ydk `
@@ -342,7 +373,17 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-maliss") {
-            if ($env:SUITE -eq "depth-audit") {
+            if ($env:SUITE -eq "depth-audit-60s") {
+              node scripts/audit-depth-bias.mjs `
+                --label 60s-maliss-ryzeal `
+                --meta maliss-ydk `
+                --brews ryzeal-ydk `
+                --seed 20261229 --hands 12 `
+                --shallow-ms 3000 --deep-ms 60000 `
+                --deep-warmup-gens 5 --deep-warmup-hands 8 --deep-warmup-ms 8000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-depth-audit-60s-maliss-ryzeal.md
+            } elseif ($env:SUITE -eq "depth-audit") {
               node scripts/audit-depth-bias.mjs `
                 --label maliss `
                 --meta maliss-ydk `
@@ -366,7 +407,17 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-blue-eyes") {
-            if ($env:SUITE -eq "depth-audit") {
+            if ($env:SUITE -eq "depth-audit-60s") {
+              node scripts/audit-depth-bias.mjs `
+                --label 60s-blue-eyes-artmage `
+                --meta blue-eyes-primite-ydk `
+                --brews meta-mdm-dec2026-artmage `
+                --seed 20261229 --hands 12 `
+                --shallow-ms 3000 --deep-ms 60000 `
+                --deep-warmup-gens 5 --deep-warmup-hands 8 --deep-warmup-ms 8000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-depth-audit-60s-blue-eyes-artmage.md
+            } elseif ($env:SUITE -eq "depth-audit") {
               node scripts/audit-depth-bias.mjs `
                 --label blue-eyes `
                 --meta blue-eyes-primite-ydk `
@@ -390,7 +441,17 @@ jobs:
             }
           }
           elseif ($env:SHARD -eq "brew-pendulum") {
-            if ($env:SUITE -eq "depth-audit-s9") {
+            if ($env:SUITE -eq "depth-audit-60s") {
+              node scripts/audit-depth-bias.mjs `
+                --label 60s-pendulum `
+                --meta supreme-king-pendulum-ydk `
+                --brews pendulum-cloud-s8-brew `
+                --seed 20261229 --hands 12 `
+                --shallow-ms 3000 --deep-ms 60000 `
+                --deep-warmup-gens 5 --deep-warmup-hands 8 --deep-warmup-ms 8000 `
+                --threads 4 --workers 4 `
+                --out data/models/cloud-depth-audit-60s-pendulum.md
+            } elseif ($env:SUITE -eq "depth-audit-s9") {
               node scripts/audit-depth-bias.mjs `
                 --label 45s-pendulum `
                 --meta supreme-king-pendulum-ydk `
