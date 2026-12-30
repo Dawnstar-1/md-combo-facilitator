@@ -1684,7 +1684,7 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
   const buildOne = (shellLabel, shellId, pkgList, targetMain, shellOpts = {}) => {
     const island = shellOpts.island || "compact-engine";
     const goalPkgs = Array.isArray(shellOpts.goalPkgs) ? shellOpts.goalPkgs.filter(Boolean) : [];
-    const maxCopiesForArchEd = Math.max(1, Number(shellOpts.maxCopiesForArchEd || 1));
+    const maxCopiesForArchEd = Math.max(1, Number(shellOpts.maxCopiesForArchEd ?? (island === "high-ceiling-pile" ? 1 : 2)));
 
     const main = seedCore.main.map((c) => ({ ...c }));
     const extra = seedCore.extra.map((c) => ({ ...c }));
@@ -1766,8 +1766,9 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     const reservedTraps = hasDeckTrapSetter ? traps.slice(0, 3) : [];
     const remainingTraps = hasDeckTrapSetter ? traps.slice(3) : traps;
     // Auto-scale flexible :1+ core PROACTIVE 1-card starters (Junk Meister, Synchro Fellowship,
-    // Ice/Ext/Sword Ryzeal, Aluber, Branded Fusion, Aruha, Diabellstar, Lubellion) up to 3x in initial shells,
-    // while keeping field-only setups (Sarama, Rakea, Reincarnation) & non-Deck extenders (Assault Synchron) at minCount!
+    // Ice/Ext/Sword Ryzeal, Aluber, Branded Fusion, Reincarnation, Maliss in Underground, Aruha, Diabellstar, Lubellion)
+    // up to 3x in initial shells, while keeping passive floaters (Wailing), non-search Field Spells (Starlight Junktion),
+    // field-only setups (Sarama, Rakea) & non-Deck extenders (Assault Synchron) at minCount!
     const isProactiveCoreStarter = (id) => {
       const c = ocgCards?.[String(id)];
       if (!c) return false;
@@ -1777,11 +1778,24 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
       const isMon = (t & TYPE_MONSTER) !== 0;
       const isSpell = (t & TYPE_SPELL) !== 0;
       const isFieldOrCont = (t & 0xA0000) !== 0;
+      if (isSpell) {
+        const isSelfWipeOrTotalLock = (/LOCATION_HAND\|LOCATION_ONFIELD\|LOCATION_GRAVE/.test(lua) && /POS_FACEDOWN/.test(lua) && /Duel\.Remove/.test(lua))
+          || (/EFFECT_CANNOT_SUMMON/.test(lua) && /EFFECT_CANNOT_SPECIAL_SUMMON/.test(lua) && /return\s+not\s+c:IsCode\s*\(/.test(lua));
+        if (isSelfWipeOrTotalLock) return false;
+        const actLua = lua.split(/Effect\.CreateEffect\s*\(/).slice(1).filter((b) => /EFFECT_TYPE_ACTIVATE/.test(b)).join("\n");
+        const actSearchOrBanish = (
+          /CATEGORY_SEARCH|CATEGORY_TOHAND/.test(actLua)
+          || (/CATEGORY_REMOVE/.test(actLua) && /Duel\.Remove/.test(lua))
+        ) && /\bLOCATION_DECK\b/.test(lua);
+        if (actSearchOrBanish) return true;
+        if (/(?:CATEGORY_FUSION_SUMMON|Fusion\.CreateSummonEff|CATEGORY_RITUAL_SUMMON|Ritual\.CreateProc)/.test(lua) && /\bLOCATION_DECK\b/.test(lua)) return true;
+        if (!isFieldOrCont && /CATEGORY_SPECIAL_SUMMON/.test(actLua) && /\bLOCATION_DECK\b/.test(lua)) return true;
+        return false;
+      }
       const hasDeckSearch = /CATEGORY_SEARCH|CATEGORY_TOHAND/.test(lua) && /\bLOCATION_DECK\b/.test(lua);
       const hasDeckSs = /CATEGORY_SPECIAL_SUMMON/.test(lua) && /\bLOCATION_DECK\b/.test(lua);
       const hasFieldDestr = /CATEGORY_DESTROY/.test(lua) && /LOCATION_ONFIELD|LOCATION_MZONE/.test(lua);
       if ((hasDeckSearch || (isMon && hasDeckSs)) && !hasFieldDestr && !isFieldOrCont) return true;
-      if (isSpell && /(?:CATEGORY_FUSION_SUMMON|Fusion\.CreateSummonEff|CATEGORY_RITUAL_SUMMON|Ritual\.CreateProc)/.test(lua) && /\bLOCATION_DECK\b/.test(lua)) return true;
       if (isMon && /SetRange\s*\([^)]*LOCATION_HAND/.test(lua)
         && (/EFFECT_SPSUMMON_PROC/.test(lua) || (/EFFECT_TYPE_IGNITION/.test(lua) && /CATEGORY_SPECIAL_SUMMON/.test(lua)))
         && (hasDeckSearch || hasDeckSs)) return true;
@@ -1871,7 +1885,11 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     if (maxCopiesForArchEd >= 2 && (seedCore.extra || []).length > 0) {
       const primSc = new Set(coreDna.primarySetcodes || []);
       const extraSeedDup = seedCore.extra
-        .filter((c) => primSc.size === 0 || (ocgCards[String(c.id)]?.sc || []).some((sc) => primSc.has(Number(sc) & 0xfff)))
+        .filter((c) => {
+          const isPrimarySc = primSc.size === 0 || (ocgCards[String(c.id)]?.sc || []).some((sc) => primSc.has(Number(sc) & 0xfff));
+          const isEdStarter = classifyCardRole(c.id, ocgCards, ocgScripts).role === "ROTA_STARTER";
+          return isPrimarySc || isEdStarter;
+        })
         .slice(0, 2)
         .map((c) => makeDeckItem(c.id, Math.min(maxCopiesForArchEd, getCardLimit(c.id, banlist, ocgCards)), ocgCards, ocgScripts));
       ensureExtraItemsMinCount(extra, extraSeedDup, banlist, ocgCards, 15);
@@ -1937,7 +1955,7 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     const s = buildOne(lbl, "shell-ftk-lock", [], minSize, {
       island: "ftk-lock",
       goalPkgs: goalList,
-      maxCopiesForArchEd: 1,
+      maxCopiesForArchEd: 2,
     });
     if (s.legality.legal) shells.push(s);
   } else if ((bridgePkg || floodgatePkg) && maxShells >= 4 && shells.length < maxShells) {
@@ -1945,7 +1963,7 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     const s = buildOne(`Core + ${pickGoal.label} (Lock/Bridge ${minSize}c)`, "shell-ftk-lock", [], minSize, {
       island: "ftk-lock",
       goalPkgs: [pickGoal],
-      maxCopiesForArchEd: 1,
+      maxCopiesForArchEd: 2,
     });
     if (s.legality.legal) shells.push(s);
   }
@@ -1953,7 +1971,7 @@ export function assembleCandidateShells(seedCore, coreDna, archCards, packages, 
     const s = buildOne(`Core + ${floodgatePkg.label} (Lock ${minSize}c)`, "shell-lock-fg", [], minSize, {
       island: "ftk-lock",
       goalPkgs: [floodgatePkg],
-      maxCopiesForArchEd: 1,
+      maxCopiesForArchEd: 2,
     });
     if (s.legality.legal) shells.push(s);
   }

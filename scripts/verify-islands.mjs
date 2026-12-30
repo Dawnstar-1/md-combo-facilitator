@@ -533,5 +533,59 @@ assert("Unchained pure-counter includes Abominable Unchained Soul or Unchained S
   unchPureShell.deck.mainDeck.some((c) => c.name === "Abominable Unchained Soul" || c.name === "Unchained Syncretism"),
   `main=[${unchPureShell.deck.mainDeck.map((c) => `${c.count}x ${c.name}`).join(", ")}]`);
 
+// --- 9. BATCH H REGRESSIONS (SPELL ACTIVATE SCOPING, DECK-BANISH, SELF-WIPE GUARD, 2x CORE ED) ---
+console.log("\n=== 9. BATCH H REGRESSIONS (ACTIVATE SCOPING, UNDERGROUND, RAGE, 2x CORE ED) ===");
+for (const [nm, expectRole, expectCopies] of [
+  ["Wailing of the Unchained Souls", "GY_UTILITY", 1],
+  ["Maliss in Underground", "ROTA_STARTER", 3],
+  ["Rage with Eyes of Blue", "WEAK_FILLER", 1],
+  ["Ryzeal Plugin", "GY_UTILITY", 1],
+  ["Reincarnation of the Unchained", "ROTA_STARTER", 3],
+]) {
+  const cid = findId(nm);
+  const rc = cid ? classifyCardRole(cid, ocgCards, ocgScripts) : null;
+  assert(`classifyCardRole(${nm}) is ${expectRole} (${expectCopies}x)`,
+    Boolean(rc && !rc.isNoise && rc.role === expectRole && rc.suggestedCopies === expectCopies),
+    `role=${rc?.role} copies=${rc?.suggestedCopies}`);
+}
+const unchPureNoGoal = uncBuilt.shells[0].deck;
+const unchPureKamura = unchPureNoGoal.mainDeck.find((c) => c.name === "Unchained Malevolent Magistrate Kamura")?.count || 0;
+assert("Unchained pure shell scales Reincarnation=3 and Kamura>=2 (0x Wailing)",
+  (unchPureNoGoal.mainDeck.find((c) => c.name === "Reincarnation of the Unchained")?.count || 0) === 3
+  && unchPureKamura >= 2
+  && !unchPureNoGoal.mainDeck.some((c) => c.name === "Wailing of the Unchained Souls"),
+  `Reincarnation=${unchPureNoGoal.mainDeck.find((c) => c.name === "Reincarnation of the Unchained")?.count || 0} Kamura=${unchPureKamura}`);
+const unchCompactOrLock = uncBuilt.shells.find((s) => s.deck.island === "ftk-lock" || s.deck.island === "compact-engine")?.deck;
+if (unchCompactOrLock) {
+  const uEdCnt = (nm) => unchCompactOrLock.extraDeck.find((c) => c.name === nm)?.count || 0;
+  assert("Unchained ftk-lock/compact-engine runs 2x Yama and 1x Caesar",
+    uEdCnt("Unchained Soul Lord of Yama") === 2 && uEdCnt("D/D/D Wave High King Caesar") === 1,
+    `Yama=${uEdCnt("Unchained Soul Lord of Yama")} Caesar=${uEdCnt("D/D/D Wave High King Caesar")}`);
+}
+assert("Blue-Eyes Primite shell has 0x Rage with Eyes of Blue, >=2x Spirit with Eyes of Blue, >=2x Blue-Eyes Spirit Dragon",
+  Boolean(bePrimShell
+    && !bePrimShell.deck.mainDeck.some((c) => c.name === "Rage with Eyes of Blue")
+    && (bePrimShell.deck.extraDeck.find((c) => c.name === "Spirit with Eyes of Blue")?.count || 0) >= 2
+    && (bePrimShell.deck.extraDeck.find((c) => c.name === "Blue-Eyes Spirit Dragon")?.count || 0) >= 2),
+  bePrimShell ? `Rage=${bePrimShell.deck.mainDeck.find((c) => c.name === "Rage with Eyes of Blue")?.count || 0} SpiritLink=${bePrimShell.deck.extraDeck.find((c) => c.name === "Spirit with Eyes of Blue")?.count || 0} SpiritSynchro=${bePrimShell.deck.extraDeck.find((c) => c.name === "Blue-Eyes Spirit Dragon")?.count || 0}` : "missing");
+
+const malCore = parseSeedCore(
+  "Maliss <P> Dormouse:1+,Maliss <P> White Rabbit:1+,Maliss <P> Chessy Cat:1+,Maliss in Underground:1+,Maliss <Q> Hearts Crypter:1+,Maliss <Q> White Binder:1+",
+  "", ocgCards, ocgScripts, banlist
+);
+const malDna = analyzeSeedCoreDna(malCore, ocgCards, ocgScripts);
+const malArch = discoverRelatedAndBridgeCards(malDna, malCore, ocgCards, ocgScripts, banlist);
+const malPkgs = getModularEnginePackages(ocgCards, ocgScripts, banlist, { engineIndex });
+const malEd = getSynergisticExtraDeckPool(malDna, ocgCards, ocgScripts, banlist, malCore);
+const malBuilt = assembleCandidateShells(malCore, malDna, malArch, malPkgs, malEd, staples, banlist, ocgCards, ocgScripts, {
+  maxShells: 6, minSize: 40, maxSize: 60, synergyMode: "strict",
+});
+const malPure = malBuilt.shells[0].deck;
+assert("Maliss pure shell scales Underground=3 and runs 2x Hearts Crypter + 2x White Binder",
+  (malPure.mainDeck.find((c) => c.name === "Maliss in Underground")?.count || 0) === 3
+  && (malPure.extraDeck.find((c) => c.name === "Maliss <Q> Hearts Crypter")?.count || 0) === 2
+  && (malPure.extraDeck.find((c) => c.name === "Maliss <Q> White Binder")?.count || 0) === 2,
+  `Underground=${malPure.mainDeck.find((c) => c.name === "Maliss in Underground")?.count || 0} Crypter=${malPure.extraDeck.find((c) => c.name === "Maliss <Q> Hearts Crypter")?.count || 0} Binder=${malPure.extraDeck.find((c) => c.name === "Maliss <Q> White Binder")?.count || 0}`);
+
 console.log(`\n=== VERIFY-ISLANDS: ${passed} passed, ${failed} failed (${((Date.now() - t0) / 1000).toFixed(1)}s) ===`);
 process.exit(failed > 0 ? 1 : 0);

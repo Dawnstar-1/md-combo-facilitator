@@ -289,17 +289,37 @@ export function classifyCardRole(id, ocgCards, ocgScripts, metaOpts = {}) {
     return { role: "SEARCHABLE_TRAP_PAYOFF", roleScore: sc, suggestedCopies: 1, isNoise: false, isTechOnly, ioHints };
   }
 
-  // SPELLS: ROTA/Search/Deck-SS => 3x! Fusion/Ritual enabler => 2x! Reactive/Continuous payoff => 1x!
+  // SPELLS: Scope ROTA/Deck-SS/Deck-Banish checks strictly to EFFECT_TYPE_ACTIVATE (or non-GY Ignition)
+  // blocks so passive EVENT_DESTROYED floaters (Wailing) stay 1x GY_UTILITY, on-activation Deck-banish
+  // Spells (Maliss in Underground, Gold Sarcophagus) become 3x ROTA_STARTER, and self-wipe / total-lock
+  // gimmick Spells (Rage with Eyes of Blue) drop to 1x WEAK_FILLER!
   if (isSpell) {
-    if (searchesDeck || deckSummon) {
-      let sc = 122 + (deckSummon ? 12 : 0) + (setFloater ? 10 : 0) + (draws ? 8 : 0);
-      if (setFloater) sc += 6; // Abomination's Prison!
+    const actBlocks = nonBattleBlocks.filter((b) => /EFFECT_TYPE_ACTIVATE/.test(b));
+    const actLua = actBlocks.join("\n");
+    const ignitionBlocks = nonBattleBlocks.filter((b) => /EFFECT_TYPE_IGNITION/.test(b) && !/SetRange\s*\([^)]*LOCATION_GRAVE/.test(b));
+    const ignitionLua = ignitionBlocks.join("\n");
+    const isSelfWipeOrTotalLockSpell = (
+      /LOCATION_HAND\|LOCATION_ONFIELD\|LOCATION_GRAVE/.test(lua) && /POS_FACEDOWN/.test(lua) && /Duel\.Remove/.test(lua)
+    ) || (
+      /EFFECT_CANNOT_SUMMON/.test(lua) && /EFFECT_CANNOT_SPECIAL_SUMMON/.test(lua) && /return\s+not\s+c:IsCode\s*\(/.test(lua)
+    );
+    if (isSelfWipeOrTotalLockSpell) {
+      return { role: "WEAK_FILLER", roleScore: 14, suggestedCopies: 1, isNoise: false, isTechOnly: false, ioHints };
+    }
+    const actSearchesDeck = (/CATEGORY_SEARCH/.test(actLua) || (/CATEGORY_TOHAND/.test(actLua) && /\bLOCATION_DECK\b/.test(lua))) && /Duel\.SendtoHand|IsAbleToHand/.test(lua);
+    const isGyAttachQp = (t & 0x10000) !== 0 && /LOCATION_GRAVE/.test(lua)
+      && !/SetOperationInfo\s*\([^)]*CATEGORY_SPECIAL_SUMMON[^)]*\bLOCATION_DECK\b/.test(lua);
+    const actDeckSummon = /CATEGORY_SPECIAL_SUMMON/.test(actLua) && /\bLOCATION_DECK\b/.test(lua) && !isGyAttachQp;
+    const actDeckBanish = /CATEGORY_REMOVE/.test(actLua) && /\bLOCATION_DECK\b/.test(lua) && /Duel\.Remove/.test(lua);
+    const ignDeckAccess = (/CATEGORY_SEARCH|CATEGORY_SPECIAL_SUMMON|CATEGORY_REMOVE/.test(ignitionLua) || /CATEGORY_TOHAND/.test(ignitionLua)) && /\bLOCATION_DECK\b/.test(lua);
+    if (actSearchesDeck || actDeckSummon || actDeckBanish) {
+      let sc = 122 + (actDeckSummon ? 12 : 0) + (actDeckBanish ? 10 : 0) + (setFloater ? 16 : 0) + (draws ? 8 : 0);
       return { role: "ROTA_STARTER", roleScore: sc, suggestedCopies: 3, isNoise: false, isTechOnly, ioHints };
     }
-    if (fusionEnabler || ritualEnabler || deckMill || extraNs) {
-      return { role: "EXTENDER_PLAYMAKER", roleScore: 76 + (deckMill ? 10 : 0) + (extraNs ? 12 : 0), suggestedCopies: 2, isNoise: false, isTechOnly, ioHints };
+    if (ignDeckAccess || fusionEnabler || ritualEnabler || deckMill || extraNs) {
+      return { role: "EXTENDER_PLAYMAKER", roleScore: 76 + (ignDeckAccess ? 12 : 0) + (deckMill ? 10 : 0) + (extraNs ? 12 : 0), suggestedCopies: 2, isNoise: false, isTechOnly, ioHints };
     }
-    if (handOrGySs || draws || negates) {
+    if (handOrGySs || draws || negates || setFloater) {
       return { role: "GY_UTILITY", roleScore: 52 + (setFloater ? 8 : 0), suggestedCopies: 1, isNoise: false, isTechOnly, ioHints };
     }
     return { role: "SEARCHABLE_TRAP_PAYOFF", roleScore: 34 + (setFloater ? 6 : 0), suggestedCopies: 1, isNoise: false, isTechOnly, ioHints };
