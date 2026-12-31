@@ -224,10 +224,12 @@ class AzTrainer
     private static void InitUniversal(string modelPath, int hiddenDim, string mode)
     {
         bool isG2 = string.Equals(mode, "g2", StringComparison.OrdinalIgnoreCase);
-        int inputDim = isG2 ? 264 : 224;
+        bool isReact = string.Equals(mode, "react", StringComparison.OrdinalIgnoreCase);
+        int inputDim = isReact ? 288 : (isG2 ? 264 : 224);
         int actionFeatDim = 32;
         int actionEmbedDim = 64;
-        var rng = new Random(isG2 ? 202702 : 202701);
+        var rng = new Random(isReact ? 202703 : (isG2 ? 202702 : 202701));
+        string modeLabel = isReact ? "react" : (isG2 ? "g2" : "g1");
         var ba = new float[actionEmbedDim];
         for (int i = 0; i < actionEmbedDim; i++) ba[i] = 0.05f;
         var wq = InitXavier(hiddenDim, actionEmbedDim, rng);
@@ -261,7 +263,7 @@ class AzTrainer
             Bv = 0f
         };
         SaveModel(modelPath, m);
-        Console.WriteLine("Initialized Gen-0 Universal AlphaZero model (v3 Residual Dual-Tower, mode=" + (isG2 ? "g2" : "g1") + "): inputDim=" + inputDim + " hiddenDim=" + hiddenDim + " actionFeatDim=" + actionFeatDim + " actionEmbedDim=" + actionEmbedDim + " -> " + modelPath);
+        Console.WriteLine("Initialized Gen-0 Universal AlphaZero model (v3 Residual Dual-Tower, mode=" + modeLabel + "): inputDim=" + inputDim + " hiddenDim=" + hiddenDim + " actionFeatDim=" + actionFeatDim + " actionEmbedDim=" + actionEmbedDim + " -> " + modelPath);
     }
 
     private static void TrainModelV3(ModelData model, string modelPath, string samplesPath, int epochs, float lr)
@@ -810,7 +812,7 @@ class AzTrainer
     {
         if (args.Length < 2)
         {
-            Console.WriteLine("Usage: az_trainer.exe init-universal <modelPath> [hiddenDim=256] [mode=g1|g2] | init <deckJson> <modelPath> [hiddenDim] | train <modelPath> <samplesJsonl> [epochs] [lr]");
+            Console.WriteLine("Usage: az_trainer.exe init-universal <modelPath> [hiddenDim=256] [mode=g1|g2|react] | init <deckJson> <modelPath> [hiddenDim] | train <modelPath> <samplesJsonl> [epochs] [lr]");
             return;
         }
         if (args[0] == "init-universal")
@@ -822,7 +824,7 @@ class AzTrainer
         }
         if (args.Length < 3)
         {
-            Console.WriteLine("Usage: az_trainer.exe init-universal <modelPath> [hiddenDim=256] [mode=g1|g2] | init <deckJson> <modelPath> [hiddenDim] | train <modelPath> <samplesJsonl> [epochs] [lr]");
+            Console.WriteLine("Usage: az_trainer.exe init-universal <modelPath> [hiddenDim=256] [mode=g1|g2|react] | init <deckJson> <modelPath> [hiddenDim] | train <modelPath> <samplesJsonl> [epochs] [lr]");
             return;
         }
         if (args[0] == "init")

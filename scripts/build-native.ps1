@@ -45,6 +45,11 @@ $Targets = @(
         Name = "az_trainer.exe"
         Source = "AzTrainer.cs"
         Platform = "anycpu"
+    },
+    @{
+        Name = "ocg_full_duel_arena_v1.exe"
+        Source = "OcgFullDuelArena.cs"
+        Platform = "x86"
     }
 )
 

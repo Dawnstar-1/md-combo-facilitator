@@ -34,6 +34,8 @@ const SYNTAX_TARGETS = [
   "scripts/verify-islands.mjs",
   "scripts/verify-solver-probes.mjs",
   "scripts/verify-universal-az.mjs",
+  "scripts/verify-full-duel-arena.mjs",
+  "scripts/run-full-duel-gauntlet.mjs",
 ];
 
 function runStep(title, cmd, cmdArgs, opts = {}) {
@@ -47,7 +49,11 @@ function runStep(title, cmd, cmdArgs, opts = {}) {
   const dt = ((Date.now() - t0) / 1000).toFixed(1);
   if (res.status !== 0) {
     console.log(`FAIL (${dt}s, exit=${res.status})`);
-    if (res.stdout) console.log(res.stdout.slice(-1500));
+    if (res.stdout) {
+      const failLines = res.stdout.split(/\r?\n/).filter((l) => /\bFAIL\b/.test(l)).slice(0, 30);
+      if (failLines.length > 0) console.log("--- FAILED LINES ---\n" + failLines.join("\n") + "\n--------------------");
+      console.log(res.stdout.slice(-1500));
+    }
     if (res.stderr) console.log(res.stderr.slice(-1500));
     process.exit(res.status || 1);
   }
@@ -92,8 +98,10 @@ if (!SKIP_PROBES) {
   console.log("  " + (prb.stdout.trim().split("\n").pop() || ""));
   const uaz = runStep("verify-universal-az.mjs (Tier 2B Universal AZ v3)", process.execPath, [path.join(ROOT, "scripts/verify-universal-az.mjs")]);
   console.log("  " + (uaz.stdout.trim().split("\n").pop() || ""));
+  const fda = runStep("verify-full-duel-arena.mjs (Tier 2C Full-Duel Reactive Arena)", process.execPath, [path.join(ROOT, "scripts/verify-full-duel-arena.mjs")]);
+  console.log("  " + (fda.stdout.trim().split("\n").pop() || ""));
 } else {
-  console.log("  SKIP: verify-solver-probes.mjs + verify-universal-az.mjs (--skip-probes)");
+  console.log("  SKIP: verify-solver-probes.mjs + verify-universal-az.mjs + verify-full-duel-arena.mjs (--skip-probes)");
 }
 
 // 4. Optional Fast Live Parallel Brew-Zero Smoke Test
