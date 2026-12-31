@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzeDeckForOcg, discoverRelatedCardIds } from "../src/ocg-card-analyzer.mjs";
-import { buildMergedSolverProfile } from "../src/universal-deck-profiler.mjs";
+import { buildMergedSolverProfile, buildUniversalDeckProfile } from "../src/universal-deck-profiler.mjs";
 import { getMetaBoardPresets } from "../src/going-second-engine.mjs";
 import { buildUniversalOpponentPool, buildOppProfilesMap } from "../src/universal-interaction-decomposer.mjs";
 import { G1WorkerPool, G2WorkerPool } from "../src/solver-pool.mjs";
@@ -187,6 +187,24 @@ async function main() {
   check("Albion the Branded Dragon IN endPhaseActiveNames", s5EpActive.has("Albion the Branded Dragon"), `got=${s5EpActive.has("Albion the Branded Dragon")}`);
   const sanctRelated = discoverRelatedCardIds([35552985], ocgCards, ocgScripts);
   check("Fiendsmith's Sanct discovers Token 35552986", sanctRelated.includes(35552986), `related=${sanctRelated.join(",")}`);
+  const zProf = buildUniversalDeckProfile([21522601, 76794549, 94415058], [7594154, 45819647], ocgCards, ocgScripts);
+  check(
+    "Zenna+Selene GY-mediated score for Madame Verre >= 0.45",
+    (zProf.gyTargetScores?.["Witchcrafter Madame Verre"] || 0) >= 0.45,
+    `got=${zProf.gyTargetScores?.["Witchcrafter Madame Verre"] || 0}`
+  );
+  check(
+    "Bridge graph ranks Astrograph > Stargazer",
+    (zProf.cardBridgeScores?.["Astrograph Sorcerer"] || 0) > (zProf.cardBridgeScores?.["Stargazer Magician"] || 0),
+    `astro=${zProf.cardBridgeScores?.["Astrograph Sorcerer"] || 0}, star=${zProf.cardBridgeScores?.["Stargazer Magician"] || 0}`
+  );
+  const malissReq = buildReqBase("maliss-ydk");
+  const malissGyScores = malissReq.reqBase.deckProfile.gyTargetScores || {};
+  check(
+    "Maliss GY-mediated score for Dormouse >= 0.55",
+    (malissGyScores["Maliss <P> Dormouse"] || 0) >= 0.55,
+    `got=${malissGyScores["Maliss <P> Dormouse"] || 0}`
+  );
 
   // --- Live Parallel Probes ---
   const syncS2 = buildReqBase("synchron-s2-brew");

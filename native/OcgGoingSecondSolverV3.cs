@@ -2681,13 +2681,8 @@ public class OcgGoingSecondSolverV3
                             foreach (var c in p.Cards) if (sn.Add(c.Name + "@" + c.Loc)) dist.Add(c);
                             if (dist.Count > 8 && dist.All(c => c.Loc == LOCATION_DECK))
                             {
-                                var eng = dist.Where(c => !_nonComboHandtraps.Contains(c.Name)).ToList();
+                                var eng = dist.Where(c => !_nonComboHandtraps.Contains(c.Name) || _gyActiveNames.Contains(c.Name)).ToList();
                                 if (eng.Count > 0) dist = eng;
-                                if (p.Hint == 504 && _gyActiveNames.Count > 0)
-                                {
-                                    var gyA = dist.Where(c => _gyActiveNames.Contains(c.Name)).ToList();
-                                    if (gyA.Count > 0) dist = gyA;
-                                }
                             }
                             if (p.Min == 1 && p.Max == 1 && dist.Count > 1)
                             {

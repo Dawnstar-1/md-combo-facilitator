@@ -797,6 +797,7 @@ public class OcgLiveSolverV4
     private static HashSet<string> _settableComboCards = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private static Dictionary<uint, int> _cardCapabilities = new Dictionary<uint, int>();
     private static Dictionary<string, double> _cardBridgeScores = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+    private static Dictionary<string, double> _gyTargetScores = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
     private static Dictionary<string, HashSet<string>> _directBridgeTargets = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
     private static ConcurrentDictionary<string, double> _actionKeyBridgeCache = new ConcurrentDictionary<string, double>();
 
@@ -1129,6 +1130,7 @@ public class OcgLiveSolverV4
         _settableComboCards.Clear();
         _cardCapabilities.Clear();
         _cardBridgeScores.Clear();
+        _gyTargetScores.Clear();
         _directBridgeTargets.Clear();
         _actionKeyBridgeCache.Clear();
 
@@ -1270,6 +1272,13 @@ public class OcgLiveSolverV4
             foreach (var kv in (Dictionary<string, object>)prof["cardBridgeScores"])
             {
                 try { _cardBridgeScores[kv.Key] = Convert.ToDouble(kv.Value); } catch { }
+            }
+        }
+        if (prof.ContainsKey("gyTargetScores") && prof["gyTargetScores"] is Dictionary<string, object>)
+        {
+            foreach (var kv in (Dictionary<string, object>)prof["gyTargetScores"])
+            {
+                try { _gyTargetScores[kv.Key] = Convert.ToDouble(kv.Value); } catch { }
             }
         }
         if (prof.ContainsKey("directBridgeTargets") && prof["directBridgeTargets"] is Dictionary<string, object>)
@@ -3029,6 +3038,18 @@ public class OcgLiveSolverV4
                 + 0.35 * (1.0 - baseS);
             return Math.Max(0.05, Math.Min(1.15, ds));
         }
+        if (promptKind == "MILL")
+        {
+            double gs;
+            if (!_gyTargetScores.TryGetValue(targetName, out gs))
+                gs = (_gyActiveNames.Contains(targetName) ? 0.55 : 0.0)
+                    + (_banishActiveNames.Contains(targetName) ? 0.45 : 0.0)
+                    + 0.35 * baseS;
+            HashSet<string> directMillSet;
+            if (!string.IsNullOrEmpty(sourceCard) && _directBridgeTargets.TryGetValue(sourceCard, out directMillSet) && directMillSet.Contains(targetName))
+                gs += 0.25;
+            return Math.Max(0.04, Math.Min(1.25, gs));
+        }
         double s = baseS;
         HashSet<string> directSet;
         if (!string.IsNullOrEmpty(sourceCard) && _directBridgeTargets.TryGetValue(sourceCard, out directSet) && directSet.Contains(targetName))
@@ -4498,24 +4519,21 @@ public class OcgLiveSolverV4
                         {
                             var distinct = new List<CardRef>(); var sn = new HashSet<string>();
                             foreach (var c in p.Cards) if (sn.Add(c.Name + "@" + c.Loc)) distinct.Add(c);
-                            // On huge Deck search/mill prompts (>8 targets, e.g. Lacrima of Light), prune dead non-combo handtraps
-                            // AND for Deck-to-GY sends (Hint 504), focus on cards with actual GY effects (e.g. Genni/Schmietta/Pittore/Potterie/Seed/Distortion)!
+                            // On huge Deck search/mill prompts (>8 targets), prune only dead non-combo handtraps.
+                            // Never hard-filter Hint 504 to _gyActiveNames: GY-mediated mills (e.g. Zenna -> Selene)
+                            // are softly prioritized via subKind="MILL" + _gyTargetScores + progressive widening!
+                            bool isDeckMill = !isHandDiscard && p.Hint == 504 && distinct.Count > 0 && distinct.All(c => c.Loc == LOCATION_DECK);
                             if (distinct.Count > 8 && distinct.All(c => c.Loc == LOCATION_DECK))
                             {
-                                var eng = distinct.Where(c => !_nonComboHandtraps.Contains(c.Name)).ToList();
+                                var eng = distinct.Where(c => !_nonComboHandtraps.Contains(c.Name) || _gyActiveNames.Contains(c.Name) || _banishActiveNames.Contains(c.Name)).ToList();
                                 if (eng.Count > 0) distinct = eng;
-                                if (p.Hint == 504 && _gyActiveNames.Count > 0)
-                                {
-                                    var gyAct = distinct.Where(c => _gyActiveNames.Contains(c.Name)).ToList();
-                                    if (gyAct.Count > 0) distinct = gyAct;
-                                }
                             }
                             CardRef picked = distinct[0];
                             if (distinct.Count > 1)
                             {
                                 var ck = distinct.Select(c => (isHandDiscard ? "DIS:" : "C:") + c.Name).ToList();
                                 string subSrc = !string.IsNullOrEmpty(lastTriggerSource) ? lastTriggerSource : sr.cardName;
-                                string subKind = isHandDiscard ? "DIS" : "CARD";
+                                string subKind = isHandDiscard ? "DIS" : (isDeckMill ? "MILL" : "CARD");
                                 string subStateKey = stateSig + "|" + chosenActKey + (isHandDiscard ? "|DIS|" : "|CARD|") + subHistory.ToString();
                                 int cPick = -1;
                                 if (guidedSubKeys != null && motifSubIdx < guidedSubKeys.Count)
@@ -4602,11 +4620,18 @@ public class OcgLiveSolverV4
                                 else
                                 {
                                     ordered = p.Cards.OrderByDescending(c =>
-                                        (c.Name == "Crimson Dragon" && hasSupernovaEdNow && isQuetzAttach) ? 4.20 :
-                                        (isGySendPick && _gyActiveNames.Contains(c.Name)) ? 4.00 :
-                                        (_dynamicBosses.ContainsKey(c.Name) ? _dynamicBosses[c.Name].Score :
-                                         (c.Loc == LOCATION_GRAVE && _banishActiveNames.Contains(c.Name) ? 3.50 : 0.10))
-                                    ).ThenBy(_ => rng.Next()).Take((int)p.Max).ToList();
+                                    {
+                                        if (c.Name == "Crimson Dragon" && hasSupernovaEdNow && isQuetzAttach) return 4.20;
+                                        if (isGySendPick)
+                                        {
+                                            double gs;
+                                            if (_gyTargetScores.TryGetValue(c.Name, out gs)) return gs * 4.50;
+                                            if (_gyActiveNames.Contains(c.Name)) return 4.00;
+                                            if (_banishActiveNames.Contains(c.Name)) return 3.50;
+                                        }
+                                        return _dynamicBosses.ContainsKey(c.Name) ? _dynamicBosses[c.Name].Score :
+                                            (c.Loc == LOCATION_GRAVE && _banishActiveNames.Contains(c.Name) ? 3.50 : 0.10);
+                                    }).ThenBy(_ => rng.Next()).Take((int)p.Max).ToList();
                                 }
                             }
                             sr.details.Add("[" + string.Join(" + ", ordered.Select(x => x.Name)) + "]");
@@ -4669,17 +4694,11 @@ public class OcgLiveSolverV4
                             }
                             var distinct = new List<CardRef>(); var sn = new HashSet<string>();
                             foreach (var c in p.Cards) if (sn.Add(c.Name + "@" + c.Loc)) distinct.Add(c);
-                            // On huge Deck search/mill prompts (>8 targets, e.g. Lacrima of Light), prune dead non-combo handtraps
-                            // AND for Deck-to-GY sends (Hint 504), focus on cards with actual GY effects (e.g. Genni/Schmietta/Pittore/Potterie/Seed/Distortion)!
+                            // On huge Deck search/mill prompts (>8 targets), prune only dead non-combo handtraps.
                             if (distinct.Count > 8 && distinct.All(c => c.Loc == LOCATION_DECK))
                             {
-                                var eng = distinct.Where(c => !_nonComboHandtraps.Contains(c.Name)).ToList();
+                                var eng = distinct.Where(c => !_nonComboHandtraps.Contains(c.Name) || _gyActiveNames.Contains(c.Name) || _banishActiveNames.Contains(c.Name)).ToList();
                                 if (eng.Count > 0) distinct = eng;
-                                if (p.Hint == 504 && _gyActiveNames.Count > 0)
-                                {
-                                    var gyAct = distinct.Where(c => _gyActiveNames.Contains(c.Name)).ToList();
-                                    if (gyAct.Count > 0) distinct = gyAct;
-                                }
                             }
                             if (distinct.Count == 0)
                             {

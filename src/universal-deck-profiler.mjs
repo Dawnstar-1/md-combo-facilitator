@@ -368,7 +368,81 @@ function buildDeckBridgeGraph(uniqMain, uniqExtra, ocgCards, ocgScripts, cardCap
     cardBridgeScores[m.name] = Number(norm.toFixed(4));
   }
 
-  return { cardBridgeScores, directBridgeTargets };
+  // Universal GY-Mediated Bridge Detection (zero card names!):
+  // Identifies GY consumers (revivers, GY-to-hand recoverers, GY banishers) so mills like
+  // Zenna -> Selene or Foolish -> Splash Mage / Firewall Dragon score non-GY-active targets accurately.
+  const gyConsumers = [];
+  const gyBanishers = [];
+  for (const id of uniqAll) {
+    const r = meta.get(id);
+    if (!r || r.isHandtrap) continue;
+    const inGy = /LOCATION_GRAVE/.test(r.lua);
+    if (!inGy) continue;
+    if (/CATEGORY_REMOVE|Duel\.Remove/.test(r.lua)) gyBanishers.push(r);
+    const revivesOrRecovers = /CATEGORY_SPECIAL_SUMMON|Duel\.SpecialSummon|CATEGORY_TOHAND|Duel\.SendtoHand/.test(r.lua);
+    if (!revivesOrRecovers) continue;
+    const isTyped =
+      r.mentionedSetcodes.size > 0 ||
+      r.mentionedRaceMask !== 0 ||
+      r.mentionedAttrMask !== 0 ||
+      r.mentionsPend ||
+      r.mentionsTuner ||
+      r.mentionedCodes.size > 0;
+    const isGenericMonster = !isTyped && /TYPE_MONSTER|IsMonster/.test(r.lua);
+    if (isTyped || isGenericMonster) {
+      gyConsumers.push({ r, isTyped, isGenericMonster });
+    }
+  }
+
+  const hasGenericGyConsumer = gyConsumers.some((c) => c.isGenericMonster);
+  const gyTargetScores = {};
+  for (const id of uniqAll) {
+    const x = meta.get(id);
+    if (!x) continue;
+    const cap = Number(cardCapabilities[String(id)] || 0);
+    let gScore = 0;
+    if (gyActSet.has(x.name) || (cap & (1 << 4)) !== 0) gScore += 0.48;
+    if ((banActSet.has(x.name) || /EVENT_REMOVE/.test(x.lua)) && gyBanishers.length > 0) gScore += 0.48;
+
+    let typedMatch = false;
+    for (const c of gyConsumers) {
+      if (!c.isTyped || c.r.id === x.id) continue;
+      const r = c.r;
+      const codeHit = r.mentionedCodes.has(x.id) || (x.alias && r.mentionedCodes.has(x.alias));
+      let scHit = false;
+      if (!codeHit && r.mentionedSetcodes.size > 0 && x.scs.length > 0) {
+        for (const scR of r.mentionedSetcodes) {
+          for (const scX of x.scs) {
+            if (setcodeMatches(scR, scX)) { scHit = true; break; }
+          }
+          if (scHit) break;
+        }
+      }
+      const raceHit = (r.mentionedRaceMask & x.ra) !== 0;
+      const attrHit = (r.mentionedAttrMask & x.at) !== 0;
+      const pendHit = r.mentionsPend && x.isPend;
+      const tunerHit = r.mentionsTuner && x.isTuner;
+      if (codeHit || scHit || raceHit || attrHit || pendHit || tunerHit) {
+        typedMatch = true;
+        break;
+      }
+    }
+
+    if (typedMatch) {
+      gScore += 0.35 + 0.30 * (cardBridgeScores[x.name] || 0.30) + (bossFuelRules[x.name] ? 0.22 : 0.0);
+    } else if (hasGenericGyConsumer && x.isMonster) {
+      gScore += 0.20 + 0.35 * (cardBridgeScores[x.name] || 0.30) + (bossFuelRules[x.name] ? 0.12 : 0.0);
+    }
+
+    if (x.isHandtrap && !gyActSet.has(x.name) && !banActSet.has(x.name)) {
+      gScore = Math.min(gScore, 0.12);
+    }
+    if (gScore < 0.04) gScore = 0.04;
+    if (gScore > 1.0) gScore = 1.0;
+    gyTargetScores[x.name] = Number(gScore.toFixed(4));
+  }
+
+  return { cardBridgeScores, directBridgeTargets, gyTargetScores };
 }
 
 export const T1_SPENDABLE_HT_IDS = new Set([
@@ -590,7 +664,7 @@ export function buildUniversalDeckProfile(mainDeckIds, extraDeckIds, ocgCards, o
     cardCapabilities[String(id)] = cap;
   }
 
-  const { cardBridgeScores, directBridgeTargets } = buildDeckBridgeGraph(
+  const { cardBridgeScores, directBridgeTargets, gyTargetScores } = buildDeckBridgeGraph(
     uniqMain, uniqExtra, ocgCards, ocgScripts, cardCapabilities, ocgProfile, bossFuelRules
   );
 
@@ -618,6 +692,7 @@ export function buildUniversalDeckProfile(mainDeckIds, extraDeckIds, ocgCards, o
     cardCapabilities,
     cardBridgeScores,
     directBridgeTargets,
+    gyTargetScores,
   };
 }
 
@@ -646,6 +721,7 @@ export function buildMergedSolverProfile(mainDeckIds, extraDeckIds, ocgCards, oc
     cardCapabilities: uniProf.cardCapabilities,
     cardBridgeScores: uniProf.cardBridgeScores,
     directBridgeTargets: uniProf.directBridgeTargets,
+    gyTargetScores: uniProf.gyTargetScores,
   };
   return { deckProfile, uniProf };
 }
