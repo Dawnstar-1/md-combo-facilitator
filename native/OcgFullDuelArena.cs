@@ -82,6 +82,9 @@ public class OcgFullDuelArena
     private const int MSG_SELECT_UNSELECT_CARD = 26;
     private const int MSG_NEW_TURN             = 40;
     private const int MSG_NEW_PHASE            = 41;
+    private const int MSG_SUMMONING            = 60;
+    private const int MSG_SPSUMMONING          = 62;
+    private const int MSG_CHAINING             = 70;
     private const int MSG_CHAIN_END            = 74;
     private const int MSG_DAMAGE               = 91;
     private const int MSG_RECOVER              = 92;
@@ -91,10 +94,14 @@ public class OcgFullDuelArena
     private const int MSG_ANNOUNCE_CARD        = 142;
     private const int MSG_ANNOUNCE_NUMBER      = 143;
 
-    private const ushort PHASE_DRAW  = 0x01;
-    private const ushort PHASE_MAIN1 = 0x04;
-    private const ushort PHASE_MAIN2 = 0x100;
-    private const ushort PHASE_END   = 0x200;
+    private const ushort PHASE_DRAW         = 0x01;
+    private const ushort PHASE_MAIN1        = 0x04;
+    private const ushort PHASE_BATTLE_START = 0x08;
+    private const ushort PHASE_BATTLE_STEP  = 0x10;
+    private const ushort PHASE_DAMAGE       = 0x20;
+    private const ushort PHASE_BATTLE       = 0x80;
+    private const ushort PHASE_MAIN2        = 0x100;
+    private const ushort PHASE_END          = 0x200;
 
     private const int UNIV_OWN_DIM   = 224;
     private const int OPP_FEAT_DIM   = 40;
@@ -287,15 +294,22 @@ public class OcgFullDuelArena
         public byte Player;
         public int PromptType; // MSG_SELECT_CHAIN or MSG_SELECT_EFFECTYN
         public int PrefixLen;
-        public int ActIdx;
-        public int PassResp;
+        public int[] CandRespIndices;
+        public string[] CandNames;
+        public uint[] CandCodes;
         public float[] StateVec;
         public float[][] ActFeats;
         public int NumOptions;
         public int ChosenK; // 0 = PASS, 1.. = candidate
         public uint TriggerCode;
-        public string CandidateName;
+        public uint TriggerLoc;
         public int TurnNum;
+        public List<string> SnapFiredP0;
+        public List<string> SnapFiredP1;
+        public bool SnapDrawHt0;
+        public bool SnapDrawHt1;
+        public int SnapMacro0;
+        public int SnapMacro1;
     }
 
     private class DuelState
@@ -308,7 +322,9 @@ public class OcgFullDuelArena
         public int TurnSummonCount;
         public int CurrentChainLen;
         public int AttackCount;
+        public int PendingAttackerAtk;
         public uint LastTriggerCode;
+        public uint LastTriggerLoc;
         public int LastTriggerPlayer = -1;
         public string LastActCardP0 = "";
         public string LastActTypeP0 = "";
@@ -328,11 +344,14 @@ public class OcgFullDuelArena
         };
         public List<byte[]> Responses = new List<byte[]>();
         public List<RecordedChoice> ReactChoices = new List<RecordedChoice>();
+        public bool ExportReactSamples;
         public bool ForceReplay;
         public List<byte[]> ReplayPrefix;
         public int ReplayIdx;
         public int OverrideAtIdx = -1;
         public byte[] OverrideResp;
+        public RecordedChoice OverrideSnapshot;
+        public int OverrideCandK;
         public int MaxTurns = 6;
         public bool IsCounterfactualFork;
     }
@@ -1090,6 +1109,16 @@ public class OcgFullDuelArena
 
         if (inputDim >= REACT_STATE_DIM)
         {
+            bool isMyOwnTurn = (st.TurnNum % 2 == 1 ? (me == 0) : (me == 1));
+            var htSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var h in b.Hand) if (pc.Handtraps.Contains(h.Name)) htSeen.Add(h.Name);
+            x[196] = isMyOwnTurn ? 1f : 0f;
+            x[207] = Math.Min(1.5f, htSeen.Count / 3f);
+            x[211] = st.LastTriggerLoc == LOCATION_HAND ? 1f : 0f;
+            x[213] = st.LastTriggerLoc == LOCATION_MZONE ? 1f : 0f;
+            x[217] = st.LastTriggerLoc == LOCATION_SZONE ? 1f : 0f;
+            x[218] = (st.LastTriggerLoc == LOCATION_GRAVE || st.LastTriggerLoc == LOCATION_REMOVED) ? 1f : 0f;
+
             int r = UNIV_OWN_DIM + OPP_FEAT_DIM;
             string trigName = triggerCode != 0 ? CardName(triggerCode) : "";
             int trigCap = triggerCode != 0 ? GetCap(other, pc, triggerCode, trigName) : 0;
@@ -1207,6 +1236,9 @@ public class OcgFullDuelArena
         for (int i = 0; i < 16; i++) a[12 + i] = (cap & (1 << i)) != 0 ? 1f : 0f;
         a[28] = trigIsChoke ? 1f : 0f;
         a[29] = turnSummons >= 3 ? 1f : 0f;
+        var chProf = GetOppProfile(pc, ch.Code);
+        a[30] = (chProf.OmniNegate || chProf.MonsterNegate || chProf.SpellTrapNegate) ? 1f : 0f;
+        a[31] = (chProf.TargetedRemoval || chProf.NonTargetedRemoval || chProf.GyDisruption) ? 1f : 0f;
         return a;
     }
 
@@ -1341,7 +1373,7 @@ public class OcgFullDuelArena
                         {
                             if (mType == MSG_RETRY) return new Prompt { Type = MSG_RETRY };
                             else if (mType == MSG_WIN) { st.WinPlayer = br.ReadByte(); return new Prompt { Type = MSG_WIN }; }
-                            else if (mType == MSG_HINT) { br.ReadByte(); br.ReadByte(); lastHint = br.ReadUInt64(); }
+                            else if (mType == MSG_HINT) { byte ht = br.ReadByte(); br.ReadByte(); ulong hd = br.ReadUInt64(); if (ht == 3) lastHint = hd; }
                             else if (mType == MSG_NEW_TURN)
                             {
                                 br.ReadByte();
@@ -1349,7 +1381,9 @@ public class OcgFullDuelArena
                                 st.TurnSummonCount = 0;
                                 st.CurrentChainLen = 0;
                                 st.AttackCount = 0;
+                                st.PendingAttackerAtk = 0;
                                 st.LastTriggerCode = 0;
+                                st.LastTriggerLoc = 0;
                                 st.LastTriggerPlayer = -1;
                                 if (st.TurnNum > st.MaxTurns) return new Prompt { Type = MSG_WIN };
                             }
@@ -1357,13 +1391,38 @@ public class OcgFullDuelArena
                             {
                                 st.CurrentPhase = br.ReadUInt16();
                                 st.CurrentChainLen = 0;
+                                st.PendingAttackerAtk = 0;
                                 st.LastTriggerCode = 0;
+                                st.LastTriggerLoc = 0;
                                 st.LastTriggerPlayer = -1;
+                            }
+                            else if (mType == MSG_SUMMONING || mType == MSG_SPSUMMONING)
+                            {
+                                if (ms.Length - ms.Position >= 5)
+                                {
+                                    br.ReadUInt32();
+                                    br.ReadByte();
+                                    st.TurnSummonCount++;
+                                }
+                            }
+                            else if (mType == MSG_CHAINING)
+                            {
+                                if (ms.Length - ms.Position >= 6)
+                                {
+                                    uint code = br.ReadUInt32();
+                                    byte con = br.ReadByte();
+                                    byte loc = br.ReadByte();
+                                    st.CurrentChainLen++;
+                                    st.LastTriggerCode = code;
+                                    st.LastTriggerPlayer = con;
+                                    st.LastTriggerLoc = loc;
+                                }
                             }
                             else if (mType == MSG_CHAIN_END)
                             {
                                 st.CurrentChainLen = 0;
                                 st.LastTriggerCode = 0;
+                                st.LastTriggerLoc = 0;
                                 st.LastTriggerPlayer = -1;
                             }
                             else if (mType == MSG_DAMAGE) { byte p = br.ReadByte(); int v = br.ReadInt32(); if (p == 0) st.P0LP -= v; else st.P1LP -= v; }
@@ -1416,6 +1475,7 @@ public class OcgFullDuelArena
                             }
                             else if (mType == MSG_SELECT_BATTLECMD)
                             {
+                                st.PendingAttackerAtk = 0;
                                 byte pid = br.ReadByte();
                                 uint actCnt = br.ReadUInt32();
                                 var bActs = new List<CardRef>((int)actCnt);
@@ -1438,6 +1498,7 @@ public class OcgFullDuelArena
                             }
                             else if (mType == MSG_SELECT_IDLECMD)
                             {
+                                st.PendingAttackerAtk = 0;
                                 byte pid = br.ReadByte();
                                 Func<bool, List<CardRef>> readList = delegate(bool isPos)
                                 {
@@ -1668,7 +1729,11 @@ public class OcgFullDuelArena
         foreach (var sp in p.SpSummons)
         {
             if (pc.Handtraps.Contains(sp.Name) && sp.Loc == LOCATION_HAND) continue;
-            cands.Add(Tuple.Create((sp.Index << 16) | 1, "SP", sp.Code, sp.Loc, sp.Name));
+            CardEntry spCe;
+            _cards.TryGetValue(sp.Code, out spCe);
+            string spType = (spCe != null && (spCe.Type & TYPE_LINK) != 0) ? "LINK"
+                : ((spCe != null && (spCe.Type & TYPE_PENDULUM) != 0 && sp.Loc == LOCATION_HAND) ? "PENDULUM" : "SP");
+            cands.Add(Tuple.Create((sp.Index << 16) | 1, spType, sp.Code, sp.Loc, sp.Name));
         }
         foreach (var sm in p.Summons)
         {
@@ -1704,6 +1769,22 @@ public class OcgFullDuelArena
             nnLogits = ForwardLogitsV3(model, sVec, afs, out v);
         }
 
+        int totAtk = 0, myMaxAtk = 0;
+        foreach (var m in b.MZone) if ((m.Pos & POS_FACEUP_ATTACK) != 0 && m.Attack > 0) { totAtk += m.Attack; if (m.Attack > myMaxAtk) myMaxAtk = m.Attack; }
+        int oppMaxStat = 0, oppMinStat = 99999, oppTotAtk = 0;
+        foreach (var om in b.OppMZone)
+        {
+            bool fd = (om.Pos & POS_FACEUP) == 0;
+            int stVal = fd ? 1500 : (((om.Pos & POS_FACEUP_DEFENSE) != 0) ? om.Defense : om.Attack);
+            if (stVal > oppMaxStat) oppMaxStat = stVal;
+            if (stVal < oppMinStat) oppMinStat = stVal;
+            if (!fd && om.Attack > 0) oppTotAtk += om.Attack;
+        }
+        if (oppMinStat == 99999) oppMinStat = 0;
+        int oppLp = me == 0 ? st.P1LP : st.P0LP;
+        bool hasProbableLethal = (b.OppMZone.Count == 0 && totAtk >= oppLp) ||
+            (b.OppMZone.Count > 0 && myMaxAtk >= oppMaxStat && b.MZone.Count >= b.OppMZone.Count + 1 && (totAtk - oppTotAtk) >= oppLp);
+
         double bestScore = -1e9;
         int bestIdx = cands.Count - 1;
         var scores = new double[cands.Count];
@@ -1711,23 +1792,21 @@ public class OcgFullDuelArena
         {
             var c = cands[i];
             double s = 0.0;
-            if (c.Item2 == "END") s = -0.35;
+            if (c.Item2 == "END") s = -0.75;
             else if (c.Item2 == "BP")
             {
-                int myMaxAtk = 0;
-                foreach (var m in b.MZone) if ((m.Pos & POS_FACEUP_ATTACK) != 0 && m.Attack > myMaxAtk) myMaxAtk = m.Attack;
-                s = (st.TurnNum >= 2 && (b.OppMZone.Count == 0 || myMaxAtk >= 1800)) ? 1.15 : -0.5;
+                s = hasProbableLethal ? 2.40 : ((st.MacroStepsThisTurn[me] >= 18 && (b.OppMZone.Count == 0 || myMaxAtk >= oppMinStat)) ? 0.25 : -0.15);
             }
             else
             {
                 double br = GetBridgeScore(pc, other, c.Item5);
                 s = 0.55 + br * 0.90;
-                if (c.Item2 == "SET") s = 0.65;
+                if (c.Item2 == "SET") s = (st.CurrentPhase == PHASE_MAIN2 || st.MacroStepsThisTurn[me] >= 8) ? 1.15 : 0.35;
                 if (pc.TurnLocks.Contains(c.Item5)) s -= 0.45;
                 if (pc.Bosses.ContainsKey(c.Item5)) s += 0.35;
             }
-            if (nnLogits != null) s += nnLogits[i] * 0.45;
-            if (pc.ExploreEps > 0.0) s += (rng.NextDouble() - 0.5) * pc.ExploreEps;
+            if (nnLogits != null) s += nnLogits[i] * 0.85;
+            if (pc.ExploreEps > 0.0 && c.Item2 != "BP" && c.Item2 != "END") s += (rng.NextDouble() - 0.5) * pc.ExploreEps;
             scores[i] = s;
             if (s > bestScore) { bestScore = s; bestIdx = i; }
         }
@@ -1735,7 +1814,6 @@ public class OcgFullDuelArena
         if (chosen.Item2 != "END" && chosen.Item2 != "BP")
         {
             st.MacroStepsThisTurn[me]++;
-            if (chosen.Item2 == "NS" || chosen.Item2 == "SP") st.TurnSummonCount++;
             st.LastTriggerCode = chosen.Item3;
             st.LastTriggerPlayer = me;
             if (me == 0) { st.LastActCardP0 = chosen.Item5; st.LastActTypeP0 = chosen.Item2; }
@@ -1767,7 +1845,7 @@ public class OcgFullDuelArena
                 bool canKillAny = false;
                 foreach (var om in b.OppMZone)
                 {
-                    if ((om.Pos & POS_FACEUP) == 0) { canKillAny = true; break; }
+                    if ((om.Pos & POS_FACEUP) == 0) { if (myAtk >= 1500) { canKillAny = true; break; } continue; }
                     int os = (om.Pos & POS_FACEUP_DEFENSE) != 0 ? om.Defense : om.Attack;
                     if (myAtk >= os) { canKillAny = true; break; }
                 }
@@ -1775,6 +1853,7 @@ public class OcgFullDuelArena
             }
         }
         if (bestAtkIdx < 0) return Int32Bytes(p.CanMain2 ? 2 : 3);
+        st.PendingAttackerAtk = bestScore;
         st.AttackCount++;
         return Int32Bytes((bestAtkIdx << 16) | 1);
     }
@@ -1823,7 +1902,9 @@ public class OcgFullDuelArena
 
         int chosenK = 0; // 0 = PASS
         string mode = pc.ReactMode;
-        if (mode == "greedy")
+        string effMode = (mode == "counterfactual") ? (pc.ReactModel != null ? "az" : "chokepoint") : mode;
+        double eps = st.IsCounterfactualFork ? 0.0 : (pc.ExploreEps > 0.0 ? pc.ExploreEps : (mode == "counterfactual" ? 0.20 : 0.0));
+        if (effMode == "greedy")
         {
             // "Hit the first thing": pick highest-priority legal response immediately
             int bestV = 0; double bestW = -1.0;
@@ -1834,7 +1915,7 @@ public class OcgFullDuelArena
             }
             chosenK = bestV + 1;
         }
-        else if (mode == "chokepoint" || mode == "counterfactual")
+        else if (effMode == "chokepoint")
         {
             string trigName = st.LastTriggerCode != 0 ? CardName(st.LastTriggerCode) : "";
             CardEntry tce = null;
@@ -1855,37 +1936,57 @@ public class OcgFullDuelArena
                 chosenK = bestV + 1;
             }
             else chosenK = 0;
-            if (mode == "counterfactual" && rng.NextDouble() < 0.25) chosenK = (chosenK == 0 ? 1 : 0);
+            if (!st.IsCounterfactualFork && eps > 0.0 && rng.NextDouble() < eps)
+            {
+                chosenK = (chosenK == 0 ? (1 + rng.Next(valid.Count)) : 0);
+            }
         }
-        else if (mode == "az" && pc.ReactModel != null)
+        else if (effMode == "az" && pc.ReactModel != null)
         {
             float v;
             var logits = ForwardLogitsV3(pc.ReactModel, sVec, afs, out v);
-            chosenK = PickSoftmax(logits, rng, pc.ExploreEps > 0.0 ? Math.Max(0.2, pc.ExploreEps) : 0.0);
+            chosenK = PickSoftmax(logits, rng, st.IsCounterfactualFork ? 0.0 : eps);
         }
         else
         {
             chosenK = valid.Count > 0 ? 1 : 0;
         }
 
-        if (!st.IsCounterfactualFork && !st.ForceReplay && mode == "counterfactual" && st.ReactChoices.Count < 16)
+        if (!st.IsCounterfactualFork && !st.ForceReplay && st.ExportReactSamples && st.ReactChoices.Count < 16)
         {
-            int actRespIdx = chosenK > 0 ? valid[chosenK - 1].Index : valid[0].Index;
-            string cName = chosenK > 0 ? valid[chosenK - 1].Name : valid[0].Name;
+            var cResps = new int[K];
+            var cNames = new string[K];
+            var cCodes = new uint[K];
+            cResps[0] = -1;
+            cNames[0] = "PASS";
+            cCodes[0] = 0u;
+            for (int i = 0; i < valid.Count; i++)
+            {
+                cResps[i + 1] = valid[i].Index;
+                cNames[i + 1] = valid[i].Name;
+                cCodes[i + 1] = valid[i].Code;
+            }
             st.ReactChoices.Add(new RecordedChoice
             {
                 Player = me,
                 PromptType = MSG_SELECT_CHAIN,
                 PrefixLen = st.Responses.Count,
-                ActIdx = actRespIdx,
-                PassResp = -1,
+                CandRespIndices = cResps,
+                CandNames = cNames,
+                CandCodes = cCodes,
                 StateVec = sVec,
                 ActFeats = afs,
                 NumOptions = K,
                 ChosenK = chosenK,
                 TriggerCode = st.LastTriggerCode,
-                CandidateName = cName,
-                TurnNum = st.TurnNum
+                TriggerLoc = st.LastTriggerLoc,
+                TurnNum = st.TurnNum,
+                SnapFiredP0 = new List<string>(st.FiredCards[0]),
+                SnapFiredP1 = new List<string>(st.FiredCards[1]),
+                SnapDrawHt0 = st.DrawHtFired[0],
+                SnapDrawHt1 = st.DrawHtFired[1],
+                SnapMacro0 = st.MacroStepsThisTurn[0],
+                SnapMacro1 = st.MacroStepsThisTurn[1]
             });
         }
 
@@ -1916,12 +2017,51 @@ public class OcgFullDuelArena
         if (p.Type == MSG_SELECT_EFFECTYN)
         {
             string nm = CardName(p.SingleCode);
-            int yn = (pc.Handtraps.Contains(nm) || pc.OppTurnOnly.Contains(nm)) ? 0 : 1;
+            bool isMyOwnTurn = (st.TurnNum % 2 == 1 ? (me == 0) : (me == 1));
+            bool oppTriggered = (st.LastTriggerPlayer == opp);
+            int yn = 1;
+            if (isMyOwnTurn && !oppTriggered)
+            {
+                yn = (pc.Handtraps.Contains(nm) || pc.OppTurnOnly.Contains(nm)) ? 0 : 1;
+            }
+            else if (pc.Handtraps.Contains(nm) || pc.OppTurnOnly.Contains(nm) || pc.Bosses.ContainsKey(nm) || pc.Settable.ContainsKey(nm) || pc.DefNegates.Contains(nm))
+            {
+                string mode = pc.ReactMode;
+                string effMode = (mode == "counterfactual") ? (pc.ReactModel != null ? "az" : "chokepoint") : mode;
+                if (effMode == "greedy") yn = 1;
+                else if (effMode == "chokepoint")
+                {
+                    string trigName = st.LastTriggerCode != 0 ? CardName(st.LastTriggerCode) : "";
+                    CardEntry tce = null;
+                    if (st.LastTriggerCode != 0) _cards.TryGetValue(st.LastTriggerCode, out tce);
+                    bool trigIsEx = tce != null && (tce.Type & (TYPE_FUSION | TYPE_SYNCHRO | TYPE_XYZ | TYPE_LINK)) != 0;
+                    bool trigIsChoke = !string.IsNullOrEmpty(trigName) && (other.Chokepoints.Contains(trigName) || other.DeckEdSummoners.Contains(trigName) || trigIsEx);
+                    yn = ((_drawHtCodes.Contains(p.SingleCode) && !st.DrawHtFired[me]) || trigIsChoke || st.TurnSummonCount >= 3 || st.CurrentPhase >= PHASE_MAIN2) ? 1 : 0;
+                }
+                else if (effMode == "az" && pc.ReactModel != null)
+                {
+                    var b = GetBoard(duel, me);
+                    int ownInts; double ownSc;
+                    EvaluatePlayerBoard(b, pc, out ownInts, out ownSc);
+                    var synth = new CardRef { Code = p.SingleCode, Loc = p.SingleLoc, Name = nm };
+                    var afs = new float[2][];
+                    afs[0] = EncodeReactAction(true, null, pc, other, st.LastTriggerCode, st.TurnSummonCount);
+                    afs[1] = EncodeReactAction(false, synth, pc, other, st.LastTriggerCode, st.TurnSummonCount);
+                    float[] sVec = EncodeState(REACT_STATE_DIM, b, st, me, pc, other, st.LastTriggerCode, ownInts, false);
+                    float v;
+                    var logits = ForwardLogitsV3(pc.ReactModel, sVec, afs, out v);
+                    yn = (logits[1] > logits[0]) ? 1 : 0;
+                }
+                else yn = 1;
+            }
             if (yn == 1 && !st.ForceReplay)
             {
                 st.FiredCards[me].Add(nm);
+                if (_drawHtCodes.Contains(p.SingleCode)) st.DrawHtFired[me] = true;
                 if (me == 1 && st.TurnNum == 1 && pc.Handtraps.Contains(nm)) st.P1HandtrapsFired++;
                 else if (me == 0 && st.TurnNum == 2) st.P0InterruptsFired++;
+                else if (me == 1 && st.TurnNum >= 2) st.P1InterruptsFired++;
+                else if (me == 0 && st.TurnNum >= 3) st.P0HandtrapsFired++;
             }
             return Int32Bytes(yn);
         }
@@ -1934,6 +2074,24 @@ public class OcgFullDuelArena
             bool isHandDiscard = p.Cards.Count > 0 && p.Cards.All(c => c.Con == me && c.Loc == LOCATION_HAND) && (p.Hint == 501 || p.Hint == 504);
             bool isDeckMill = !isHandDiscard && p.Hint == 504 && p.Cards.Count > 0 && p.Cards.All(c => c.Loc == LOCATION_DECK);
             bool hasOppTargets = p.Cards.Any(c => c.Con == opp && (c.Loc == LOCATION_MZONE || c.Loc == LOCATION_SZONE || c.Loc == LOCATION_GRAVE));
+            if (st.PendingAttackerAtk > 0 && hasOppTargets && p.Cards.All(c => c.Con == opp && c.Loc == LOCATION_MZONE))
+            {
+                int atkVal = st.PendingAttackerAtk;
+                st.PendingAttackerAtk = 0;
+                var bpB = GetBoard(duel, me);
+                var battleRanked = p.Cards.OrderByDescending(c =>
+                {
+                    var zm = bpB.OppMZone.FirstOrDefault(m => m.Code == c.Code && m.Seq == (int)c.Seq);
+                    bool fd = zm == null || (zm.Pos & POS_FACEUP) == 0;
+                    int stVal = fd ? 1500 : (((zm.Pos & POS_FACEUP_DEFENSE) != 0) ? zm.Defense : zm.Attack);
+                    bool canBeat = atkVal >= stVal;
+                    var prof = GetOppProfile(pc, c.Code);
+                    double tSc = (canBeat ? 50.0 : -50.0) + (fd ? 2.0 : prof.ThreatWeight * 4.0) + ((zm != null && (zm.Pos & POS_FACEUP_ATTACK) != 0) ? Math.Max(0, atkVal - stVal) / 400.0 : 0.0);
+                    if (!fd && prof.FloatingTrigger) tSc -= 3.0;
+                    return tSc;
+                }).Take(take).Select(c => c.Index).ToList();
+                return EncodeCardIndices(battleRanked);
+            }
             var ranked = p.Cards.OrderByDescending(c =>
             {
                 if (hasOppTargets && c.Con == opp) return 100.0 + (other.Bosses.ContainsKey(c.Name) ? 20.0 : 0.0);
@@ -1979,18 +2137,21 @@ public class OcgFullDuelArena
         return Int32Bytes(0);
     }
 
-    private static double PlayOutDuel(PlayerCfg[] players, ulong seed, int maxTurns, bool isFork, List<byte[]> replayPrefix, int overrideIdx, byte[] overrideResp, out DuelState finalState)
+    private static double PlayOutDuel(PlayerCfg[] players, ulong seed, int maxTurns, bool isFork, bool exportReactSamples, List<byte[]> replayPrefix, int overrideIdx, byte[] overrideResp, RecordedChoice overrideSnap, int overrideCandK, out DuelState finalState)
     {
         var rng = new Random((int)(seed & 0x7FFFFFFFUL));
         var st = new DuelState
         {
             MaxTurns = maxTurns,
             IsCounterfactualFork = isFork,
+            ExportReactSamples = exportReactSamples,
             ForceReplay = replayPrefix != null,
             ReplayPrefix = replayPrefix,
             ReplayIdx = 0,
             OverrideAtIdx = overrideIdx,
-            OverrideResp = overrideResp
+            OverrideResp = overrideResp,
+            OverrideSnapshot = overrideSnap,
+            OverrideCandK = overrideCandK
         };
         IntPtr duel = CreateDuelInstance(players, seed);
         try
@@ -2013,6 +2174,21 @@ public class OcgFullDuelArena
                 {
                     if (st.ReplayIdx == st.OverrideAtIdx && st.OverrideResp != null)
                     {
+                        if (st.OverrideSnapshot != null)
+                        {
+                            st.FiredCards[0] = new HashSet<string>(st.OverrideSnapshot.SnapFiredP0, StringComparer.OrdinalIgnoreCase);
+                            st.FiredCards[1] = new HashSet<string>(st.OverrideSnapshot.SnapFiredP1, StringComparer.OrdinalIgnoreCase);
+                            st.DrawHtFired[0] = st.OverrideSnapshot.SnapDrawHt0;
+                            st.DrawHtFired[1] = st.OverrideSnapshot.SnapDrawHt1;
+                            st.MacroStepsThisTurn[0] = st.OverrideSnapshot.SnapMacro0;
+                            st.MacroStepsThisTurn[1] = st.OverrideSnapshot.SnapMacro1;
+                            if (st.OverrideCandK > 0 && st.OverrideCandK < st.OverrideSnapshot.CandNames.Length)
+                            {
+                                st.FiredCards[st.OverrideSnapshot.Player].Add(st.OverrideSnapshot.CandNames[st.OverrideCandK]);
+                                if (_drawHtCodes.Contains(st.OverrideSnapshot.CandCodes[st.OverrideCandK]))
+                                    st.DrawHtFired[st.OverrideSnapshot.Player] = true;
+                            }
+                        }
                         resp = st.OverrideResp;
                         st.ForceReplay = false;
                     }
@@ -2085,63 +2261,100 @@ public class OcgFullDuelArena
         PrepareHandsAndDecks(p1, dealRng);
 
         DuelState mainSt;
-        double duelScore = PlayOutDuel(new PlayerCfg[] { p0, p1 }, seed, maxTurns, false, null, -1, null, out mainSt);
+        double duelScore = PlayOutDuel(new PlayerCfg[] { p0, p1 }, seed, maxTurns, false, exportSamples, null, -1, null, null, -1, out mainSt);
         int winner = mainSt.WinPlayer >= 0 ? mainSt.WinPlayer : (mainSt.P1LP <= 0 ? 0 : (mainSt.P0LP <= 0 ? 1 : -1));
         string winReason = winner >= 0 ? "WIN" : "TURN_CAP";
 
         var reactSamples = new List<Dictionary<string, object>>();
         if (exportSamples && mainSt.ReactChoices.Count > 0)
         {
-            int nFork = Math.Min(cfBudget, mainSt.ReactChoices.Count);
-            for (int fi = 0; fi < nFork; fi++)
+            var selectedChoices = new List<RecordedChoice>();
+            if (mainSt.ReactChoices.Count <= cfBudget)
             {
-                var rc = mainSt.ReactChoices[fi];
-                byte[] actBytes = Int32Bytes(rc.ActIdx);
-                byte[] passBytes = Int32Bytes(rc.PassResp);
-                DuelState sAct, sPass;
-                double qActP0 = PlayOutDuel(new PlayerCfg[] { p0, p1 }, seed, maxTurns, true, mainSt.Responses, rc.PrefixLen, actBytes, out sAct);
-                double qPassP0 = PlayOutDuel(new PlayerCfg[] { p0, p1 }, seed, maxTurns, true, mainSt.Responses, rc.PrefixLen, passBytes, out sPass);
-                double qAct = rc.Player == 0 ? qActP0 : -qActP0;
-                double qPass = rc.Player == 0 ? qPassP0 : -qPassP0;
-
-                // Softmax policy target over [PASS, ACT_cand1, ...]
-                var probs = new double[rc.NumOptions];
-                double temp = 0.25;
-                double maxQ = Math.Max(qPass, qAct);
-                double ePass = Math.Exp(Math.Max(-20.0, (qPass - maxQ) / temp));
-                double eAct = Math.Exp(Math.Max(-20.0, (qAct - maxQ) / temp));
-                double sumE = ePass + eAct;
-                probs[0] = ePass / sumE;
-                int actSlot = (rc.ChosenK > 0 && rc.ChosenK < rc.NumOptions) ? rc.ChosenK : 1;
-                if (actSlot < rc.NumOptions) probs[actSlot] = eAct / sumE;
-                double pSum = 0.0;
-                for (int k = 0; k < probs.Length; k++) pSum += probs[k];
-                if (pSum > 0.0) for (int k = 0; k < probs.Length; k++) probs[k] = Math.Round(probs[k] / pSum, 5);
-
-                double bestQ = Math.Max(qPass, qAct);
-                var afOut = new double[rc.NumOptions][];
-                for (int k = 0; k < rc.NumOptions; k++)
+                selectedChoices.AddRange(mainSt.ReactChoices);
+            }
+            else
+            {
+                for (int fi = 0; fi < cfBudget; fi++)
                 {
-                    afOut[k] = new double[UNIV_ACT_DIM];
-                    for (int f = 0; f < UNIV_ACT_DIM; f++) afOut[k][f] = Math.Round(rc.ActFeats[k][f], 4);
+                    int idx = (int)Math.Round(fi * (double)(mainSt.ReactChoices.Count - 1) / Math.Max(1, cfBudget - 1));
+                    if (idx < 0) idx = 0;
+                    if (idx >= mainSt.ReactChoices.Count) idx = mainSt.ReactChoices.Count - 1;
+                    if (selectedChoices.Count == 0 || selectedChoices[selectedChoices.Count - 1] != mainSt.ReactChoices[idx])
+                        selectedChoices.Add(mainSt.ReactChoices[idx]);
+                }
+            }
+
+            for (int fi = 0; fi < selectedChoices.Count; fi++)
+            {
+                var rc = selectedChoices[fi];
+                var evalSlots = new List<int>();
+                evalSlots.Add(0); // PASS
+                if (rc.ChosenK > 0 && rc.ChosenK < rc.NumOptions) evalSlots.Add(rc.ChosenK);
+                for (int k = 1; k < rc.NumOptions && evalSlots.Count < 4; k++)
+                {
+                    if (!evalSlots.Contains(k)) evalSlots.Add(k);
+                }
+                if (evalSlots.Count < 2) continue;
+
+                var qVals = new double[evalSlots.Count];
+                double maxQ = -1e9, minQ = 1e9, qPass = 0.0, qBestAct = -1e9;
+                string bestActName = "";
+                for (int ei = 0; ei < evalSlots.Count; ei++)
+                {
+                    int slotK = evalSlots[ei];
+                    byte[] forkResp = Int32Bytes(rc.CandRespIndices[slotK]);
+                    DuelState sFork;
+                    double qP0 = PlayOutDuel(new PlayerCfg[] { p0, p1 }, seed, maxTurns, true, false, mainSt.Responses, rc.PrefixLen, forkResp, rc, slotK, out sFork);
+                    double q = rc.Player == 0 ? qP0 : -qP0;
+                    qVals[ei] = q;
+                    if (q > maxQ) maxQ = q;
+                    if (q < minQ) minQ = q;
+                    if (slotK == 0) qPass = q;
+                    else if (q > qBestAct) { qBestAct = q; bestActName = rc.CandNames[slotK]; }
+                }
+                double spread = maxQ - minQ;
+                if (spread < 0.005 && !(reactSamples.Count == 0 && fi == selectedChoices.Count - 1)) continue;
+
+                var probs = new double[evalSlots.Count];
+                double temp = 0.20;
+                double sumE = 0.0;
+                for (int ei = 0; ei < evalSlots.Count; ei++)
+                {
+                    double ex = Math.Exp(Math.Max(-20.0, (qVals[ei] - maxQ) / temp));
+                    probs[ei] = ex;
+                    sumE += ex;
+                }
+                if (sumE > 0.0) for (int ei = 0; ei < evalSlots.Count; ei++) probs[ei] = Math.Round(probs[ei] / sumE, 5);
+
+                var afOut = new double[evalSlots.Count][];
+                for (int ei = 0; ei < evalSlots.Count; ei++)
+                {
+                    int slotK = evalSlots[ei];
+                    afOut[ei] = new double[UNIV_ACT_DIM];
+                    for (int f = 0; f < UNIV_ACT_DIM; f++) afOut[ei][f] = Math.Round(rc.ActFeats[slotK][f], 4);
                 }
                 var svOut = new double[REACT_STATE_DIM];
                 for (int i = 0; i < REACT_STATE_DIM; i++) svOut[i] = Math.Round(rc.StateVec[i], 4);
+                double wSample = spread < 0.015 ? 0.15 : Math.Min(4.5, 0.5 + spread * 3.0);
 
                 reactSamples.Add(new Dictionary<string, object>
                 {
                     { "state", svOut },
                     { "actFeats", afOut },
                     { "actProbs", probs },
-                    { "value", Math.Round(bestQ, 4) },
-                    { "weight", Math.Round(1.0 + Math.Abs(qAct - qPass) * 2.0, 3) },
+                    { "value", Math.Round(maxQ, 4) },
+                    { "weight", Math.Round(wSample, 3) },
                     { "meta", new Dictionary<string, object> {
                         { "player", rc.Player },
                         { "turn", rc.TurnNum },
-                        { "candidate", rc.CandidateName },
+                        { "candidate", bestActName },
                         { "trigger", CardName(rc.TriggerCode) },
-                        { "qAct", Math.Round(qAct, 4) },
-                        { "qPass", Math.Round(qPass, 4) }
+                        { "triggerLoc", rc.TriggerLoc },
+                        { "qPass", Math.Round(qPass, 4) },
+                        { "qBestAct", Math.Round(qBestAct, 4) },
+                        { "spread", Math.Round(spread, 4) },
+                        { "evalCount", evalSlots.Count }
                     }}
                 });
             }
