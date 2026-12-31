@@ -20,11 +20,356 @@ const TYPE_SPELL     = 0x2;
 const TYPE_TRAP      = 0x4;
 const TYPE_FUSION    = 0x40;
 const TYPE_RITUAL    = 0x80;
+const TYPE_TUNER     = 0x1000;
 const TYPE_SYNCHRO   = 0x2000;
-const TYPE_XYZ       = 0x800000;
-const TYPE_LINK      = 0x4000000;
 const TYPE_QUICKPLAY = 0x10000;
+const TYPE_XYZ       = 0x800000;
+const TYPE_PENDULUM  = 0x1000000;
+const TYPE_LINK      = 0x4000000;
 const TYPE_EXTRA_MASK = TYPE_FUSION | TYPE_SYNCHRO | TYPE_XYZ | TYPE_LINK;
+
+const LUA_RACE_BITS = {
+  RACE_WARRIOR: 0x1,
+  RACE_SPELLCASTER: 0x2,
+  RACE_FAIRY: 0x4,
+  RACE_FIEND: 0x8,
+  RACE_ZOMBIE: 0x10,
+  RACE_MACHINE: 0x20,
+  RACE_AQUA: 0x40,
+  RACE_PYRO: 0x80,
+  RACE_ROCK: 0x100,
+  RACE_WINGEDBEAST: 0x200,
+  RACE_PLANT: 0x400,
+  RACE_INSECT: 0x800,
+  RACE_THUNDER: 0x1000,
+  RACE_DRAGON: 0x2000,
+  RACE_BEAST: 0x4000,
+  RACE_BEASTWARRIOR: 0x8000,
+  RACE_DINOSAUR: 0x10000,
+  RACE_FISH: 0x20000,
+  RACE_SEASERPENT: 0x40000,
+  RACE_REPTILE: 0x80000,
+  RACE_PSYCHIC: 0x100000,
+  RACE_WYRM: 0x400000,
+  RACE_CYBERSE: 0x1000000,
+  RACE_ILLUSION: 0x2000000,
+};
+
+const LUA_ATTR_BITS = {
+  ATTRIBUTE_EARTH: 0x1,
+  ATTRIBUTE_WATER: 0x2,
+  ATTRIBUTE_FIRE: 0x4,
+  ATTRIBUTE_WIND: 0x8,
+  ATTRIBUTE_LIGHT: 0x10,
+  ATTRIBUTE_DARK: 0x20,
+};
+
+function setcodeMatches(scA, scB) {
+  if (!scA || !scB) return false;
+  if (scA === scB) return true;
+  if (scA <= 0xfff && (scB & 0xfff) === scA) return true;
+  return false;
+}
+
+let _luaConstantsCache = null;
+function loadLuaSymbolicConstants(ocgScripts) {
+  if (_luaConstantsCache) return _luaConstantsCache;
+  const setMap = new Map();
+  const cardMap = new Map();
+  const candidateDirs = new Set();
+  for (const p of Object.values(ocgScripts || {})) {
+    if (!p || typeof p !== "string") continue;
+    const d1 = path.dirname(p);
+    const d2 = path.dirname(d1);
+    candidateDirs.add(d1);
+    candidateDirs.add(d2);
+    if (candidateDirs.size >= 8) break;
+  }
+  const parseConstFile = (filePath, re, map, isHex) => {
+    if (!fs.existsSync(filePath)) return;
+    try {
+      const txt = fs.readFileSync(filePath, "utf8");
+      let m;
+      while ((m = re.exec(txt)) !== null) {
+        const val = isHex ? parseInt(m[2], 16) : Number(m[2]);
+        if (val && !map.has(m[1])) map.set(m[1], val);
+      }
+    } catch {}
+  };
+  for (const dir of candidateDirs) {
+    parseConstFile(path.join(dir, "archetype_setcode_constants.lua"), /\b(SET_[A-Z0-9_]+)\s*=\s*(0x[0-9a-fA-F]+)/g, setMap, true);
+    parseConstFile(path.join(dir, "card_counter_constants.lua"), /\b(CARD_[A-Z0-9_]+)\s*=\s*(\d{5,9})/g, cardMap, false);
+  }
+  _luaConstantsCache = { setMap, cardMap };
+  return _luaConstantsCache;
+}
+
+function buildDeckBridgeGraph(uniqMain, uniqExtra, ocgCards, ocgScripts, cardCapabilities, ocgProfile, bossFuelRules) {
+  const { setMap, cardMap } = loadLuaSymbolicConstants(ocgScripts);
+  const uniqAll = [...new Set([...uniqMain, ...uniqExtra])];
+  const mainSet = new Set(uniqMain);
+  const extraSet = new Set(uniqExtra);
+  const htSet = new Set(ocgProfile.handtraps || []);
+  const gyActSet = new Set(ocgProfile.gyActiveNames || []);
+  const banActSet = new Set(ocgProfile.banishActiveNames || []);
+
+  const meta = new Map();
+  const intrinsic = new Map();
+
+  for (const id of uniqAll) {
+    const card = ocgCards[String(id)];
+    if (!card) continue;
+    const name = card.n || `#${id}`;
+    const t = Number(card.t || 0);
+    const isMonster = (t & TYPE_MONSTER) !== 0;
+    const isExtra = (t & TYPE_EXTRA_MASK) !== 0;
+    const isTuner = (t & TYPE_TUNER) !== 0;
+    const isPend = (t & TYPE_PENDULUM) !== 0;
+    const isLink = (t & TYPE_LINK) !== 0;
+    const atk = Number(card.ak || 0);
+    const ra = Number(card.ra || 0);
+    const at = Number(card.at || 0);
+    const alias = Number(card.al || 0);
+    const scs = Array.isArray(card.sc) ? card.sc.map(Number).filter(Boolean) : [];
+    const lua = readLuaSource(id, ocgScripts);
+    const cap = Number(cardCapabilities[String(id)] || 0);
+
+    const isHandtrap = !isExtra && ((cap & (1 << 6)) !== 0 || htSet.has(name));
+    const hasDeckBanish = /CATEGORY_REMOVE/.test(lua) && /LOCATION_DECK/.test(lua) && !isHandtrap;
+    let score = 0;
+    if ((cap & (1 << 0)) !== 0) score += 0.38; // search
+    if ((cap & (1 << 3)) !== 0) score += 0.42; // deck/ED SS
+    if ((cap & (1 << 14)) !== 0) score += 0.32; // deck mill
+    if (hasDeckBanish) score += 0.30; // deck banish (Gold Sarc / Underground / etc.)
+    if ((cap & (1 << 15)) !== 0) score += 0.32; // GY/banished SS
+    if ((cap & (1 << 2)) !== 0) score += 0.22; // any SS
+    if ((cap & (1 << 4)) !== 0 || gyActSet.has(name)) score += 0.24; // GY active
+    if ((cap & (1 << 11)) !== 0) score += 0.20; // self-destroy
+    if ((cap & (1 << 12)) !== 0) score += 0.20; // Fusion/Ritual
+    if ((cap & (1 << 1)) !== 0) score += 0.16; // draw
+    if ((cap & (1 << 9)) !== 0) score += 0.18; // settable combo
+    if ((cap & (1 << 5)) !== 0 || Boolean(bossFuelRules[name])) score += 0.22; // boss
+
+    const isBanishActive = banActSet.has(name) || /EVENT_REMOVE/.test(lua);
+    if (isBanishActive) score += 0.35;
+    const onDestroyTrigger = /EVENT_DESTROYED/.test(lua) && /CATEGORY_SPECIAL_SUMMON|CATEGORY_SEARCH|CATEGORY_TOHAND|CATEGORY_TOGRAVE/.test(lua);
+    if (onDestroyTrigger) score += 0.32;
+    const pendScaleExtender = isPend && /LOCATION_PZONE/.test(lua) && /CATEGORY_SEARCH|CATEGORY_SPECIAL_SUMMON|CATEGORY_DESTROY|CATEGORY_TOHAND/.test(lua);
+    if (pendScaleExtender) score += 0.22;
+    if (isTuner) score += 0.12;
+
+    if (isHandtrap) score = 0.08;
+    else if (score === 0) score = 0.02;
+
+    intrinsic.set(id, score);
+
+    const mentionedCodes = new Set();
+    let m;
+    const codeCallRe = /(?:IsCode|IsOriginalCode|IsOriginalCodeRule)\s*\(([^)]+)\)/g;
+    while ((m = codeCallRe.exec(lua)) !== null) {
+      const nums = m[1].match(/\b\d{5,9}\b/g);
+      if (nums) for (const n of nums) mentionedCodes.add(Number(n));
+      const syms = m[1].match(/\bCARD_[A-Z0-9_]+\b/g);
+      if (syms) for (const s of syms) if (cardMap.has(s)) mentionedCodes.add(cardMap.get(s));
+    }
+    const listRe = /(?:listed_names|AddCodeList)\s*[=(]\s*\{([^}]+)\}/g;
+    while ((m = listRe.exec(lua)) !== null) {
+      const nums = m[1].match(/\b\d{5,9}\b/g);
+      if (nums) for (const n of nums) mentionedCodes.add(Number(n));
+      const syms = m[1].match(/\bCARD_[A-Z0-9_]+\b/g);
+      if (syms) for (const s of syms) if (cardMap.has(s)) mentionedCodes.add(cardMap.get(s));
+    }
+    const addCodeRe = /aux\.AddCodeList\s*\(([^)]+)\)/g;
+    while ((m = addCodeRe.exec(lua)) !== null) {
+      const nums = m[1].match(/\b\d{5,9}\b/g);
+      if (nums) for (const n of nums) mentionedCodes.add(Number(n));
+      const syms = m[1].match(/\bCARD_[A-Z0-9_]+\b/g);
+      if (syms) for (const s of syms) if (cardMap.has(s)) mentionedCodes.add(cardMap.get(s));
+    }
+    mentionedCodes.delete(id);
+
+    const mentionedSetcodes = new Set();
+    const scCallRe = /(?:IsSetCard|IsOriginalSetCard|IsLinkSetCard)\s*\(([^)]+)\)/g;
+    while ((m = scCallRe.exec(lua)) !== null) {
+      const hexes = m[1].match(/0x[0-9a-fA-F]+/g);
+      if (hexes) for (const h of hexes) mentionedSetcodes.add(parseInt(h, 16));
+      const syms = m[1].match(/\bSET_[A-Z0-9_]+\b/g);
+      if (syms) for (const s of syms) if (setMap.has(s)) mentionedSetcodes.add(setMap.get(s));
+    }
+    const scListRe = /listed_series\s*=\s*\{([^}]+)\}/g;
+    while ((m = scListRe.exec(lua)) !== null) {
+      const hexes = m[1].match(/0x[0-9a-fA-F]+/g);
+      if (hexes) for (const h of hexes) mentionedSetcodes.add(parseInt(h, 16));
+      const syms = m[1].match(/\bSET_[A-Z0-9_]+\b/g);
+      if (syms) for (const s of syms) if (setMap.has(s)) mentionedSetcodes.add(setMap.get(s));
+    }
+
+    let mentionedRaceMask = 0;
+    for (const [k, bit] of Object.entries(LUA_RACE_BITS)) {
+      if (lua.includes(k)) mentionedRaceMask |= bit;
+    }
+    let mentionedAttrMask = 0;
+    for (const [k, bit] of Object.entries(LUA_ATTR_BITS)) {
+      if (lua.includes(k)) mentionedAttrMask |= bit;
+    }
+
+    const isBridgeAction =
+      ((cap & ((1 << 0) | (1 << 3) | (1 << 14) | (1 << 15) | (1 << 12))) !== 0) ||
+      hasDeckBanish ||
+      (/LOCATION_DECK/.test(lua) && /TOEXTRA|SendtoExtraP/.test(lua)) ||
+      isExtra;
+
+    const mentionsPend = /TYPE_PENDULUM/.test(lua);
+    const mentionsTuner = /TYPE_TUNER/.test(lua);
+    const linkRating = isLink ? Number(card.lv || 0) : 0;
+
+    meta.set(id, {
+      id,
+      name,
+      t,
+      isMonster,
+      isExtra,
+      isTuner,
+      isPend,
+      isLink,
+      linkRating,
+      atk,
+      ra,
+      at,
+      alias,
+      scs,
+      isHandtrap,
+      mentionedCodes,
+      mentionedSetcodes,
+      mentionedRaceMask,
+      mentionedAttrMask,
+      isBridgeAction,
+      mentionsPend,
+      mentionsTuner,
+      lua,
+    });
+  }
+
+  const outEdges = new Map();
+  const directBridgeTargets = {};
+  for (const id of uniqAll) outEdges.set(id, []);
+
+  for (const idA of uniqAll) {
+    const a = meta.get(idA);
+    if (!a) continue;
+    const directSet = new Set();
+    const edges = outEdges.get(idA);
+
+    for (const idB of uniqAll) {
+      if (idA === idB) continue;
+      const b = meta.get(idB);
+      if (!b) continue;
+
+      let bestW = 0;
+      let isDirect = false;
+
+      if (a.mentionedCodes.has(idB) || (b.alias && a.mentionedCodes.has(b.alias))) {
+        bestW = 1.0;
+        isDirect = true;
+      } else if (a.isBridgeAction && a.mentionedSetcodes.size > 0 && b.scs.length > 0) {
+        let scHit = false;
+        for (const scA of a.mentionedSetcodes) {
+          for (const scB of b.scs) {
+            if (setcodeMatches(scA, scB)) { scHit = true; break; }
+          }
+          if (scHit) break;
+        }
+        if (scHit) { bestW = 0.75; isDirect = true; }
+      }
+
+      if (bestW < 0.45 && a.isBridgeAction) {
+        const raceHit = (a.mentionedRaceMask & b.ra) !== 0;
+        const attrHit = (a.mentionedAttrMask & b.at) !== 0;
+        const pendHit = a.mentionsPend && b.isPend;
+        const tunerHit = a.mentionsTuner && b.isTuner;
+        if (raceHit || attrHit || pendHit || tunerHit) {
+          bestW = 0.45;
+        }
+      }
+
+      if (bestW > 0) {
+        edges.push({ to: idB, w: bestW });
+        if (isDirect) directSet.add(b.name);
+      }
+
+      // Main-to-Extra climb edge (M -> E)
+      if (mainSet.has(idA) && a.isMonster && extraSet.has(idB) && b.isExtra) {
+        let climb = false;
+        if (b.mentionedSetcodes.size > 0 && a.scs.length > 0) {
+          for (const scE of b.mentionedSetcodes) {
+            for (const scM of a.scs) {
+              if (setcodeMatches(scE, scM)) { climb = true; break; }
+            }
+            if (climb) break;
+          }
+        }
+        if (!climb && ((b.mentionedRaceMask & a.ra) !== 0 || (b.mentionedAttrMask & a.at) !== 0 || (b.mentionsPend && a.isPend) || (b.mentionsTuner && a.isTuner))) {
+          climb = true;
+        }
+        if (!climb && b.isLink && b.linkRating >= 1 && b.linkRating <= 2 && a.atk <= 1000 && a.atk >= 0) {
+          climb = true;
+        }
+        if (climb) {
+          edges.push({ to: idB, w: 0.40 });
+        }
+      }
+    }
+
+    if (directSet.size > 0) {
+      directBridgeTargets[a.name] = [...directSet].slice(0, 16);
+    }
+  }
+
+  // Note: edges added inside the loop where idA is Main and idB is Extra already went into outEdges.get(idA).
+  // Deduplicate keeping max weight per target.
+  const dedupOut = new Map();
+  for (const id of uniqAll) {
+    const m = new Map();
+    for (const e of outEdges.get(id) || []) {
+      const prev = m.get(e.to) || 0;
+      if (e.w > prev) m.set(e.to, e.w);
+    }
+    dedupOut.set(id, [...m.entries()].map(([to, w]) => ({ to, w })));
+  }
+
+  const maxAndAvgTop3 = (u, valMap) => {
+    const es = dedupOut.get(u) || [];
+    if (es.length === 0) return { maxV: 0, avgTop3: 0 };
+    const vals = es.map((e) => e.w * (valMap.get(e.to) || 0)).sort((x, y) => y - x);
+    const top = vals.slice(0, 3);
+    const avgTop3 = top.reduce((s, v) => s + v, 0) / top.length;
+    return { maxV: vals[0], avgTop3 };
+  };
+
+  const hop1 = new Map();
+  for (const id of uniqAll) {
+    const m = meta.get(id);
+    if (!m) continue;
+    const base = intrinsic.get(id) || 0.02;
+    const { maxV, avgTop3 } = maxAndAvgTop3(id, intrinsic);
+    const outW = m.isBridgeAction ? 1.0 : 0.25;
+    hop1.set(id, base + outW * (0.50 * maxV + 0.15 * avgTop3));
+  }
+
+  const cardBridgeScores = {};
+  for (const id of uniqAll) {
+    const m = meta.get(id);
+    if (!m) continue;
+    const base = intrinsic.get(id) || 0.02;
+    const { maxV } = maxAndAvgTop3(id, hop1);
+    const reachW = m.isBridgeAction ? 0.42 : 0.08;
+    const h2 = 0.58 * base + reachW * maxV;
+    const norm = Math.max(0.02, Math.min(0.99, h2 / (h2 + 0.75)));
+    cardBridgeScores[m.name] = Number(norm.toFixed(4));
+  }
+
+  return { cardBridgeScores, directBridgeTargets };
+}
 
 export const T1_SPENDABLE_HT_IDS = new Set([
   14558127, // Ash Blossom & Joyous Spring
@@ -245,6 +590,10 @@ export function buildUniversalDeckProfile(mainDeckIds, extraDeckIds, ocgCards, o
     cardCapabilities[String(id)] = cap;
   }
 
+  const { cardBridgeScores, directBridgeTargets } = buildDeckBridgeGraph(
+    uniqMain, uniqExtra, ocgCards, ocgScripts, cardCapabilities, ocgProfile, bossFuelRules
+  );
+
   // Deduplicate lists cleanly
   const dedup = (arr) => {
     const seen = new Set();
@@ -267,6 +616,8 @@ export function buildUniversalDeckProfile(mainDeckIds, extraDeckIds, ocgCards, o
     chainDodgers: dedup(chainDodgers),
     settableComboCards: dedup(settableComboCards),
     cardCapabilities,
+    cardBridgeScores,
+    directBridgeTargets,
   };
 }
 
@@ -293,6 +644,8 @@ export function buildMergedSolverProfile(mainDeckIds, extraDeckIds, ocgCards, oc
     g2Breakers: uniProf.g2Breakers.map((x) => x.name),
     bossFuelRules: uniProf.bossFuelRules,
     cardCapabilities: uniProf.cardCapabilities,
+    cardBridgeScores: uniProf.cardBridgeScores,
+    directBridgeTargets: uniProf.directBridgeTargets,
   };
   return { deckProfile, uniProf };
 }
@@ -321,4 +674,8 @@ if (isDirectCli) {
   console.log(`  CL2 Chain Dodgers (${prof.chainDodgers.length}): ${prof.chainDodgers.map((x) => x.name).join(", ") || "(none)"}`);
   console.log(`  Deck/ED Summoners (${prof.deckEdSummoners.length}): ${prof.deckEdSummoners.map((x) => x.name).join(", ")}`);
   console.log(`  Chokepoints (${prof.chokepoints.length}): ${prof.chokepoints.slice(0, 14).map((x) => x.name).join(", ")}${prof.chokepoints.length > 14 ? " ..." : ""}`);
+  const bEntries = Object.entries(prof.cardBridgeScores || {}).sort((a, b) => b[1] - a[1]);
+  console.log(`  Bridge Top-6: ${bEntries.slice(0, 6).map(([n, v]) => `${n} (${v.toFixed(3)})`).join(", ")}`);
+  console.log(`  Bridge Bottom-4: ${bEntries.slice(-4).map(([n, v]) => `${n} (${v.toFixed(3)})`).join(", ")}`);
+  console.log(`  Direct Bridge Sources: ${Object.keys(prof.directBridgeTargets || {}).length}`);
 }

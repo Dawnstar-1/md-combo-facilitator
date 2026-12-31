@@ -592,7 +592,66 @@ public class OcgLiveSolverV4
     private static int _maxRolloutDepth = 24;
     private static double _fuwalosDrawTax = 1.25;
     private static bool _allowTopdeckDraws = false;
+    private static int _activeMaxMs = 20000;
     private static bool _exportAzSamples = false;
+
+    private class MotifStat
+    {
+        public int Visits;
+        public double SumReward;
+        public double MaxReward = -1e9;
+        public double MaxPotGain;
+        public double SumPotGain;
+    }
+
+    private class MotifStepSpec
+    {
+        public string ActionKey;
+        public List<string> SubPickKeys = new List<string>();
+    }
+
+    private class ChainMotif
+    {
+        public string Signature;
+        public string AnchorKey;
+        public List<MotifStepSpec> Steps = new List<MotifStepSpec>();
+        public double BestReward;
+        public double PotGain;
+        public int Hits;
+    }
+
+    private class FrontierEntry
+    {
+        public int WorldIdx;
+        public string StateSig;
+        public double FrontierScore;
+        public double BasePotential;
+        public int Depth;
+        public int Visits;
+        public List<byte[]> PrefixResponses;
+        public List<StepRecord> PrefixSteps;
+        public List<DecisionRecord> PrefixDecisions;
+        public List<double> PrefixStepScores;
+        public List<double> PrefixPotGains;
+        public List<List<string>> PrefixSubKeyLists;
+        public HashSet<string> PrefixStateSigs;
+        public double BestScore;
+        public int BestInt;
+        public int BestDraws;
+        public int BestStepCount;
+        public string BestSum;
+        public List<string> BestZones;
+        public List<StepCardInfo> BestBosses;
+    }
+
+    private static ConcurrentDictionary<string, MotifStat> _motifBigrams = new ConcurrentDictionary<string, MotifStat>();
+    private static ConcurrentDictionary<string, MotifStat> _raveStats = new ConcurrentDictionary<string, MotifStat>();
+    private static ConcurrentDictionary<string, MotifStat> _subTargetStats = new ConcurrentDictionary<string, MotifStat>();
+    private static readonly object _chainMotifLock = new object();
+    private static Dictionary<string, List<ChainMotif>> _chainMotifsByAnchor = new Dictionary<string, List<ChainMotif>>();
+    private static readonly object _frontierLock = new object();
+    private static Dictionary<int, List<FrontierEntry>> _frontiersByWorld = new Dictionary<int, List<FrontierEntry>>();
+    private static string _lastMotifDeckSig = "";
     private static double _azCPuct = 1.65;
     private static AzModel _azModel = null;
 
@@ -737,6 +796,9 @@ public class OcgLiveSolverV4
     private static HashSet<string> _chokepoints = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private static HashSet<string> _settableComboCards = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private static Dictionary<uint, int> _cardCapabilities = new Dictionary<uint, int>();
+    private static Dictionary<string, double> _cardBridgeScores = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+    private static Dictionary<string, HashSet<string>> _directBridgeTargets = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+    private static ConcurrentDictionary<string, double> _actionKeyBridgeCache = new ConcurrentDictionary<string, double>();
 
     private const int UNIV_ZONE_DIM = 32;
     private const int UNIV_OWN_DIM = 224;
@@ -1066,6 +1128,9 @@ public class OcgLiveSolverV4
         _chokepoints.Clear();
         _settableComboCards.Clear();
         _cardCapabilities.Clear();
+        _cardBridgeScores.Clear();
+        _directBridgeTargets.Clear();
+        _actionKeyBridgeCache.Clear();
 
         // Reset mutable sets cleanly on deck switch so one YDK deck's profile never leaks into another!
         _oppTurnOnlyBossActs.Clear();
@@ -1198,6 +1263,28 @@ public class OcgLiveSolverV4
             {
                 uint cid;
                 if (uint.TryParse(kv.Key, out cid)) _cardCapabilities[cid] = Convert.ToInt32(kv.Value);
+            }
+        }
+        if (prof.ContainsKey("cardBridgeScores") && prof["cardBridgeScores"] is Dictionary<string, object>)
+        {
+            foreach (var kv in (Dictionary<string, object>)prof["cardBridgeScores"])
+            {
+                try { _cardBridgeScores[kv.Key] = Convert.ToDouble(kv.Value); } catch { }
+            }
+        }
+        if (prof.ContainsKey("directBridgeTargets") && prof["directBridgeTargets"] is Dictionary<string, object>)
+        {
+            foreach (var kv in (Dictionary<string, object>)prof["directBridgeTargets"])
+            {
+                var arr = kv.Value as ArrayList;
+                if (arr == null) continue;
+                var hs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (object item in arr)
+                {
+                    string nm = Convert.ToString(item);
+                    if (!string.IsNullOrEmpty(nm)) hs.Add(nm);
+                }
+                if (hs.Count > 0) _directBridgeTargets[kv.Key] = hs;
             }
         }
     }
@@ -2175,6 +2262,11 @@ public class OcgLiveSolverV4
 
     private static IntPtr CreateDuelAtPrefix(int worldIdx, out DuelTracker tr, out Prompt curPrompt)
     {
+        return CreateDuelAtPrefix(worldIdx, out tr, out curPrompt, null, 0);
+    }
+
+    private static IntPtr CreateDuelAtPrefix(int worldIdx, out DuelTracker tr, out Prompt curPrompt, List<byte[]> extraPrefix, int extraCommittedSteps)
+    {
         tr = NewTracker(worldIdx);
         int wCount = Math.Max(1, _deckSeeds.Length);
         int worldSeed = _deckSeeds[worldIdx % wCount];
@@ -2302,6 +2394,23 @@ public class OcgLiveSolverV4
             }
         }
         tr.CurMacroStep = Math.Max(stepIdx, _committedMacroSteps);
+        if (extraPrefix != null && extraPrefix.Count > 0 && curPrompt.Type != MSG_RETRY && curPrompt.Type != MSG_WIN)
+        {
+            foreach (var r in extraPrefix)
+            {
+                if (curPrompt.Type == MSG_SELECT_IDLECMD) { tr.CurMacroStep = stepIdx++; }
+                OCG_DuelSetResponse(duel, r, (uint)r.Length);
+                curPrompt = Advance(duel, ref hint, tr);
+                if (curPrompt.Type == MSG_RETRY || curPrompt.Type == MSG_WIN) break;
+            }
+            int cg3 = 0;
+            while (curPrompt.Type == MSG_SELECT_CHAIN && cg3++ < 10)
+            {
+                OCG_DuelSetResponse(duel, Int32Bytes(-1), 4);
+                curPrompt = Advance(duel, ref hint, tr);
+            }
+            tr.CurMacroStep = Math.Max(stepIdx, _committedMacroSteps + extraCommittedSteps);
+        }
         return duel;
     }
 
@@ -2835,7 +2944,361 @@ public class OcgLiveSolverV4
         return Math.Min(3, seen.Count);
     }
 
-    private static int PickTtChoice(string stateKey, List<string> keys, List<DecisionRecord> decisions, int stepIdx, Random rng, double exploreC, bool isRoot = false, float[] azState = null, int worldIdx = 0, List<float[]> azActFeats = null)
+    private static double ComputeComboPotential(BoardState b, DuelTracker tr)
+    {
+        if (b == null) return 0.0;
+        double fieldMat = 0.0;
+        foreach (var m in b.MZone)
+        {
+            CardEntry ce;
+            uint lm = (_cards.TryGetValue(m.Code, out ce) && (m.Type & TYPE_LINK) != 0) ? ce.LinkMarker : 0u;
+            fieldMat += (lm != 0 ? Math.Max(1, CountSetBits(lm)) : 1);
+        }
+        int engHand = b.Hand.Count(h => !_nonComboHandtraps.Contains(h.Name) && !_settableDisruptions.ContainsKey(h.Name));
+        int fuPend = b.Extra.Count(e => (e.Pos & POS_FACEUP) != 0 && (e.Type & TYPE_PENDULUM) != 0);
+        int scales = Math.Min(2, b.SZone.Count(s => (s.Type & TYPE_PENDULUM) != 0));
+        int actGyRm = Math.Min(6,
+            b.GY.Count(g => _gyActiveNames.Contains(g.Name) || _banishActiveNames.Contains(g.Name)) +
+            b.Banished.Count(r => _banishActiveNames.Contains(r.Name)));
+        return fieldMat * 1.0 + Math.Min(5, engHand) * 1.35 + Math.Min(5, fuPend) * 0.90 + scales * 0.65 + actGyRm * 0.35;
+    }
+
+    private static int CountLegalExtenders(Prompt p, BoardState b, DuelTracker tr)
+    {
+        if (p == null || p.Type != MSG_SELECT_IDLECMD) return 0;
+        var seen = new HashSet<string>();
+        foreach (var sp in p.SpSummons)
+        {
+            if (_nonComboHandtraps.Contains(sp.Name)) continue;
+            if (!_allowTopdeckDraws && sp.Loc == LOCATION_HAND && tr != null && tr.RandomlyDrawnCodes.Contains(sp.Code) && (_handIds == null || Array.IndexOf(_handIds, sp.Code) < 0)) continue;
+            seen.Add("SP:" + sp.Name);
+        }
+        foreach (var act in p.Activates)
+        {
+            if (_nonComboHandtraps.Contains(act.Name) || _oppTurnOnlyBossActs.Contains(act.Name)) continue;
+            if (!_allowTopdeckDraws && act.Loc == LOCATION_HAND && tr != null && tr.RandomlyDrawnCodes.Contains(act.Code) && (_handIds == null || Array.IndexOf(_handIds, act.Code) < 0)) continue;
+            if (act.Name == "Starjunk Synchron" && act.Loc == LOCATION_GRAVE) continue;
+            bool isPendScale = act.Desc == 1160 && act.Loc == LOCATION_HAND;
+            seen.Add(isPendScale ? ("SCALE:" + act.Name) : ("ACT:" + act.Name + "@" + act.Loc + (act.Desc != 0 ? ("#" + act.Desc) : "")));
+        }
+        foreach (var sm in p.Summons)
+        {
+            if (_nonComboHandtraps.Contains(sm.Name) && !CanNsHandtrapForCombo(b, sm.Code)) continue;
+            if (!_allowTopdeckDraws && sm.Loc == LOCATION_HAND && tr != null && tr.RandomlyDrawnCodes.Contains(sm.Code) && (_handIds == null || Array.IndexOf(_handIds, sm.Code) < 0)) continue;
+            seen.Add("NS:" + sm.Name);
+        }
+        return seen.Count;
+    }
+
+    private static string ExtractCardNameFromActionKey(string actionKey)
+    {
+        if (string.IsNullOrEmpty(actionKey)) return "";
+        int colon = actionKey.IndexOf(':');
+        string rest = colon >= 0 ? actionKey.Substring(colon + 1) : actionKey;
+        int at = rest.IndexOf('@');
+        if (at >= 0) rest = rest.Substring(0, at);
+        int hash = rest.IndexOf('#');
+        if (hash >= 0) rest = rest.Substring(0, hash);
+        return rest;
+    }
+
+    private static double GetStaticMacroPrior(string actionKey)
+    {
+        if (string.IsNullOrEmpty(actionKey) || actionKey == "STOP") return 0.10;
+        return _actionKeyBridgeCache.GetOrAdd(actionKey, (ak) =>
+        {
+            string nm = ExtractCardNameFromActionKey(ak);
+            double bs;
+            if (!_cardBridgeScores.TryGetValue(nm, out bs)) bs = 0.35;
+            if (_dynamicBosses.ContainsKey(nm)) return Math.Max(bs, 0.55);
+            return bs;
+        });
+    }
+
+    private static double GetStaticTargetPrior(string sourceCard, string promptKind, string targetName)
+    {
+        if (string.IsNullOrEmpty(targetName)) return 0.35;
+        if (targetName == "FINISH") return 0.45;
+        double baseS;
+        if (!_cardBridgeScores.TryGetValue(targetName, out baseS)) baseS = 0.40;
+        if (promptKind == "DIS")
+        {
+            double ds = (_gyActiveNames.Contains(targetName) ? 0.40 : 0.0)
+                + (_banishActiveNames.Contains(targetName) ? 0.40 : 0.0)
+                + (_nonComboHandtraps.Contains(targetName) ? 0.25 : 0.0)
+                + 0.35 * (1.0 - baseS);
+            return Math.Max(0.05, Math.Min(1.15, ds));
+        }
+        double s = baseS;
+        HashSet<string> directSet;
+        if (!string.IsNullOrEmpty(sourceCard) && _directBridgeTargets.TryGetValue(sourceCard, out directSet) && directSet.Contains(targetName))
+            s += 0.30;
+        if (promptKind == "MAT")
+        {
+            if (_dynamicBosses.ContainsKey(targetName)) s -= 0.25;
+            if (_gyActiveNames.Contains(targetName) || _banishActiveNames.Contains(targetName)) s += 0.15;
+        }
+        return Math.Max(0.02, Math.Min(1.25, s));
+    }
+
+    private static double GetSubTargetBonus(string sourceCard, string promptKind, string targetName, double rScale)
+    {
+        double statP = GetStaticTargetPrior(sourceCard, promptKind, targetName);
+        string src = string.IsNullOrEmpty(sourceCard) ? "*" : sourceCard;
+        MotifStat ms;
+        if (_subTargetStats.TryGetValue(src + "|" + promptKind + "|" + targetName, out ms) && ms.Visits >= 1)
+        {
+            double avgPg = ms.SumPotGain / ms.Visits;
+            double pgTerm = Math.Max(-0.20, Math.Min(0.35, (0.55 * ms.MaxPotGain + 0.45 * avgPg) * 0.08));
+            double learned = ((0.65 * ms.MaxReward + 0.35 * (ms.SumReward / ms.Visits)) / rScale) + pgTerm;
+            double wL = ms.Visits / (ms.Visits + 3.0);
+            return wL * learned + (1.0 - wL) * (0.60 * statP);
+        }
+        return 0.60 * statP;
+    }
+
+    private static void UpdateMotifStat(ConcurrentDictionary<string, MotifStat> dict, string key, double reward, double potGain)
+    {
+        if (string.IsNullOrEmpty(key)) return;
+        var ms = dict.GetOrAdd(key, _ => new MotifStat());
+        lock (ms)
+        {
+            ms.Visits++;
+            ms.SumReward += reward;
+            ms.SumPotGain += potGain;
+            if (reward > ms.MaxReward) ms.MaxReward = reward;
+            if (potGain > ms.MaxPotGain) ms.MaxPotGain = potGain;
+        }
+    }
+
+    private static double GetMotifBonus(string prevKey, string actKey, double rScale)
+    {
+        double sum = 0.0;
+        double wSum = 0.0;
+        MotifStat ms;
+        if (!string.IsNullOrEmpty(prevKey) && _motifBigrams.TryGetValue(prevKey + "->" + actKey, out ms) && ms.Visits >= 1)
+        {
+            double avgPg = ms.SumPotGain / ms.Visits;
+            double pgTerm = Math.Max(-0.25, Math.Min(0.35, (0.55 * ms.MaxPotGain + 0.45 * avgPg) * 0.08));
+            double s = ((0.65 * ms.MaxReward + 0.35 * (ms.SumReward / ms.Visits)) / rScale) + pgTerm;
+            sum += 0.65 * s;
+            wSum += 0.65;
+        }
+        if (_raveStats.TryGetValue(actKey, out ms) && ms.Visits >= 1)
+        {
+            double avgPg = ms.SumPotGain / ms.Visits;
+            double pgTerm = Math.Max(-0.25, Math.Min(0.35, (0.55 * ms.MaxPotGain + 0.45 * avgPg) * 0.08));
+            double s = ((0.65 * ms.MaxReward + 0.35 * (ms.SumReward / ms.Visits)) / rScale) + pgTerm;
+            sum += 0.35 * s;
+            wSum += 0.35;
+        }
+        return wSum > 0.0 ? (sum / wSum) : 0.0;
+    }
+
+    private static void MineChainMotifs(List<StepRecord> steps, List<List<string>> subKeyLists, List<double> stepPotGains, int usableCount, double reward, int bestInt)
+    {
+        if (steps == null || subKeyLists == null || usableCount < 2) return;
+        double gBest = Volatile.Read(ref _globalBestScore);
+        if (reward < Math.Max(5.0, gBest * 0.85) && !(bestInt >= 3 && Volatile.Read(ref _totalRollouts) < 120)) return;
+        int limit = Math.Min(usableCount, Math.Min(steps.Count, subKeyLists.Count));
+        if (limit < 2) return;
+        bool highReward = reward >= Math.Max(4.0, gBest * 0.72);
+        var candidates = new List<ChainMotif>();
+        for (int start = 0; start < limit - 1; start++)
+        {
+            for (int len = 2; len <= 4 && start + len <= limit; len++)
+            {
+                double winPot = 0.0;
+                for (int k = start; k < start + len; k++)
+                    if (k < stepPotGains.Count) winPot += stepPotGains[k];
+                bool goodWindow = highReward || (winPot >= 2.2 && bestInt >= 2);
+                if (!goodWindow) continue;
+                var msSteps = new List<MotifStepSpec>(len);
+                var sigSb = new StringBuilder(128);
+                bool valid = true;
+                for (int k = start; k < start + len; k++)
+                {
+                    string ak = steps[k].actionKey;
+                    if (string.IsNullOrEmpty(ak) || ak == "STOP" || ak == "EP:RESOLVE") { valid = false; break; }
+                    var spec = new MotifStepSpec { ActionKey = ak };
+                    if (subKeyLists[k] != null && subKeyLists[k].Count > 0)
+                        spec.SubPickKeys.AddRange(subKeyLists[k]);
+                    msSteps.Add(spec);
+                    if (k > start) sigSb.Append("=>");
+                    sigSb.Append(ak);
+                    if (spec.SubPickKeys.Count > 0) sigSb.Append('[').Append(string.Join(",", spec.SubPickKeys.ToArray())).Append(']');
+                }
+                if (!valid) continue;
+                candidates.Add(new ChainMotif
+                {
+                    Signature = sigSb.ToString(),
+                    AnchorKey = msSteps[0].ActionKey,
+                    Steps = msSteps,
+                    BestReward = reward,
+                    PotGain = winPot,
+                    Hits = 1
+                });
+            }
+        }
+        if (candidates.Count == 0) return;
+        lock (_chainMotifLock)
+        {
+            foreach (var cand in candidates)
+            {
+                List<ChainMotif> list;
+                if (!_chainMotifsByAnchor.TryGetValue(cand.AnchorKey, out list))
+                {
+                    if (_chainMotifsByAnchor.Count >= 120) continue;
+                    list = new List<ChainMotif>(4);
+                    _chainMotifsByAnchor[cand.AnchorKey] = list;
+                }
+                int idx = list.FindIndex(x => x.Signature == cand.Signature);
+                if (idx >= 0)
+                {
+                    var ex = list[idx];
+                    ex.Hits++;
+                    if (cand.BestReward > ex.BestReward) ex.BestReward = cand.BestReward;
+                    if (cand.PotGain > ex.PotGain) ex.PotGain = cand.PotGain;
+                }
+                else
+                {
+                    list.Add(cand);
+                }
+                list.Sort((a, b) => (b.BestReward + 0.35 * b.PotGain).CompareTo(a.BestReward + 0.35 * a.PotGain));
+                if (list.Count > 3) list.RemoveRange(3, list.Count - 3);
+            }
+        }
+    }
+
+    private static ChainMotif PickGuidedMotif(string anchorKey, List<string> nextLegalKeys, Random rng)
+    {
+        if (string.IsNullOrEmpty(anchorKey) || nextLegalKeys == null || nextLegalKeys.Count == 0) return null;
+        lock (_chainMotifLock)
+        {
+            List<ChainMotif> list;
+            if (!_chainMotifsByAnchor.TryGetValue(anchorKey, out list) || list.Count == 0) return null;
+            var eligible = new List<ChainMotif>();
+            foreach (var m in list)
+            {
+                if (m.Steps.Count >= 2 && nextLegalKeys.Contains(m.Steps[1].ActionKey))
+                    eligible.Add(m);
+            }
+            if (eligible.Count == 0) return null;
+            double totalW = 0.0;
+            var weights = new double[eligible.Count];
+            for (int i = 0; i < eligible.Count; i++)
+            {
+                weights[i] = Math.Max(0.25, eligible[i].BestReward + 0.30 * Math.Max(0.0, eligible[i].PotGain));
+                totalW += weights[i];
+            }
+            double r = rng.NextDouble() * totalW;
+            double acc = 0.0;
+            for (int i = 0; i < eligible.Count; i++)
+            {
+                acc += weights[i];
+                if (r <= acc) return eligible[i];
+            }
+            return eligible[eligible.Count - 1];
+        }
+    }
+
+    private static void RecordForcedTtDecision(string stateKey, string chosenKey, List<DecisionRecord> decisions, int stepIdx)
+    {
+        Interlocked.Increment(ref _ttLookups);
+        TtNode node;
+        if (_tt.TryGetValue(stateKey, out node)) Interlocked.Increment(ref _ttHits);
+        else node = _tt.GetOrAdd(stateKey, _ => new TtNode());
+        lock (node)
+        {
+            if (!node.Actions.ContainsKey(chosenKey)) node.Actions[chosenKey] = new ActionStat();
+        }
+        decisions.Add(new DecisionRecord { Node = node, ActionKey = chosenKey, StepIdx = stepIdx });
+    }
+
+    private static void ConsiderFrontier(
+        int wSlot, string stateSig, double potAfter, int legalExt, double aScore,
+        List<StepRecord> steps, List<DecisionRecord> decisions, List<double> stepScores, List<double> stepPotGains, List<List<string>> subKeyLists, HashSet<string> visitedMacroStates,
+        double bestScore, int bestInt, int bestDraws, int bestStepCount, string bestSum, List<string> bestZones, List<StepCardInfo> bestBosses)
+    {
+        if (legalExt < 2 || potAfter < 4.0 || steps.Count < 2 || steps.Count > 10) return;
+        double fScore = potAfter + 0.45 * Math.Min(8, legalExt) + 0.18 * aScore;
+        lock (_frontierLock)
+        {
+            List<FrontierEntry> list;
+            if (!_frontiersByWorld.TryGetValue(wSlot, out list))
+            {
+                list = new List<FrontierEntry>(8);
+                _frontiersByWorld[wSlot] = list;
+            }
+            int existingIdx = list.FindIndex(f => f.StateSig == stateSig);
+            if (existingIdx >= 0)
+            {
+                if (fScore <= list[existingIdx].FrontierScore + 0.05) return;
+            }
+            else if (list.Count >= 6 && fScore <= list[list.Count - 1].FrontierScore)
+            {
+                return;
+            }
+            var prefBytes = new List<byte[]>();
+            foreach (var st in steps)
+            {
+                if (st.responsesBase64 == null) continue;
+                foreach (var b64 in st.responsesBase64) prefBytes.Add(Convert.FromBase64String(b64));
+            }
+            var copiedSubLists = new List<List<string>>(subKeyLists.Count);
+            foreach (var sl in subKeyLists) copiedSubLists.Add(sl != null ? new List<string>(sl) : new List<string>());
+            var entry = new FrontierEntry
+            {
+                WorldIdx = wSlot,
+                StateSig = stateSig,
+                FrontierScore = fScore,
+                BasePotential = potAfter,
+                Depth = steps.Count,
+                Visits = existingIdx >= 0 ? list[existingIdx].Visits : 0,
+                PrefixResponses = prefBytes,
+                PrefixSteps = new List<StepRecord>(steps),
+                PrefixDecisions = new List<DecisionRecord>(decisions),
+                PrefixStepScores = new List<double>(stepScores),
+                PrefixPotGains = new List<double>(stepPotGains),
+                PrefixSubKeyLists = copiedSubLists,
+                PrefixStateSigs = new HashSet<string>(visitedMacroStates),
+                BestScore = bestScore,
+                BestInt = bestInt,
+                BestDraws = bestDraws,
+                BestStepCount = bestStepCount,
+                BestSum = bestSum,
+                BestZones = bestZones != null ? new List<string>(bestZones) : new List<string>(),
+                BestBosses = bestBosses != null ? new List<StepCardInfo>(bestBosses) : new List<StepCardInfo>()
+            };
+            if (existingIdx >= 0) list[existingIdx] = entry;
+            else list.Add(entry);
+            list.Sort((a, b) => b.FrontierScore.CompareTo(a.FrontierScore));
+            if (list.Count > 6) list.RemoveRange(6, list.Count - 6);
+        }
+    }
+
+    private static FrontierEntry PickFrontier(int wSlot, Random rng)
+    {
+        lock (_frontierLock)
+        {
+            List<FrontierEntry> list;
+            if (!_frontiersByWorld.TryGetValue(wSlot, out list) || list.Count == 0) return null;
+            int totalV = 0;
+            foreach (var f in list) totalV += f.Visits;
+            double logN = Math.Log(totalV + 2.0);
+            FrontierEntry best = list[0];
+            double bestVal = -1e9;
+            foreach (var f in list)
+            {
+                double val = f.FrontierScore / 12.0 + 1.1 * Math.Sqrt(logN / (f.Visits + 1.0)) + rng.NextDouble() * 0.05;
+                if (val > bestVal) { bestVal = val; best = f; }
+            }
+            best.Visits++;
+            return best;
+        }
+    }
+
+    private static int PickTtChoice(string stateKey, List<string> keys, List<DecisionRecord> decisions, int stepIdx, Random rng, double exploreC, bool isRoot = false, float[] azState = null, int worldIdx = 0, List<float[]> azActFeats = null, string prevActionKey = null, bool isMacroNode = false, string subSourceCard = null, string subPromptKind = null, List<string> subTargetNames = null)
     {
         Interlocked.Increment(ref _ttLookups);
         TtNode node;
@@ -2861,6 +3324,44 @@ public class OcgLiveSolverV4
         double normC = isRoot ? 1.55 : (exploreC / 2.2);
         int wc = Math.Max(1, _worldCount);
         int wSlot = worldIdx % wc;
+        bool isSubPrompt = subTargetNames != null && subTargetNames.Count == keys.Count && !string.IsNullOrEmpty(subPromptKind);
+        double[] subBonuses = null;
+        int[] subRankOrder = null;
+        double[] macroMotifs = null;
+        double[] macroStatics = null;
+        if (isSubPrompt)
+        {
+            subBonuses = new double[keys.Count];
+            for (int i = 0; i < keys.Count; i++)
+                subBonuses[i] = GetSubTargetBonus(subSourceCard, subPromptKind, subTargetNames[i], rScale);
+            if (keys.Count > 5 && !isRoot)
+            {
+                subRankOrder = new int[keys.Count];
+                for (int i = 0; i < keys.Count; i++) subRankOrder[i] = i;
+                for (int i = 1; i < keys.Count; i++)
+                {
+                    int keyIdx = subRankOrder[i];
+                    double keyVal = subBonuses[keyIdx];
+                    int j = i - 1;
+                    while (j >= 0 && subBonuses[subRankOrder[j]] < keyVal)
+                    {
+                        subRankOrder[j + 1] = subRankOrder[j];
+                        j--;
+                    }
+                    subRankOrder[j + 1] = keyIdx;
+                }
+            }
+        }
+        else if (isMacroNode)
+        {
+            macroMotifs = new double[keys.Count];
+            macroStatics = new double[keys.Count];
+            for (int i = 0; i < keys.Count; i++)
+            {
+                macroMotifs[i] = GetMotifBonus(prevActionKey, keys[i], rScale);
+                macroStatics[i] = GetStaticMacroPrior(keys[i]);
+            }
+        }
 
         int bestIdx = 0;
         string chosenKey;
@@ -2874,11 +3375,34 @@ public class OcgLiveSolverV4
             bool usePuct = node.Priors != null && node.Priors.Count > 0;
             int minRootVisits = usePuct ? (isRoot ? 2 : 0) : (isRoot ? 4 : 1);
             double priorValFallback = (node.NetValue >= 0 ? node.NetValue : 0.45);
+
+            // Soft Progressive Widening ONLY on high-branching sub-prompts (zero LINQ / zero HashSet inside lock!)
+            bool[] allowed = null;
+            if (subRankOrder != null)
+            {
+                int kOpen = Math.Min(keys.Count, 4 + (int)Math.Floor(2.5 * Math.Sqrt(parentV)));
+                if (kOpen < keys.Count)
+                {
+                    allowed = new bool[keys.Count];
+                    for (int r = 0; r < kOpen; r++) allowed[subRankOrder[r]] = true;
+                    for (int idx = 0; idx < keys.Count; idx++)
+                    {
+                        if (allowed[idx]) continue;
+                        ActionStat ast;
+                        if (node.Actions.TryGetValue(keys[idx], out ast) && ast.Visits > 0) allowed[idx] = true;
+                    }
+                }
+            }
+
             for (int i = 0; i < keys.Count; i++)
             {
+                if (allowed != null && !allowed[i]) continue;
                 ActionStat st;
                 node.Actions.TryGetValue(keys[i], out st);
                 double val;
+                double motifM = macroMotifs != null ? macroMotifs[i] : 0.0;
+                double staticMac = macroStatics != null ? macroStatics[i] : 0.0;
+                double subB = subBonuses != null ? subBonuses[i] : 0.0;
                 if (usePuct)
                 {
                     double prior;
@@ -2908,17 +3432,24 @@ public class OcgLiveSolverV4
                     {
                         q = (v > 0) ? ((0.72 * st.MaxReward + 0.28 * (st.SumReward / v)) / rScale) : priorValFallback;
                     }
-                    val = q + _azCPuct * prior * sqrtN / (1.0 + v) + wBonus + rng.NextDouble() * 0.02;
+                    double mBoost = isMacroNode ? (0.30 * (10.0 / (10.0 + v)) * motifM) : (isSubPrompt ? (0.28 * (6.0 / (6.0 + v)) * subB) : 0.0);
+                    val = q + _azCPuct * prior * sqrtN / (1.0 + v) + wBonus + mBoost + rng.NextDouble() * 0.02;
                 }
                 else if (st == null || st.Visits < minRootVisits)
                 {
                     int v = st == null ? 0 : st.Visits;
-                    val = 100.0 - v * 10.0 + rng.NextDouble() * 1.5;
+                    if (isSubPrompt)
+                        val = 100.0 - v * 10.0 + subB * 14.0 + rng.NextDouble() * 1.2;
+                    else if (isMacroNode)
+                        val = 100.0 - v * 10.0 + (motifM * 10.0 + staticMac * 3.0) + rng.NextDouble() * 1.5;
+                    else
+                        val = 100.0 - v * 10.0 + rng.NextDouble() * 1.5;
                 }
                 else
                 {
                     double q = (0.72 * st.MaxReward + 0.28 * (st.SumReward / st.Visits)) / rScale;
-                    val = q + normC * Math.Sqrt(logN / st.Visits) + rng.NextDouble() * 0.04;
+                    double mBoost = isMacroNode ? (0.30 * (10.0 / (10.0 + st.Visits)) * motifM) : (isSubPrompt ? (0.28 * (6.0 / (6.0 + st.Visits)) * subB) : 0.0);
+                    val = q + normC * Math.Sqrt(logN / st.Visits) + mBoost + rng.NextDouble() * 0.04;
                 }
                 if (val > bestVal) { bestVal = val; bestIdx = i; }
             }
@@ -3310,29 +3841,44 @@ public class OcgLiveSolverV4
         return false;
     }
 
-    private static void RunOneRollout(Random rng, int worldIdx = 0)
+    private static void RunOneRollout(Random rng, int worldIdx = 0, FrontierEntry frontier = null)
     {
         DuelTracker tr;
         Prompt p;
-        IntPtr duel = CreateDuelAtPrefix(worldIdx, out tr, out p);
+        IntPtr duel = (frontier != null)
+            ? CreateDuelAtPrefix(worldIdx, out tr, out p, frontier.PrefixResponses, frontier.PrefixSteps.Count)
+            : CreateDuelAtPrefix(worldIdx, out tr, out p);
         try
         {
+            if (frontier != null && p.Type != MSG_SELECT_IDLECMD) return;
             ulong hint = 0;
-            var decisions = new List<DecisionRecord>();
-            var stepScores = new List<double>();
-            var steps = new List<StepRecord>();
-            var visitedMacroStates = new HashSet<string>();
+            var decisions = frontier != null ? new List<DecisionRecord>(frontier.PrefixDecisions) : new List<DecisionRecord>();
+            var stepScores = frontier != null ? new List<double>(frontier.PrefixStepScores) : new List<double>();
+            var steps = frontier != null ? new List<StepRecord>(frontier.PrefixSteps) : new List<StepRecord>();
+            var stepPotGains = frontier != null ? new List<double>(frontier.PrefixPotGains) : new List<double>();
+            var stepSubKeyLists = new List<List<string>>();
+            if (frontier != null && frontier.PrefixSubKeyLists != null)
+            {
+                foreach (var sl in frontier.PrefixSubKeyLists) stepSubKeyLists.Add(sl != null ? new List<string>(sl) : new List<string>());
+            }
+            var rolloutSubPicks = new List<KeyValuePair<string, int>>();
+            ChainMotif activeMotif = null;
+            int motifStepIdx = 0;
+            int motifSubIdx = 0;
+            var visitedMacroStates = frontier != null ? new HashSet<string>(frontier.PrefixStateSigs) : new HashSet<string>();
 
-            double bestInRolloutScore = -1e9;
-            int bestInRolloutInt = 0, bestInRolloutDraws = 0, bestInRolloutStepCount = 0;
+            double bestInRolloutScore = frontier != null ? frontier.BestScore : -1e9;
+            int bestInRolloutInt = frontier != null ? frontier.BestInt : 0;
+            int bestInRolloutDraws = frontier != null ? frontier.BestDraws : 0;
+            int bestInRolloutStepCount = frontier != null ? frontier.BestStepCount : 0;
             bool bestInRolloutFtk = false;
             int bestInRolloutBurn = 0;
-            string bestInRolloutSum = "";
-            List<string> bestInRolloutZones = new List<string>();
-            List<StepCardInfo> bestInRolloutBosses = new List<StepCardInfo>();
+            string bestInRolloutSum = frontier != null ? (frontier.BestSum ?? "") : "";
+            List<string> bestInRolloutZones = frontier != null ? new List<string>(frontier.BestZones) : new List<string>();
+            List<StepCardInfo> bestInRolloutBosses = frontier != null ? new List<StepCardInfo>(frontier.BestBosses) : new List<StepCardInfo>();
 
             // Optional Draw-Phase Quick-Play (e.g. Emergency Teleport, Quick Launch — dodges Droll!)
-            if (p.Type == MSG_SELECT_CHAIN && tr.CurrentPhase == PHASE_DRAW)
+            if (frontier == null && p.Type == MSG_SELECT_CHAIN && tr.CurrentPhase == PHASE_DRAW)
             {
                 int etIdx = p.Chains.FindIndex(c => _drawPhaseQuickPlays.Contains(c.Name));
                 if (etIdx >= 0)
@@ -3448,6 +3994,8 @@ public class OcgLiveSolverV4
                         sr.banishedAfter = afterDp.Banished.Select(c => c.Name).ToList();
                         sr.intAfter = ri; sr.scoreAfter = bs; sr.summaryAfter = sm;
                         steps.Add(sr);
+                        stepPotGains.Add(0.0);
+                        stepSubKeyLists.Add(new List<string>());
                     }
                     else
                     {
@@ -3466,7 +4014,7 @@ public class OcgLiveSolverV4
 
             // CL2 Standby/Draw Universal Open-CL2 (every legal ocgcore response vs opponent preemptive HT!)
             bool skippedStandbyLacrima = false;
-            if (p.Type == MSG_SELECT_CHAIN && tr.CurrentPhase < PHASE_MAIN1 && tr.OppChainedOnCurrentChain)
+            if (frontier == null && p.Type == MSG_SELECT_CHAIN && tr.CurrentPhase < PHASE_MAIN1 && tr.OppChainedOnCurrentChain)
             {
                 var sbOpts = GetOpenCl2Responses(duel, tr, p.Chains);
                 if (sbOpts.Count > 0)
@@ -3590,6 +4138,8 @@ public class OcgLiveSolverV4
                             bestInRolloutZones = zl; bestInRolloutBosses = tb; bestInRolloutDraws = od; bestInRolloutStepCount = 1;
                         }
                         steps.Add(sr);
+                        stepPotGains.Add(0.0);
+                        stepSubKeyLists.Add(new List<string>());
                     }
                     else
                     {
@@ -3607,7 +4157,8 @@ public class OcgLiveSolverV4
                 }
             }
 
-            for (int step = 0; step < _maxRolloutDepth; step++)
+            int startStep = steps.Count;
+            for (int step = startStep; step < _maxRolloutDepth; step++)
             {
                 tr.CurMacroStep = _committedMacroSteps + steps.Count;
                 if (p.Type != MSG_SELECT_IDLECMD) break;
@@ -3704,7 +4255,36 @@ public class OcgLiveSolverV4
                     for (int ai = 0; ai < keys.Count; ai++)
                         azActFeats.Add(EncodeActionV3(keys[ai], types[ai], cCodes[ai], cLocs[ai], cNames[ai], board, tr, rInt));
                 }
-                int pickA = PickTtChoice(stateSig, keys, decisions, curStepIdx, rng, 2.8, step == 0, azStateVec, worldIdx, azActFeats);
+                double potBefore = ComputeComboPotential(board, tr);
+                string prevActKey = steps.Count > 0 ? steps[steps.Count - 1].actionKey : null;
+                List<string> guidedSubKeys = null;
+                int pickA = -1;
+                if (activeMotif == null && steps.Count > 0 && !tr.OppChainedOnCurrentChain && rng.NextDouble() < 0.28)
+                {
+                    var candMotif = PickGuidedMotif(prevActKey, keys, rng);
+                    if (candMotif != null) { activeMotif = candMotif; motifStepIdx = 1; motifSubIdx = 0; }
+                }
+                if (activeMotif != null && motifStepIdx < activeMotif.Steps.Count)
+                {
+                    int gIdx = keys.IndexOf(activeMotif.Steps[motifStepIdx].ActionKey);
+                    if (gIdx >= 0 && !tr.OppChainedOnCurrentChain && rng.NextDouble() < 0.80)
+                    {
+                        pickA = gIdx;
+                        guidedSubKeys = activeMotif.Steps[motifStepIdx].SubPickKeys;
+                        motifStepIdx++;
+                        motifSubIdx = 0;
+                        RecordForcedTtDecision(stateSig, keys[pickA], decisions, curStepIdx);
+                    }
+                    else
+                    {
+                        activeMotif = null;
+                    }
+                }
+                if (pickA < 0)
+                {
+                    pickA = PickTtChoice(stateSig, keys, decisions, curStepIdx, rng, 2.8, step == 0, azStateVec, worldIdx, azActFeats, prevActKey, true);
+                }
+                var curStepSubKeys = new List<string>();
                 if (codes[pickA] == -999)
                 {
                     steps.Add(new StepRecord
@@ -3934,9 +4514,25 @@ public class OcgLiveSolverV4
                             if (distinct.Count > 1)
                             {
                                 var ck = distinct.Select(c => (isHandDiscard ? "DIS:" : "C:") + c.Name).ToList();
-                                int cPick = PickTtChoice(stateSig + "|" + chosenActKey + (isHandDiscard ? "|DIS|" : "|CARD|") + subHistory.ToString(), ck, decisions, curStepIdx, rng, 2.4);
+                                string subSrc = !string.IsNullOrEmpty(lastTriggerSource) ? lastTriggerSource : sr.cardName;
+                                string subKind = isHandDiscard ? "DIS" : "CARD";
+                                string subStateKey = stateSig + "|" + chosenActKey + (isHandDiscard ? "|DIS|" : "|CARD|") + subHistory.ToString();
+                                int cPick = -1;
+                                if (guidedSubKeys != null && motifSubIdx < guidedSubKeys.Count)
+                                {
+                                    int gSub = ck.IndexOf(guidedSubKeys[motifSubIdx]);
+                                    if (gSub >= 0) { cPick = gSub; motifSubIdx++; RecordForcedTtDecision(subStateKey, ck[cPick], decisions, curStepIdx); }
+                                    else { guidedSubKeys = null; activeMotif = null; }
+                                }
+                                if (cPick < 0)
+                                {
+                                    var tNames = distinct.Select(c => c.Name).ToList();
+                                    cPick = PickTtChoice(subStateKey, ck, decisions, curStepIdx, rng, 2.4, false, null, worldIdx, null, null, false, subSrc, subKind, tNames);
+                                }
                                 picked = distinct[cPick];
                                 subHistory.Append(ck[cPick]).Append(',');
+                                curStepSubKeys.Add(ck[cPick]);
+                                rolloutSubPicks.Add(new KeyValuePair<string, int>(subSrc + "|" + subKind + "|" + picked.Name, steps.Count));
                             }
                             if (isHandDiscard)
                             {
@@ -3961,10 +4557,11 @@ public class OcgLiveSolverV4
                             List<CardRef> ordered;
                             if (isMaterialPick)
                             {
-                                // Prioritize used ED Link/Fusion climbers -> non-boss monsters -> endboard bosses so we never link away bosses unnecessarily
+                                // Prioritize used ED Link/Fusion climbers -> GY/banish-trigger fodder -> non-boss monsters -> endboard bosses
                                 ordered = p.Cards.OrderBy(c =>
                                     (c.Name == "Artemis, the Magistus Moon Maiden" || c.Name == "Cross-Sheep" || c.Name == "Cyberse Contract Witch" || c.Name == "Dark Magician of Destruction") ? 0 :
-                                    (_dynamicBosses.ContainsKey(c.Name) ? 2 : 1)
+                                    (_dynamicBosses.ContainsKey(c.Name) ? 3 :
+                                     ((_gyActiveNames.Contains(c.Name) || _banishActiveNames.Contains(c.Name)) ? 1 : 2))
                                 ).ThenBy(_ => rng.Next()).Take((int)p.Min).ToList();
                                 foreach (var mc in ordered)
                                     sr.materials.Add(new StepCardInfo { name = mc.Name, code = mc.Code, zone = mc.Loc == LOCATION_MZONE ? ZoneLabel((int)mc.Seq) : "" });
@@ -3988,13 +4585,29 @@ public class OcgLiveSolverV4
                             {
                                 bool isBanishPick = p.Hint == 503;
                                 bool isGySendPick = p.Hint == 504;
-                                ordered = p.Cards.OrderByDescending(c =>
-                                    (c.Name == "Crimson Dragon" && hasSupernovaEdNow && isQuetzAttach) ? 4.20 :
-                                    (isBanishPick && _banishActiveNames.Contains(c.Name)) ? 5.00 :
-                                    (isGySendPick && _gyActiveNames.Contains(c.Name)) ? 4.00 :
-                                    (_dynamicBosses.ContainsKey(c.Name) ? _dynamicBosses[c.Name].Score :
-                                     (c.Loc == LOCATION_GRAVE && _banishActiveNames.Contains(c.Name) ? 3.50 : 0.10))
-                                ).ThenBy(_ => rng.Next()).Take((int)p.Max).ToList();
+                                if (isBanishPick)
+                                {
+                                    var scored = p.Cards.Select(c => new
+                                    {
+                                        c,
+                                        s = (c.Con == 0 && c.Loc == LOCATION_MZONE && _dynamicBosses.ContainsKey(c.Name)) ? -5.00 :
+                                            (c.Con == 0 && c.Loc == LOCATION_MZONE && !_banishActiveNames.Contains(c.Name)) ? -1.00 :
+                                            (_banishActiveNames.Contains(c.Name) ? 5.00 :
+                                             (c.Con == 1 ? 4.00 : (c.Loc == LOCATION_GRAVE ? 1.00 : 0.10)))
+                                    }).OrderByDescending(x => x.s).ThenBy(_ => rng.Next()).ToList();
+                                    int posCnt = scored.Count(x => x.s > 0.0);
+                                    int takeN = p.Min < p.Max ? Math.Max((int)p.Min, Math.Min((int)p.Max, posCnt)) : (int)p.Max;
+                                    ordered = scored.Take(takeN).Select(x => x.c).ToList();
+                                }
+                                else
+                                {
+                                    ordered = p.Cards.OrderByDescending(c =>
+                                        (c.Name == "Crimson Dragon" && hasSupernovaEdNow && isQuetzAttach) ? 4.20 :
+                                        (isGySendPick && _gyActiveNames.Contains(c.Name)) ? 4.00 :
+                                        (_dynamicBosses.ContainsKey(c.Name) ? _dynamicBosses[c.Name].Score :
+                                         (c.Loc == LOCATION_GRAVE && _banishActiveNames.Contains(c.Name) ? 3.50 : 0.10))
+                                    ).ThenBy(_ => rng.Next()).Take((int)p.Max).ToList();
+                                }
                             }
                             sr.details.Add("[" + string.Join(" + ", ordered.Select(x => x.Name)) + "]");
                             byte[] r = EncodeCardIndices(ordered.Select(x => x.Index).ToList());
@@ -4016,14 +4629,30 @@ public class OcgLiveSolverV4
                             if (distinct.Count > 1)
                             {
                                 var uk = distinct.Select(c => "D:" + c.Name).ToList();
-                                if (p.Finishable && tr.FuwalosFired) uk.Add("D:FINISH");
+                                var uTargets = distinct.Select(c => c.Name).ToList();
+                                if (p.Finishable && tr.FuwalosFired) { uk.Add("D:FINISH"); uTargets.Add("FINISH"); }
                                 string sortedDeckKey = string.Join(",", deckPicksSoFar.OrderBy(x => x));
-                                int dpi = PickTtChoice(stateSig + "|" + chosenActKey + "|DECK:" + sortedDeckKey, uk, decisions, curStepIdx, rng, 2.2);
+                                string subSrc = !string.IsNullOrEmpty(lastTriggerSource) ? lastTriggerSource : sr.cardName;
+                                string subStateKey = stateSig + "|" + chosenActKey + "|DECK:" + sortedDeckKey;
+                                int dpi = -1;
+                                if (guidedSubKeys != null && motifSubIdx < guidedSubKeys.Count)
+                                {
+                                    int gSub = uk.IndexOf(guidedSubKeys[motifSubIdx]);
+                                    if (gSub >= 0) { dpi = gSub; motifSubIdx++; RecordForcedTtDecision(subStateKey, uk[dpi], decisions, curStepIdx); }
+                                    else { guidedSubKeys = null; activeMotif = null; }
+                                }
+                                if (dpi < 0)
+                                {
+                                    dpi = PickTtChoice(subStateKey, uk, decisions, curStepIdx, rng, 2.2, false, null, worldIdx, null, null, false, subSrc, "DECK", uTargets);
+                                }
+                                curStepSubKeys.Add(uk[dpi]);
                                 if (dpi >= distinct.Count)
                                 {
+                                    rolloutSubPicks.Add(new KeyValuePair<string, int>(subSrc + "|DECK|FINISH", steps.Count));
                                     byte[] rf = EncodeUnselect(0, true); sr.responsesBase64.Add(Convert.ToBase64String(rf)); OCG_DuelSetResponse(duel, rf, (uint)rf.Length); p = Advance(duel, ref hint, tr); continue;
                                 }
                                 var picked = distinct[dpi];
+                                rolloutSubPicks.Add(new KeyValuePair<string, int>(subSrc + "|DECK|" + picked.Name, steps.Count));
                                 deckPicksSoFar.Add(picked.Name);
                                 sr.details.Add("+" + picked.Name);
                                 byte[] r = EncodeUnselect(picked.Index, false); sr.responsesBase64.Add(Convert.ToBase64String(r)); OCG_DuelSetResponse(duel, r, (uint)r.Length); p = Advance(duel, ref hint, tr); continue;
@@ -4062,14 +4691,29 @@ public class OcgLiveSolverV4
                             if (distinct.Count > 1 || canFinishPend)
                             {
                                 var mk = distinct.Select(c => "M:" + c.Name).ToList();
-                                if (canFinishPend) mk.Add("M:FINISH");
-                                int mPick = PickTtChoice(stateSig + "|" + chosenActKey + "|MAT|" + subHistory.ToString(), mk, decisions, curStepIdx, rng, 2.2);
+                                var mTargets = distinct.Select(c => c.Name).ToList();
+                                if (canFinishPend) { mk.Add("M:FINISH"); mTargets.Add("FINISH"); }
+                                string subStateKey = stateSig + "|" + chosenActKey + "|MAT|" + subHistory.ToString();
+                                int mPick = -1;
+                                if (guidedSubKeys != null && motifSubIdx < guidedSubKeys.Count)
+                                {
+                                    int gSub = mk.IndexOf(guidedSubKeys[motifSubIdx]);
+                                    if (gSub >= 0) { mPick = gSub; motifSubIdx++; RecordForcedTtDecision(subStateKey, mk[mPick], decisions, curStepIdx); }
+                                    else { guidedSubKeys = null; activeMotif = null; }
+                                }
+                                if (mPick < 0)
+                                {
+                                    mPick = PickTtChoice(subStateKey, mk, decisions, curStepIdx, rng, 2.2, false, null, worldIdx, null, null, false, sr.cardName, "MAT", mTargets);
+                                }
                                 subHistory.Append(mk[mPick]).Append(',');
+                                curStepSubKeys.Add(mk[mPick]);
                                 if (canFinishPend && mPick >= distinct.Count)
                                 {
+                                    rolloutSubPicks.Add(new KeyValuePair<string, int>(sr.cardName + "|MAT|FINISH", steps.Count));
                                     byte[] rf = EncodeUnselect(0, true); sr.responsesBase64.Add(Convert.ToBase64String(rf)); OCG_DuelSetResponse(duel, rf, (uint)rf.Length); p = Advance(duel, ref hint, tr); continue;
                                 }
                                 picked = distinct[mPick];
+                                rolloutSubPicks.Add(new KeyValuePair<string, int>(sr.cardName + "|MAT|" + picked.Name, steps.Count));
                             }
                             tr.LastPickedCardCode = picked.Code;
                             var mzMatch = board.MZone.FirstOrDefault(m => m.Code == picked.Code && m.Seq == (int)picked.Seq);
@@ -4196,6 +4840,9 @@ public class OcgLiveSolverV4
                 sr.intAfter = aInt; sr.scoreAfter = aScore; sr.summaryAfter = aSum;
 
                 steps.Add(sr);
+                stepSubKeyLists.Add(curStepSubKeys);
+                double potAfter = ComputeComboPotential(afterBoard, tr);
+                stepPotGains.Add(potAfter - potBefore);
                 if (tr.MaxBurnDealt > bestInRolloutBurn) bestInRolloutBurn = tr.MaxBurnDealt;
                 if (tr.IsFtk || tr.WinPlayer == 0 || tr.P1LP <= 0)
                 {
@@ -4209,6 +4856,31 @@ public class OcgLiveSolverV4
                     bestInRolloutFtk = true;
                     bestInRolloutBurn = Math.Max(8000, tr.MaxBurnDealt);
                     break;
+                }
+                if (frontier == null && steps.Count >= 2 && steps.Count <= 10 && potAfter >= 4.0 && !tr.IsFtk && p.Type == MSG_SELECT_IDLECMD)
+                {
+                    int legalExt = CountLegalExtenders(p, afterBoard, tr);
+                    if (legalExt >= 2 && (p.SpSummons.Count > 0 || p.Activates.Count >= 2))
+                    {
+                        string nextSig = ComputeStateSig(afterBoard, tr, p.Summons.Count > 0);
+                        if (!visitedMacroStates.Contains(nextSig))
+                        {
+                            double tmpBestSc = bestInRolloutScore;
+                            int tmpBestInt = bestInRolloutInt, tmpBestDraws = bestInRolloutDraws, tmpBestCnt = bestInRolloutStepCount;
+                            string tmpBestSum = bestInRolloutSum;
+                            List<string> tmpBestZones = bestInRolloutZones;
+                            List<StepCardInfo> tmpBestBosses = bestInRolloutBosses;
+                            double adjAfter = aScore - steps.Count * 0.025;
+                            if (adjAfter > tmpBestSc || (adjAfter == tmpBestSc && aInt > tmpBestInt))
+                            {
+                                tmpBestSc = adjAfter; tmpBestInt = aInt; tmpBestDraws = aDraws; tmpBestCnt = steps.Count;
+                                tmpBestSum = aSum; tmpBestZones = aZones; tmpBestBosses = aBosses;
+                            }
+                            int fwSlot = worldIdx % Math.Max(1, _worldCount);
+                            ConsiderFrontier(fwSlot, nextSig, potAfter, legalExt, aScore, steps, decisions, stepScores, stepPotGains, stepSubKeyLists, visitedMacroStates,
+                                tmpBestSc, tmpBestInt, tmpBestDraws, tmpBestCnt, tmpBestSum, tmpBestZones, tmpBestBosses);
+                        }
+                    }
                 }
                 if (sr.cardName.Contains("Quetzacoatl")) break;
             }
@@ -4376,6 +5048,28 @@ public class OcgLiveSolverV4
             }
 
             Interlocked.Increment(ref _totalRollouts);
+
+            // In-search Motif Bigram, RAVE, Sub-Target RAVE & Multi-Step Chain Motif Mining (zero card hardcoding!)
+            double mReward = Math.Max(-5.0, bestInRolloutScore);
+            string mPrev = null;
+            for (int si = 0; si < steps.Count; si++)
+            {
+                string mk = steps[si].actionKey;
+                double pg = si < stepPotGains.Count ? stepPotGains[si] : 0.0;
+                UpdateMotifStat(_raveStats, mk, mReward, pg);
+                if (!string.IsNullOrEmpty(mPrev)) UpdateMotifStat(_motifBigrams, mPrev + "->" + mk, mReward, pg);
+                mPrev = mk;
+            }
+            for (int pi = 0; pi < rolloutSubPicks.Count; pi++)
+            {
+                var sp = rolloutSubPicks[pi];
+                double pg = (sp.Value >= 0 && sp.Value < stepPotGains.Count) ? stepPotGains[sp.Value] : 0.0;
+                UpdateMotifStat(_subTargetStats, sp.Key, mReward, pg);
+            }
+            if (steps.Count >= 2 && bestInRolloutStepCount >= 2)
+            {
+                MineChainMotifs(steps, stepSubKeyLists, stepPotGains, bestInRolloutStepCount, mReward, bestInRolloutInt);
+            }
 
             if (steps.Count > 0 && bestInRolloutStepCount > 0)
             {
@@ -4795,13 +5489,30 @@ public class OcgLiveSolverV4
             }
         }
 
+        bool preserveMotifs = cfg.ContainsKey("preserveMotifs") && Convert.ToBoolean(cfg["preserveMotifs"]);
+        var sigIds = new List<uint>(_mainDeckIds.Length + _extraDeckIds.Length);
+        sigIds.AddRange(_mainDeckIds);
+        sigIds.AddRange(_extraDeckIds);
+        sigIds.Sort();
+        string deckSig = string.Join(",", sigIds.Select(x => x.ToString()).ToArray());
+
         if (resetTT)
         {
             _tt.Clear();
             _t2Cache.Clear();
+            lock (_frontierLock) { _frontiersByWorld.Clear(); }
+            if (!preserveMotifs || deckSig != _lastMotifDeckSig)
+            {
+                _motifBigrams.Clear();
+                _raveStats.Clear();
+                _subTargetStats.Clear();
+                lock (_chainMotifLock) { _chainMotifsByAnchor.Clear(); }
+            }
+            _lastMotifDeckSig = deckSig;
             _ttHits = 0;
             _ttLookups = 0;
         }
+        _activeMaxMs = maxMs;
         lock (_branchLock) { _bestByFirstAction.Clear(); }
         _totalRollouts = 0;
         Volatile.Write(ref _globalBestScore, 6.0);
@@ -4876,7 +5587,10 @@ public class OcgLiveSolverV4
                 while (!_cancelCurrentSolve && _globalSw.ElapsedMilliseconds < maxMs)
                 {
                     int wIdx = (tIdx + iter++) % wcTotal;
-                    try { RunOneRollout(rng, wIdx); } catch { }
+                    FrontierEntry fEntry = null;
+                    if (_activeMaxMs >= 4000 && _globalSw.ElapsedMilliseconds >= (long)(_activeMaxMs * 0.45) && (iter % 2 == 1))
+                        fEntry = PickFrontier(wIdx, rng);
+                    try { RunOneRollout(rng, wIdx, fEntry); } catch { }
                 }
             });
         }
