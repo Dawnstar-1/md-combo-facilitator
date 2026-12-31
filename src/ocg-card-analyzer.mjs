@@ -248,6 +248,7 @@ function analyzeCard(id, card, luaSrc) {
   const fullSrc = luaSrc;
 
   let hasMZoneQuickNegate = false;
+  let hasMZoneTrapOnlyNegate = false;
   let hasMZoneOmniNegate = false;
   let hasMZoneQuickDisrupt = false;
   let hasMZoneFloodgate = false;
@@ -300,15 +301,23 @@ function analyzeCard(id, card, luaSrc) {
     // 1. Monster on-field effects
     if (isMonster && rangeMZone) {
       if (isQuick && hasNegate && !isBattlePhaseOnly) {
-        hasMZoneQuickNegate = true;
-        // Check if restricted to only one card type in the script
-        const narrowNegate = /IsActiveType\s*\(\s*TYPE_(MONSTER|SPELL|TRAP)\s*\)/.test(fullSrc) &&
-                             !/TYPE_MONSTER\s*\+\s*TYPE_SPELL|TYPE_SPELL\s*\|\s*TYPE_TRAP/.test(fullSrc);
-        if (!narrowNegate && /CATEGORY_NEGATE|IsChainNegatable|ChangeChainOperation/.test(b + fullSrc)) {
-          hasMZoneOmniNegate = true;
-        }
-        if (isXyz && /CheckRemoveOverlayCard|RemoveOverlayCard/.test(fullSrc) && !isHopt) {
-          hasXyzMultiDetachQuick = true;
+        const condAndBlock = b + "\n" + condBody;
+        const isTrapOnlyNegate =
+          /(IsTrapEffect\s*\(|IsActiveType\s*\(\s*TYPE_TRAP\s*\)|IsHasType\s*\(\s*TYPE_TRAP\s*\))/.test(condAndBlock) &&
+          !/(IsMonsterEffect\s*\(|IsSpellEffect\s*\(|IsSpellTrapEffect\s*\(|TYPE_MONSTER|TYPE_SPELL)/.test(condAndBlock);
+        if (isTrapOnlyNegate) {
+          hasMZoneTrapOnlyNegate = true;
+        } else {
+          hasMZoneQuickNegate = true;
+          // Check if restricted to only one card type in the script
+          const narrowNegate = /IsActiveType\s*\(\s*TYPE_(MONSTER|SPELL|TRAP)\s*\)/.test(fullSrc) &&
+                               !/TYPE_MONSTER\s*\+\s*TYPE_SPELL|TYPE_SPELL\s*\|\s*TYPE_TRAP/.test(fullSrc);
+          if (!narrowNegate && /CATEGORY_NEGATE|IsChainNegatable|ChangeChainOperation/.test(b + fullSrc)) {
+            hasMZoneOmniNegate = true;
+          }
+          if (isXyz && /CheckRemoveOverlayCard|RemoveOverlayCard/.test(fullSrc) && !isHopt) {
+            hasXyzMultiDetachQuick = true;
+          }
         }
       } else if (isQuick && (hasRemoval || hasSS)) {
         // Quick removal / Quick-Link / Quick-Synchro / Quick-Tag-Out (e.g. I:P, S:P, Detonator, Mirrorjade, Hearts Crypter, Spirit Dragon, Hieratic Seal)
@@ -376,8 +385,22 @@ function analyzeCard(id, card, luaSrc) {
       hasGyQuickDisrupt = true;
     }
 
-    // 3. Hand Quick Disruptions (Handtraps) vs Hand Proactive Search/SS (e.g. Illusion of Chaos, Diabellstar, Regulus)
+    // 3. Hand Quick Disruptions (Handtraps) vs Hand Proactive Search/SS (e.g. Illusion of Chaos, Diabellstar, Regulus, March Hare)
     if (isMonster && !isExtra && rangeHand && isIgnit && (hasSearchOrMill || hasSS)) {
+      hasHandProactiveCombo = true;
+    }
+    const blockNoConfirm = (b + "\n" + allBody).replace(/ConfirmCards\s*\(\s*1\s*-\s*tp/g, "ConfirmCards(OPP_REVEAL");
+    const targetsOppInBlock =
+      /,\s*0\s*,\s*LOCATION_(ONFIELD|MZONE|SZONE|GRAVE|HAND|EXTRA|REMOVED)/.test(blockNoConfirm) ||
+      /LOCATION_(ONFIELD|MZONE|SZONE|GRAVE|HAND)\s*,\s*LOCATION_(ONFIELD|MZONE|SZONE|GRAVE|HAND)/.test(blockNoConfirm) ||
+      /1\s*-\s*tp/.test(blockNoConfirm) ||
+      /EVENT_CHAINING/.test(b) ||
+      /SetTargetRange\s*\(\s*[01]\s*,\s*1\s*\)/.test(blockNoConfirm);
+    const isSelfHandQuickSS =
+      isMonster && !isExtra && rangeHand && isQuick && hasSS && !hasNegate && !/CATEGORY_DRAW/.test(b) &&
+      !/,\s*0\s*,\s*LOCATION_(ONFIELD|MZONE|SZONE|GRAVE|HAND|EXTRA|REMOVED)/.test(blockNoConfirm) &&
+      !/1\s*-\s*tp/.test(condBody || "");
+    if (isSelfHandQuickSS) {
       hasHandProactiveCombo = true;
     }
     const fullSrcNoConfirm = fullSrc.replace(/ConfirmCards\s*\(\s*1\s*-\s*tp/g, "ConfirmCards(OPP_REVEAL");
@@ -387,13 +410,13 @@ function analyzeCard(id, card, luaSrc) {
       /1\s*-\s*tp/.test(fullSrcNoConfirm) ||
       /EVENT_CHAINING/.test(b) ||
       /SetTargetRange\s*\(\s*[01]\s*,\s*1\s*\)/.test(fullSrc);
-    const isRealHandDisrupt = hasNegate || /CATEGORY_DRAW/.test(b) || (hasRemoval && targetsOppInScript);
+    const isRealHandDisrupt = hasNegate || /CATEGORY_DRAW/.test(b) || (hasRemoval && targetsOppInBlock && !isSelfHandQuickSS);
     if (isMonster && !isExtra && rangeHand && isQuick && isRealHandDisrupt && !isIgnit) {
       hasHandQuickDisrupt = true;
     }
     if (isMonster && !isExtra && isQuick && /:Clone\s*\(/.test(b) && /SetRange\s*\([^)]*LOCATION_HAND/.test(fullSrc)) {
       const fullHasDisrupt = /CATEGORY_NEGATE|CATEGORY_DISABLE|CATEGORY_REMOVE|CATEGORY_DESTROY|CATEGORY_TOGRAVE|CATEGORY_CONTROL/.test(fullSrc);
-      if (fullHasDisrupt && targetsOppInScript) hasHandQuickDisrupt = true;
+      if (fullHasDisrupt && targetsOppInBlock && !isSelfHandQuickSS) hasHandQuickDisrupt = true;
     }
 
     // 4. Spell / Trap Disruptions (Settable Traps, Quick-Plays, Continuous/Field Traps & Spells)
@@ -460,6 +483,10 @@ function analyzeCard(id, card, luaSrc) {
     }
   }
 
+  if (hasMZoneTrapOnlyNegate) {
+    result.defensiveChainNegate = true;
+  }
+
   // Pendulum-Zone negate monsters (e.g. Horoscope Sorcerer): score ONLY when face-up in SZONE/PZONE; keep MZONE combo active!
   if (!result.bossProfile && hasPZoneNegate) {
     result.bossProfile = {
@@ -503,7 +530,7 @@ function analyzeCard(id, card, luaSrc) {
   }
 
   // Auto-detect unknown handtraps
-  if (hasHandQuickDisrupt && !hasMZoneProactiveCombo && !isExtra) {
+  if (hasHandQuickDisrupt && !hasMZoneProactiveCombo && !hasHandProactiveCombo && !isExtra) {
     result.isHandtrap = true;
   }
 

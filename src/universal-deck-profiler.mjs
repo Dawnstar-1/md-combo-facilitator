@@ -442,7 +442,56 @@ function buildDeckBridgeGraph(uniqMain, uniqExtra, ocgCards, ocgScripts, cardCap
     gyTargetScores[x.name] = Number(gScore.toFixed(4));
   }
 
-  return { cardBridgeScores, directBridgeTargets, gyTargetScores };
+  // Universal Settable Revival Trap -> Boss Target Mapping (zero card names!)
+  const settableReviverTargets = {};
+  const mzoneBossSet = new Set(
+    Object.entries(ocgProfile.bossProfiles || {})
+      .filter(([, bp]) => bp && bp.zone === "MZONE")
+      .map(([nm]) => nm)
+  );
+  const settableMap = ocgProfile.settableDisruptions || {};
+  for (const idA of uniqAll) {
+    const a = meta.get(idA);
+    if (!a) continue;
+    const sd = settableMap[a.name];
+    if (!sd || sd.kind === "trap-negate") continue;
+    const actIdx = a.lua.indexOf("EFFECT_TYPE_ACTIVATE");
+    if (actIdx < 0) continue;
+    const actBlock = a.lua.slice(Math.max(0, actIdx - 250), actIdx + 400);
+    if (!/CATEGORY_SPECIAL_SUMMON/.test(actBlock)) continue;
+    if (/IsPlayerCanSpecialSummonMonster/.test(a.lua)) continue;
+    const fromGy = /LOCATION_GRAVE/.test(a.lua);
+    const fromRem = /LOCATION_REMOVED/.test(a.lua);
+    if (!fromGy && !fromRem) continue;
+    const targetSet = new Set();
+    for (const idB of uniqAll) {
+      if (idB === idA) continue;
+      const b = meta.get(idB);
+      if (!b || !b.isMonster || !mzoneBossSet.has(b.name)) continue;
+      const codeHit = a.mentionedCodes.has(idB) || (b.alias && a.mentionedCodes.has(b.alias));
+      let scHit = false;
+      if (!codeHit && a.mentionedSetcodes.size > 0 && b.scs.length > 0) {
+        for (const scA of a.mentionedSetcodes) {
+          for (const scB of b.scs) {
+            if (setcodeMatches(scA, scB)) { scHit = true; break; }
+          }
+          if (scHit) break;
+        }
+      }
+      const raceHit = (a.mentionedRaceMask & b.ra) !== 0;
+      const attrHit = (a.mentionedAttrMask & b.at) !== 0;
+      const pendHit = a.mentionsPend && b.isPend;
+      const tunerHit = a.mentionsTuner && b.isTuner;
+      if (codeHit || scHit || raceHit || attrHit || pendHit || tunerHit) {
+        targetSet.add(b.name);
+      }
+    }
+    if (targetSet.size > 0) {
+      settableReviverTargets[a.name] = { fromGy, fromRem, targets: [...targetSet] };
+    }
+  }
+
+  return { cardBridgeScores, directBridgeTargets, gyTargetScores, settableReviverTargets };
 }
 
 export const T1_SPENDABLE_HT_IDS = new Set([
@@ -536,6 +585,7 @@ export function buildUniversalDeckProfile(mainDeckIds, extraDeckIds, ocgCards, o
   const drawPhaseQuickPlays = [];
   const chainDodgers = [];
   const settableComboCards = [];
+  const turnLockingEffects = [];
   const cardCapabilities = {};
 
   for (const id of uniqAll) {
@@ -662,9 +712,23 @@ export function buildUniversalDeckProfile(mainDeckIds, extraDeckIds, ocgCards, o
     if (/CATEGORY_TOGRAVE/.test(lua) && /LOCATION_DECK/.test(lua) && !isHandtrap) cap |= (1 << 14);
     if (hasSS && /LOCATION_GRAVE|LOCATION_REMOVED/.test(lua) && !isHandtrap) cap |= (1 << 15);
     cardCapabilities[String(id)] = cap;
+
+    // 10. Universal Full Turn-Locking Optional Effects (e.g. Allied Code Talker @Ignister)
+    // Purely Lua-derived: detects EFFECT_CANNOT_SPECIAL_SUMMON + RESET_PHASE|PHASE_END with NO SetTarget(
+    // (excludes partial locks like "only Cyberse" or "only Fiends" or "except from Extra Deck").
+    if (/EFFECT_CANNOT_SPECIAL_SUMMON/.test(lua) && /RESET_PHASE\s*[|+]\s*PHASE_END/.test(lua) && /EFFECT_TYPE_TRIGGER_O|EFFECT_TYPE_IGNITION|EFFECT_TYPE_QUICK_O/.test(lua)) {
+      const lockRe = /SetCode\s*\(\s*EFFECT_CANNOT_SPECIAL_SUMMON\s*\)/g;
+      let lm;
+      let isFullTurnLock = false;
+      while ((lm = lockRe.exec(lua)) !== null) {
+        const win = lua.slice(Math.max(0, lm.index - 40), lm.index + 260);
+        if (!/SetTarget\s*\(/.test(win)) { isFullTurnLock = true; break; }
+      }
+      if (isFullTurnLock) turnLockingEffects.push({ id, name });
+    }
   }
 
-  const { cardBridgeScores, directBridgeTargets, gyTargetScores } = buildDeckBridgeGraph(
+  const { cardBridgeScores, directBridgeTargets, gyTargetScores, settableReviverTargets } = buildDeckBridgeGraph(
     uniqMain, uniqExtra, ocgCards, ocgScripts, cardCapabilities, ocgProfile, bossFuelRules
   );
 
@@ -689,10 +753,12 @@ export function buildUniversalDeckProfile(mainDeckIds, extraDeckIds, ocgCards, o
     drawPhaseQuickPlays: dedup(drawPhaseQuickPlays),
     chainDodgers: dedup(chainDodgers),
     settableComboCards: dedup(settableComboCards),
+    turnLockingEffects: dedup(turnLockingEffects),
     cardCapabilities,
     cardBridgeScores,
     directBridgeTargets,
     gyTargetScores,
+    settableReviverTargets,
   };
 }
 
@@ -716,12 +782,14 @@ export function buildMergedSolverProfile(mainDeckIds, extraDeckIds, ocgCards, oc
     specialSummonEffects: uniProf.specialSummonEffects.map((x) => x.name),
     chainDodgers: uniProf.chainDodgers.map((x) => x.name),
     settableComboCards: uniProf.settableComboCards.map((x) => x.name),
+    turnLockingEffects: uniProf.turnLockingEffects.map((x) => x.name),
     g2Breakers: uniProf.g2Breakers.map((x) => x.name),
     bossFuelRules: uniProf.bossFuelRules,
     cardCapabilities: uniProf.cardCapabilities,
     cardBridgeScores: uniProf.cardBridgeScores,
     directBridgeTargets: uniProf.directBridgeTargets,
     gyTargetScores: uniProf.gyTargetScores,
+    settableReviverTargets: uniProf.settableReviverTargets,
   };
   return { deckProfile, uniProf };
 }

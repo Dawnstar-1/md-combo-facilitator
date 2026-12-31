@@ -770,6 +770,7 @@ jobs:
           - ryzeal-ydk
           - meta-mdm-dec2026-artmage
           - meta-dc-dec2026-synchron-ftk
+          - supreme-king-pendulum-ydk
     defaults:
       run:
         shell: pwsh
@@ -803,7 +804,7 @@ jobs:
         run: pwsh -File scripts/build-native.ps1
       - name: Build OCG and derived caches
         run: node scripts/build-ocg-cache.mjs --with-derived
-      - name: Collect Gen-1 Deep Teacher samples (45s)
+      - name: Collect Gen-1 Deep Teacher samples (60s uncontended)
         env:
           DECK: ${{ matrix.deck }}
         run: |
@@ -815,7 +816,7 @@ jobs:
             --g2-model data/models/uni-gen0-g2.json `
             --out-g1 "data/uni-gen1-samples/$env:DECK-gen1-g1.jsonl" `
             --out-g2 "data/uni-gen1-samples/$env:DECK-gen1-g2.jsonl" `
-            --hands 16 --ms 45000 --hidden 256 --threads 4 --workers 4 --seed 20261230
+            --hands 12 --ms 60000 --hidden 256 --threads 4 --workers 1 --seed 20261230
       - name: Upload Gen-1 samples
         if: always()
         uses: actions/upload-artifact@v4
@@ -883,14 +884,14 @@ jobs:
         run: |
           node scripts/train-universal-backbone.mjs `
             --mode eval-zeroshot `
-            --eval-label "Gen-1 (45s)" `
-            --holdout-decks meta-mdm-dec2026-unchained-pure-impulse,supreme-king-pendulum-ydk,witchcrafter-endymion,meta-mdm-dec2026-branded-chaos-ritual `
+            --eval-label "Gen-1 (60s)" `
+            --holdout-decks meta-mdm-dec2026-unchained-pure-impulse,dracotail-branded,witchcrafter-endymion,meta-mdm-dec2026-branded-chaos-ritual `
             --g1-model data/models/universal-az-g1-gen1.json `
             --g2-model data/models/universal-az-g2-gen1.json `
             --base-json data/models/universal-zeroshot-base.json `
             --json-out data/models/universal-zeroshot-gen1.json `
             --out data/models/universal-zeroshot-gen1-report.md `
-            --hands 16 --eval-ms 5000 --seed 20261229 --threads 4 --workers 4
+            --hands 16 --eval-ms 5000 --seed 20261229 --threads 4 --workers 2
       - name: Upload Gen-1 models and baseline
         if: always()
         uses: actions/upload-artifact@v4
@@ -920,6 +921,7 @@ jobs:
           - ryzeal-ydk
           - meta-mdm-dec2026-artmage
           - meta-dc-dec2026-synchron-ftk
+          - supreme-king-pendulum-ydk
     defaults:
       run:
         shell: pwsh
@@ -958,7 +960,7 @@ jobs:
         with:
           name: universal-deep-gen1-model
           path: data/models
-      - name: Collect Gen-2 Guided Self-Play samples (30s)
+      - name: Collect Gen-2 Guided Self-Play samples (45s uncontended)
         env:
           DECK: ${{ matrix.deck }}
         run: |
@@ -970,7 +972,7 @@ jobs:
             --g2-model data/models/universal-az-g2-gen1.json `
             --out-g1 "data/uni-gen2-samples/$env:DECK-gen2-g1.jsonl" `
             --out-g2 "data/uni-gen2-samples/$env:DECK-gen2-g2.jsonl" `
-            --hands 16 --ms 30000 --hidden 256 --threads 4 --workers 4 --seed 20261231
+            --hands 12 --ms 45000 --hidden 256 --threads 4 --workers 1 --seed 20261231
       - name: Upload Gen-2 samples
         if: always()
         uses: actions/upload-artifact@v4
@@ -1052,13 +1054,13 @@ jobs:
           node scripts/train-universal-backbone.mjs `
             --mode eval-zeroshot `
             --eval-label "Gen-2 (Guided)" `
-            --holdout-decks meta-mdm-dec2026-unchained-pure-impulse,supreme-king-pendulum-ydk,witchcrafter-endymion,meta-mdm-dec2026-branded-chaos-ritual `
+            --holdout-decks meta-mdm-dec2026-unchained-pure-impulse,dracotail-branded,witchcrafter-endymion,meta-mdm-dec2026-branded-chaos-ritual `
             --g1-model data/models/universal-az-g1-gen2.json `
             --g2-model data/models/universal-az-g2-gen2.json `
             --base-json data/models/universal-zeroshot-base.json `
             --json-out data/models/universal-zeroshot-gen2.json `
             --out data/models/universal-zeroshot-gen2-report.md `
-            --hands 16 --eval-ms 5000 --seed 20261229 --threads 4 --workers 4
+            --hands 16 --eval-ms 5000 --seed 20261229 --threads 4 --workers 2
       - name: Run Promotion Gate + Speed-Equivalence Probe (5s vs 15s)
         run: |
           node scripts/train-universal-backbone.mjs `
@@ -1073,7 +1075,7 @@ jobs:
             --out-g2 data/models/universal-az-g2.best.json `
             --out-report data/models/universal-deep-report.md `
             --speed-deck witchcrafter-endymion `
-            --hands 8 --seed 20261229 --threads 4 --workers 4
+            --hands 8 --seed 20261229 --threads 4 --workers 2
       - name: Upload Deep Universal Backbone v3 champion and reports
         if: always()
         uses: actions/upload-artifact@v4

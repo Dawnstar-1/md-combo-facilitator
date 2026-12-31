@@ -205,11 +205,59 @@ async function main() {
     (malissGyScores["Maliss <P> Dormouse"] || 0) >= 0.55,
     `got=${malissGyScores["Maliss <P> Dormouse"] || 0}`
   );
+  const malissLocks = new Set(malissReq.reqBase.deckProfile.turnLockingEffects || []);
+  check(
+    "turnLockingEffects detects Allied Code Talker @Ignister",
+    malissLocks.has("Allied Code Talker @Ignister"),
+    `got=${[...malissLocks].join(",")}`
+  );
+  check(
+    "turnLockingEffects excludes Maliss <P> Dormouse",
+    !malissLocks.has("Maliss <P> Dormouse"),
+    `got=${[...malissLocks].join(",")}`
+  );
+  const malissBosses = malissReq.reqBase.deckProfile.bossProfiles || {};
+  const malissDefNeg = new Set(malissReq.reqBase.deckProfile.defensiveChainNegates || []);
+  const malissRevivers = malissReq.reqBase.deckProfile.settableReviverTargets || {};
+  check(
+    "Linguriboh NOT in bossProfiles",
+    !malissBosses["Linguriboh"],
+    `got=${Boolean(malissBosses["Linguriboh"])}`
+  );
+  check(
+    "Linguriboh IN defensiveChainNegates",
+    malissDefNeg.has("Linguriboh"),
+    `got=${malissDefNeg.has("Linguriboh")}`
+  );
+  const gwcRev = malissRevivers["Maliss <C> GWC-06"];
+  check(
+    "settableReviverTargets[GWC-06] includes Hearts Crypter (GY+Rem)",
+    Boolean(gwcRev && gwcRev.fromGy === true && gwcRev.fromRem === true && (gwcRev.targets || []).includes("Maliss <Q> Hearts Crypter")),
+    `got=${JSON.stringify(gwcRev)}`
+  );
+  const unchS2 = buildReqBase("unchained-s2-brew");
+  const unchRev = unchS2.reqBase.deckProfile.settableReviverTargets?.["Abominable Chamber of the Unchained"];
+  check(
+    "settableReviverTargets[Abominable Chamber] includes Unchained Soul of Rage",
+    Boolean(unchRev && unchRev.fromGy === true && (unchRev.targets || []).includes("Unchained Soul of Rage")),
+    `got=${JSON.stringify(unchRev)}`
+  );
+  const malissHts = new Set(malissReq.reqBase.deckProfile.handtraps || []);
+  const malissBridge = malissReq.reqBase.deckProfile.cardBridgeScores || {};
+  check(
+    "Maliss <P> March Hare NOT in handtraps and bridge >= 0.55",
+    !malissHts.has("Maliss <P> March Hare") && (malissBridge["Maliss <P> March Hare"] || 0) >= 0.55,
+    `inHt=${malissHts.has("Maliss <P> March Hare")}, bridge=${malissBridge["Maliss <P> March Hare"] || 0}`
+  );
+  check(
+    "Bystial Druiswurm NOT in handtraps",
+    !malissHts.has("Bystial Druiswurm"),
+    `inHt=${malissHts.has("Bystial Druiswurm")}`
+  );
 
   // --- Live Parallel Probes ---
   const syncS2 = buildReqBase("synchron-s2-brew");
   const syncDc48 = buildReqBase("meta-dc-dec2026-synchron-ftk");
-  const unchS2 = buildReqBase("unchained-s2-brew");
   const wcDeck = buildReqBase("witchcrafter-endymion");
   const branded = buildReqBase("branded-despia-ydk");
   const unchFs = buildReqBase("meta-dc-dec2026-unchained-fiendsmith");

@@ -784,8 +784,16 @@ public class OcgLiveSolverV4
         public int MaxCharges = 1;
     }
 
+    private class SettableReviverInfo
+    {
+        public bool FromGy;
+        public bool FromRem;
+        public HashSet<string> Targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    }
+
     private static Dictionary<string, BossProfile> _dynamicBosses = new Dictionary<string, BossProfile>(StringComparer.OrdinalIgnoreCase);
     private static Dictionary<string, BossProfile> _settableDisruptions = new Dictionary<string, BossProfile>(StringComparer.OrdinalIgnoreCase);
+    private static Dictionary<string, SettableReviverInfo> _settableReviverTargets = new Dictionary<string, SettableReviverInfo>(StringComparer.OrdinalIgnoreCase);
     private static Dictionary<string, BossProfile> _gyDisruptions = new Dictionary<string, BossProfile>(StringComparer.OrdinalIgnoreCase);
     private static Dictionary<string, BossFuelRule> _bossFuelRules = new Dictionary<string, BossFuelRule>(StringComparer.OrdinalIgnoreCase);
     private static HashSet<string> _drawPhaseQuickPlays = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Emergency Teleport", "Quick Launch" };
@@ -795,6 +803,7 @@ public class OcgLiveSolverV4
     private static HashSet<string> _chainDodgers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private static HashSet<string> _chokepoints = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private static HashSet<string> _settableComboCards = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    private static HashSet<string> _turnLockingEffects = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private static Dictionary<uint, int> _cardCapabilities = new Dictionary<uint, int>();
     private static Dictionary<string, double> _cardBridgeScores = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
     private static Dictionary<string, double> _gyTargetScores = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
@@ -1119,6 +1128,7 @@ public class OcgLiveSolverV4
     {
         _dynamicBosses.Clear();
         _settableDisruptions.Clear();
+        _settableReviverTargets.Clear();
         _gyDisruptions.Clear();
         _bossFuelRules.Clear();
         _drawPhaseQuickPlays = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Emergency Teleport", "Quick Launch" };
@@ -1128,6 +1138,7 @@ public class OcgLiveSolverV4
         _chainDodgers.Clear();
         _chokepoints.Clear();
         _settableComboCards.Clear();
+        _turnLockingEffects.Clear();
         _cardCapabilities.Clear();
         _cardBridgeScores.Clear();
         _gyTargetScores.Clear();
@@ -1242,6 +1253,29 @@ public class OcgLiveSolverV4
         addNames("specialSummonEffects", _specialSummonEffects);
         addNames("chainDodgers", _chainDodgers);
         addNames("settableComboCards", _settableComboCards);
+        addNames("turnLockingEffects", _turnLockingEffects);
+        if (prof.ContainsKey("settableReviverTargets") && prof["settableReviverTargets"] is Dictionary<string, object>)
+        {
+            foreach (var kv in (Dictionary<string, object>)prof["settableReviverTargets"])
+            {
+                var d = kv.Value as Dictionary<string, object>;
+                if (d == null) continue;
+                var info = new SettableReviverInfo
+                {
+                    FromGy = d.ContainsKey("fromGy") && Convert.ToBoolean(d["fromGy"]),
+                    FromRem = d.ContainsKey("fromRem") && Convert.ToBoolean(d["fromRem"])
+                };
+                if (d.ContainsKey("targets") && d["targets"] is ArrayList)
+                {
+                    foreach (object item in (ArrayList)d["targets"])
+                    {
+                        string tName = Convert.ToString(item);
+                        if (!string.IsNullOrEmpty(tName)) info.Targets.Add(tName);
+                    }
+                }
+                if (info.Targets.Count > 0) _settableReviverTargets[kv.Key] = info;
+            }
+        }
         if (prof.ContainsKey("bossFuelRules") && prof["bossFuelRules"] is Dictionary<string, object>)
         {
             foreach (var kv in (Dictionary<string, object>)prof["bossFuelRules"])
@@ -1725,14 +1759,38 @@ public class OcgLiveSolverV4
             bool found = false;
             if (pid == 0 && (tr == null || !tr.InTurn2Probe))
             {
-                if ((!mmzAvail && emzAvail) || (lAct == "LINK" && emzAvail && seleneSeq < 0 && crossSheepSeq < 0))
+                bool preferEmz = (!mmzAvail && emzAvail);
+                if (!preferEmz && lAct == "LINK" && emzAvail && seleneSeq < 0 && crossSheepSeq < 0)
+                {
+                    preferEmz = true;
+                    uint lmCheck = placingLm;
+                    if (lmCheck == 0) { CardEntry lceCheck = FindCardByName(lCard); if (lceCheck != null) lmCheck = lceCheck.LinkMarker; }
+                    if (mmzAvail && mzCache != null && lmCheck != 0)
+                    {
+                        int co5c = (avail & (1u << 5)) != 0 ? CountCoLinksAt(mzCache, 5, lmCheck) : -1;
+                        int co6c = (avail & (1u << 6)) != 0 ? CountCoLinksAt(mzCache, 6, lmCheck) : -1;
+                        int maxEmzCo = Math.Max(0, Math.Max(co5c, co6c));
+                        int maxMmzCo = 0;
+                        for (int z = 0; z < 5; z++)
+                        {
+                            if ((avail & (1u << z)) == 0) continue;
+                            int cm = CountCoLinksAt(mzCache, z, lmCheck);
+                            if (cm > maxMmzCo) maxMmzCo = cm;
+                        }
+                        if (maxMmzCo > maxEmzCo) preferEmz = false;
+                    }
+                }
+                if (preferEmz)
                 {
                     int[] emzOrder = new[] { 5, 6 };
                     if (duel != IntPtr.Zero && lAct == "LINK")
                     {
                         var occ = new HashSet<int>();
-                        foreach (var m in QueryZone(duel, 0, LOCATION_MZONE)) occ.Add(m.Seq);
+                        List<ZoneCard> mzNow = mzCache != null ? mzCache : QueryZone(duel, 0, LOCATION_MZONE);
+                        foreach (var m in mzNow) occ.Add(m.Seq);
                         int openL = 0, openR = 0;
+                        uint lmUse = placingLm;
+                        if (lmUse == 0) { CardEntry lce = FindCardByName(lCard); if (lce != null) lmUse = lce.LinkMarker; }
                         if (lCard == "Selene, Queen of the Master Magicians" || lCard == "Cross-Sheep")
                         {
                             int[] lZones = lCard == "Selene, Queen of the Master Magicians" ? new[] { 0, 1, 2 } : new[] { 0, 2 };
@@ -1740,18 +1798,17 @@ public class OcgLiveSolverV4
                             openL = lZones.Count(z => !occ.Contains(z));
                             openR = rZones.Count(z => !occ.Contains(z));
                         }
-                        else
+                        else if (lmUse != 0)
                         {
-                            CardEntry lce = FindCardByName(lCard);
-                            if (lce != null && lce.LinkMarker != 0)
-                            {
-                                uint lm = lce.LinkMarker;
-                                if ((lm & 0x1u) != 0) { if (!occ.Contains(0)) openL++; if (!occ.Contains(2)) openR++; }
-                                if ((lm & 0x2u) != 0) { if (!occ.Contains(1)) openL++; if (!occ.Contains(3)) openR++; }
-                                if ((lm & 0x4u) != 0) { if (!occ.Contains(2)) openL++; if (!occ.Contains(4)) openR++; }
-                            }
+                            if ((lmUse & 0x1u) != 0) { if (!occ.Contains(0)) openL++; if (!occ.Contains(2)) openR++; }
+                            if ((lmUse & 0x2u) != 0) { if (!occ.Contains(1)) openL++; if (!occ.Contains(3)) openR++; }
+                            if ((lmUse & 0x4u) != 0) { if (!occ.Contains(2)) openL++; if (!occ.Contains(4)) openR++; }
                         }
-                        if (openR > openL) emzOrder = new[] { 6, 5 };
+                        int co5 = ((avail & (1u << 5)) != 0 && lmUse != 0) ? CountCoLinksAt(mzNow, 5, lmUse) : -1;
+                        int co6 = ((avail & (1u << 6)) != 0 && lmUse != 0) ? CountCoLinksAt(mzNow, 6, lmUse) : -1;
+                        int score5 = (co5 >= 0 ? co5 * 10 : -100) + openL;
+                        int score6 = (co6 >= 0 ? co6 * 10 : -100) + openR;
+                        if (score6 > score5) emzOrder = new[] { 6, 5 };
                     }
                     foreach (int seq in emzOrder)
                     {
@@ -2665,10 +2722,47 @@ public class OcgLiveSolverV4
                     if (!viaSeed && !viaBigWc) continue;
                     if (!viaSeed) spellFuel--;
                 }
+                double setScore = sbp.Score;
+                string setLabel = sz.Name + " (Set)";
+                SettableReviverInfo revInfo;
+                if (hasOpenMmz && _settableReviverTargets.TryGetValue(sz.Name, out revInfo))
+                {
+                    string bestRevName = null;
+                    string bestRevZone = "";
+                    double bestRevScore = 0.0;
+                    if (revInfo.FromGy)
+                    {
+                        foreach (var g in b.GY)
+                        {
+                            BossProfile rbp;
+                            if (revInfo.Targets.Contains(g.Name) && _dynamicBosses.TryGetValue(g.Name, out rbp) && rbp.Zone == "MZONE" && !seen.Contains(g.Name) && !seen.Contains("REV:" + g.Name))
+                            {
+                                if (rbp.Score > bestRevScore) { bestRevScore = rbp.Score; bestRevName = g.Name; bestRevZone = "GY"; }
+                            }
+                        }
+                    }
+                    if (revInfo.FromRem)
+                    {
+                        foreach (var r in b.Banished)
+                        {
+                            BossProfile rbp;
+                            if (revInfo.Targets.Contains(r.Name) && _dynamicBosses.TryGetValue(r.Name, out rbp) && rbp.Zone == "MZONE" && !seen.Contains(r.Name) && !seen.Contains("REV:" + r.Name))
+                            {
+                                if (rbp.Score > bestRevScore) { bestRevScore = rbp.Score; bestRevName = r.Name; bestRevZone = "BAN"; }
+                            }
+                        }
+                    }
+                    if (bestRevName != null)
+                    {
+                        setScore = Math.Max(setScore, bestRevScore + 0.15);
+                        seen.Add("REV:" + bestRevName);
+                        setLabel = sz.Name + " (Set -> " + bestRevName + " " + bestRevZone + ")";
+                    }
+                }
                 realInt += sbp.IntCount;
-                score += sbp.Score;
-                bossNames.Add(sz.Name + " (Set)");
-                bossList.Add(Tuple.Create(sbp.Score, new StepCardInfo { name = sz.Name, code = sz.Code, zone = "SET" }));
+                score += setScore;
+                bossNames.Add(setLabel);
+                bossList.Add(Tuple.Create(setScore, new StepCardInfo { name = sz.Name, code = sz.Code, zone = "SET" }));
             }
             else if (hasFlambergeOnBoard && _dynamicBosses.TryGetValue(sz.Name, out sbp) && sbp.Zone == "MZONE" && seen.Add("STMON:" + sz.Name))
             {
@@ -3019,6 +3113,7 @@ public class OcgLiveSolverV4
             string nm = ExtractCardNameFromActionKey(ak);
             double bs;
             if (!_cardBridgeScores.TryGetValue(nm, out bs)) bs = 0.35;
+            if (_turnLockingEffects.Contains(nm)) return Math.Min(bs, 0.25);
             if (_dynamicBosses.ContainsKey(nm)) return Math.Max(bs, 0.55);
             return bs;
         });
@@ -3032,10 +3127,11 @@ public class OcgLiveSolverV4
         if (!_cardBridgeScores.TryGetValue(targetName, out baseS)) baseS = 0.40;
         if (promptKind == "DIS")
         {
-            double ds = (_gyActiveNames.Contains(targetName) ? 0.40 : 0.0)
-                + (_banishActiveNames.Contains(targetName) ? 0.40 : 0.0)
-                + (_nonComboHandtraps.Contains(targetName) ? 0.25 : 0.0)
-                + 0.35 * (1.0 - baseS);
+            bool isPureHt = _nonComboHandtraps.Contains(targetName);
+            double ds = (isPureHt ? 0.55 : 0.0)
+                + ((!isPureHt && baseS < 0.50 && _gyActiveNames.Contains(targetName)) ? 0.22 : 0.0)
+                + ((!isPureHt && baseS < 0.50 && _banishActiveNames.Contains(targetName)) ? 0.22 : 0.0)
+                + 0.50 * (1.0 - baseS);
             return Math.Max(0.05, Math.Min(1.15, ds));
         }
         if (promptKind == "MILL")
@@ -3056,7 +3152,7 @@ public class OcgLiveSolverV4
             s += 0.30;
         if (promptKind == "MAT")
         {
-            if (_dynamicBosses.ContainsKey(targetName)) s -= 0.25;
+            if (_dynamicBosses.ContainsKey(targetName)) s -= 0.40;
             if (_gyActiveNames.Contains(targetName) || _banishActiveNames.Contains(targetName)) s += 0.15;
         }
         return Math.Max(0.02, Math.Min(1.25, s));
@@ -4428,7 +4524,7 @@ public class OcgLiveSolverV4
                             // Allow combo triggers across ALL zones (MZONE, HAND, SZONE, GRAVE, REMOVED) for Maliss/Branded/Yubel/Blue-Eyes/Ryzeal/Synchron!
                             if (ch.Loc == LOCATION_MZONE || ch.Loc == LOCATION_HAND || ch.Loc == LOCATION_SZONE || ch.Loc == LOCATION_GRAVE || ch.Loc == LOCATION_REMOVED)
                             {
-                                if (_settableDisruptions.ContainsKey(ch.Name)) optionalSetTraps.Add(i);
+                                if (_settableDisruptions.ContainsKey(ch.Name) || _turnLockingEffects.Contains(ch.Name)) optionalSetTraps.Add(i);
                                 else comboTriggers.Add(i);
                             }
                         }
@@ -4460,7 +4556,7 @@ public class OcgLiveSolverV4
                         string nm = CardName(p.SingleCode);
                         int yn = 1;
                         if (nm == "Black Rose Dragon" || _nonComboHandtraps.Contains(nm) || nm == "Synchro Emergency") yn = 0;
-                        else if (nm == "THE Star Ham" || nm == "Jet Synchron" || nm == "Golden Cloud Beast - Malong")
+                        else if (nm == "THE Star Ham" || nm == "Jet Synchron" || nm == "Golden Cloud Beast - Malong" || _turnLockingEffects.Contains(nm))
                         {
                             var yk = new List<string> { "YN:" + nm + ":1", "YN:" + nm + ":0" };
                             int yPick = PickTtChoice(stateSig + "|" + chosenActKey + "|YN:" + nm + "|" + subHistory.ToString(), yk, decisions, curStepIdx, rng, 2.2);
