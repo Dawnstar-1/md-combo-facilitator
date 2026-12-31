@@ -1,0 +1,74 @@
+[
+  {
+    "id": "maliss-dormouse-ug-ht",
+    "archetype": "Maliss",
+    "deck": "maliss-ydk",
+    "hand": ["Maliss <P> Dormouse", "Maliss in Underground", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Ghost Ogre & Snow Rabbit"],
+    "htTarget": "Extend past Ash/Imperm into Firewall/GWC-06/Allied Code; keep draws low vs Fuwalos; survive Nibiru",
+    "minEvBoardInt": 2.0,
+    "maxAvgOppDraws": 3.5
+  },
+  {
+    "id": "ryzeal-ice-ext-ht",
+    "archetype": "Ryzeal",
+    "deck": "ryzeal-ydk",
+    "hand": ["Ice Ryzeal", "Ext Ryzeal", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Ghost Ogre & Snow Rabbit"],
+    "htTarget": "Ext plays past Ash/Imperm on Ice into Detonator; compact line under Fuwalos/Nibiru",
+    "minEvBoardInt": 2.5,
+    "maxAvgOppDraws": 3.0
+  },
+  {
+    "id": "branded-aluber-nadir-ht",
+    "archetype": "Branded",
+    "deck": "branded-despia-ydk",
+    "hand": ["Aluber the Jester of Despia", "Nadir Servant", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Mulcharmy Fuwalos"],
+    "htTarget": "Nadir Servant + Albion EP set play past Ash/Imperm on Aluber; low-summon resilience vs Fuwalos/Nibiru",
+    "minEvBoardInt": 2.0,
+    "maxAvgOppDraws": 2.5
+  },
+  {
+    "id": "blue-eyes-sage-beryl-ht",
+    "archetype": "Blue-Eyes",
+    "deck": "blue-eyes-primite-ydk",
+    "hand": ["Sage with Eyes of Blue", "Primite Dragon Ether Beryl", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Infinite Impermanence"],
+    "htTarget": "Primite Drillbeam + True Light + Spirit Dragon/Spheres through Ash/Imperm/Fuwalos/Nibiru",
+    "minEvBoardInt": 3.0,
+    "maxAvgOppDraws": 3.0
+  },
+  {
+    "id": "unchained-engraver-aruha-ht",
+    "archetype": "Unchained",
+    "deck": "meta-dc-dec2026-unchained-fiendsmith",
+    "hand": ["Fiendsmith Engraver", "Unchained Twins - Aruha", "Ash Blossom & Joyous Spring", "Infinite Impermanence", "Droll & Lock Bird"],
+    "htTarget": "Engraver + Aruha layer Fiendsmith/Unchained past Ash/Imperm/Nibiru into Caesar/Rage/Escape",
+    "minEvBoardInt": 2.0,
+    "maxAvgOppDraws": 3.0
+  },
+  {
+    "id": "artmage-medius-pact-ht",
+    "archetype": "Artmage",
+    "deck": "meta-mdm-dec2026-artmage",
+    "hand": ["Medius the Pure", "Artmage Pact -Awakening-", "Ash Blossom & Joyous Spring", "Infinite Impermanence", "Mulcharmy Fuwalos"],
+    "htTarget": "Medius + Pact play through Ash/Imperm into Nerva/Junora/Impasto/Fancy Ball",
+    "minEvBoardInt": 2.5,
+    "maxAvgOppDraws": 3.5
+  },
+  {
+    "id": "pendulum-joker-monkeyboard-ht",
+    "archetype": "Pendulum Magician",
+    "deck": "supreme-king-pendulum-ydk",
+    "hand": ["Performapal Skullcrobat Joker", "Performapal Monkeyboard", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Mulcharmy Fuwalos"],
+    "htTarget": "Monkeyboard (Scale 1) + Joker play past Ash/Imperm on first starter into Baronne/S:P/Horoscope/Vortex",
+    "minEvBoardInt": 2.0,
+    "maxAvgOppDraws": 3.5
+  },
+  {
+    "id": "synchron-meister-fellowship-ht",
+    "archetype": "Synchron",
+    "deck": "meta-dc-dec2026-synchron-ftk",
+    "hand": ["Junk Meister", "Synchro Fellowship", "Ash Blossom & Joyous Spring", "Crossout Designator", "Droll & Lock Bird"],
+    "htTarget": "Crossout insulates Speeder vs Ash/Fuwalos; pivot into Baronne/Dis Pater/Herald/Junk Signal",
+    "minEvBoardInt": 2.0,
+    "maxAvgOppDraws": 3.5
+  }
+]

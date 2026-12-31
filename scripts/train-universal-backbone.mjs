@@ -252,7 +252,7 @@ async function runCollect() {
       }
 
       const dSeedBase = SEED + di * 100000;
-      const g1Req = { mainDeck: mainIds, extraDeck: extraIds, azModelPath: G1_MODEL, cardsSubset, scriptsSubset, deckProfile };
+      const g1Req = { mainDeck: mainIds, extraDeck: extraIds, azModelPath: G1_MODEL, cardsSubset, scriptsSubset, deckProfile, allowTopdeckDraws: false };
       const g1Tasks = [];
       for (let i = 0; i < HANDS; i++) {
         const hsP = dSeedBase + 1000 + i * 131;

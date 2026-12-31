@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { analyzeDeckForOcg } from "../src/ocg-card-analyzer.mjs";
+import { analyzeDeckForOcg, discoverRelatedCardIds } from "../src/ocg-card-analyzer.mjs";
 import { buildMergedSolverProfile } from "../src/universal-deck-profiler.mjs";
 import { getMetaBoardPresets } from "../src/going-second-engine.mjs";
 import { buildUniversalOpponentPool, buildOppProfilesMap } from "../src/universal-interaction-decomposer.mjs";
@@ -71,7 +71,7 @@ function expandDeck(slug) {
 function buildReqBase(slug) {
   const { deck, mainIds, extraIds } = expandDeck(slug);
   const prof = buildMergedSolverProfile(mainIds, extraIds, ocgCards, ocgScripts);
-  const allIds = [...new Set([...mainIds, ...extraIds, ...SYSTEM_IDS])];
+  const allIds = [...new Set([...mainIds, ...extraIds, ...SYSTEM_IDS, ...(prof.deckProfile.relatedIds || [])])];
   const cardsSubset = {};
   for (const id of allIds) {
     if (ocgCards[String(id)]) cardsSubset[String(id)] = ocgCards[String(id)];
@@ -147,12 +147,54 @@ async function main() {
     check(`${nm} settable=${expectSet}`, settableSet.has(nm) === expectSet, `got=${settableSet.has(nm)}`);
   }
 
+  console.log("\n[Probe 1B Static] Step 5A Token Discovery & Card Classification Accuracy");
+  const step5aNames = [
+    "Branded in High Spirits",
+    "True Light",
+    "Beyond the Pendulum",
+    "Stargazer Magician",
+    "Exceed the Pendulum",
+    "Number 104: Masquerade",
+    "Odd-Eyes Vortex Dragon",
+    "Firewall Dragon",
+    "Horoscope Sorcerer, the Stargazer Magician",
+    "Granguignol the Dusk Dragon",
+    "Albion the Branded Dragon",
+  ];
+  const step5aIds = step5aNames.map((nm) => findCardId(nm)).filter(Boolean);
+  const step5aProf = analyzeDeckForOcg(step5aIds, [], ocgCards, ocgScripts);
+  const s5Settable = new Set(Object.keys(step5aProf.settableDisruptions || {}));
+  const s5OppOnly = new Set(step5aProf.oppTurnOnlyActs || []);
+  const s5DefNeg = new Set(step5aProf.defensiveChainNegates || []);
+  const s5EpActive = new Set(step5aProf.endPhaseActiveNames || []);
+  const s5Bosses = step5aProf.bossProfiles || {};
+  check("Branded in High Spirits settable=false", !s5Settable.has("Branded in High Spirits"), `got=${s5Settable.has("Branded in High Spirits")}`);
+  check("True Light settable=true", s5Settable.has("True Light"), `got=${s5Settable.has("True Light")}`);
+  check("True Light NOT in oppTurnOnlyActs", !s5OppOnly.has("True Light"), `got=${s5OppOnly.has("True Light")}`);
+  check("Beyond the Pendulum NOT in oppTurnOnlyActs", !s5OppOnly.has("Beyond the Pendulum"), `got=${s5OppOnly.has("Beyond the Pendulum")}`);
+  check("Beyond the Pendulum NOT in bossProfiles", !s5Bosses["Beyond the Pendulum"], `got=${Boolean(s5Bosses["Beyond the Pendulum"])}`);
+  check("Stargazer Magician NOT in oppTurnOnlyActs", !s5OppOnly.has("Stargazer Magician"), `got=${s5OppOnly.has("Stargazer Magician")}`);
+  check("Stargazer Magician NOT in bossProfiles", !s5Bosses["Stargazer Magician"], `got=${Boolean(s5Bosses["Stargazer Magician"])}`);
+  check("Exceed the Pendulum NOT in bossProfiles", !s5Bosses["Exceed the Pendulum"], `got=${Boolean(s5Bosses["Exceed the Pendulum"])}`);
+  check("Number 104: Masquerade NOT in bossProfiles", !s5Bosses["Number 104: Masquerade"], `got=${Boolean(s5Bosses["Number 104: Masquerade"])}`);
+  check("Odd-Eyes Vortex Dragon IN oppTurnOnlyActs", s5OppOnly.has("Odd-Eyes Vortex Dragon"), `got=${s5OppOnly.has("Odd-Eyes Vortex Dragon")}`);
+  check("Odd-Eyes Vortex Dragon IN defensiveChainNegates", s5DefNeg.has("Odd-Eyes Vortex Dragon"), `got=${s5DefNeg.has("Odd-Eyes Vortex Dragon")}`);
+  check("Firewall Dragon scaleByCoLink=true", s5Bosses["Firewall Dragon"]?.scaleByCoLink === true, `got=${s5Bosses["Firewall Dragon"]?.scaleByCoLink}`);
+  check("Horoscope Sorcerer boss zone=SZONE", s5Bosses["Horoscope Sorcerer, the Stargazer Magician"]?.zone === "SZONE", `got=${s5Bosses["Horoscope Sorcerer, the Stargazer Magician"]?.zone}`);
+  check("Horoscope Sorcerer NOT in oppTurnOnlyActs", !s5OppOnly.has("Horoscope Sorcerer, the Stargazer Magician"), `got=${s5OppOnly.has("Horoscope Sorcerer, the Stargazer Magician")}`);
+  check("Granguignol the Dusk Dragon kind=opp-turn-tag", s5Bosses["Granguignol the Dusk Dragon"]?.kind === "opp-turn-tag", `got=${s5Bosses["Granguignol the Dusk Dragon"]?.kind}`);
+  check("Granguignol the Dusk Dragon NOT in oppTurnOnlyActs", !s5OppOnly.has("Granguignol the Dusk Dragon"), `got=${s5OppOnly.has("Granguignol the Dusk Dragon")}`);
+  check("Albion the Branded Dragon IN endPhaseActiveNames", s5EpActive.has("Albion the Branded Dragon"), `got=${s5EpActive.has("Albion the Branded Dragon")}`);
+  const sanctRelated = discoverRelatedCardIds([35552985], ocgCards, ocgScripts);
+  check("Fiendsmith's Sanct discovers Token 35552986", sanctRelated.includes(35552986), `related=${sanctRelated.join(",")}`);
+
   // --- Live Parallel Probes ---
   const syncS2 = buildReqBase("synchron-s2-brew");
   const syncDc48 = buildReqBase("meta-dc-dec2026-synchron-ftk");
   const unchS2 = buildReqBase("unchained-s2-brew");
   const wcDeck = buildReqBase("witchcrafter-endymion");
   const branded = buildReqBase("branded-despia-ydk");
+  const unchFs = buildReqBase("meta-dc-dec2026-unchained-fiendsmith");
 
   const p1Hand = pickHand(syncS2.mainIds, [67723438, 14558127, 10045474, 42141493, 23434538]);
   const p2Hand = pickHand(syncDc48.mainIds, [73218792, 77202120, 43834302, 67723438, 14558127]);
@@ -161,6 +203,8 @@ async function main() {
   const fallenId = findCardId("The Fallen & The Virtuous") || 30271097;
   const openingId = findCardId("Branded Opening") || 36637374;
   const p5Hand = pickHand(branded.mainIds, [62962630, fallenId, openingId, 14558127, 10045474]);
+  const engraverId = findCardId("Fiendsmith Engraver") || 60764609;
+  const p7Hand = pickHand(unchFs.mainIds, [engraverId, 14558127, 94145021, 59438930, 42141493]);
 
   const g1Pool = new G1WorkerPool({ exePath: G1_EXE, workers: 4, threads: 4, rootDir: ROOT });
   const g2Pool = new G2WorkerPool({ exePath: G2_EXE, workers: 1, threads: 4, rootDir: ROOT });
@@ -169,15 +213,16 @@ async function main() {
   const ms = (base) => Math.round(base * CI_MULT);
 
   try {
-    console.log(`\n[Probes 1-5 Live] Running 5 G1 probes in parallel across 4 workers (CI_MULT=${CI_MULT})...`);
+    console.log(`\n[Probes 1-5, 7 Live] Running 6 G1 probes in parallel across 4 workers (CI_MULT=${CI_MULT})...`);
     const g1Tasks = [
       { reqBase: syncS2.reqBase, handIds: p1Hand, worldHandtraps: [[]], maxMs: ms(4000), seed: 12345, deckSeeds: [12346], exportSamples: false },
       { reqBase: syncDc48.reqBase, handIds: p2Hand, worldHandtraps: [[]], maxMs: ms(5000), seed: 22345, deckSeeds: [22346], exportSamples: false },
       { reqBase: unchS2.reqBase, handIds: p3Hand, worldHandtraps: [[]], maxMs: ms(4000), seed: 32345, deckSeeds: [32346], exportSamples: false },
       { reqBase: wcDeck.reqBase, handIds: p4Hand, worldHandtraps: [[{ ht: "fuwalos", step: 0 }]], maxMs: ms(4500), seed: 42345, deckSeeds: [42346], exportSamples: false },
       { reqBase: branded.reqBase, handIds: p5Hand, worldHandtraps: [[{ ht: "imperm", step: 0 }]], maxMs: ms(4000), seed: 52345, deckSeeds: [52346], exportSamples: false },
+      { reqBase: { ...unchFs.reqBase, allowTopdeckDraws: false }, handIds: p7Hand, worldHandtraps: [[]], maxMs: ms(5000), seed: 62345, deckSeeds: [62346], exportSamples: false },
     ];
-    const [r1, r2, r3, r4, r5] = await g1Pool.solveBatch(g1Tasks);
+    const [r1, r2, r3, r4, r5, r7] = await g1Pool.solveBatch(g1Tasks);
 
     // Probe 1 Live: E-Tele Only
     const b1 = bestOption(r1);
@@ -230,6 +275,21 @@ async function main() {
     console.log(`  [P5] rollouts=${r5.rollouts} top=${b5?.actionKey || b5?.label} sc=${sc5.toFixed(2)} int=${int5}`);
     check("P5 Branded vs Imperm: rollouts >= 20", r5.rollouts >= 20, `got=${r5.rollouts}`);
     check("P5 Branded vs Imperm: score >= 3.0", sc5 >= 3.0, `sc=${sc5.toFixed(2)}`);
+
+    // Probe 7 Live: Fiendsmith Engraver 1cc with slim cardsSubset (Sanct Token 35552986)
+    const b7 = bestOption(r7);
+    const b7Key = b7?.actionKey || b7?.label || "";
+    const sc7 = Number(b7?.bestScore ?? b7?.evScore ?? b7?.score ?? 0);
+    const int7 = Number(b7?.evInt ?? b7?.bestInt ?? b7?.intCount ?? 0);
+    const b7Summary = String(b7?.summary || "");
+    const b7HandHt = (b7Summary.match(/\[\+(\d+)\s+Hand HT\]/i) ? Number(b7Summary.match(/\[\+(\d+)\s+Hand HT\]/i)[1]) : 0) + (/\[\+Maxx "C"\]/i.test(b7Summary) ? 1 : 0);
+    const b7BoardInt = Math.max(0, int7 - b7HandHt);
+    console.log(`  [P7] rollouts=${r7.rollouts} top=${b7Key} boardInt=${b7BoardInt} totalInt=${int7} sc=${sc7.toFixed(2)} | ${b7Summary}`);
+    check("P7 Fiendsmith 1cc: slim cardsSubset has Token 35552986", Boolean(unchFs.reqBase.cardsSubset["35552986"]));
+    check("P7 Fiendsmith 1cc: rollouts >= 20", r7.rollouts >= 20, `got=${r7.rollouts}`);
+    check("P7 Fiendsmith 1cc: top NOT NS:Mulcharmy Fuwalos", !/^NS:Mulcharmy Fuwalos$/i.test(b7Key), `top=${b7Key}`);
+    check("P7 Fiendsmith 1cc: boardInt >= 2 or boss board sc >= 6.5", b7BoardInt >= 2 || (sc7 >= 6.5 && (b7?.topBosses || []).length > 0), `boardInt=${b7BoardInt}, sc=${sc7.toFixed(2)}`);
+    check("P7 Fiendsmith 1cc: no topdeck Maxx \"C\" leak", !/\[\+Maxx "C"\]/i.test(b7Summary), `summary=${b7Summary}`);
 
     // Probe 6 Live: G2 Board Break
     console.log("\n[Probe 6 Live] Running G2 Board Break probe...");

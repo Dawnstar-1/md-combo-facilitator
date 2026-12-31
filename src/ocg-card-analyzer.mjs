@@ -66,41 +66,124 @@ const KNOWN_DP_QUICKPLAYS = new Set([
 const APOLLOUSA_ID = 4280258;
 
 /**
- * Scan a Lua script for any referenced 7-9 digit passcodes (Tokens, named targets, etc.)
+ * Lazily load TOKEN_* passcode constants from ProjectIgnis card_counter_constants.lua.
+ */
+let _tokenConstCache = null;
+function getTokenConstMap() {
+  if (_tokenConstCache !== null) return _tokenConstCache;
+  const map = new Map();
+  const constPath = "C:\\ProjectIgnis\\script\\card_counter_constants.lua";
+  if (fs.existsSync(constPath)) {
+    try {
+      const src = fs.readFileSync(constPath, "utf8");
+      const re = /^(TOKEN_[A-Z0-9_]+)\s*=\s*(\d+)/gm;
+      let m;
+      while ((m = re.exec(src)) !== null) {
+        map.set(m[1], Number(m[2]));
+      }
+    } catch {}
+  }
+  _tokenConstCache = map;
+  return map;
+}
+
+/**
+ * Scan a Lua script for any referenced 7-9 digit passcodes (Tokens, named targets, etc.),
+ * relative id+k/id-k expressions, TOKEN_* constants, and adjacent TYPE_TOKEN entries
  * that exist in ocgCards so ocgcore.dll never crashes on missing tokens/related cards.
  */
 export function discoverRelatedCardIds(deckIds, ocgCards, ocgScripts) {
   const related = new Set();
   const queue = [...new Set(deckIds.map(Number))];
   const visited = new Set(queue);
+  const tokenConstMap = getTokenConstMap();
 
   for (let qi = 0; qi < queue.length && qi < 180; qi++) {
     const id = queue[qi];
+    const addRef = (refId) => {
+      if (!refId || refId === id || visited.has(refId)) return;
+      const entry = ocgCards[String(refId)];
+      if (!entry) return;
+      visited.add(refId);
+      related.add(refId);
+      // Only recurse 1 hop on Tokens/archetype cards to keep slimDb tiny
+      if (related.size < 60 && (entry.t & 0x4000)) {
+        queue.push(refId);
+      }
+    };
+
     const card = ocgCards[String(id)];
-    if (card && card.al && ocgCards[String(card.al)] && !visited.has(card.al)) {
-      visited.add(card.al);
-      related.add(card.al);
-    }
+    if (card && card.al) addRef(card.al);
     const luaPath = ocgScripts[`c${id}.lua`];
     if (!luaPath || !fs.existsSync(luaPath)) continue;
     let src = "";
     try { src = fs.readFileSync(luaPath, "utf8"); } catch { continue; }
+
+    // 1. Literal 7-9 digit passcodes
     const re = /\b(\d{7,9})\b/g;
     let m;
     while ((m = re.exec(src)) !== null) {
-      const refId = Number(m[1]);
-      if (refId === id || visited.has(refId)) continue;
-      if (ocgCards[String(refId)]) {
-        visited.add(refId);
-        related.add(refId);
-        // Only recurse 1 hop on Tokens/archetype cards to keep slimDb tiny
-        if (related.size < 60 && (ocgCards[String(refId)].t & 0x4000)) {
-          queue.push(refId);
+      addRef(Number(m[1]));
+    }
+
+    // 2. Relative ID expressions (e.g. id+1 in Fiendsmith's Sanct)
+    const relRe = /\bid\s*([+-])\s*(\d{1,2})\b/g;
+    while ((m = relRe.exec(src)) !== null) {
+      addRef(id + (m[1] === "+" ? 1 : -1) * Number(m[2]));
+    }
+
+    // 3. TOKEN_* named constants from card_counter_constants.lua
+    const tokRe = /\b(TOKEN_[A-Z0-9_]+)\b/g;
+    while ((m = tokRe.exec(src)) !== null) {
+      const refId = tokenConstMap.get(m[1]);
+      if (refId) addRef(refId);
+    }
+
+    // 4. Safety net for token-creating cards: probe id+1..id+4 for TYPE_TOKEN (0x4000)
+    if (/CATEGORY_TOKEN|CreateToken/.test(src)) {
+      for (let off = 1; off <= 4; off++) {
+        const cand = id + off;
+        const entry = ocgCards[String(cand)];
+        if (entry && (Number(entry.t || 0) & 0x4000) !== 0) {
+          addRef(cand);
         }
       }
     }
   }
   return [...related];
+}
+
+/**
+ * Extract Lua function bodies referenced by SetCondition/SetTarget/SetOperation in an effect block.
+ */
+function getEffectHandlerBodies(fullSrc, block) {
+  const parts = { condBody: "", tgtBody: "", opBody: "" };
+  const specs = [
+    ["Condition", "condBody"],
+    ["Target", "tgtBody"],
+    ["Operation", "opBody"],
+  ];
+  for (const [kind, field] of specs) {
+    const chunks = [];
+    const refRe = new RegExp(`Set${kind}\\s*\\(\\s*s\\.([a-zA-Z0-9_]+)\\s*\\)`, "g");
+    let m;
+    while ((m = refRe.exec(block)) !== null) {
+      const fnName = m[1];
+      const fnStartRe = new RegExp(`function\\s+s\\.${fnName}\\s*\\(`);
+      const fm = fnStartRe.exec(fullSrc);
+      if (fm) {
+        const startIdx = fm.index;
+        const nextFnIdx = fullSrc.indexOf("\nfunction ", startIdx + 1);
+        const endIdx = nextFnIdx > startIdx ? Math.min(nextFnIdx, startIdx + 1000) : startIdx + 1000;
+        chunks.push(fullSrc.slice(startIdx, endIdx));
+      }
+    }
+    const inlineRe = new RegExp(`Set${kind}\\s*\\(\\s*(function\\s*\\([\\s\\S]*?end)\\s*\\)`);
+    const im = inlineRe.exec(block);
+    if (im) chunks.push(im[1]);
+    parts[field] = chunks.join("\n");
+  }
+  return { ...parts, allBody: [parts.condBody, parts.tgtBody, parts.opBody].filter(Boolean).join("\n") };
 }
 
 /**
@@ -132,6 +215,7 @@ function analyzeCard(id, card, luaSrc) {
   const isCounter = (t & TYPE_COUNTER) !== 0;
   const isExtra = (t & (TYPE_FUSION | TYPE_SYNCHRO | TYPE_XYZ | TYPE_LINK)) !== 0;
   const isXyz = (t & TYPE_XYZ) !== 0;
+  const isLink = (t & TYPE_LINK) !== 0;
   const name = card?.n || `#${id}`;
 
   const result = {
@@ -176,6 +260,8 @@ function analyzeCard(id, card, luaSrc) {
   let hasSpellTrapNegate = false;
   let hasSpellTrapProactiveSearchOrSS = false;
   let hasHandQuickDisrupt = false;
+  let hasPZoneNegate = false;
+  const hasCoLinkScaling = isLink && /GetMutualLinkedGroup/.test(fullSrc);
 
   for (const b of blocks) {
     const isQuick = /EFFECT_TYPE_QUICK_O|EFFECT_TYPE_QUICK_F/.test(b);
@@ -186,6 +272,7 @@ function analyzeCard(id, card, luaSrc) {
 
     const rangeMZone = /SetRange\s*\([^)]*LOCATION_MZONE/.test(b) || (isMonster && !/SetRange\s*\(/.test(b));
     const rangeSZone = /SetRange\s*\([^)]*(LOCATION_SZONE|LOCATION_FZONE)/.test(b);
+    const rangePZone = /SetRange\s*\([^)]*LOCATION_PZONE/.test(b);
     const rangeGY = /SetRange\s*\([^)]*LOCATION_GRAVE/.test(b);
     const rangeHand = /SetRange\s*\([^)]*LOCATION_HAND/.test(b);
 
@@ -197,12 +284,22 @@ function analyzeCard(id, card, luaSrc) {
     const hasRemoval = /CATEGORY_DESTROY|CATEGORY_REMOVE|CATEGORY_TODECK|CATEGORY_TOGRAVE|CATEGORY_CONTROL|CATEGORY_POSITION/.test(effSrc) ||
                        (/CATEGORY_TOHAND/.test(effSrc) && !isSearchEffect);
     const hasSS = /CATEGORY_SPECIAL_SUMMON|CATEGORY_FUSION_SUMMON/.test(effSrc);
-    const hasSearchOrMill = /CATEGORY_SEARCH|CATEGORY_TOHAND|CATEGORY_DECKDES|CATEGORY_FUSION_SUMMON/.test(effSrc);
+    const { condBody, tgtBody, opBody, allBody } = getEffectHandlerBodies(fullSrc, b);
+    const isOppOnlyBounce =
+      /CATEGORY_TOHAND/.test(effSrc) &&
+      !/CATEGORY_SEARCH/.test(effSrc) &&
+      /,\s*0\s*,\s*LOCATION_(MZONE|ONFIELD|SZONE)/.test(tgtBody || "") &&
+      !/,\s*LOCATION_(DECK|GRAVE|REMOVED|EXTRA)\s*,/.test(tgtBody || "");
+    const hasSearchOrMill =
+      /CATEGORY_SEARCH|CATEGORY_DECKDES|CATEGORY_FUSION_SUMMON/.test(effSrc) ||
+      (/CATEGORY_TOHAND/.test(effSrc) && !isOppOnlyBounce);
     const isHopt = /SetCountLimit\s*\(\s*1\b/.test(b);
+
+    const isBattlePhaseOnly = /IsBattlePhase\s*\(|PHASE_BATTLE|EVENT_ATTACK_ANNOUNCE|EVENT_BE_BATTLE_TARGET/.test(b + "\n" + condBody);
 
     // 1. Monster on-field effects
     if (isMonster && rangeMZone) {
-      if (isQuick && hasNegate) {
+      if (isQuick && hasNegate && !isBattlePhaseOnly) {
         hasMZoneQuickNegate = true;
         // Check if restricted to only one card type in the script
         const narrowNegate = /IsActiveType\s*\(\s*TYPE_(MONSTER|SPELL|TRAP)\s*\)/.test(fullSrc) &&
@@ -216,9 +313,10 @@ function analyzeCard(id, card, luaSrc) {
       } else if (isQuick && (hasRemoval || hasSS)) {
         // Quick removal / Quick-Link / Quick-Synchro / Quick-Tag-Out (e.g. I:P, S:P, Detonator, Mirrorjade, Hearts Crypter, Spirit Dragon, Hieratic Seal)
         if (hasRemoval) hasMZoneQuickDisrupt = true;
-        // Only treat Quick-SS as an opp-turn boss tag-out if it explicitly says opp turn OR is an Extra Deck / Lv5+ tag-out (NOT Lv1-4 Main Deck starters like Witchcrafter Schmietta/Pittore/Genni!)
-        const isOppTurnRestricted = /IsTurnPlayer\s*\(\s*1\s*-\s*tp/.test(b) || /IsTurnPlayer\s*\(\s*1\s*-\s*tp/.test(fullSrc);
-        if (hasSS && (isOppTurnRestricted || (isExtra && /LinkSummon|SynchroSummon|FusionSummon|XyzSummon|LOCATION_EXTRA/.test(fullSrc)))) {
+        // Only treat Quick-SS as an opp-turn boss tag-out if it explicitly says opp turn OR is an Extra Deck tag-out (NOT Lv1-4 Main Deck starters or Exceed the Pendulum!)
+        const isOppTurnRestricted = /IsTurnPlayer\s*\(\s*1\s*-\s*tp/.test(b + "\n" + condBody);
+        const hasExtraTagOut = /LinkSummon|SynchroSummon|FusionSummon|XyzSummon/.test(allBody || fullSrc) || /LOCATION_EXTRA/.test(tgtBody + "\n" + opBody);
+        if (hasSS && (isOppTurnRestricted || (isExtra && hasExtraTagOut))) {
           hasMZoneOppTurnTag = true;
         }
         // Main-Phase Quick-SS from Deck/GY/Hand without opp-turn restriction (e.g. Witchcrafter starters, Selene) is a PROACTIVE Turn-1 combo play!
@@ -228,15 +326,25 @@ function analyzeCard(id, card, luaSrc) {
         if (isXyz && /CheckRemoveOverlayCard|RemoveOverlayCard/.test(fullSrc) && !isHopt) {
           hasXyzMultiDetachQuick = true;
         }
-      } else if (isTrigger && /EVENT_SPSUMMON_SUCCESS|EVENT_CHAINING|EVENT_SUMMON_SUCCESS/.test(b) && hasRemoval && !/EFFECT_TYPE_SINGLE/.test(b)) {
-        // Reactive field trigger (e.g. Ryzeal Detonator / Centur-Ion / etc.)
-        hasMZoneQuickDisrupt = true;
-        if (isXyz && /CheckRemoveOverlayCard|RemoveOverlayCard/.test(fullSrc) && !isHopt) {
-          hasXyzMultiDetachQuick = true;
+      } else if (isTrigger && /EVENT_SPSUMMON_SUCCESS|EVENT_CHAINING|EVENT_SUMMON_SUCCESS/.test(b) && !/EFFECT_TYPE_SINGLE/.test(b)) {
+        if (hasRemoval) {
+          // Reactive field trigger (e.g. Ryzeal Detonator / Centur-Ion / etc.), excluding self-only Pendulum triggers like Beyond the Pendulum
+          const isSelfPendulumOnly = /IsPendulumSummoned/.test(condBody + "\n" + fullSrc) && /IsSummonPlayer\s*\(\s*tp\s*\)/.test(fullSrc) && !/1\s*-\s*tp/.test(condBody);
+          if (!isSelfPendulumOnly) {
+            hasMZoneQuickDisrupt = true;
+            if (isXyz && /CheckRemoveOverlayCard|RemoveOverlayCard/.test(fullSrc) && !isHopt) {
+              hasXyzMultiDetachQuick = true;
+            }
+          }
+        } else if (hasSS && /1\s*-\s*tp/.test(condBody) && (isExtra || /LOCATION_EXTRA/.test(tgtBody + "\n" + opBody))) {
+          // Opponent-triggered Extra/Deck tag-out (e.g. Granguignol the Dusk Dragon)
+          hasMZoneOppTurnTag = true;
         }
       }
 
-      if (isFieldEff && /EFFECT_CANNOT_SPECIAL_SUMMON|EFFECT_CANNOT_ACTIVATE|EFFECT_TO_GRAVE_REDIRECT|EFFECT_DISABLE|EFFECT_SET_POSITION/.test(b)) {
+      if (isFieldEff && /EFFECT_CANNOT_SPECIAL_SUMMON|EFFECT_CANNOT_ACTIVATE|EFFECT_TO_GRAVE_REDIRECT|EFFECT_DISABLE|EFFECT_SET_POSITION/.test(b)
+          && !/Duel\.RegisterEffect|SetReset\s*\(/.test(b)
+          && !/EVENT_ATTACK_ANNOUNCE|EVENT_BE_BATTLE_TARGET|PHASE_DAMAGE|PHASE_BATTLE/.test(b)) {
         // Ignore self-locks like SetTargetRange(1,0) ("you cannot Special Summon except Xyz/Links/FIRE")!
         const isSelfLockOnly = /SetTargetRange\s*\(\s*1\s*,\s*0\s*\)/.test(b) || /EFFECT_FLAG_PLAYER_TARGET/.test(b) && !/SetTargetRange\s*\(\s*0\s*,\s*1\s*\)|SetTargetRange\s*\(\s*1\s*,\s*1\s*\)/.test(b);
         if (!isSelfLockOnly) {
@@ -248,12 +356,16 @@ function analyzeCard(id, card, luaSrc) {
       if (isIgnit && (hasSS || hasSearchOrMill)) {
         hasMZoneProactiveCombo = true;
       }
+      // Proactive Turn-1 on-summon Single Trigger effects (e.g. Beyond the Pendulum, starters/extenders)
+      if (isTrigger && /EFFECT_TYPE_SINGLE/.test(b) && /EVENT_SPSUMMON_SUCCESS|EVENT_SUMMON_SUCCESS|EVENT_FLIP_SUMMON_SUCCESS/.test(b) && (hasSearchOrMill || hasSS || /CATEGORY_SET/.test(effSrc))) {
+        hasMZoneProactiveCombo = true;
+      }
       // Quick-Effects that search/SS/tag-out from Extra Deck on Turn 1 (e.g. Ryzeal Duo Drive, Blue-Eyes Spirit Dragon, Crimson Dragon)
       if (isQuick && (hasSearchOrMill || (hasSS && /LOCATION_EXTRA/.test(fullSrc) && !/IsTurnPlayer\s*\(\s*1\s*-\s*tp/.test(b))) && !hasNegate) {
         hasMZoneProactiveCombo = true;
       }
       // Xyz multi-detach Quick Negate/Disrupt without HOPT (e.g. Ryzeal Detonator, D/D/D Wave High King Caesar)
-      if (isXyz && isQuick && (hasNegate || hasRemoval) && /RemoveOverlayCard|DetachCost|Cost\.Detach/.test(fullSrc) && !isHopt) {
+      if (isXyz && isQuick && !isBattlePhaseOnly && (hasNegate || hasRemoval) && /RemoveOverlayCard|DetachCost|Cost\.Detach/.test(fullSrc) && !isHopt) {
         hasXyzMultiDetachQuick = true;
       }
     }
@@ -268,10 +380,11 @@ function analyzeCard(id, card, luaSrc) {
     if (isMonster && !isExtra && rangeHand && isIgnit && (hasSearchOrMill || hasSS)) {
       hasHandProactiveCombo = true;
     }
+    const fullSrcNoConfirm = fullSrc.replace(/ConfirmCards\s*\(\s*1\s*-\s*tp/g, "ConfirmCards(OPP_REVEAL");
     const targetsOppInScript =
       /,\s*0\s*,\s*LOCATION_(ONFIELD|MZONE|SZONE|GRAVE|HAND|EXTRA|REMOVED)/.test(fullSrc) ||
       /LOCATION_(ONFIELD|MZONE|SZONE|GRAVE|HAND)\s*,\s*LOCATION_(ONFIELD|MZONE|SZONE|GRAVE|HAND)/.test(fullSrc) ||
-      /1\s*-\s*tp/.test(fullSrc) ||
+      /1\s*-\s*tp/.test(fullSrcNoConfirm) ||
       /EVENT_CHAINING/.test(b) ||
       /SetTargetRange\s*\(\s*[01]\s*,\s*1\s*\)/.test(fullSrc);
     const isRealHandDisrupt = hasNegate || /CATEGORY_DRAW/.test(b) || (hasRemoval && targetsOppInScript);
@@ -285,15 +398,22 @@ function analyzeCard(id, card, luaSrc) {
 
     // 4. Spell / Trap Disruptions (Settable Traps, Quick-Plays, Continuous/Field Traps & Spells)
     if ((isTrap || isQuickPlay || isContinuous || isField) && (isActivate || isQuick || rangeSZone)) {
+      const isPureQuickPlaySearch = isQuickPlay && !isTrap && /CATEGORY_SEARCH/.test(effSrc) && !/CATEGORY_DESTROY|CATEGORY_REMOVE|CATEGORY_TODECK|CATEGORY_CONTROL|CATEGORY_POSITION|CATEGORY_NEGATE|CATEGORY_DISABLE/.test(effSrc);
       if (hasNegate || isCounter) {
         hasSpellTrapNegate = true;
         hasSpellTrapDisrupt = true;
-      } else if ((hasRemoval && (isTrap || targetsOppInScript)) || (isTrap && hasSS)) {
+      } else if (!isPureQuickPlaySearch && ((hasRemoval && (isTrap || targetsOppInScript)) || (isTrap && hasSS))) {
         hasSpellTrapDisrupt = true;
       }
-      if (isActivate && (hasSearchOrMill || (isSpell && !isQuickPlay && hasSS))) {
+      if ((isActivate && (hasSearchOrMill || (isSpell && !isQuickPlay && hasSS))) ||
+          (isContinuous && isTrap && rangeSZone && (isQuick || isIgnit) && /CATEGORY_SET|CATEGORY_SEARCH/.test(effSrc))) {
         hasSpellTrapProactiveSearchOrSS = true;
       }
+    }
+
+    // 5. Pendulum Zone Quick / Continuous Negates (e.g. Horoscope Sorcerer, the Stargazer Magician)
+    if (rangePZone && (isQuick || (isFieldEff && /EVENT_CHAIN_SOLVING|EVENT_CHAINING/.test(b))) && (hasNegate || /NegateEffect|NegateActivation/.test(opBody || fullSrc)) && /1\s*-\s*tp/.test(condBody + "\n" + fullSrc)) {
+      hasPZoneNegate = true;
     }
   }
 
@@ -304,25 +424,25 @@ function analyzeCard(id, card, luaSrc) {
     if (isBossCandidate) {
       if (hasMZoneOmniNegate) {
         result.bossProfile = {
-          intCount: 1, score: 2.35, scaleByOverlay: hasXyzMultiDetachQuick, scaleByAtk800: false, zone: "MZONE", kind: "omni-negate"
+          intCount: 1, score: 2.35, scaleByOverlay: hasXyzMultiDetachQuick, scaleByAtk800: false, scaleByCoLink: hasCoLinkScaling, zone: "MZONE", kind: "omni-negate"
         };
         result.defensiveChainNegate = true;
       } else if (hasMZoneQuickNegate) {
         result.bossProfile = {
-          intCount: 1, score: 2.10, scaleByOverlay: hasXyzMultiDetachQuick, scaleByAtk800: false, zone: "MZONE", kind: "negate"
+          intCount: 1, score: 2.10, scaleByOverlay: hasXyzMultiDetachQuick, scaleByAtk800: false, scaleByCoLink: hasCoLinkScaling, zone: "MZONE", kind: "negate"
         };
         result.defensiveChainNegate = true;
       } else if (hasMZoneQuickDisrupt) {
         result.bossProfile = {
-          intCount: 1, score: 1.90, scaleByOverlay: hasXyzMultiDetachQuick, scaleByAtk800: false, zone: "MZONE", kind: "quick-disrupt"
+          intCount: 1, score: 1.90, scaleByOverlay: hasXyzMultiDetachQuick, scaleByAtk800: false, scaleByCoLink: hasCoLinkScaling, zone: "MZONE", kind: "quick-disrupt"
         };
       } else if (hasMZoneOppTurnTag) {
         result.bossProfile = {
-          intCount: 1, score: 1.85, scaleByOverlay: false, scaleByAtk800: false, zone: "MZONE", kind: "opp-turn-tag"
+          intCount: 1, score: 1.85, scaleByOverlay: false, scaleByAtk800: false, scaleByCoLink: false, zone: "MZONE", kind: "opp-turn-tag"
         };
       } else if (hasMZoneFloodgate) {
         result.bossProfile = {
-          intCount: 1, score: 2.00, scaleByOverlay: false, scaleByAtk800: false, zone: "MZONE", kind: "floodgate"
+          intCount: 1, score: 2.00, scaleByOverlay: false, scaleByAtk800: false, scaleByCoLink: false, zone: "MZONE", kind: "floodgate"
         };
       }
 
@@ -338,6 +458,19 @@ function analyzeCard(id, card, luaSrc) {
         result.oppTurnOnlyAct = true;
       }
     }
+  }
+
+  // Pendulum-Zone negate monsters (e.g. Horoscope Sorcerer): score ONLY when face-up in SZONE/PZONE; keep MZONE combo active!
+  if (!result.bossProfile && hasPZoneNegate) {
+    result.bossProfile = {
+      intCount: 1,
+      score: 1.75,
+      scaleByOverlay: false,
+      scaleByAtk800: false,
+      scaleByCoLink: false,
+      zone: "SZONE",
+      kind: "pzone-negate",
+    };
   }
 
   // Classify SZone / Settable Spell-Trap Disruptions
@@ -391,6 +524,8 @@ export function analyzeDeckForOcg(mainDeckIds, extraDeckIds, ocgCards, ocgScript
   const handtraps = new Set();
   const drawPhaseQuickPlays = new Set();
   const gyActiveNames = new Set();
+  const banishActiveNames = new Set();
+  const endPhaseActiveNames = new Set();
 
   for (const id of uniqueIds) {
     const card = ocgCards[String(id)];
@@ -409,6 +544,10 @@ export function analyzeDeckForOcg(mainDeckIds, extraDeckIds, ocgCards, ocgScript
     if (info.isHandtrap) handtraps.add(info.name);
     if (info.dpQuickPlay) drawPhaseQuickPlays.add(info.name);
     if (/SetRange\([^)]*LOCATION_GRAVE|EVENT_TO_GRAVE/i.test(luaSrc)) gyActiveNames.add(info.name);
+    if (/EVENT_REMOVE|LOCATION_REMOVED/i.test(luaSrc)) banishActiveNames.add(info.name);
+    if (/EVENT_PHASE/.test(luaSrc) && /PHASE_END/.test(luaSrc) && /CATEGORY_(TOHAND|SEARCH|SPECIAL_SUMMON|SET|LEAVE_GRAVE)|SSet|MoveToField/.test(luaSrc)) {
+      endPhaseActiveNames.add(info.name);
+    }
   }
 
   // Also discover any Tokens / referenced cards in Lua scripts
@@ -423,6 +562,8 @@ export function analyzeDeckForOcg(mainDeckIds, extraDeckIds, ocgCards, ocgScript
     handtraps: [...handtraps],
     drawPhaseQuickPlays: [...drawPhaseQuickPlays],
     gyActiveNames: [...gyActiveNames],
+    banishActiveNames: [...banishActiveNames],
+    endPhaseActiveNames: [...endPhaseActiveNames],
     relatedIds,
   };
 }

@@ -169,7 +169,7 @@ public class OcgGoingSecondSolverV3
         public ushort[] Setcodes;
     }
 
-    private class CardRef { public int Index; public byte Con; public uint Code, Loc, Seq, SumParam; public string Name; }
+    private class CardRef { public int Index; public byte Con; public uint Code, Loc, Seq, SumParam; public ulong Desc; public string Name; }
 
     private class Prompt
     {
@@ -915,6 +915,7 @@ public class OcgGoingSecondSolverV3
             else a[1] = 1f;
         }
         else if (actType == "LINK") a[2] = 1f;
+        else if (actType == "PENDULUM" || actType == "SCALE") a[6] = 1f;
         else if (actType == "ACT") a[7] = 1f;
         else a[8] = 1f;
 
@@ -1675,8 +1676,8 @@ public class OcgGoingSecondSolverV3
                                 for (uint i = 0; i < actCnt; i++)
                                 {
                                     uint code = br.ReadUInt32(); byte con = br.ReadByte(), loc = br.ReadByte();
-                                    uint seq = br.ReadUInt32(); br.ReadUInt64(); br.ReadByte();
-                                    acts.Add(new CardRef { Index = (int)i, Con = con, Code = code, Loc = loc, Seq = seq, Name = CardName(code) });
+                                    uint seq = br.ReadUInt32(); ulong desc = br.ReadUInt64(); br.ReadByte();
+                                    acts.Add(new CardRef { Index = (int)i, Con = con, Code = code, Loc = loc, Seq = seq, Desc = desc, Name = CardName(code) });
                                 }
                                 byte toBp = br.ReadByte(); br.ReadByte(); br.ReadByte();
                                 if (pid == 1) { OCG_DuelSetResponse(duel, Int32Bytes(7), 4); responded = true; }
@@ -1691,8 +1692,8 @@ public class OcgGoingSecondSolverV3
                                 for (uint i = 0; i < cnt; i++)
                                 {
                                     uint code = br.ReadUInt32(); byte con = br.ReadByte(), loc = br.ReadByte();
-                                    uint seq = br.ReadUInt32(); br.ReadUInt32(); br.ReadUInt64(); br.ReadByte();
-                                    ch.Add(new CardRef { Index = (int)i, Con = con, Code = code, Loc = loc, Seq = seq, Name = CardName(code) });
+                                    uint seq = br.ReadUInt32(); br.ReadUInt32(); ulong desc = br.ReadUInt64(); br.ReadByte();
+                                    ch.Add(new CardRef { Index = (int)i, Con = con, Code = code, Loc = loc, Seq = seq, Desc = desc, Name = CardName(code) });
                                 }
                                 if (pid == 1)
                                 {
@@ -2505,9 +2506,14 @@ public class OcgGoingSecondSolverV3
                 foreach (var act in p.Activates)
                 {
                     if (_nonComboHandtraps.Contains(act.Name) || _oppTurnOnlyActs.Contains(act.Name)) continue;
-                    string k = "ACT:" + act.Name + "@" + act.Loc;
+                    bool isPendScale = act.Desc == 1160 && act.Loc == LOCATION_HAND;
+                    string k = isPendScale
+                        ? ("SCALE:" + act.Name)
+                        : ("ACT:" + act.Name + "@" + act.Loc + (act.Desc != 0 ? ("#" + act.Desc) : ""));
                     if (!seen.Add(k)) continue;
-                    keys.Add(k); codes.Add((act.Index << 16) | 5); labels.Add("Activate " + act.Name); actCards.Add(act.Name); actTypes.Add("ACT"); actCodes.Add(act.Code); actLocs.Add(act.Loc);
+                    string at = isPendScale ? "SCALE" : "ACT";
+                    string lbl = isPendScale ? ("Place Scale " + act.Name) : ("Activate " + act.Name);
+                    keys.Add(k); codes.Add((act.Index << 16) | 5); labels.Add(lbl); actCards.Add(act.Name); actTypes.Add(at); actCodes.Add(act.Code); actLocs.Add(act.Loc);
                 }
                 foreach (var sm in p.Summons)
                 {

@@ -42,11 +42,13 @@ public class OcgLiveSolverV4
     private const uint POS_FACEUP_ATTACK    = 0x1;
     private const uint POS_FACEUP_DEFENSE   = 0x4;
     private const uint POS_FACEDOWN_DEFENSE = 0x8;
+    private const uint POS_FACEUP           = POS_FACEUP_ATTACK | POS_FACEUP_DEFENSE;
 
     private const ulong DUEL_TEST_MODE = 0x01UL;
     private const ulong DUEL_MODE_MR5  = 0x800UL | 0x2000UL | 0x4000UL | 0x8000UL | 0x20000UL;
 
     private const uint QUERY_CODE         = 0x1;
+    private const uint QUERY_POSITION     = 0x2;
     private const uint QUERY_TYPE         = 0x8;
     private const uint QUERY_LEVEL        = 0x10;
     private const uint QUERY_ATTACK       = 0x100;
@@ -74,6 +76,8 @@ public class OcgLiveSolverV4
     private const int MSG_NEW_PHASE            = 41;
     private const int MSG_SUMMONING            = 60;
     private const int MSG_SPSUMMONING          = 62;
+    private const int MSG_CHAINING             = 70;
+    private const int MSG_CHAIN_END            = 74;
     private const int MSG_CHAIN_NEGATED        = 75;
     private const int MSG_CHAIN_DISABLED       = 76;
     private const int MSG_DRAW                 = 90;
@@ -158,7 +162,7 @@ public class OcgLiveSolverV4
         public ushort[] Setcodes;
     }
 
-    private class CardRef { public int Index; public byte Con; public uint Code, Loc, Seq, SumParam; public string Name; }
+    private class CardRef { public int Index; public byte Con; public uint Code, Loc, Seq, SumParam; public ulong Desc; public string Name; }
 
     private class Prompt
     {
@@ -179,7 +183,7 @@ public class OcgLiveSolverV4
         public List<ulong> Options = new List<ulong>();
     }
 
-    private class ZoneCard { public uint Code, Level, Type; public int Seq, Attack, OverlayCount; public string Name; }
+    private class ZoneCard { public uint Code, Level, Type, Pos; public int Seq, Attack, OverlayCount; public string Name; }
 
     private class BossProfile
     {
@@ -187,6 +191,7 @@ public class OcgLiveSolverV4
         public double Score;
         public bool ScaleByOverlay;
         public bool ScaleByAtk800;
+        public bool ScaleByCoLink;
         public string Zone;
         public string Kind;
     }
@@ -219,6 +224,7 @@ public class OcgLiveSolverV4
         public List<OppHtSpec> Handtraps = new List<OppHtSpec>();
         public int CurMacroStep = 0;
         public bool OppChainedOnCurrentChain = false;
+        public int CurrentChainLen = 0;
         public bool AnyHtFired = false;
         public bool AnyHtNegated = false;
         public bool HasFuwalos = false;
@@ -236,6 +242,7 @@ public class OcgLiveSolverV4
         public int T2OppActions = 0;
         public string LastActionType = "";
         public string LastCardName = "";
+        public uint LastPickedCardCode = 0;
         public bool QuartetActivatedT1 = false;
         public bool FancyBallLockedByQuartet = false;
         public bool SeleneUsedT1 = false;
@@ -724,6 +731,8 @@ public class OcgLiveSolverV4
     private static Dictionary<string, BossFuelRule> _bossFuelRules = new Dictionary<string, BossFuelRule>(StringComparer.OrdinalIgnoreCase);
     private static HashSet<string> _drawPhaseQuickPlays = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Emergency Teleport", "Quick Launch" };
     private static HashSet<string> _gyActiveNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    private static HashSet<string> _banishActiveNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    private static HashSet<string> _endPhaseActiveNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private static HashSet<string> _chainDodgers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private static HashSet<string> _chokepoints = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private static HashSet<string> _settableComboCards = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -964,7 +973,7 @@ public class OcgLiveSolverV4
         else if (actType == "SYNCHRO") a[3] = 1f;
         else if (actType == "XYZ") a[4] = 1f;
         else if (actType == "FUSION") a[5] = 1f;
-        else if (actType == "PENDULUM") a[6] = 1f;
+        else if (actType == "PENDULUM" || actType == "SCALE") a[6] = 1f;
         else if (actType == "ACT" || actType == "SB_ACT" || actType == "SB_DEF") a[7] = 1f;
         else a[8] = 1f;
 
@@ -1051,6 +1060,8 @@ public class OcgLiveSolverV4
         _bossFuelRules.Clear();
         _drawPhaseQuickPlays = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Emergency Teleport", "Quick Launch" };
         _gyActiveNames.Clear();
+        _banishActiveNames.Clear();
+        _endPhaseActiveNames.Clear();
         _chainDodgers.Clear();
         _chokepoints.Clear();
         _settableComboCards.Clear();
@@ -1083,6 +1094,7 @@ public class OcgLiveSolverV4
             Score = m.ContainsKey("score") ? Convert.ToDouble(m["score"]) : 1.85,
             ScaleByOverlay = m.ContainsKey("scaleByOverlay") && Convert.ToBoolean(m["scaleByOverlay"]),
             ScaleByAtk800 = m.ContainsKey("scaleByAtk800") && Convert.ToBoolean(m["scaleByAtk800"]),
+            ScaleByCoLink = m.ContainsKey("scaleByCoLink") && Convert.ToBoolean(m["scaleByCoLink"]),
             Zone = m.ContainsKey("zone") ? Convert.ToString(m["zone"]) : "MZONE",
             Kind = m.ContainsKey("kind") ? Convert.ToString(m["kind"]) : "disrupt"
         };
@@ -1130,6 +1142,14 @@ public class OcgLiveSolverV4
         if (prof.ContainsKey("gyActiveNames") && prof["gyActiveNames"] is ArrayList)
         {
             foreach (object item in (ArrayList)prof["gyActiveNames"]) _gyActiveNames.Add(Convert.ToString(item));
+        }
+        if (prof.ContainsKey("banishActiveNames") && prof["banishActiveNames"] is ArrayList)
+        {
+            foreach (object item in (ArrayList)prof["banishActiveNames"]) _banishActiveNames.Add(Convert.ToString(item));
+        }
+        if (prof.ContainsKey("endPhaseActiveNames") && prof["endPhaseActiveNames"] is ArrayList)
+        {
+            foreach (object item in (ArrayList)prof["endPhaseActiveNames"]) _endPhaseActiveNames.Add(Convert.ToString(item));
         }
         // Phase 4 Universal Profile Ingestion (additive — never breaks legacy deckProfile JSONs!)
         Action<string, HashSet<string>> addNames = (key, target) =>
@@ -1373,8 +1393,8 @@ public class OcgLiveSolverV4
     {
         var list = new List<ZoneCard>();
         uint qFlags = loc == LOCATION_MZONE
-            ? (QUERY_CODE | QUERY_TYPE | QUERY_LEVEL | QUERY_ATTACK | QUERY_OVERLAY_CARD)
-            : (QUERY_CODE | QUERY_TYPE | QUERY_LEVEL);
+            ? (QUERY_CODE | QUERY_POSITION | QUERY_TYPE | QUERY_LEVEL | QUERY_ATTACK | QUERY_OVERLAY_CARD)
+            : (QUERY_CODE | QUERY_POSITION | QUERY_TYPE | QUERY_LEVEL);
         var qi = new OCG_QueryInfo { flags = qFlags, con = con, loc = loc, seq = 0, overlay_seq = 0 };
         uint len;
         IntPtr ptr = OCG_DuelQueryLocation(duel, out len, ref qi);
@@ -1386,7 +1406,7 @@ public class OcgLiveSolverV4
         {
             ushort firstLen = BitConverter.ToUInt16(buf, pos);
             if (firstLen == 0) { pos += 2; seq++; continue; }
-            uint code = 0, type = 0, level = 0;
+            uint code = 0, type = 0, level = 0, cpos = 0;
             int attack = 0, overlayCnt = 0;
             while (pos + 2 <= buf.Length)
             {
@@ -1397,6 +1417,7 @@ public class OcgLiveSolverV4
                 uint flag = fLen >= 4 ? BitConverter.ToUInt32(buf, pos) : 0;
                 if (flag == 0x80000000u) { pos += fLen; break; }
                 if (flag == QUERY_CODE && fLen >= 8) code = BitConverter.ToUInt32(buf, pos + 4);
+                else if (flag == QUERY_POSITION && fLen >= 8) cpos = BitConverter.ToUInt32(buf, pos + 4);
                 else if (flag == QUERY_TYPE && fLen >= 8) type = BitConverter.ToUInt32(buf, pos + 4);
                 else if (flag == QUERY_LEVEL && fLen >= 8) level = BitConverter.ToUInt32(buf, pos + 4);
                 else if (flag == QUERY_ATTACK && fLen >= 8) attack = BitConverter.ToInt32(buf, pos + 4);
@@ -1407,7 +1428,7 @@ public class OcgLiveSolverV4
             {
                 CardEntry ce;
                 if (_cards.TryGetValue(code, out ce) && ce.Type != 0) type = ce.Type;
-                list.Add(new ZoneCard { Code = code, Type = type, Level = level, Seq = seq, Attack = attack, OverlayCount = overlayCnt, Name = CardName(code) });
+                list.Add(new ZoneCard { Code = code, Type = type, Level = level, Pos = cpos, Seq = seq, Attack = attack, OverlayCount = overlayCnt, Name = CardName(code) });
             }
             seq++;
         }
@@ -1493,20 +1514,101 @@ public class OcgLiveSolverV4
         return ms.ToArray();
     }
 
+    private static bool AreZonesCoLinked(int seqA, uint lmA, int seqB, uint lmB)
+    {
+        if (seqA == seqB || lmA == 0 || lmB == 0) return false;
+        if (seqB >= 5 && seqA < 5) { int ts = seqA; seqA = seqB; seqB = ts; uint tl = lmA; lmA = lmB; lmB = tl; }
+        if (seqA == 5)
+        {
+            if (seqB == 0) return (lmA & 0x1u) != 0 && (lmB & 0x100u) != 0;   // BL <-> TR
+            if (seqB == 1) return (lmA & 0x2u) != 0 && (lmB & 0x80u) != 0;    // B  <-> T
+            if (seqB == 2) return (lmA & 0x4u) != 0 && (lmB & 0x40u) != 0;    // BR <-> TL
+            return false;
+        }
+        if (seqA == 6)
+        {
+            if (seqB == 2) return (lmA & 0x1u) != 0 && (lmB & 0x100u) != 0;   // BL <-> TR
+            if (seqB == 3) return (lmA & 0x2u) != 0 && (lmB & 0x80u) != 0;    // B  <-> T
+            if (seqB == 4) return (lmA & 0x4u) != 0 && (lmB & 0x40u) != 0;    // BR <-> TL
+            return false;
+        }
+        if (seqA >= 0 && seqA <= 4 && seqB >= 0 && seqB <= 4)
+        {
+            if (seqB == seqA - 1) return (lmA & 0x8u) != 0 && (lmB & 0x20u) != 0;  // L <-> R
+            if (seqB == seqA + 1) return (lmA & 0x20u) != 0 && (lmB & 0x8u) != 0;  // R <-> L
+        }
+        return false;
+    }
+
+    private static int CountCoLinksAt(List<ZoneCard> mzone, int seq, uint lm, int ignoreSeq = -1)
+    {
+        if (lm == 0 || mzone == null) return 0;
+        int cnt = 0;
+        foreach (var o in mzone)
+        {
+            if (o.Seq == ignoreSeq || (o.Type & TYPE_LINK) == 0) continue;
+            CardEntry oce;
+            if (_cards.TryGetValue(o.Code, out oce) && oce.LinkMarker != 0)
+                if (AreZonesCoLinked(seq, lm, o.Seq, oce.LinkMarker)) cnt++;
+        }
+        return cnt;
+    }
+
     private static byte[] PickPlace(IntPtr duel, DuelTracker tr, byte pid, byte count, uint flag)
     {
         var resp = new List<byte>();
         uint avail = ~flag;
         int crossSheepSeq = -1, seleneSeq = -1;
+        bool hasEmzLinkL = false, hasEmzLinkR = false, hasFaceupExtraPend = false;
+        var linkedMmz = new List<int>();
+        List<ZoneCard> mzCache = null;
         string lAct = tr != null ? (tr.LastActionType ?? "") : "";
         string lCard = tr != null ? (tr.LastCardName ?? "") : "";
+        CardEntry placingCe = null;
+        if (tr != null && tr.LastPickedCardCode != 0) _cards.TryGetValue(tr.LastPickedCardCode, out placingCe);
+        if (placingCe == null && !string.IsNullOrEmpty(lCard)) placingCe = FindCardByName(lCard);
+        uint placingLm = (placingCe != null && (placingCe.Type & TYPE_LINK) != 0) ? placingCe.LinkMarker : 0u;
         if (pid == 0 && (tr == null || !tr.InTurn2Probe) && duel != IntPtr.Zero)
         {
-            var mz = QueryZone(duel, 0, LOCATION_MZONE);
-            foreach (var m in mz)
+            mzCache = QueryZone(duel, 0, LOCATION_MZONE);
+            var sideLinkedMmz = new List<int>();
+            foreach (var m in mzCache)
             {
                 if (m.Name == "Cross-Sheep") crossSheepSeq = m.Seq;
                 else if (m.Name == "Selene, Queen of the Master Magicians") seleneSeq = m.Seq;
+                if (m.Seq == 5 && (m.Type & TYPE_LINK) != 0) hasEmzLinkL = true;
+                if (m.Seq == 6 && (m.Type & TYPE_LINK) != 0) hasEmzLinkR = true;
+                if ((m.Type & TYPE_LINK) != 0)
+                {
+                    CardEntry mce;
+                    if (_cards.TryGetValue(m.Code, out mce) && mce.LinkMarker != 0)
+                    {
+                        uint lm = mce.LinkMarker;
+                        if (m.Seq == 5)
+                        {
+                            if ((lm & 0x1u) != 0 && !linkedMmz.Contains(0)) linkedMmz.Add(0);
+                            if ((lm & 0x2u) != 0 && !linkedMmz.Contains(1)) linkedMmz.Add(1);
+                            if ((lm & 0x4u) != 0 && !linkedMmz.Contains(2)) linkedMmz.Add(2);
+                        }
+                        else if (m.Seq == 6)
+                        {
+                            if ((lm & 0x1u) != 0 && !linkedMmz.Contains(2)) linkedMmz.Add(2);
+                            if ((lm & 0x2u) != 0 && !linkedMmz.Contains(3)) linkedMmz.Add(3);
+                            if ((lm & 0x4u) != 0 && !linkedMmz.Contains(4)) linkedMmz.Add(4);
+                        }
+                        else if (m.Seq >= 0 && m.Seq <= 4)
+                        {
+                            if ((lm & 0x8u) != 0 && m.Seq > 0 && !sideLinkedMmz.Contains(m.Seq - 1)) sideLinkedMmz.Add(m.Seq - 1);
+                            if ((lm & 0x20u) != 0 && m.Seq < 4 && !sideLinkedMmz.Contains(m.Seq + 1)) sideLinkedMmz.Add(m.Seq + 1);
+                        }
+                    }
+                }
+            }
+            foreach (int z in sideLinkedMmz) if (!linkedMmz.Contains(z)) linkedMmz.Add(z);
+            if (hasEmzLinkL || hasEmzLinkR)
+            {
+                var ex = QueryZone(duel, 0, LOCATION_EXTRA);
+                hasFaceupExtraPend = ex.Any(e => (e.Pos & POS_FACEUP) != 0 && (e.Type & TYPE_PENDULUM) != 0);
             }
         }
         bool mmzAvail = (avail & 0x1Fu) != 0;
@@ -1573,6 +1675,19 @@ public class OcgLiveSolverV4
                 order = new[] { 3, 4, 0, 2, 1, 5, 6 };
             else if (pid == 0 && (tr == null || !tr.InTurn2Probe) && seleneSeq == 6)
                 order = new[] { 0, 1, 4, 2, 3, 5, 6 };
+            else if (pid == 0 && (tr == null || !tr.InTurn2Probe) && hasEmzLinkL && hasFaceupExtraPend && lAct != "PENDULUM")
+                order = new[] { 3, 4, 1, 0, 2, 5, 6 };
+            else if (pid == 0 && (tr == null || !tr.InTurn2Probe) && hasEmzLinkR && hasFaceupExtraPend && lAct != "PENDULUM")
+                order = new[] { 0, 1, 3, 2, 4, 5, 6 };
+            else if (pid == 0 && (tr == null || !tr.InTurn2Probe) && (linkedMmz.Count > 0 || placingLm != 0))
+            {
+                var ranked = new[] { 1, 2, 0, 3, 4 }
+                    .OrderByDescending(z => (mzCache != null && placingLm != 0 ? CountCoLinksAt(mzCache, z, placingLm) * 10 : 0) + (linkedMmz.Contains(z) ? 3 : 0))
+                    .ToList();
+                ranked.Add(5);
+                ranked.Add(6);
+                order = ranked.ToArray();
+            }
             else
                 order = new[] { 0, 2, 1, 3, 4, 5, 6 };
 
@@ -1668,12 +1783,17 @@ public class OcgLiveSolverV4
                         {
                             byte dp = br.ReadByte(); uint dcnt = br.ReadUInt32();
                             if (dp == 0 && !tr.InTurn2Probe && tr.CurrentPhase == PHASE_MAIN1) tr.DrawsDuringCombo += (int)dcnt;
-                            for (uint di = 0; di < dcnt && br.BaseStream.Position + 4 <= br.BaseStream.Length; di++)
+                            long remBytes = br.BaseStream.Length - br.BaseStream.Position;
+                            int stride = (dcnt > 0 && remBytes >= dcnt * 8) ? 8 : 4;
+                            for (uint di = 0; di < dcnt && br.BaseStream.Position + stride <= br.BaseStream.Length; di++)
                             {
                                 uint dcode = br.ReadUInt32() & 0x7fffffff;
-                                if (dp == 0 && !tr.InTurn2Probe && tr.CurrentPhase == PHASE_MAIN1) tr.RandomlyDrawnCodes.Add(dcode);
+                                if (stride == 8) br.ReadUInt32();
+                                if (dp == 0 && !tr.InTurn2Probe) tr.RandomlyDrawnCodes.Add(dcode);
                             }
                         }
+                        else if (mType == MSG_CHAINING) tr.CurrentChainLen++;
+                        else if (mType == MSG_CHAIN_END) { tr.CurrentChainLen = 0; tr.OppChainedOnCurrentChain = false; }
                         else if (mType == MSG_CHAIN_NEGATED || mType == MSG_CHAIN_DISABLED) { if (tr.InTurn2Probe) tr.T2Negates++; }
                         else if (mType == MSG_NEW_PHASE) tr.CurrentPhase = br.ReadUInt16();
                         else if (mType == MSG_SUMMONING)
@@ -1783,8 +1903,8 @@ public class OcgLiveSolverV4
                             for (uint i = 0; i < actCnt; i++)
                             {
                                 uint code = br.ReadUInt32(); byte con = br.ReadByte(), loc = br.ReadByte();
-                                uint seq = br.ReadUInt32(); br.ReadUInt64(); br.ReadByte();
-                                acts.Add(new CardRef { Index = (int)i, Code = code, Loc = loc, Seq = seq, Name = CardName(code) });
+                                uint seq = br.ReadUInt32(); ulong desc = br.ReadUInt64(); br.ReadByte();
+                                acts.Add(new CardRef { Index = (int)i, Code = code, Loc = loc, Seq = seq, Desc = desc, Name = CardName(code) });
                             }
                             br.ReadByte(); br.ReadByte(); br.ReadByte();
                             if (pid == 1)
@@ -1803,6 +1923,7 @@ public class OcgLiveSolverV4
                             else
                             {
                                 tr.OppChainedOnCurrentChain = false;
+                                tr.CurrentChainLen = 0;
                                 tr.LastOppHtCode = 0;
                                 prompt = new Prompt { Type = MSG_SELECT_IDLECMD, Player = pid, Summons = sums, SpSummons = sps, SSets = ssets, Activates = acts };
                             }
@@ -1816,8 +1937,8 @@ public class OcgLiveSolverV4
                             for (uint i = 0; i < cnt; i++)
                             {
                                 uint code = br.ReadUInt32(); byte con = br.ReadByte(), loc = br.ReadByte();
-                                uint seq = br.ReadUInt32(); br.ReadUInt32(); br.ReadUInt64(); br.ReadByte();
-                                ch.Add(new CardRef { Index = (int)i, Code = code, Loc = loc, Seq = seq, Name = CardName(code) });
+                                uint seq = br.ReadUInt32(); br.ReadUInt32(); ulong desc = br.ReadUInt64(); br.ReadByte();
+                                ch.Add(new CardRef { Index = (int)i, Code = code, Loc = loc, Seq = seq, Desc = desc, Name = CardName(code) });
                             }
                             if (pid == 1)
                             {
@@ -2353,6 +2474,21 @@ public class OcgLiveSolverV4
                         bossList.Add(Tuple.Create(sc, new StepCardInfo { name = m.Name, code = m.Code, zone = ZoneLabel(m.Seq) }));
                     }
                 }
+                else if (bp.ScaleByCoLink)
+                {
+                    CardEntry mce;
+                    uint mLm = _cards.TryGetValue(m.Code, out mce) ? mce.LinkMarker : 0u;
+                    int co = CountCoLinksAt(b.MZone, m.Seq, mLm, m.Seq);
+                    int n = Math.Max(0, Math.Min(3, co));
+                    if (n > 0)
+                    {
+                        double sc = bp.Score + (n - 1) * 1.15;
+                        realInt += n;
+                        score += sc;
+                        bossNames.Add(m.Name + " (" + n + " co-link)");
+                        bossList.Add(Tuple.Create(sc, new StepCardInfo { name = m.Name, code = m.Code, zone = ZoneLabel(m.Seq) }));
+                    }
+                }
                 else
                 {
                     realInt += bp.IntCount;
@@ -2604,18 +2740,20 @@ public class OcgLiveSolverV4
             bossNames.Add("Vice-Madame (2nd eff via chain)");
         }
 
+        bool filterTopdeckHts = !_allowTopdeckDraws && tr != null && tr.RandomlyDrawnCodes.Count > 0;
         if (tr != null && tr.DrawsDuringCombo > 0)
         {
             bossNames.Add("[+" + tr.DrawsDuringCombo + " Draw" + (tr.DrawsDuringCombo > 1 ? "s" : "") + "]");
+            if (!_allowTopdeckDraws) score += Math.Min(3, tr.DrawsDuringCombo) * 0.25;
         }
-        int uniqueKeptHts = CountUniqueLiveHandtraps(b.Hand);
+        int uniqueKeptHts = CountUniqueLiveHandtraps(b.Hand, filterTopdeckHts ? tr.RandomlyDrawnCodes : null);
         if (uniqueKeptHts > 0)
         {
             realInt += uniqueKeptHts;
             score += uniqueKeptHts * 1.25;
             bossNames.Add("[+" + uniqueKeptHts + " Hand HT]");
         }
-        bool keptMaxxC = b.Hand != null && b.Hand.Any(c => c.Code == 23434538);
+        bool keptMaxxC = b.Hand != null && b.Hand.Any(c => c.Code == 23434538 && (!filterTopdeckHts || !tr.RandomlyDrawnCodes.Contains(c.Code) || (_handIds != null && Array.IndexOf(_handIds, c.Code) >= 0)));
         if (keptMaxxC)
         {
             realInt += 1;
@@ -2684,12 +2822,14 @@ public class OcgLiveSolverV4
         "Dominus Impulse", "Dominus Purge", "PSY-Framegear Gamma"
     };
 
-    private static int CountUniqueLiveHandtraps(List<ZoneCard> hand)
+    private static int CountUniqueLiveHandtraps(List<ZoneCard> hand, HashSet<uint> excludeRandom = null)
     {
         if (hand == null || hand.Count == 0) return 0;
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var c in hand)
         {
+            if (excludeRandom != null && excludeRandom.Contains(c.Code) && (_handIds == null || Array.IndexOf(_handIds, c.Code) < 0))
+                continue;
             if (_liveHandtrapNames.Contains(c.Name)) seen.Add(c.Name);
         }
         return Math.Min(3, seen.Count);
@@ -3088,7 +3228,7 @@ public class OcgLiveSolverV4
             }
             if (ep.Type == MSG_SELECT_OPTION || ep.Type == MSG_ANNOUNCE_NUMBER)
             {
-                int oi = ep.Options.Count > 1 ? rng.Next(ep.Options.Count) : 0;
+                int oi = (ep.Options.Count == 2 && ep.Options[0] == 1190) ? 1 : (ep.Options.Count > 1 ? rng.Next(ep.Options.Count) : 0);
                 OCG_DuelSetResponse(duel, Int32Bytes(oi), 4);
                 ep = Advance(duel, ref hint, tr); continue;
             }
@@ -3151,13 +3291,22 @@ public class OcgLiveSolverV4
 
     private static bool CanPeakBenefitFromEndPhase(StepRecord peakSt)
     {
-        if (peakSt == null || peakSt.mzoneAfter == null || !peakSt.mzoneAfter.Any(z => z.IndexOf("Witchcrafter", StringComparison.OrdinalIgnoreCase) >= 0))
-            return false;
-        if (peakSt.gyAfter != null && peakSt.gyAfter.Any(g => _recoverableWcSpells.Contains(g)))
-            return true;
-        bool hasPupils = peakSt.mzoneAfter.Any(z => z.IndexOf("Witchcrafter Pupils", StringComparison.OrdinalIgnoreCase) >= 0);
-        if (hasPupils && peakSt.banishedAfter != null && peakSt.banishedAfter.Any(b => b.IndexOf("Witchcrafter", StringComparison.OrdinalIgnoreCase) >= 0))
-            return true;
+        if (peakSt == null) return false;
+        if (peakSt.mzoneAfter != null && peakSt.mzoneAfter.Any(z => z.IndexOf("Witchcrafter", StringComparison.OrdinalIgnoreCase) >= 0))
+        {
+            if (peakSt.gyAfter != null && peakSt.gyAfter.Any(g => _recoverableWcSpells.Contains(g)))
+                return true;
+            bool hasPupils = peakSt.mzoneAfter.Any(z => z.IndexOf("Witchcrafter Pupils", StringComparison.OrdinalIgnoreCase) >= 0);
+            if (hasPupils && peakSt.banishedAfter != null && peakSt.banishedAfter.Any(b => b.IndexOf("Witchcrafter", StringComparison.OrdinalIgnoreCase) >= 0))
+                return true;
+        }
+        if (_endPhaseActiveNames.Count > 0)
+        {
+            if (peakSt.gyAfter != null && peakSt.gyAfter.Any(g => _endPhaseActiveNames.Contains(g)))
+                return true;
+            if (peakSt.mzoneAfter != null && peakSt.mzoneAfter.Any(z => { int at = z.IndexOf('@'); string nm = at > 0 ? z.Substring(0, at) : z; return _endPhaseActiveNames.Contains(nm); }))
+                return true;
+        }
         return false;
     }
 
@@ -3509,10 +3658,13 @@ public class OcgLiveSolverV4
                     if (_nonComboHandtraps.Contains(act.Name) || _oppTurnOnlyBossActs.Contains(act.Name)) continue;
                     if (!_allowTopdeckDraws && act.Loc == LOCATION_HAND && tr.RandomlyDrawnCodes.Contains(act.Code) && !_handIds.Contains(act.Code)) continue;
                     if (act.Name == "Starjunk Synchron" && act.Loc == LOCATION_GRAVE) continue;
-                    string k = "ACT:" + act.Name + "@" + act.Loc;
+                    bool isPendScale = act.Desc == 1160 && act.Loc == LOCATION_HAND;
+                    string k = isPendScale
+                        ? ("SCALE:" + act.Name)
+                        : ("ACT:" + act.Name + "@" + act.Loc + (act.Desc != 0 ? ("#" + act.Desc) : ""));
                     if (!seenAct.Add(k)) continue;
                     keys.Add(k); codes.Add((act.Index << 16) | 5);
-                    types.Add("ACT");
+                    types.Add(isPendScale ? "SCALE" : "ACT");
                     cNames.Add(act.Name); cCodes.Add(act.Code); cLocs.Add(act.Loc);
                 }
                 foreach (var sm in p.Summons)
@@ -3584,9 +3736,11 @@ public class OcgLiveSolverV4
                 string chosenActKey = keys[pickA];
                 tr.LastActionType = types[pickA];
                 tr.LastCardName = cNames[pickA];
+                tr.LastPickedCardCode = cCodes[pickA];
                 if (types[pickA] == "ACT" && cNames[pickA] == "Charmer Quartet in Bloom") tr.QuartetActivatedT1 = true;
                 if (types[pickA] == "ACT" && cNames[pickA] == "Selene, Queen of the Master Magicians") tr.SeleneUsedT1 = true;
                 string actPrefix = types[pickA] == "PENDULUM" ? "Pendulum Summon " :
+                                   types[pickA] == "SCALE" ? "Place Scale " :
                                    types[pickA] == "SYNCHRO" ? "Synchro Summon " :
                                    types[pickA] == "XYZ" ? "Xyz Summon " :
                                    types[pickA] == "LINK" ? "Link Summon " :
@@ -3617,9 +3771,10 @@ public class OcgLiveSolverV4
                 var subHistory = new StringBuilder();
                 string lastTriggerSource = "";
 
+                int summonsBeforeStep = tr.SummonCount;
                 byte[] actResp = Int32Bytes(codes[pickA]);
                 sr.responsesBase64.Add(Convert.ToBase64String(actResp));
-                OCG_DuelSetResponse(duel, actResp, 4);
+                OCG_DuelSetResponse(duel, actResp, (uint)actResp.Length);
                 p = Advance(duel, ref hint, tr);
 
                 int subGuard = 0;
@@ -3661,19 +3816,39 @@ public class OcgLiveSolverV4
                             }
                         }
 
+                        var comboTriggers = new List<int>();
+                        var optionalSetTraps = new List<int>();
                         for (int i = 0; i < p.Chains.Count; i++)
                         {
                             var ch = p.Chains[i];
                             if (_nonComboHandtraps.Contains(ch.Name) || _oppTurnOnlyBossActs.Contains(ch.Name)) continue;
+                            if (tr.CurrentChainLen > 0 && !tr.OppChainedOnCurrentChain && _defensiveChainNegates.Contains(ch.Name)) continue;
                             if (ch.Name == "Black Rose Dragon" || ch.Name == "Crimson Dragon" || ch.Name == "Accel Synchro Stardust Dragon" || ch.Name == "Selene, Queen of the Master Magicians") continue;
                             // Allow combo triggers across ALL zones (MZONE, HAND, SZONE, GRAVE, REMOVED) for Maliss/Branded/Yubel/Blue-Eyes/Ryzeal/Synchron!
                             if (ch.Loc == LOCATION_MZONE || ch.Loc == LOCATION_HAND || ch.Loc == LOCATION_SZONE || ch.Loc == LOCATION_GRAVE || ch.Loc == LOCATION_REMOVED)
                             {
-                                chPick = i; lastTriggerSource = ch.Name;
-                                if (!string.IsNullOrEmpty(ch.Name) && ch.Name != sr.cardName) sr.details.Add("TRIG:" + ch.Name);
-                                if (ch.Name == "Charmer Quartet in Bloom") tr.QuartetActivatedT1 = true;
-                                break;
+                                if (_settableDisruptions.ContainsKey(ch.Name)) optionalSetTraps.Add(i);
+                                else comboTriggers.Add(i);
                             }
+                        }
+                        if (comboTriggers.Count > 0)
+                        {
+                            chPick = comboTriggers[0];
+                        }
+                        else if (optionalSetTraps.Count > 0)
+                        {
+                            var ck = optionalSetTraps.Select(idx => "CH:" + p.Chains[idx].Name + (p.Chains[idx].Desc != 0 ? ("#" + p.Chains[idx].Desc) : "")).ToList();
+                            if (!p.Forced) ck.Add("CH:PASS");
+                            int ci = PickTtChoice(stateSig + "|" + chosenActKey + "|CH|" + subHistory.ToString(), ck, decisions, curStepIdx, rng, 2.2, false, null, worldIdx);
+                            subHistory.Append(ck[ci]).Append(',');
+                            chPick = ci < optionalSetTraps.Count ? optionalSetTraps[ci] : -1;
+                        }
+                        if (chPick >= 0)
+                        {
+                            var ch = p.Chains[chPick];
+                            lastTriggerSource = ch.Name;
+                            if (!string.IsNullOrEmpty(ch.Name) && ch.Name != sr.cardName) sr.details.Add("TRIG:" + ch.Name);
+                            if (ch.Name == "Charmer Quartet in Bloom") tr.QuartetActivatedT1 = true;
                         }
                         byte[] r = Int32Bytes(chPick >= 0 ? chPick : (p.Forced ? 0 : -1));
                         sr.responsesBase64.Add(Convert.ToBase64String(r)); OCG_DuelSetResponse(duel, r, 4); p = Advance(duel, ref hint, tr); continue;
@@ -3700,7 +3875,11 @@ public class OcgLiveSolverV4
 
                     if (p.Type == MSG_SELECT_YESNO)
                     {
-                        byte[] r = Int32Bytes(1); sr.responsesBase64.Add(Convert.ToBase64String(r)); OCG_DuelSetResponse(duel, r, 4); p = Advance(duel, ref hint, tr); continue;
+                        var yk = new List<string> { "YESNO:1", "YESNO:0" };
+                        int yPick = PickTtChoice(stateSig + "|" + chosenActKey + "|YESNO|" + subHistory.ToString(), yk, decisions, curStepIdx, rng, 2.2, false, null, worldIdx);
+                        subHistory.Append(yk[yPick]).Append(',');
+                        int yn = yPick == 0 ? 1 : 0;
+                        byte[] r = Int32Bytes(yn); sr.responsesBase64.Add(Convert.ToBase64String(r)); OCG_DuelSetResponse(duel, r, 4); p = Advance(duel, ref hint, tr); continue;
                     }
 
                     if (p.Type == MSG_SELECT_OPTION || p.Type == MSG_ANNOUNCE_NUMBER)
@@ -3766,6 +3945,7 @@ public class OcgLiveSolverV4
                             }
                             else
                             {
+                                tr.LastPickedCardCode = picked.Code;
                                 if (picked.Loc == LOCATION_MZONE || picked.Loc == LOCATION_REMOVED || mTypeIsTribute(p.Type))
                                     sr.materials.Add(new StepCardInfo { name = picked.Name, code = picked.Code, zone = picked.Loc == LOCATION_MZONE ? ZoneLabel((int)picked.Seq) : (picked.Loc == LOCATION_REMOVED ? "BANISHED" : "") });
                                 sr.details.Add(picked.Name);
@@ -3777,7 +3957,7 @@ public class OcgLiveSolverV4
                         {
                             bool hasSupernovaEdNow = board.Extra.Any(x => x.Name == "Red Supernova Dragon");
                             bool isQuetzAttach = sr.cardName == "Crimson Dragon Quetzacoatl";
-                            bool isMaterialPick = (sr.actionType == "LINK" || sr.actionType == "XYZ" || sr.actionType == "FUSION" || sr.actionType == "SYNCHRO") && !isQuetzAttach;
+                            bool isMaterialPick = (sr.actionType == "LINK" || sr.actionType == "XYZ" || sr.actionType == "FUSION" || sr.actionType == "SYNCHRO") && !isQuetzAttach && tr.SummonCount == summonsBeforeStep;
                             List<CardRef> ordered;
                             if (isMaterialPick)
                             {
@@ -3806,10 +3986,15 @@ public class OcgLiveSolverV4
                             }
                             else
                             {
+                                bool isBanishPick = p.Hint == 503;
+                                bool isGySendPick = p.Hint == 504;
                                 ordered = p.Cards.OrderByDescending(c =>
                                     (c.Name == "Crimson Dragon" && hasSupernovaEdNow && isQuetzAttach) ? 4.20 :
-                                    (_dynamicBosses.ContainsKey(c.Name) ? _dynamicBosses[c.Name].Score : 0.1)
-                                ).Take((int)p.Max).ToList();
+                                    (isBanishPick && _banishActiveNames.Contains(c.Name)) ? 5.00 :
+                                    (isGySendPick && _gyActiveNames.Contains(c.Name)) ? 4.00 :
+                                    (_dynamicBosses.ContainsKey(c.Name) ? _dynamicBosses[c.Name].Score :
+                                     (c.Loc == LOCATION_GRAVE && _banishActiveNames.Contains(c.Name) ? 3.50 : 0.10))
+                                ).ThenBy(_ => rng.Next()).Take((int)p.Max).ToList();
                             }
                             sr.details.Add("[" + string.Join(" + ", ordered.Select(x => x.Name)) + "]");
                             byte[] r = EncodeCardIndices(ordered.Select(x => x.Index).ToList());
@@ -3872,22 +4057,21 @@ public class OcgLiveSolverV4
                                 if (p.Finishable) { byte[] rf = EncodeUnselect(0, true); sr.responsesBase64.Add(Convert.ToBase64String(rf)); OCG_DuelSetResponse(duel, rf, (uint)rf.Length); p = Advance(duel, ref hint, tr); continue; }
                                 break;
                             }
-                            if (sr.actionType == "LINK" && distinct.Count > 1 && distinct.All(c => c.Loc == LOCATION_MZONE))
-                            {
-                                var climbers = distinct.Where(c =>
-                                    c.Name == "Artemis, the Magistus Moon Maiden" || c.Name == "Cross-Sheep" ||
-                                    c.Name == "Cyberse Contract Witch" || c.Name == "Dark Magician of Destruction" ||
-                                    !_dynamicBosses.ContainsKey(c.Name)).ToList();
-                                if (climbers.Count > 0) distinct = climbers;
-                            }
                             CardRef picked = distinct[0];
-                            if (distinct.Count > 1)
+                            bool canFinishPend = sr.actionType == "PENDULUM" && p.Finishable;
+                            if (distinct.Count > 1 || canFinishPend)
                             {
                                 var mk = distinct.Select(c => "M:" + c.Name).ToList();
+                                if (canFinishPend) mk.Add("M:FINISH");
                                 int mPick = PickTtChoice(stateSig + "|" + chosenActKey + "|MAT|" + subHistory.ToString(), mk, decisions, curStepIdx, rng, 2.2);
-                                picked = distinct[mPick];
                                 subHistory.Append(mk[mPick]).Append(',');
+                                if (canFinishPend && mPick >= distinct.Count)
+                                {
+                                    byte[] rf = EncodeUnselect(0, true); sr.responsesBase64.Add(Convert.ToBase64String(rf)); OCG_DuelSetResponse(duel, rf, (uint)rf.Length); p = Advance(duel, ref hint, tr); continue;
+                                }
+                                picked = distinct[mPick];
                             }
+                            tr.LastPickedCardCode = picked.Code;
                             var mzMatch = board.MZone.FirstOrDefault(m => m.Code == picked.Code && m.Seq == (int)picked.Seq);
                             string lvTag = mzMatch != null && mzMatch.Level > 0 ? ("Lv" + mzMatch.Level) : (picked.Loc == LOCATION_MZONE ? ZoneLabel((int)picked.Seq) : "");
                             sr.materials.Add(new StepCardInfo { name = picked.Name, code = picked.Code, zone = lvTag });
@@ -4064,7 +4248,7 @@ public class OcgLiveSolverV4
                     int baseInt2, baseDraws2; double baseScore2; string baseSum2; List<string> baseZones2; List<StepCardInfo> baseBosses2;
                     EvaluateBoard(t2BaseBoard, tr, out baseInt2, out baseScore2, out baseSum2, out baseZones2, out baseBosses2, out baseDraws2);
                     Turn2Eval t2 = SimulateTurn2(duel, tr, ep, ref hint, t2BaseBoard);
-                    int uniqueKeptHts2 = CountUniqueLiveHandtraps(t2BaseBoard.Hand);
+                    int uniqueKeptHts2 = CountUniqueLiveHandtraps(t2BaseBoard.Hand, (!_allowTopdeckDraws && tr != null && tr.RandomlyDrawnCodes.Count > 0) ? tr.RandomlyDrawnCodes : null);
                     double t2NetScore = t2.Score - ComputeOppDrawTax(tr, baseDraws2) + uniqueKeptHts2 * 1.25 - steps.Count * 0.025;
                     int t2TotalInt = t2.RealInt + uniqueKeptHts2;
                     if (t2NetScore > bestInRolloutScore + 0.10 || (t2TotalInt > bestInRolloutInt && t2NetScore >= bestInRolloutScore - 0.15))
@@ -4097,8 +4281,8 @@ public class OcgLiveSolverV4
             }
 
             // Case B: If peak board occurred BEFORE Main Phase ended, replay to exact peak step & run real ocgcore End Phase!
-            if (bestInRolloutStepCount > 0 && bestInRolloutStepCount < steps.Count && bestInRolloutInt >= 5 &&
-                (bestInRolloutInt >= 6 || bestInRolloutScore >= Volatile.Read(ref _globalBestScore) - 4.0) &&
+            if (bestInRolloutStepCount > 0 && bestInRolloutStepCount < steps.Count && bestInRolloutInt >= 1 &&
+                bestInRolloutScore >= Volatile.Read(ref _globalBestScore) - 4.5 &&
                 CanPeakBenefitFromEndPhase(steps[bestInRolloutStepCount - 1]))
             {
                 DuelTracker tr2; Prompt p2;

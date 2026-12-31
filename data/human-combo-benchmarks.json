@@ -1,0 +1,142 @@
+[
+  {
+    "id": "maliss-dormouse-1cc",
+    "archetype": "Maliss",
+    "deck": "maliss-ydk",
+    "hand": ["Maliss <P> Dormouse", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Ghost Ogre & Snow Rabbit", "Mulcharmy Fuwalos"],
+    "humanTarget": "Allied Code Talker @Ignister + Firewall Dragon + GWC-06 set + Hearts Crypter GY",
+    "minInt": 4,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/articles/guides/maliss-joey"
+  },
+  {
+    "id": "maliss-rabbit-1cc",
+    "archetype": "Maliss",
+    "deck": "maliss-ydk",
+    "hand": ["Maliss <P> White Rabbit", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Ghost Ogre & Snow Rabbit", "Mulcharmy Fuwalos"],
+    "humanTarget": "Allied Code Talker @Ignister + Firewall Dragon + GWC-06 set + Hearts Crypter GY",
+    "minInt": 4,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/articles/guides/maliss-joey"
+  },
+  {
+    "id": "ryzeal-ice-1cc",
+    "archetype": "Ryzeal",
+    "deck": "ryzeal-ydk",
+    "hand": ["Ice Ryzeal", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Ghost Ogre & Snow Rabbit", "Mulcharmy Fuwalos"],
+    "humanTarget": "Ryzeal Detonator (3 pops) + Ryzeal Duo Drive + follow-up/Time Thief",
+    "minInt": 4,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/combos-and-counters?combosDeckType=688fcdf0bba97aec7fd84f8c#combos"
+  },
+  {
+    "id": "ryzeal-barrage-1cc",
+    "archetype": "Ryzeal",
+    "deck": "ryzeal-ydk",
+    "hand": ["Zoodiac Barrage", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Ghost Ogre & Snow Rabbit", "Mulcharmy Fuwalos"],
+    "humanTarget": "Zero-NS Zoodiac Broadbull/Drident -> Ryzeal Detonator + Duo Drive",
+    "minInt": 3,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/tier-list/deck-types/Ryzeal"
+  },
+  {
+    "id": "branded-aluber-1cc",
+    "archetype": "Branded",
+    "deck": "branded-despia-ydk",
+    "hand": ["Aluber the Jester of Despia", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Maxx \"C\"", "Mulcharmy Fuwalos"],
+    "humanTarget": "Mirrorjade the Iceblade Dragon + Albion EP set Branded S/T",
+    "minInt": 2,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/articles/guides/branded-despia-poisonrose"
+  },
+  {
+    "id": "branded-aluber-cartesia-2cc",
+    "archetype": "Branded",
+    "deck": "branded-despia-ydk",
+    "hand": ["Aluber the Jester of Despia", "Blazing Cartesia, the Virtuous", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Mulcharmy Fuwalos"],
+    "humanTarget": "Mirrorjade + Granguignol + Quem/Mercourier + set Branded S/T",
+    "minInt": 3,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/articles/guides/branded-despia-poisonrose"
+  },
+  {
+    "id": "blue-eyes-sage-1cc",
+    "archetype": "Blue-Eyes",
+    "deck": "blue-eyes-primite-ydk",
+    "hand": ["Sage with Eyes of Blue", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Ghost Ogre & Snow Rabbit", "Maxx \"C\""],
+    "humanTarget": "Blue-Eyes Ultimate Spirit + Stardust Sifr / Spirit Dragon + True Light",
+    "minInt": 3,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/combo/6a8f965b3fd077367eb5c1eb?combosDeckType=61ebdf8e0a39c54503c45337"
+  },
+  {
+    "id": "blue-eyes-sage-beryl-2cc",
+    "archetype": "Blue-Eyes",
+    "deck": "blue-eyes-primite-ydk",
+    "hand": ["Sage with Eyes of Blue", "Primite Dragon Ether Beryl", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Maxx \"C\""],
+    "humanTarget": "Ultimate Spirit + Stardust Sifr + Spirit Dragon + Primite Drillbeam + True Light",
+    "minInt": 5,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/combo/6a259101e452a216f5b617d0?combosDeckType=61ebdf8e0a39c54503c45337"
+  },
+  {
+    "id": "unchained-engraver-1cc",
+    "archetype": "Unchained",
+    "deck": "meta-dc-dec2026-unchained-fiendsmith",
+    "hand": ["Fiendsmith Engraver", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Ghost Ogre & Snow Rabbit", "Mulcharmy Fuwalos"],
+    "humanTarget": "D/D/D Wave High King Caesar + Unchained Soul of Rage + Escape set + Yama GY",
+    "minInt": 3,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/articles/guides/unchained-guide-luna"
+  },
+  {
+    "id": "unchained-aruha-prison-2cc",
+    "archetype": "Unchained",
+    "deck": "meta-dc-dec2026-unchained-fiendsmith",
+    "hand": ["Unchained Twins - Aruha", "Abomination's Prison", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Ghost Ogre & Snow Rabbit"],
+    "humanTarget": "D/D/D Wave High King Caesar + Unchained Soul of Rage + Escape set + Yama GY",
+    "minInt": 4,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/articles/guides/unchained-guide-luna"
+  },
+  {
+    "id": "artmage-terminus-1cc",
+    "archetype": "Artmage",
+    "deck": "meta-mdm-dec2026-artmage",
+    "hand": ["Prohibited Power Patron Portal - Terminus", "Ash Blossom & Joyous Spring", "Maxx \"C\"", "Nibiru, the Primal Being", "Mulcharmy Fuwalos"],
+    "humanTarget": "Varudras + Charmer Quartet + Artmage Diactorus + Finmel/Impasto",
+    "minInt": 5,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/combo/6ac89b0e501c79d600e99548?combosDeckType=6934926b9d4117bbc33a6730"
+  },
+  {
+    "id": "artmage-medius-15cc",
+    "archetype": "Artmage",
+    "deck": "meta-mdm-dec2026-artmage",
+    "hand": ["Medius the Pure", "Artmage Pact -Awakening-", "Ash Blossom & Joyous Spring", "Maxx \"C\"", "Mulcharmy Fuwalos"],
+    "humanTarget": "Varudras + Artmage Diactorus + Finmel + Impasto + Nerva",
+    "minInt": 5,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/combos-and-counters?combosDeckType=6934926b9d4117bbc33a6730#combos"
+  },
+  {
+    "id": "pendulum-joker-iris-2cc",
+    "archetype": "Pendulum Magician",
+    "deck": "supreme-king-pendulum-ydk",
+    "hand": ["Performapal Skullcrobat Joker", "Double Iris Magician", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Mulcharmy Fuwalos"],
+    "humanTarget": "Baronne de Fleur + Odd-Eyes Vortex Dragon + S:P + Time Pendulumgraph",
+    "minInt": 4,
+    "allowFtk": false,
+    "sourceUrl": "https://www.masterduelmeta.com/articles/guides/supreme-king-nekoresi"
+  },
+  {
+    "id": "synchron-meister-fellowship-2cc",
+    "archetype": "Synchron",
+    "deck": "meta-dc-dec2026-synchron-ftk",
+    "hand": ["Junk Meister", "Synchro Fellowship", "Ash Blossom & Joyous Spring", "Droll & Lock Bird", "Mulcharmy Fuwalos"],
+    "humanTarget": "Junk Speeder -> 8000 Burn FTK OR 4+ Synchro Negates (Baronne/Dis Pater/Herald)",
+    "minInt": 4,
+    "allowFtk": true,
+    "sourceUrl": "https://www.masterduelmeta.com/articles/tournaments/duelist-cup/2026/december/report#event-info"
+  }
+]

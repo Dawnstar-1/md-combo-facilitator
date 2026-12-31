@@ -86,7 +86,7 @@ class G1Worker {
         maxMs,
         streamCheckpointsMs: [maxMs],
         fuwalosDrawTax: this.fuwalosTax,
-        allowTopdeckDraws: true,
+        allowTopdeckDraws: reqBase.allowTopdeckDraws !== undefined ? Boolean(reqBase.allowTopdeckDraws) : true,
         exportAzSamples: exportSamples,
         azCPuct: 1.65,
         seed,
