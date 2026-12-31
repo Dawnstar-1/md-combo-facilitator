@@ -1109,6 +1109,7 @@ jobs:
           - ryzeal-ydk
           - meta-mdm-dec2026-artmage
           - meta-dc-dec2026-synchron-ftk
+          - supreme-king-pendulum-ydk
     defaults:
       run:
         shell: pwsh
@@ -1142,7 +1143,7 @@ jobs:
         run: pwsh -File scripts/build-native.ps1
       - name: Build OCG and derived caches
         run: node scripts/build-ocg-cache.mjs --with-derived
-      - name: Collect Gen-3 G2-Boosted Self-Play samples (16 G1 / 32 G2 @ 35s)
+      - name: Collect Gen-3 Deep Guided Self-Play samples (12 G1 / 12 G2 @ 60s uncontended)
         env:
           DECK: ${{ matrix.deck }}
         run: |
@@ -1154,7 +1155,7 @@ jobs:
             --g2-model data/models/universal-az-g2.best.json `
             --out-g1 "data/uni-gen3-samples/$env:DECK-gen3-g1.jsonl" `
             --out-g2 "data/uni-gen3-samples/$env:DECK-gen3-g2.jsonl" `
-            --hands 16 --g2-hands 32 --ms 35000 --hidden 256 --threads 4 --workers 4 --seed 20270101
+            --hands 12 --g2-hands 12 --ms 60000 --hidden 256 --threads 4 --workers 1 --seed 20270101
       - name: Upload Gen-3 samples
         if: always()
         uses: actions/upload-artifact@v4
@@ -1225,31 +1226,31 @@ jobs:
           node scripts/train-universal-backbone.mjs `
             --mode eval-zeroshot `
             --eval-label "Gen-2 Champion" `
-            --holdout-decks meta-mdm-dec2026-unchained-pure-impulse,supreme-king-pendulum-ydk,witchcrafter-endymion,meta-mdm-dec2026-branded-chaos-ritual `
+            --holdout-decks meta-mdm-dec2026-unchained-pure-impulse,dracotail-branded,witchcrafter-endymion,meta-mdm-dec2026-branded-chaos-ritual `
             --g1-model data/models/universal-az-g1.best.json `
             --g2-model data/models/universal-az-g2.best.json `
             --base-json data/models/universal-gen3-base.json `
             --json-out data/models/universal-zeroshot-gen2-check.json `
             --out data/models/universal-zeroshot-gen2-check-report.md `
-            --hands 16 --eval-ms 5000 --seed 20261229 --threads 4 --workers 4
+            --hands 16 --eval-ms 5000 --seed 20261229 --threads 4 --workers 2
       - name: Eval Gen-3 Candidate on 4 Unseen Holdout Decks (reuse baseline)
         run: |
           node scripts/train-universal-backbone.mjs `
             --mode eval-zeroshot `
-            --eval-label "Gen-3 (G2-Boosted)" `
-            --holdout-decks meta-mdm-dec2026-unchained-pure-impulse,supreme-king-pendulum-ydk,witchcrafter-endymion,meta-mdm-dec2026-branded-chaos-ritual `
+            --eval-label "Gen-3 (60s Distilled)" `
+            --holdout-decks meta-mdm-dec2026-unchained-pure-impulse,dracotail-branded,witchcrafter-endymion,meta-mdm-dec2026-branded-chaos-ritual `
             --g1-model data/models/universal-az-g1-gen3.json `
             --g2-model data/models/universal-az-g2-gen3.json `
             --base-json data/models/universal-gen3-base.json `
             --json-out data/models/universal-zeroshot-gen3.json `
             --out data/models/universal-zeroshot-gen3-report.md `
-            --hands 16 --eval-ms 5000 --seed 20261229 --threads 4 --workers 4
+            --hands 16 --eval-ms 5000 --seed 20261229 --threads 4 --workers 2
       - name: Run Gen-3 Promotion Gate + 2-Deck Speed-Equivalence Probe (5s vs 15s)
         run: |
           node scripts/train-universal-backbone.mjs `
             --mode promote-gate `
             --cand1-label "Gen-2 Champion" `
-            --cand2-label "Gen-3 (G2-Boosted)" `
+            --cand2-label "Gen-3 (60s Distilled)" `
             --gen1-json data/models/universal-zeroshot-gen2-check.json `
             --gen2-json data/models/universal-zeroshot-gen3.json `
             --gen1-g1 data/models/universal-az-g1.best.json `
@@ -1260,7 +1261,7 @@ jobs:
             --out-g2 data/models/universal-az-g2.best.json `
             --out-report data/models/universal-gen3-report.md `
             --speed-deck witchcrafter-endymion,meta-mdm-dec2026-unchained-pure-impulse `
-            --hands 8 --seed 20261229 --threads 4 --workers 4
+            --hands 8 --seed 20261229 --threads 4 --workers 2
       - name: Upload Gen-3 Universal Backbone champion and reports
         if: always()
         uses: actions/upload-artifact@v4
