@@ -32,6 +32,7 @@ const REACT_MODE = getFlag("react-mode", "chokepoint");
 const REACT_MODEL = getFlag("react-model", "") ? path.resolve(ROOT, getFlag("react-model", "")) : "";
 const EXPLORE_EPS_RAW = getFlag("explore-eps", "");
 const EXPLORE_EPS = EXPLORE_EPS_RAW !== "" ? Number(EXPLORE_EPS_RAW) : null;
+const ACTIVE_ROLLOUTS = Math.max(0, Number(getFlag("active-rollouts", "0")));
 const G1_MODEL = path.resolve(ROOT, getFlag("g1-model", path.join("data", "models", "universal-az-g1.best.json")));
 const G2_MODEL = path.resolve(ROOT, getFlag("g2-model", path.join("data", "models", "universal-az-g2.best.json")));
 const TRAIN_OUT = getFlag("train-out", "") ? path.resolve(ROOT, getFlag("train-out", "")) : "";
@@ -233,8 +234,9 @@ function buildReq(assets, p0, p1, seed, p0Mode, p1Mode, exportReact = false) {
     maxTurns: MAX_TURNS,
     exportReactSamples: exportReact,
     counterfactualBudget: CF_BUDGET,
-    p0: { mainDeck: p0.mainDeck, extraDeck: p0.extraDeck, deckProfile: p0.deckProfile, g1ModelPath: G1_MODEL, g2ModelPath: G2_MODEL, reactModelPath: REACT_MODEL, reactMode: p0Mode, ...epsObj },
-    p1: { mainDeck: p1.mainDeck, extraDeck: p1.extraDeck, deckProfile: p1.deckProfile, g1ModelPath: G1_MODEL, g2ModelPath: G2_MODEL, reactModelPath: REACT_MODEL, reactMode: p1Mode, ...epsObj },
+    activeRollouts: ACTIVE_ROLLOUTS,
+    p0: { mainDeck: p0.mainDeck, extraDeck: p0.extraDeck, deckProfile: p0.deckProfile, g1ModelPath: G1_MODEL, g2ModelPath: G2_MODEL, reactModelPath: REACT_MODEL, reactMode: p0Mode, activeRollouts: ACTIVE_ROLLOUTS, ...epsObj },
+    p1: { mainDeck: p1.mainDeck, extraDeck: p1.extraDeck, deckProfile: p1.deckProfile, g1ModelPath: G1_MODEL, g2ModelPath: G2_MODEL, reactModelPath: REACT_MODEL, reactMode: p1Mode, activeRollouts: ACTIVE_ROLLOUTS, ...epsObj },
   };
 }
 

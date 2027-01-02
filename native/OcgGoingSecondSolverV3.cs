@@ -450,6 +450,17 @@ public class OcgGoingSecondSolverV3
         public bool IsPostBranch;
     }
 
+    private class G2PlanStep
+    {
+        public string actionKey;
+        public string actionType;
+        public string cardName;
+        public uint cardCode;
+        public uint loc;
+        public List<string> subCardNames = new List<string>();
+        public List<int> subOptions = new List<int>();
+    }
+
     private class WorldBest
     {
         public int Visits;
@@ -462,6 +473,7 @@ public class OcgGoingSecondSolverV3
         public int Mp2Int;
         public string EndboardSummary = "(none)";
         public List<string> Steps = new List<string>();
+        public List<G2PlanStep> PlanSteps = new List<G2PlanStep>();
         public List<string> BaitedOppCards = new List<string>();
         public List<StepSampleRec> Samples = new List<StepSampleRec>();
     }
@@ -480,6 +492,7 @@ public class OcgGoingSecondSolverV3
         public int DamageDealt;
         public int Mp2Int;
         public List<string> Steps = new List<string>();
+        public List<G2PlanStep> PlanSteps = new List<G2PlanStep>();
         public List<string> BaitedOppCards = new List<string>();
         public string EndboardSummary = "(none)";
         public WorldBest[] Worlds;
@@ -2373,6 +2386,7 @@ public class OcgGoingSecondSolverV3
 
             var decisions = new List<DecisionRecord>();
             var steps = new List<string>();
+            var planSteps = new List<G2PlanStep>();
             var stepSamples = new List<StepSampleRec>();
             var visited = new HashSet<string>();
             string firstKey = null, firstLabel = null;
@@ -2383,6 +2397,7 @@ public class OcgGoingSecondSolverV3
             int bestOppRem = initOppCards, bestOppLP = initOppLP, bestMp2Int = 0;
             string bestSum = "(none)";
             List<string> bestSteps = new List<string>();
+            List<G2PlanStep> bestPlanSteps = new List<G2PlanStep>();
             List<string> bestBaited = new List<string>();
 
             for (int step = 0; step < 38; step++)
@@ -2463,7 +2478,7 @@ public class OcgGoingSecondSolverV3
                     BoardState afterAtk = GetBoard(duel);
                     bool iOtk, iClr; int iMp2; string iSum;
                     double sc = ScoreGoingSecondState(afterAtk, tr, initOppCards, initOppThreat, initOppLP, steps.Count, out iOtk, out iClr, out iMp2, out iSum);
-                    if (iOtk) { bestScore = sc; bestOtk = iOtk; bestCleared = iClr; bestOppRem = afterAtk.OppMZone.Count + afterAtk.OppSZone.Count; bestOppLP = tr.P1LP; bestMp2Int = iMp2; bestSum = iSum; bestSteps = new List<string>(steps); bestBaited = new List<string>(tr.OppFiredCards); break; }
+                    if (iOtk) { bestScore = sc; bestOtk = iOtk; bestCleared = iClr; bestOppRem = afterAtk.OppMZone.Count + afterAtk.OppSZone.Count; bestOppLP = tr.P1LP; bestMp2Int = iMp2; bestSum = iSum; bestSteps = new List<string>(steps); bestPlanSteps = new List<G2PlanStep>(planSteps); bestBaited = new List<string>(tr.OppFiredCards); break; }
                     continue;
                 }
 
@@ -2593,6 +2608,15 @@ public class OcgGoingSecondSolverV3
                 tr.LastP0ActCard = actCards[pickA];
                 tr.LastP0ActType = actTypes[pickA];
                 steps.Add(labels[pickA]);
+                var curPlanStep = new G2PlanStep
+                {
+                    actionKey = keys[pickA],
+                    actionType = actTypes[pickA],
+                    cardName = actCards[pickA],
+                    cardCode = actCodes[pickA],
+                    loc = actLocs[pickA]
+                };
+                planSteps.Add(curPlanStep);
                 if (traceMe) DiagLog("STEP " + step + ": " + labels[pickA] + " (" + keys[pickA] + ")");
 
                 int handBefore = board.Hand.Count;
@@ -2650,6 +2674,7 @@ public class OcgGoingSecondSolverV3
                             TtNode dn;
                             oi = PickTtChoice(sig + "|" + keys[pickA] + "|OPT" + subG, ok, decisions, step, rng, worldIdx, null, false, out dn);
                         }
+                        curPlanStep.subOptions.Add(oi);
                         OCG_DuelSetResponse(duel, Int32Bytes(oi), 4); p = Advance(duel, ref hint, tr, actCards[pickA], actTypes[pickA]); continue;
                     }
                     if (p.Type == MSG_SELECT_CARD || p.Type == MSG_SELECT_TRIBUTE)
@@ -2698,6 +2723,7 @@ public class OcgGoingSecondSolverV3
                             }
                             else chosen = p.Cards.OrderBy(c => _dynamicBosses.ContainsKey(c.Name) ? 1 : 0).ThenBy(_ => rng.Next()).Take(Math.Max(1, (int)p.Min)).ToList();
                         }
+                        foreach (var cc in chosen) curPlanStep.subCardNames.Add(cc.Name);
                         byte[] r = EncodeCardIndices(chosen.Select(c => c.Index).ToList());
                         OCG_DuelSetResponse(duel, r, (uint)r.Length); p = Advance(duel, ref hint, tr, actCards[pickA], actTypes[pickA]); continue;
                     }
@@ -2725,6 +2751,7 @@ public class OcgGoingSecondSolverV3
                             }
                             else pi = dist[0].Index;
                         }
+                        if (pi >= 0 && pi < p.Cards.Count) curPlanStep.subCardNames.Add(p.Cards[pi].Name);
                         byte[] r = EncodeUnselect(pi, false); OCG_DuelSetResponse(duel, r, (uint)r.Length); p = Advance(duel, ref hint, tr, actCards[pickA], actTypes[pickA]); continue;
                     }
                     if (p.Type == MSG_SELECT_SUM)
@@ -2769,7 +2796,7 @@ public class OcgGoingSecondSolverV3
             if (!bestOtk)
             {
                 bestScore = fSc; bestOtk = fOtk; bestCleared = fClr; bestOppRem = fb.OppMZone.Count + fb.OppSZone.Count;
-                bestOppLP = tr.P1LP; bestMp2Int = fMp2; bestSum = fSum; bestSteps = new List<string>(steps); bestBaited = new List<string>(tr.OppFiredCards);
+                bestOppLP = tr.P1LP; bestMp2Int = fMp2; bestSum = fSum; bestSteps = new List<string>(steps); bestPlanSteps = new List<G2PlanStep>(planSteps); bestBaited = new List<string>(tr.OppFiredCards);
             }
             if (bestScore > Volatile.Read(ref _globalBestScore)) Volatile.Write(ref _globalBestScore, bestScore);
 
@@ -2818,14 +2845,14 @@ public class OcgGoingSecondSolverV3
                     {
                         wb.BestScore = bestScore; wb.IsOtk = bestOtk; wb.BoardCleared = bestCleared;
                         wb.OppRemainingCards = bestOppRem; wb.OppLP = bestOppLP; wb.DamageDealt = Math.Max(0, initOppLP - Math.Max(0, bestOppLP));
-                        wb.Mp2Int = bestMp2Int; wb.EndboardSummary = bestSum; wb.Steps = bestSteps; wb.BaitedOppCards = bestBaited;
+                        wb.Mp2Int = bestMp2Int; wb.EndboardSummary = bestSum; wb.Steps = bestSteps; wb.PlanSteps = bestPlanSteps; wb.BaitedOppCards = bestBaited;
                         if (_exportAzSamples) wb.Samples = stepSamples;
                     }
                     if (bestScore > br.BestScore)
                     {
                         br.BestScore = bestScore; br.IsOtk = bestOtk; br.BoardCleared = bestCleared;
                         br.OppRemainingCards = bestOppRem; br.OppLP = bestOppLP; br.DamageDealt = Math.Max(0, initOppLP - Math.Max(0, bestOppLP));
-                        br.Mp2Int = bestMp2Int; br.EndboardSummary = bestSum; br.Steps = bestSteps; br.BaitedOppCards = bestBaited;
+                        br.Mp2Int = bestMp2Int; br.EndboardSummary = bestSum; br.Steps = bestSteps; br.PlanSteps = bestPlanSteps; br.BaitedOppCards = bestBaited;
                     }
                 }
             }
@@ -3119,6 +3146,7 @@ public class OcgGoingSecondSolverV3
             { "mp2Int", b.Mp2Int },
             { "endboardSummary", b.EndboardSummary },
             { "steps", b.Steps },
+            { "planSteps", b.PlanSteps },
             { "baitedOppCards", b.BaitedOppCards },
             { "visits", b.Visits }
         }).ToList();

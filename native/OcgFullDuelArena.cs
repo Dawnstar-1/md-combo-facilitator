@@ -95,6 +95,7 @@ public class OcgFullDuelArena
     private const int MSG_ANNOUNCE_NUMBER      = 143;
 
     private const ushort PHASE_DRAW         = 0x01;
+    private const ushort PHASE_STANDBY      = 0x02;
     private const ushort PHASE_MAIN1        = 0x04;
     private const ushort PHASE_BATTLE_START = 0x08;
     private const ushort PHASE_BATTLE_STEP  = 0x10;
@@ -256,17 +257,34 @@ public class OcgFullDuelArena
         public float Bv;
     }
 
+    private class ScriptedPlanStep
+    {
+        public string ActionKey = "";
+        public string ActionType = "";
+        public string CardName = "";
+        public uint CardCode = 0;
+        public uint Loc = 0;
+        public List<string> SubCardNames = new List<string>();
+        public List<int> SubOptions = new List<int>();
+        public List<string> SubChains = new List<string>();
+    }
+
     private class PlayerCfg
     {
         public uint[] MainDeck = new uint[0];
         public uint[] ExtraDeck = new uint[0];
         public uint[] FixedHand = new uint[0];
+        public uint[] ExactHand = new uint[0];
+        public uint[] ExactDeck = new uint[0];
         public uint[] ShuffledDeck = new uint[0];
         public uint[] DrawOrderHand = new uint[0];
+        public List<ScriptedPlanStep> T1Plan = null;
+        public List<ScriptedPlanStep> T2Plan = null;
         public string ReactMode = "chokepoint"; // greedy | chokepoint | az | counterfactual
         public double ExploreEps = 0.0;
         public int ThinkMs = 600;
         public int RolloutsPerStep = 8;
+        public int ActiveRollouts = 0;
         public AzModelV3 G1Model;
         public AzModelV3 G2Model;
         public AzModelV3 ReactModel;
@@ -333,10 +351,25 @@ public class OcgFullDuelArena
         public bool[] DrawHtFired = new bool[2];
         public int[] MacroStepsThisTurn = new int[2];
         public int P0T1BoardInt;
+        public int P0T1FieldInt;
         public int P1HandtrapsFired;
         public int P0InterruptsFired;
         public int P1InterruptsFired;
         public int P0HandtrapsFired;
+        public ScriptedPlanStep ActiveScriptedStep = null;
+        public int SubCardCursor = 0;
+        public int SubOptCursor = 0;
+        public int SubChainCursor = 0;
+        public int T1PlanCursor = 0;
+        public int T2PlanCursor = 0;
+        public bool T1PlanFailed = false;
+        public bool T2PlanFailed = false;
+        public int T1PlanStepsMatched = 0;
+        public int T1PlanStepsTotal = 0;
+        public int T2PlanStepsMatched = 0;
+        public int T2PlanStepsTotal = 0;
+        public bool StopAtTurn2Start = false;
+        public bool StoppedAtTurn2Start = false;
         public HashSet<string>[] FiredCards = new HashSet<string>[]
         {
             new HashSet<string>(StringComparer.OrdinalIgnoreCase),
@@ -354,6 +387,18 @@ public class OcgFullDuelArena
         public int OverrideCandK;
         public int MaxTurns = 6;
         public bool IsCounterfactualFork;
+        public int PlanningForPlayer = -1;
+        public int StopAfterTurn = 0;
+        public double PlanTemp = 0.0;
+        public List<Tuple<int, byte[], int>> RecordedPlan = null;
+        public List<Tuple<int, byte[]>> ActivePlan = null;
+        public int ActivePlanTurn = -1;
+        public int ActivePlanPlayer = -1;
+        public int ActivePlanCursor = 0;
+        public bool OppActedSincePlan = false;
+        public int ReplanCountThisTurn = 0;
+        public int RestoreAtReplayEnd = -1;
+        public RecordedChoice PlanStateSnap = null;
     }
 
     private static readonly JavaScriptSerializer _ser = new JavaScriptSerializer { MaxJsonLength = 128 * 1024 * 1024 };
@@ -627,6 +672,34 @@ public class OcgFullDuelArena
         }
     }
 
+    private static List<ScriptedPlanStep> ParseScriptedPlan(object o)
+    {
+        var arr = o as ArrayList;
+        if (arr == null || arr.Count == 0) return null;
+        var list = new List<ScriptedPlanStep>(arr.Count);
+        foreach (object item in arr)
+        {
+            var d = item as Dictionary<string, object>;
+            if (d == null) continue;
+            var step = new ScriptedPlanStep
+            {
+                ActionKey = d.ContainsKey("actionKey") ? Convert.ToString(d["actionKey"]) : "",
+                ActionType = d.ContainsKey("actionType") ? Convert.ToString(d["actionType"]).ToUpperInvariant() : "",
+                CardName = d.ContainsKey("cardName") ? Convert.ToString(d["cardName"]) : "",
+                CardCode = d.ContainsKey("cardCode") ? Convert.ToUInt32(d["cardCode"]) : 0u,
+                Loc = d.ContainsKey("loc") ? Convert.ToUInt32(d["loc"]) : 0u
+            };
+            if (d.ContainsKey("subCardNames") && d["subCardNames"] is ArrayList)
+                foreach (object s in (ArrayList)d["subCardNames"]) step.SubCardNames.Add(Convert.ToString(s));
+            if (d.ContainsKey("subOptions") && d["subOptions"] is ArrayList)
+                foreach (object x in (ArrayList)d["subOptions"]) step.SubOptions.Add(Convert.ToInt32(x));
+            if (d.ContainsKey("subChains") && d["subChains"] is ArrayList)
+                foreach (object c in (ArrayList)d["subChains"]) step.SubChains.Add(Convert.ToString(c));
+            list.Add(step);
+        }
+        return list.Count > 0 ? list : null;
+    }
+
     private static PlayerCfg ParsePlayerCfg(Dictionary<string, object> d, Dictionary<uint, OppProfile> sharedOpp)
     {
         var pc = new PlayerCfg();
@@ -634,10 +707,15 @@ public class OcgFullDuelArena
         if (d.ContainsKey("mainDeck")) pc.MainDeck = ToUintArr(d["mainDeck"]);
         if (d.ContainsKey("extraDeck")) pc.ExtraDeck = ToUintArr(d["extraDeck"]);
         if (d.ContainsKey("hand")) pc.FixedHand = ToUintArr(d["hand"]);
+        if (d.ContainsKey("exactHand")) pc.ExactHand = ToUintArr(d["exactHand"]);
+        if (d.ContainsKey("exactDeck")) pc.ExactDeck = ToUintArr(d["exactDeck"]);
+        if (d.ContainsKey("t1Plan")) pc.T1Plan = ParseScriptedPlan(d["t1Plan"]);
+        if (d.ContainsKey("t2Plan")) pc.T2Plan = ParseScriptedPlan(d["t2Plan"]);
         if (d.ContainsKey("reactMode")) pc.ReactMode = Convert.ToString(d["reactMode"]).ToLowerInvariant();
         if (d.ContainsKey("exploreEps")) pc.ExploreEps = Convert.ToDouble(d["exploreEps"], CultureInfo.InvariantCulture);
         if (d.ContainsKey("thinkMs")) pc.ThinkMs = Math.Max(0, Convert.ToInt32(d["thinkMs"]));
         if (d.ContainsKey("rolloutsPerStep")) pc.RolloutsPerStep = Math.Max(0, Convert.ToInt32(d["rolloutsPerStep"]));
+        if (d.ContainsKey("activeRollouts")) pc.ActiveRollouts = Math.Max(0, Convert.ToInt32(d["activeRollouts"]));
         if (d.ContainsKey("g1ModelPath")) pc.G1Model = LoadModelCached(Convert.ToString(d["g1ModelPath"]), UNIV_OWN_DIM);
         if (d.ContainsKey("g2ModelPath")) pc.G2Model = LoadModelCached(Convert.ToString(d["g2ModelPath"]), UNIV_OWN_DIM + OPP_FEAT_DIM);
         if (d.ContainsKey("reactModelPath")) pc.ReactModel = LoadModelCached(Convert.ToString(d["reactModelPath"]), REACT_STATE_DIM);
@@ -853,6 +931,46 @@ public class OcgFullDuelArena
             if ((selfLm & dir) != 0 && (oce.LinkMarker & opp) != 0) co++;
         }
         return co;
+    }
+
+    private static void EvaluatePlayerBoardFieldOnly(BoardState b, PlayerCfg pc, out int fieldInts, out double fieldScore)
+    {
+        fieldInts = 0;
+        fieldScore = 0.0;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var m in b.MZone)
+        {
+            if ((m.Pos & POS_FACEUP) == 0) continue;
+            BossInfo bi;
+            if (pc.Bosses.TryGetValue(m.Name, out bi) && bi.Zone == "MZONE" && seen.Add(m.Name))
+            {
+                if (bi.ScaleByAtk800) { int n = Math.Max(1, Math.Min(4, m.Attack / 800)); fieldInts += n; fieldScore += n * 1.45; }
+                else if (bi.ScaleByOverlay) { int n = Math.Max(0, Math.Min(3, m.OverlayCount)); if (n > 0) { fieldInts += n; fieldScore += bi.Score + (n - 1) * 1.15; } }
+                else if (bi.ScaleByCoLink)
+                {
+                    CardEntry mce;
+                    uint lm = _cards.TryGetValue(m.Code, out mce) ? mce.LinkMarker : 0u;
+                    int co = CountCoLinksAt(b.MZone, m.Seq, lm);
+                    if (co > 0) { int n = Math.Min(3, co); fieldInts += n; fieldScore += bi.Score + (n - 1) * 1.15; }
+                }
+                else { fieldInts += bi.IntCount; fieldScore += bi.Score; }
+            }
+            else if (m.Attack >= 2000) fieldScore += 0.25;
+        }
+        foreach (var sz in b.SZone)
+        {
+            BossInfo bi;
+            if (pc.Bosses.TryGetValue(sz.Name, out bi) && bi.Zone == "SZONE" && seen.Add("SZ:" + sz.Name))
+            { fieldInts += bi.IntCount; fieldScore += bi.Score; }
+            else if (pc.Settable.TryGetValue(sz.Name, out bi) && seen.Add("SET:" + sz.Name))
+            { fieldInts += bi.IntCount; fieldScore += bi.Score; }
+        }
+        foreach (var g in b.GY)
+        {
+            BossInfo bi;
+            if (pc.GyDisrupts.TryGetValue(g.Name, out bi) && seen.Add("GY:" + g.Name))
+            { fieldInts += bi.IntCount; fieldScore += bi.Score; }
+        }
     }
 
     private static void EvaluatePlayerBoard(BoardState b, PlayerCfg pc, out int ints, out double score)
@@ -1322,26 +1440,96 @@ public class OcgFullDuelArena
         }
         if (avail.Count == 0) return new byte[] { pid, (byte)LOCATION_MZONE, 0 };
         var pick = avail[0];
-        if (duel != IntPtr.Zero && avail[0].Item2 == LOCATION_MZONE)
+        // Deterministic EMZ-first placement (100% identical across Phase A, Phase B replay, PlanTurn, and counterfactual forks!)
+        foreach (var a in avail)
         {
-            var mz = QueryZone(duel, pid, LOCATION_MZONE);
-            if (actType == "LINK")
-            {
-                uint myLm = 0u;
-                foreach (var kv in _cards) if (string.Equals(kv.Value.Name, actCard, StringComparison.OrdinalIgnoreCase)) { myLm = kv.Value.LinkMarker; break; }
-                int bestScore = int.MinValue;
-                foreach (var a in avail)
-                {
-                    if (a.Item1 != pid || a.Item2 != LOCATION_MZONE) continue;
-                    int co = CountCoLinksAt(mz, a.Item3, myLm);
-                    int sc = co * 10 + (a.Item3 >= 5 ? 3 : 1);
-                    if (sc > bestScore) { bestScore = sc; pick = a; }
-                }
-            }
+            if (a.Item1 == pid && a.Item2 == LOCATION_MZONE && a.Item3 >= 5) { pick = a; break; }
         }
         byte[] r = new byte[Math.Max(1, (int)count) * 3];
         for (int k = 0; k < Math.Max(1, (int)count); k++) { r[k * 3] = pick.Item1; r[k * 3 + 1] = pick.Item2; r[k * 3 + 2] = pick.Item3; }
         return r;
+    }
+
+    private static bool EvalAnnounceFilter(CardEntry ce, ulong[] ops)
+    {
+        if (ce == null) return false;
+        if (ops == null || ops.Length == 0) return true;
+        bool allowAliases = false;
+        bool allowTokens = false;
+        var st = new Stack<ulong>(ops.Length + 4);
+        for (int i = 0; i < ops.Length; i++)
+        {
+            ulong op = ops[i];
+            if (op == 0x4000000000000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a + b); }
+            else if (op == 0x4000000100000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a - b); }
+            else if (op == 0x4000000200000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a * b); }
+            else if (op == 0x4000000300000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(b != 0 ? a / b : 0UL); }
+            else if (op == 0x4000000400000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push((a != 0 && b != 0) ? 1UL : 0UL); }
+            else if (op == 0x4000000500000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push((a != 0 || b != 0) ? 1UL : 0UL); }
+            else if (op == 0x4000000600000000UL) { if (st.Count < 1) return false; ulong a = st.Pop(); st.Push((ulong)(-(long)a)); }
+            else if (op == 0x4000000700000000UL) { if (st.Count < 1) return false; ulong a = st.Pop(); st.Push(a == 0 ? 1UL : 0UL); }
+            else if (op == 0x4000000800000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a & b); }
+            else if (op == 0x4000000900000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a | b); }
+            else if (op == 0x4000001000000000UL) { if (st.Count < 1) return false; ulong a = st.Pop(); st.Push(~a); }
+            else if (op == 0x4000001100000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a ^ b); }
+            else if (op == 0x4000001200000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a << (int)(b & 63UL)); }
+            else if (op == 0x4000001300000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a >> (int)(b & 63UL)); }
+            else if (op == 0x4000001400000000UL) { allowAliases = true; }
+            else if (op == 0x4000001500000000UL) { allowTokens = true; }
+            else if (op == 0x4000010000000000UL)
+            {
+                if (st.Count < 1) return false;
+                uint c = (uint)st.Pop();
+                st.Push((ce.Code == c || (allowAliases && ce.Alias == c)) ? 1UL : 0UL);
+            }
+            else if (op == 0x4000010100000000UL)
+            {
+                if (st.Count < 1) return false;
+                ushort sc = (ushort)(st.Pop() & 0xffffUL);
+                bool hit = false;
+                if (ce.Setcodes != null)
+                {
+                    for (int k = 0; k < ce.Setcodes.Length; k++)
+                    {
+                        ushort s = ce.Setcodes[k];
+                        if ((s & 0x0fff) == (sc & 0x0fff) && (s & sc) == sc) { hit = true; break; }
+                    }
+                }
+                st.Push(hit ? 1UL : 0UL);
+            }
+            else if (op == 0x4000010200000000UL) { if (st.Count < 1) return false; uint t = (uint)st.Pop(); st.Push((ce.Type & t) != 0 ? 1UL : 0UL); }
+            else if (op == 0x4000010300000000UL) { if (st.Count < 1) return false; ulong r = st.Pop(); st.Push((ce.Race & r) != 0 ? 1UL : 0UL); }
+            else if (op == 0x4000010400000000UL) { if (st.Count < 1) return false; uint a = (uint)st.Pop(); st.Push((ce.Attribute & a) != 0 ? 1UL : 0UL); }
+            else if (op == 0x4000010500000000UL) { st.Push(ce.Code); }
+            else if (op == 0x4000010600000000UL) { st.Push((ce.Setcodes != null && ce.Setcodes.Length > 0) ? ce.Setcodes[0] : 0UL); }
+            else if (op == 0x4000010700000000UL) { st.Push(ce.Type); }
+            else if (op == 0x4000010800000000UL) { st.Push(ce.Race); }
+            else if (op == 0x4000010900000000UL) { st.Push(ce.Attribute); }
+            else { st.Push(op); }
+        }
+        if (!allowTokens && (ce.Type & 0x4000u) != 0) return false;
+        return st.Count > 0 && st.Peek() != 0;
+    }
+
+    private static uint PickAnnouncedCard(byte pid, ulong[] ops, DuelState st, PlayerCfg[] players)
+    {
+        CardEntry ce;
+        if (ops != null && ops.Length > 0)
+        {
+            if (st.LastTriggerCode != 0 && _cards.TryGetValue(st.LastTriggerCode, out ce) && EvalAnnounceFilter(ce, ops))
+                return st.LastTriggerCode;
+            var mainMe = players[pid].MainDeck;
+            for (int i = 0; i < mainMe.Length; i++)
+                if (_cards.TryGetValue(mainMe[i], out ce) && EvalAnnounceFilter(ce, ops)) return mainMe[i];
+            var mainOpp = players[1 - pid].MainDeck;
+            for (int i = 0; i < mainOpp.Length; i++)
+                if (_cards.TryGetValue(mainOpp[i], out ce) && EvalAnnounceFilter(ce, ops)) return mainOpp[i];
+            foreach (var v in _cards.Values)
+                if (EvalAnnounceFilter(v, ops)) return v.Code;
+        }
+        if (st.LastTriggerCode != 0) return st.LastTriggerCode;
+        if (players[pid].MainDeck.Length > 0) return players[pid].MainDeck[0];
+        return 89631139u;
     }
 
     private static Prompt Advance(IntPtr duel, DuelState st, PlayerCfg[] players, ref ulong lastHint)
@@ -1385,6 +1573,19 @@ public class OcgFullDuelArena
                                 st.LastTriggerCode = 0;
                                 st.LastTriggerLoc = 0;
                                 st.LastTriggerPlayer = -1;
+                                st.MacroStepsThisTurn[0] = 0;
+                                st.MacroStepsThisTurn[1] = 0;
+                                st.FiredCards[0].Clear();
+                                st.FiredCards[1].Clear();
+                                st.DrawHtFired[0] = false;
+                                st.DrawHtFired[1] = false;
+                                st.ReplanCountThisTurn = 0;
+                                st.ActivePlan = null;
+                                st.ActivePlanCursor = 0;
+                                st.ActivePlanTurn = -1;
+                                st.ActivePlanPlayer = -1;
+                                st.OppActedSincePlan = false;
+                                if (st.StopAfterTurn > 0 && st.TurnNum > st.StopAfterTurn) return new Prompt { Type = MSG_WIN };
                                 if (st.TurnNum > st.MaxTurns) return new Prompt { Type = MSG_WIN };
                             }
                             else if (mType == MSG_NEW_PHASE)
@@ -1470,7 +1671,16 @@ public class OcgFullDuelArena
                             }
                             else if (mType == MSG_ANNOUNCE_CARD)
                             {
-                                uint code = st.LastTriggerCode != 0 ? st.LastTriggerCode : (players[0].MainDeck.Length > 0 ? players[0].MainDeck[0] : 46986414u);
+                                byte pid = ms.Position < ms.Length ? br.ReadByte() : (byte)0;
+                                long rem = ms.Length - ms.Position;
+                                uint cnt = 0;
+                                if (rem >= 4 && ((rem - 4) % 8 == 0)) cnt = br.ReadUInt32();
+                                else if (rem >= 1 && ((rem - 1) % 8 == 0)) cnt = br.ReadByte();
+                                uint maxOps = (uint)Math.Max(0L, (ms.Length - ms.Position) / 8);
+                                if (cnt > maxOps) cnt = maxOps;
+                                var ops = new ulong[cnt];
+                                for (uint i = 0; i < cnt; i++) ops[i] = br.ReadUInt64();
+                                uint code = PickAnnouncedCard(pid > 1 ? (byte)0 : pid, ops, st, players);
                                 OCG_DuelSetResponse(duel, BitConverter.GetBytes(code), 4); responded = true;
                             }
                             else if (mType == MSG_SELECT_BATTLECMD)
@@ -1658,6 +1868,12 @@ public class OcgFullDuelArena
 
     private static void PrepareHandsAndDecks(PlayerCfg pc, Random rng)
     {
+        if (pc.ExactHand != null && pc.ExactHand.Length > 0 && pc.ExactDeck != null)
+        {
+            pc.DrawOrderHand = pc.ExactHand;
+            pc.ShuffledDeck = pc.ExactDeck;
+            return;
+        }
         var rem = new List<uint>(pc.MainDeck);
         var hand = new List<uint>();
         if (pc.FixedHand != null && pc.FixedHand.Length > 0)
@@ -1698,7 +1914,7 @@ public class OcgFullDuelArena
         int ok = OCG_CreateDuel(out duel, ref opts);
         if (ok != 0 || duel == IntPtr.Zero) throw new Exception("OCG_CreateDuel failed: " + ok);
         OnReadScript(IntPtr.Zero, duel, "constant.lua");
-        byte[] compatShim = System.Text.Encoding.UTF8.GetBytes("if Duel and not Duel.GetReasonEffect then Duel.GetReasonEffect=function() return nil end end\n");
+        byte[] compatShim = System.Text.Encoding.UTF8.GetBytes("if Duel and not Duel.GetReasonEffect then Duel.GetReasonEffect=function() return nil end end\nif Duel and not Duel.GetReasonPlayer then Duel.GetReasonPlayer=function() return 0 end end\n");
         OCG_LoadScript(duel, compatShim, (uint)compatShim.Length, "arena_compat_shim.lua");
         OnReadScript(IntPtr.Zero, duel, "utility.lua");
         DealPlayerCards(duel, 0, players[0]);
@@ -1784,6 +2000,9 @@ public class OcgFullDuelArena
         int oppLp = me == 0 ? st.P1LP : st.P0LP;
         bool hasProbableLethal = (b.OppMZone.Count == 0 && totAtk >= oppLp) ||
             (b.OppMZone.Count > 0 && myMaxAtk >= oppMaxStat && b.MZone.Count >= b.OppMZone.Count + 1 && (totAtk - oppTotAtk) >= oppLp);
+        int ownInts; double ownBoardSc;
+        EvaluatePlayerBoard(b, pc, out ownInts, out ownBoardSc);
+        bool inPlanExplore = (st.PlanningForPlayer == me && st.PlanTemp > 0.01);
 
         double bestScore = -1e9;
         int bestIdx = cands.Count - 1;
@@ -1792,23 +2011,39 @@ public class OcgFullDuelArena
         {
             var c = cands[i];
             double s = 0.0;
-            if (c.Item2 == "END") s = -0.75;
+            if (c.Item2 == "END")
+            {
+                if (inPlanExplore && st.MacroStepsThisTurn[me] >= 2)
+                    s = (st.TurnNum == 1 && ownInts >= 2) ? 0.65 : 0.20;
+                else if (st.TurnNum == 1 && ownInts >= 3 && st.MacroStepsThisTurn[me] >= 4)
+                    s = 0.95;
+                else
+                    s = -0.75;
+            }
             else if (c.Item2 == "BP")
             {
-                s = hasProbableLethal ? 2.40 : ((st.MacroStepsThisTurn[me] >= 18 && (b.OppMZone.Count == 0 || myMaxAtk >= oppMinStat)) ? 0.25 : -0.15);
+                if (hasProbableLethal) s = 2.60;
+                else if (inPlanExplore && totAtk > 0) s = 0.60;
+                else s = (st.MacroStepsThisTurn[me] >= 18 && (b.OppMZone.Count == 0 || myMaxAtk >= oppMinStat)) ? 0.35 : -0.15;
             }
             else
             {
                 double br = GetBridgeScore(pc, other, c.Item5);
                 s = 0.55 + br * 0.90;
-                if (c.Item2 == "SET") s = (st.CurrentPhase == PHASE_MAIN2 || st.MacroStepsThisTurn[me] >= 8) ? 1.15 : 0.35;
-                if (pc.TurnLocks.Contains(c.Item5)) s -= 0.45;
+                if (c.Item2 == "SET") s = (st.CurrentPhase == PHASE_MAIN2 || st.MacroStepsThisTurn[me] >= 6 || (st.TurnNum == 1 && ownInts >= 2)) ? 1.25 : 0.35;
+                if (pc.TurnLocks.Contains(c.Item5)) s -= (cands.Count > 2 ? 1.25 : 0.45);
                 if (pc.Bosses.ContainsKey(c.Item5)) s += 0.35;
             }
             if (nnLogits != null) s += nnLogits[i] * 0.85;
-            if (pc.ExploreEps > 0.0 && c.Item2 != "BP" && c.Item2 != "END") s += (rng.NextDouble() - 0.5) * pc.ExploreEps;
+            if (pc.ExploreEps > 0.0 && st.PlanningForPlayer < 0 && c.Item2 != "BP" && c.Item2 != "END") s += (rng.NextDouble() - 0.5) * pc.ExploreEps;
             scores[i] = s;
             if (s > bestScore) { bestScore = s; bestIdx = i; }
+        }
+        if (inPlanExplore && cands.Count > 1)
+        {
+            var fScores = new float[scores.Length];
+            for (int i = 0; i < scores.Length; i++) fScores[i] = (float)scores[i];
+            bestIdx = PickSoftmax(fScores, rng, st.PlanTemp);
         }
         var chosen = cands[bestIdx];
         if (chosen.Item2 != "END" && chosen.Item2 != "BP")
@@ -1819,7 +2054,7 @@ public class OcgFullDuelArena
             if (me == 0) { st.LastActCardP0 = chosen.Item5; st.LastActTypeP0 = chosen.Item2; }
             else { st.LastActCardP1 = chosen.Item5; st.LastActTypeP1 = chosen.Item2; }
         }
-        if (Environment.GetEnvironmentVariable("ARENA_DIAG") == "1")
+        if (Environment.GetEnvironmentVariable("ARENA_DIAG") == "1" && st.PlanningForPlayer < 0)
             Console.Error.WriteLine("[IDLE] T=" + st.TurnNum + " me=" + me + " pick=" + chosen.Item2 + ":" + chosen.Item5 + " (sums=" + p.Summons.Count + " sps=" + p.SpSummons.Count + " acts=" + p.Activates.Count + " sets=" + p.SSets.Count + ")");
         return Int32Bytes(chosen.Item1);
     }
@@ -1866,16 +2101,57 @@ public class OcgFullDuelArena
         var other = players[opp];
         bool isMyOwnTurn = (st.TurnNum % 2 == 1 ? (me == 0) : (me == 1));
         bool oppTriggered = (st.LastTriggerPlayer == opp);
+        bool isPlanOpp = (st.PlanningForPlayer >= 0 && me != st.PlanningForPlayer);
 
-        // Filter candidates to legal proactive/reactive plays (skip own Turn-1 pure opp-turn traps only if self-chaining)
+        // Scripted own-turn chain match FIRST (fixes True Light / Maliss traps in Turn-1 combos!)
+        if (st.PlanningForPlayer < 0 && st.ActiveScriptedStep != null && st.SubChainCursor < st.ActiveScriptedStep.SubChains.Count)
+        {
+            string wantCh = st.ActiveScriptedStep.SubChains[st.SubChainCursor];
+            var chMatch = p.Chains.FirstOrDefault(c => string.Equals(c.Name, wantCh, StringComparison.OrdinalIgnoreCase));
+            if (chMatch != null)
+            {
+                st.SubChainCursor++;
+                st.CurrentChainLen++;
+                st.LastTriggerCode = chMatch.Code;
+                st.LastTriggerPlayer = me;
+                return Int32Bytes(chMatch.Index);
+            }
+        }
+
+        // Prevent self-chain piling on opponent's turn (wait for CL2 interruption to resolve before chaining another!)
+        if (!isMyOwnTurn && !p.Forced && st.CurrentChainLen > 0 && st.LastTriggerPlayer == me)
+            return Int32Bytes(-1);
+
+        bool oppFieldEmpty = false;
+        if (!isMyOwnTurn && !p.Forced)
+        {
+            var oppChkBoard = GetBoard(duel, me);
+            oppFieldEmpty = (oppChkBoard.OppMZone.Count == 0 && oppChkBoard.OppSZone.Count == 0);
+        }
+
+        // Filter candidates to legal proactive/reactive plays
         var valid = new List<CardRef>();
         foreach (var ch in p.Chains)
         {
-            if (isMyOwnTurn && !oppTriggered && (pc.Handtraps.Contains(ch.Name) || pc.OppTurnOnly.Contains(ch.Name))) continue;
+            // Strict Zero-Peeking during active player's turn planning: never peek/activate opp hidden hand!
+            if (isPlanOpp && ch.Loc == LOCATION_HAND) continue;
+            // On own turn with no opp trigger, never waste handtraps, opp-turn traps, negates, or disruption bosses
+            if (isMyOwnTurn && !oppTriggered && (pc.Handtraps.Contains(ch.Name) || pc.OppTurnOnly.Contains(ch.Name) || pc.DefNegates.Contains(ch.Name) || pc.Bosses.ContainsKey(ch.Name) || pc.Settable.ContainsKey(ch.Name))) continue;
+            // In opp Draw/Standby Phase before any opp trigger, only allow Maxx C / Mulcharmy or Draw-Phase QPs
+            if (!isMyOwnTurn && st.CurrentPhase < PHASE_MAIN1 && !oppTriggered && !_drawHtCodes.Contains(ch.Code) && !pc.DrawPhaseQP.Contains(ch.Name)) continue;
+            // Prevent empty-field pure-removal self-pop suicide (e.g. Detonator/Drident firing with zero opponent field targets!)
+            if (oppFieldEmpty && !pc.Handtraps.Contains(ch.Name) && !_drawHtCodes.Contains(ch.Code))
+            {
+                var cProf = GetOppProfile(pc, ch.Code);
+                bool pureFieldRemoval = (cProf.TargetedRemoval || cProf.NonTargetedRemoval) &&
+                    !cProf.OmniNegate && !cProf.MonsterNegate && !cProf.SpellTrapNegate &&
+                    !cProf.GyDisruption && !cProf.QuickTagOut;
+                if (pureFieldRemoval) continue;
+            }
             if (st.FiredCards[me].Contains(ch.Name) && ch.Loc != LOCATION_MZONE) continue;
             valid.Add(ch);
         }
-        if (Environment.GetEnvironmentVariable("ARENA_DIAG") == "1")
+        if (Environment.GetEnvironmentVariable("ARENA_DIAG") == "1" && st.PlanningForPlayer < 0)
             Console.Error.WriteLine("[CH] T=" + st.TurnNum + " ph=" + st.CurrentPhase + " me=" + me + " myTurn=" + isMyOwnTurn + " oppTrig=" + oppTriggered + " lastP=" + st.LastTriggerPlayer + " forced=" + p.Forced + " raw=" + p.Chains.Count + " valid=" + valid.Count + " [" + string.Join(",", p.Chains.Select(x => x.Name).ToArray()) + "]");
         if (valid.Count == 0) return Int32Bytes(p.Forced ? 0 : -1);
 
@@ -1902,8 +2178,8 @@ public class OcgFullDuelArena
 
         int chosenK = 0; // 0 = PASS
         string mode = pc.ReactMode;
-        string effMode = (mode == "counterfactual") ? (pc.ReactModel != null ? "az" : "chokepoint") : mode;
-        double eps = st.IsCounterfactualFork ? 0.0 : (pc.ExploreEps > 0.0 ? pc.ExploreEps : (mode == "counterfactual" ? 0.20 : 0.0));
+        string effMode = isPlanOpp ? "chokepoint" : ((mode == "counterfactual") ? (pc.ReactModel != null ? "az" : "chokepoint") : mode);
+        double eps = (st.IsCounterfactualFork || st.PlanningForPlayer >= 0) ? 0.0 : (pc.ExploreEps > 0.0 ? pc.ExploreEps : (mode == "counterfactual" ? 0.20 : 0.0));
         if (effMode == "greedy")
         {
             // "Hit the first thing": pick highest-priority legal response immediately
@@ -1952,7 +2228,7 @@ public class OcgFullDuelArena
             chosenK = valid.Count > 0 ? 1 : 0;
         }
 
-        if (!st.IsCounterfactualFork && !st.ForceReplay && st.ExportReactSamples && st.ReactChoices.Count < 16)
+        if (!st.IsCounterfactualFork && st.PlanningForPlayer < 0 && !st.ForceReplay && st.ExportReactSamples && st.ReactChoices.Count < 16)
         {
             var cResps = new int[K];
             var cNames = new string[K];
@@ -2002,6 +2278,8 @@ public class OcgFullDuelArena
             else if (me == 0 && st.TurnNum == 2) st.P0InterruptsFired++;
             else if (me == 1 && st.TurnNum >= 2) st.P1InterruptsFired++;
             else if (me == 0 && st.TurnNum >= 3) st.P0HandtrapsFired++;
+            if (!st.IsCounterfactualFork && st.PlanningForPlayer < 0 && st.ActivePlan != null && st.ActivePlanPlayer >= 0 && me != st.ActivePlanPlayer)
+                st.OppActedSincePlan = true;
             return Int32Bytes(picked.Index);
         }
         return Int32Bytes(-1);
@@ -2016,9 +2294,12 @@ public class OcgFullDuelArena
 
         if (p.Type == MSG_SELECT_EFFECTYN)
         {
+            if (st.PlanningForPlayer >= 0 && me != st.PlanningForPlayer && p.SingleLoc == LOCATION_HAND)
+                return Int32Bytes(0);
             string nm = CardName(p.SingleCode);
             bool isMyOwnTurn = (st.TurnNum % 2 == 1 ? (me == 0) : (me == 1));
             bool oppTriggered = (st.LastTriggerPlayer == opp);
+            bool isPlanOpp = (st.PlanningForPlayer >= 0 && me != st.PlanningForPlayer);
             int yn = 1;
             if (isMyOwnTurn && !oppTriggered)
             {
@@ -2026,8 +2307,20 @@ public class OcgFullDuelArena
             }
             else if (pc.Handtraps.Contains(nm) || pc.OppTurnOnly.Contains(nm) || pc.Bosses.ContainsKey(nm) || pc.Settable.ContainsKey(nm) || pc.DefNegates.Contains(nm))
             {
+                if (!isMyOwnTurn && !pc.Handtraps.Contains(nm) && !_drawHtCodes.Contains(p.SingleCode))
+                {
+                    var effB = GetBoard(duel, me);
+                    if (effB.OppMZone.Count == 0 && effB.OppSZone.Count == 0)
+                    {
+                        var cProf = GetOppProfile(pc, p.SingleCode);
+                        bool pureFieldRemoval = (cProf.TargetedRemoval || cProf.NonTargetedRemoval) &&
+                            !cProf.OmniNegate && !cProf.MonsterNegate && !cProf.SpellTrapNegate &&
+                            !cProf.GyDisruption && !cProf.QuickTagOut;
+                        if (pureFieldRemoval) return Int32Bytes(0);
+                    }
+                }
                 string mode = pc.ReactMode;
-                string effMode = (mode == "counterfactual") ? (pc.ReactModel != null ? "az" : "chokepoint") : mode;
+                string effMode = isPlanOpp ? "chokepoint" : ((mode == "counterfactual") ? (pc.ReactModel != null ? "az" : "chokepoint") : mode);
                 if (effMode == "greedy") yn = 1;
                 else if (effMode == "chokepoint")
                 {
@@ -2062,15 +2355,42 @@ public class OcgFullDuelArena
                 else if (me == 0 && st.TurnNum == 2) st.P0InterruptsFired++;
                 else if (me == 1 && st.TurnNum >= 2) st.P1InterruptsFired++;
                 else if (me == 0 && st.TurnNum >= 3) st.P0HandtrapsFired++;
+                if (!st.IsCounterfactualFork && st.PlanningForPlayer < 0 && st.ActivePlan != null && st.ActivePlanPlayer >= 0 && me != st.ActivePlanPlayer)
+                    st.OppActedSincePlan = true;
             }
             return Int32Bytes(yn);
         }
         if (p.Type == MSG_SELECT_YESNO) return Int32Bytes(1);
         if (p.Type == MSG_SELECT_OPTION || p.Type == MSG_ANNOUNCE_NUMBER)
-            return Int32Bytes(p.Options.Count > 1 ? rng.Next(p.Options.Count) : 0);
+        {
+            if (st.PlanningForPlayer < 0 && st.ActiveScriptedStep != null && st.SubOptCursor < st.ActiveScriptedStep.SubOptions.Count)
+            {
+                int spOpt = st.ActiveScriptedStep.SubOptions[st.SubOptCursor++];
+                if (spOpt >= 0 && spOpt < p.Options.Count) return Int32Bytes(spOpt);
+            }
+            return Int32Bytes(p.Options.Count > 1 ? ((st.PlanningForPlayer < 0 || st.PlanTemp <= 0.01) ? 0 : rng.Next(p.Options.Count)) : 0);
+        }
         if (p.Type == MSG_SELECT_CARD || p.Type == MSG_SELECT_TRIBUTE)
         {
             int take = Math.Max(1, Math.Min((int)p.Min, p.Cards.Count));
+            if (st.PlanningForPlayer < 0 && st.ActiveScriptedStep != null && st.SubCardCursor < st.ActiveScriptedStep.SubCardNames.Count)
+            {
+                var matchedIdxs = new List<int>();
+                var used = new HashSet<int>();
+                int scan = st.SubCardCursor;
+                while (matchedIdxs.Count < take && scan < st.ActiveScriptedStep.SubCardNames.Count)
+                {
+                    string want = st.ActiveScriptedStep.SubCardNames[scan];
+                    var hit = p.Cards.FirstOrDefault(c => !used.Contains(c.Index) && string.Equals(c.Name, want, StringComparison.OrdinalIgnoreCase));
+                    if (hit != null) { matchedIdxs.Add(hit.Index); used.Add(hit.Index); scan++; }
+                    else break;
+                }
+                if (matchedIdxs.Count == take)
+                {
+                    st.SubCardCursor = scan;
+                    return EncodeCardIndices(matchedIdxs);
+                }
+            }
             bool isHandDiscard = p.Cards.Count > 0 && p.Cards.All(c => c.Con == me && c.Loc == LOCATION_HAND) && (p.Hint == 501 || p.Hint == 504);
             bool isDeckMill = !isHandDiscard && p.Hint == 504 && p.Cards.Count > 0 && p.Cards.All(c => c.Loc == LOCATION_DECK);
             bool hasOppTargets = p.Cards.Any(c => c.Con == opp && (c.Loc == LOCATION_MZONE || c.Loc == LOCATION_SZONE || c.Loc == LOCATION_GRAVE));
@@ -2092,21 +2412,65 @@ public class OcgFullDuelArena
                 }).Take(take).Select(c => c.Index).ToList();
                 return EncodeCardIndices(battleRanked);
             }
+            bool isOwnFieldCost = !hasOppTargets && !isHandDiscard && !isDeckMill && p.Cards.Count > 0 && p.Cards.All(c => c.Con == me && (c.Loc == LOCATION_MZONE || c.Loc == LOCATION_SZONE));
+            bool addJitter = (st.PlanningForPlayer == me && st.PlanTemp > 0.01 && !isHandDiscard && !hasOppTargets);
             var ranked = p.Cards.OrderByDescending(c =>
             {
-                if (hasOppTargets && c.Con == opp) return 100.0 + (other.Bosses.ContainsKey(c.Name) ? 20.0 : 0.0);
-                if (isHandDiscard) return pc.Handtraps.Contains(c.Name) ? 10.0 : (1.0 - GetBridgeScore(pc, other, c.Name));
-                if (isDeckMill) { double gs; if (pc.GyTargetScores.TryGetValue(c.Name, out gs)) return gs * 5.0; return pc.GyActive.Contains(c.Name) ? 4.0 : 0.5; }
-                return GetBridgeScore(pc, other, c.Name) + (pc.Bosses.ContainsKey(c.Name) ? -0.4 : 0.0);
+                double sc;
+                if (hasOppTargets && c.Con == opp) sc = 100.0 + (other.Bosses.ContainsKey(c.Name) ? 20.0 : 0.0);
+                else if (isHandDiscard) sc = pc.Handtraps.Contains(c.Name) ? 10.0 : (1.0 - GetBridgeScore(pc, other, c.Name));
+                else if (isDeckMill) { double gs; sc = pc.GyTargetScores.TryGetValue(c.Name, out gs) ? (gs * 5.0) : (pc.GyActive.Contains(c.Name) ? 4.0 : 0.5); }
+                else if (isOwnFieldCost)
+                {
+                    sc = (st.FiredCards[me].Contains(c.Name) ? 1.5 : 0.0) - GetBridgeScore(pc, other, c.Name);
+                    if (pc.Bosses.ContainsKey(c.Name)) sc -= 4.0;
+                    if (pc.Settable.ContainsKey(c.Name)) sc -= 2.5;
+                }
+                else
+                {
+                    sc = GetBridgeScore(pc, other, c.Name);
+                    if (c.Con == me && c.Loc == LOCATION_MZONE && pc.Bosses.ContainsKey(c.Name)) sc -= 2.5;
+                    else if (pc.Bosses.ContainsKey(c.Name)) sc -= 0.4;
+                }
+                if (addJitter) sc += (rng.NextDouble() - 0.5) * st.PlanTemp * 1.2;
+                return sc;
             }).Take(take).Select(c => c.Index).ToList();
             return EncodeCardIndices(ranked);
         }
         if (p.Type == MSG_SELECT_UNSELECT_CARD)
         {
-            if (p.Cards.Count == 0 || (p.Finishable && p.Cards.All(c => c.Loc != LOCATION_DECK))) return EncodeUnselect(0, true);
+            if (p.Cards.Count == 0) return EncodeUnselect(0, true);
+            if (st.PlanningForPlayer < 0 && st.ActiveScriptedStep != null && st.SubCardCursor < st.ActiveScriptedStep.SubCardNames.Count)
+            {
+                string want = st.ActiveScriptedStep.SubCardNames[st.SubCardCursor];
+                var hit = p.Cards.FirstOrDefault(c => string.Equals(c.Name, want, StringComparison.OrdinalIgnoreCase));
+                if (hit != null)
+                {
+                    st.SubCardCursor++;
+                    return EncodeUnselect(hit.Index, false);
+                }
+            }
+            if (p.Finishable && p.Cards.All(c => c.Loc != LOCATION_DECK)) return EncodeUnselect(0, true);
+            bool isOwnFieldMat = p.Cards.All(c => c.Con == me && (c.Loc == LOCATION_MZONE || c.Loc == LOCATION_SZONE));
+            bool addJitter = (st.PlanningForPlayer == me && st.PlanTemp > 0.01);
             var best = p.Cards.OrderByDescending(c =>
-                (c.Con == opp ? 100.0 : 0.0) + GetBridgeScore(pc, other, c.Name) - (c.Con == me && pc.Bosses.ContainsKey(c.Name) ? 0.5 : 0.0)
-            ).First();
+            {
+                double sc;
+                if (isOwnFieldMat)
+                {
+                    sc = (st.FiredCards[me].Contains(c.Name) ? 1.5 : 0.0) - GetBridgeScore(pc, other, c.Name);
+                    if (pc.Bosses.ContainsKey(c.Name)) sc -= 4.0;
+                    if (pc.Settable.ContainsKey(c.Name)) sc -= 2.5;
+                }
+                else
+                {
+                    sc = (c.Con == opp ? 100.0 : 0.0) + GetBridgeScore(pc, other, c.Name);
+                    if (c.Con == me && c.Loc == LOCATION_MZONE && pc.Bosses.ContainsKey(c.Name)) sc -= 2.5;
+                    else if (c.Con == me && pc.Bosses.ContainsKey(c.Name)) sc -= 0.5;
+                }
+                if (addJitter) sc += (rng.NextDouble() - 0.5) * st.PlanTemp * 1.2;
+                return sc;
+            }).First();
             return EncodeUnselect(best.Index, false);
         }
         if (p.Type == MSG_SELECT_SUM)
@@ -2137,21 +2501,395 @@ public class OcgFullDuelArena
         return Int32Bytes(0);
     }
 
+    private static double CalcPublicThreat(BoardState b, PlayerCfg pc)
+    {
+        double threat = 0.0;
+        foreach (var m in b.OppMZone)
+        {
+            if ((m.Pos & POS_FACEUP) == 0) { threat += 0.35; continue; }
+            var op = GetOppProfile(pc, m.Code);
+            threat += op.ThreatWeight + Math.Max(0, m.Attack) / 5000.0;
+        }
+        foreach (var s in b.OppSZone)
+        {
+            if ((s.Pos & POS_FACEUP) == 0) { threat += 0.25; continue; }
+            var op = GetOppProfile(pc, s.Code);
+            threat += op.ThreatWeight * 0.7;
+        }
+        foreach (var g in b.OppGY)
+        {
+            var op = GetOppProfile(pc, g.Code);
+            if (op.GyDisruption) threat += op.ThreatWeight * 0.5;
+        }
+        return threat;
+    }
+
+    private static double ScoreTurnPlan(BoardState b, DuelState st, byte me, PlayerCfg pc, int turnNum, int startOppLP, int startOppMZone, double startOppThreat, int steps)
+    {
+        int myLP = me == 0 ? st.P0LP : st.P1LP;
+        int oppLP = me == 0 ? st.P1LP : st.P0LP;
+        if (st.WinPlayer == me || oppLP <= 0) return 100.0 - steps * 0.02;
+        if (st.WinPlayer == (1 - me) || myLP <= 0) return -100.0;
+        int ownInts; double ownSc;
+        EvaluatePlayerBoard(b, pc, out ownInts, out ownSc);
+        int gyFollow = 0;
+        foreach (var g in b.GY) if (pc.GyActive.Contains(g.Name) || pc.GyDisrupts.ContainsKey(g.Name)) gyFollow++;
+        if (turnNum == 1)
+        {
+            bool emptyMZone = b.MZone.Count == 0;
+            return ownSc * 2.5 + ownInts * 1.6 + b.Hand.Count * 0.25 + Math.Min(3, gyFollow) * 0.35 - (emptyMZone ? 2.0 : 0.0);
+        }
+        double endOppThreat = CalcPublicThreat(b, pc);
+        bool cleared = (startOppMZone > 0 && b.OppMZone.Count == 0);
+        return ((startOppLP - oppLP) / 700.0) + ((startOppThreat - endOppThreat) * 2.4) + (cleared ? 3.5 : 0.0) + ownSc * 1.35 + ownInts * 0.85 + b.Hand.Count * 0.25;
+    }
+
+    private static bool ValidatePlanResponse(Prompt p, byte[] resp)
+    {
+        if (resp == null || resp.Length == 0) return false;
+        if (p.Type == MSG_SELECT_IDLECMD)
+        {
+            if (resp.Length < 4) return false;
+            int cmd = BitConverter.ToInt32(resp, 0);
+            int act = cmd & 0xffff;
+            int idx = (cmd >> 16) & 0xffff;
+            if (act == 7) return true;
+            if (act == 6) return p.CanBattle;
+            if (act == 0) return idx < p.Summons.Count;
+            if (act == 1) return idx < p.SpSummons.Count;
+            if (act == 4) return idx < p.SSets.Count;
+            if (act == 5) return idx < p.Activates.Count;
+            return false;
+        }
+        if (p.Type == MSG_SELECT_BATTLECMD)
+        {
+            if (resp.Length < 4) return false;
+            int cmd = BitConverter.ToInt32(resp, 0);
+            int act = cmd & 0xffff;
+            int idx = (cmd >> 16) & 0xffff;
+            if (act == 3) return true;
+            if (act == 2) return p.CanMain2;
+            if (act == 1) return idx < p.Attacks.Count;
+            if (act == 0) return idx < p.Activates.Count;
+            return false;
+        }
+        if (p.Type == MSG_SELECT_CARD || p.Type == MSG_SELECT_TRIBUTE)
+        {
+            if (resp.Length < 8) return false;
+            uint cnt = BitConverter.ToUInt32(resp, 4);
+            if (cnt < p.Min || cnt > p.Max || resp.Length != 8 + (int)cnt * 4) return false;
+            for (int i = 0; i < (int)cnt; i++)
+            {
+                uint idx = BitConverter.ToUInt32(resp, 8 + i * 4);
+                if (idx >= (uint)p.Cards.Count) return false;
+            }
+            return true;
+        }
+        if (p.Type == MSG_SELECT_UNSELECT_CARD)
+        {
+            if (resp.Length == 4) return BitConverter.ToInt32(resp, 0) == -1 && p.Finishable;
+            if (resp.Length == 8)
+            {
+                int flag = BitConverter.ToInt32(resp, 0);
+                int idx = BitConverter.ToInt32(resp, 4);
+                return flag == 1 && idx >= 0 && idx < p.Cards.Count;
+            }
+            return false;
+        }
+        if (p.Type == MSG_SELECT_OPTION || p.Type == MSG_ANNOUNCE_NUMBER)
+        {
+            if (resp.Length != 4) return false;
+            int idx = BitConverter.ToInt32(resp, 0);
+            return idx >= 0 && idx < p.Options.Count;
+        }
+        if (p.Type == MSG_SELECT_EFFECTYN || p.Type == MSG_SELECT_YESNO)
+        {
+            if (resp.Length != 4) return false;
+            int val = BitConverter.ToInt32(resp, 0);
+            return val == 0 || val == 1;
+        }
+        if (p.Type == MSG_SELECT_SUM)
+        {
+            if (resp.Length < 8) return false;
+            uint cnt = BitConverter.ToUInt32(resp, 4);
+            if (cnt < p.Min || cnt > p.Max || resp.Length != 8 + (int)cnt * 4) return false;
+            for (int i = 0; i < (int)cnt; i++)
+            {
+                uint idx = BitConverter.ToUInt32(resp, 8 + i * 4);
+                if (idx >= (uint)p.Cards.Count) return false;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private static double RunSinglePlanRollout(
+        PlayerCfg[] players, ulong seed, int maxTurns, byte me, int planTurnNum,
+        int startOppLP, int startOppMZone, double startOppThreat,
+        List<byte[]> replayPrefix, int restoreAtReplayEnd, RecordedChoice snap,
+        double temp, int rSeed,
+        out List<Tuple<int, byte[], int>> recPlan, out List<byte[]> fullResps)
+    {
+        var planRng = new Random(rSeed);
+        var pst = new DuelState
+        {
+            MaxTurns = maxTurns,
+            PlanningForPlayer = me,
+            StopAfterTurn = planTurnNum,
+            PlanTemp = temp,
+            RecordedPlan = new List<Tuple<int, byte[], int>>(),
+            ForceReplay = restoreAtReplayEnd > 0,
+            ReplayPrefix = restoreAtReplayEnd > 0 ? replayPrefix : null,
+            ReplayIdx = 0,
+            RestoreAtReplayEnd = restoreAtReplayEnd,
+            PlanStateSnap = snap
+        };
+        IntPtr pduel = CreateDuelInstance(players, seed);
+        try
+        {
+            ulong phint = 0;
+            Prompt pp = Advance(pduel, pst, players, ref phint);
+            int pg = 0;
+            while (pg++ < 220 && pp.Type != MSG_WIN && pp.Type != MSG_RETRY)
+            {
+                if (pst.ForceReplay && pst.ReplayPrefix != null && pst.ReplayIdx < pst.RestoreAtReplayEnd)
+                {
+                    byte[] preResp = pst.ReplayPrefix[pst.ReplayIdx++];
+                    pst.Responses.Add(preResp);
+                    OCG_DuelSetResponse(pduel, preResp, (uint)preResp.Length);
+                    pp = Advance(pduel, pst, players, ref phint);
+                    if (pst.ReplayIdx == pst.RestoreAtReplayEnd)
+                    {
+                        pst.ForceReplay = false;
+                        pst.FiredCards[0] = new HashSet<string>(snap.SnapFiredP0, StringComparer.OrdinalIgnoreCase);
+                        pst.FiredCards[1] = new HashSet<string>(snap.SnapFiredP1, StringComparer.OrdinalIgnoreCase);
+                        pst.DrawHtFired[0] = snap.SnapDrawHt0;
+                        pst.DrawHtFired[1] = snap.SnapDrawHt1;
+                        pst.MacroStepsThisTurn[0] = snap.SnapMacro0;
+                        pst.MacroStepsThisTurn[1] = snap.SnapMacro1;
+                    }
+                    continue;
+                }
+                if (pst.ForceReplay)
+                {
+                    pst.ForceReplay = false;
+                    pst.FiredCards[0] = new HashSet<string>(snap.SnapFiredP0, StringComparer.OrdinalIgnoreCase);
+                    pst.FiredCards[1] = new HashSet<string>(snap.SnapFiredP1, StringComparer.OrdinalIgnoreCase);
+                    pst.DrawHtFired[0] = snap.SnapDrawHt0;
+                    pst.DrawHtFired[1] = snap.SnapDrawHt1;
+                    pst.MacroStepsThisTurn[0] = snap.SnapMacro0;
+                    pst.MacroStepsThisTurn[1] = snap.SnapMacro1;
+                }
+                byte[] pr;
+                if (pp.Type == MSG_SELECT_IDLECMD) pr = ChooseActiveIdle(pduel, pst, players, pp, planRng);
+                else if (pp.Type == MSG_SELECT_BATTLECMD) pr = ChooseBattleCmd(pduel, pst, pp);
+                else if (pp.Type == MSG_SELECT_CHAIN) pr = ChooseReactiveChain(pduel, pst, players, pp, planRng);
+                else pr = ChooseSubPrompt(pduel, pst, players, pp, planRng);
+                int rIdx = pst.Responses.Count;
+                if (pp.Player == me && pp.Type != MSG_SELECT_CHAIN)
+                    pst.RecordedPlan.Add(Tuple.Create(pp.Type, pr, rIdx));
+                pst.Responses.Add(pr);
+                OCG_DuelSetResponse(pduel, pr, (uint)pr.Length);
+                pp = Advance(pduel, pst, players, ref phint);
+            }
+            var endBoard = GetBoard(pduel, me);
+            recPlan = pst.RecordedPlan;
+            fullResps = pst.Responses;
+            return ScoreTurnPlan(endBoard, pst, me, players[me], planTurnNum, startOppLP, startOppMZone, startOppThreat, pst.MacroStepsThisTurn[me]);
+        }
+        finally
+        {
+            OCG_DestroyDuel(pduel);
+        }
+    }
+
+    private static List<Tuple<int, byte[]>> PlanTurn(PlayerCfg[] players, ulong seed, DuelState liveSt, byte me, BoardState liveStartBoard)
+    {
+        if (liveSt.TurnNum >= 7) return null;
+        int baseRollouts = players[me].ActiveRollouts;
+        int nRoll = liveSt.TurnNum == 1 ? baseRollouts
+            : (liveSt.TurnNum == 2 ? baseRollouts : Math.Max(4, baseRollouts / 2));
+        if (liveSt.OppActedSincePlan) nRoll = Math.Max(4, nRoll / 2);
+        int timeCapMs = 15000; // generous safety watchdog only (deterministic rollout count under load)
+        int prefixLen = liveSt.Responses.Count;
+        var prefixCopy = new List<byte[]>(liveSt.Responses);
+        int planTurnNum = liveSt.TurnNum;
+        int replanIdx = liveSt.ReplanCountThisTurn;
+        int startOppLP = me == 0 ? liveSt.P1LP : liveSt.P0LP;
+        int startOppMZone = liveStartBoard.OppMZone.Count;
+        double startOppThreat = CalcPublicThreat(liveStartBoard, players[me]);
+
+        var snap = new RecordedChoice
+        {
+            SnapFiredP0 = new List<string>(liveSt.FiredCards[0]),
+            SnapFiredP1 = new List<string>(liveSt.FiredCards[1]),
+            SnapDrawHt0 = liveSt.DrawHtFired[0],
+            SnapDrawHt1 = liveSt.DrawHtFired[1],
+            SnapMacro0 = liveSt.MacroStepsThisTurn[0],
+            SnapMacro1 = liveSt.MacroStepsThisTurn[1]
+        };
+
+        var sw = Stopwatch.StartNew();
+        double bestScore = -1e18;
+        List<Tuple<int, byte[], int>> bestPlan = null;
+        List<byte[]> bestResponses = null;
+
+        // Stage 1: Root rollouts
+        for (int r = 0; r < nRoll; r++)
+        {
+            if (r > 0 && sw.ElapsedMilliseconds >= timeCapMs) break;
+            double temp = (r == 0) ? 0.0 : (r <= nRoll / 2 ? 0.65 : 1.10);
+            int rSeed = (int)((seed ^ (ulong)(planTurnNum * 10007 + replanIdx * 997 + r * 31337)) & 0x7FFFFFFFUL);
+            List<Tuple<int, byte[], int>> recPlan;
+            List<byte[]> fullResps;
+            double sc = RunSinglePlanRollout(players, seed, liveSt.MaxTurns, me, planTurnNum, startOppLP, startOppMZone, startOppThreat, prefixCopy, prefixLen, snap, temp, rSeed, out recPlan, out fullResps);
+            if (sc > bestScore && recPlan != null && recPlan.Count > 0)
+            {
+                bestScore = sc;
+                bestPlan = recPlan;
+                bestResponses = fullResps;
+                if (sc >= 95.0) break;
+            }
+        }
+
+        // Stage 2: Turn-1 Midpoint Beam Refinement (zero Turn-1 prefix cost, big combo ceiling jump!)
+        if (planTurnNum == 1 && !liveSt.OppActedSincePlan && bestPlan != null && bestResponses != null && bestResponses.Count > prefixLen + 4)
+        {
+            int midRespLen = prefixLen + (bestResponses.Count - prefixLen) / 2;
+            var prefixBeforeMid = new List<Tuple<int, byte[], int>>();
+            int prefixIdleCount = snap.SnapMacro0;
+            if (me == 1) prefixIdleCount = snap.SnapMacro1;
+            foreach (var step in bestPlan)
+            {
+                if (step.Item3 < midRespLen)
+                {
+                    prefixBeforeMid.Add(step);
+                    if (step.Item1 == MSG_SELECT_IDLECMD) prefixIdleCount++;
+                }
+            }
+            var midSnap = new RecordedChoice
+            {
+                SnapFiredP0 = new List<string>(snap.SnapFiredP0),
+                SnapFiredP1 = new List<string>(snap.SnapFiredP1),
+                SnapDrawHt0 = snap.SnapDrawHt0,
+                SnapDrawHt1 = snap.SnapDrawHt1,
+                SnapMacro0 = me == 0 ? prefixIdleCount : snap.SnapMacro0,
+                SnapMacro1 = me == 1 ? prefixIdleCount : snap.SnapMacro1
+            };
+            var midPrefix = bestResponses.Take(midRespLen).ToList();
+            int nStage2 = Math.Max(6, baseRollouts);
+            for (int r = 0; r < nStage2; r++)
+            {
+                if (sw.ElapsedMilliseconds >= timeCapMs) break;
+                double temp = (r < nStage2 / 2) ? 0.70 : 1.05;
+                int rSeed = (int)((seed ^ (ulong)(planTurnNum * 10007 + 777000 + r * 31337)) & 0x7FFFFFFFUL);
+                List<Tuple<int, byte[], int>> s2Plan;
+                List<byte[]> s2Resps;
+                double sc = RunSinglePlanRollout(players, seed, liveSt.MaxTurns, me, planTurnNum, startOppLP, startOppMZone, startOppThreat, midPrefix, midRespLen, midSnap, temp, rSeed, out s2Plan, out s2Resps);
+                if (sc > bestScore && s2Plan != null && s2Plan.Count > 0)
+                {
+                    bestScore = sc;
+                    var stitched = new List<Tuple<int, byte[], int>>(prefixBeforeMid);
+                    stitched.AddRange(s2Plan);
+                    bestPlan = stitched;
+                    if (sc >= 95.0) break;
+                }
+            }
+        }
+
+        if (bestPlan == null) return null;
+        var outPlan = new List<Tuple<int, byte[]>>(bestPlan.Count);
+        foreach (var step in bestPlan) outPlan.Add(Tuple.Create(step.Item1, step.Item2));
+        return outPlan;
+    }
+
+    private static bool TryMatchScriptedStep(Prompt p, ScriptedPlanStep step, out int cmd, out string aType, out string aName, out uint aCode)
+    {
+        cmd = 0; aType = ""; aName = ""; aCode = 0u;
+        if (step == null) return false;
+        string st = step.ActionType ?? "";
+        if (st == "STOP" || st == "END")
+        {
+            cmd = 7; aType = "END"; aName = "END_PHASE";
+            return true;
+        }
+        if (st == "BP" || st == "ENTER_BP")
+        {
+            if (!p.CanBattle) return false;
+            cmd = 6; aType = "BP"; aName = "ENTER_BP";
+            return true;
+        }
+        if (st == "NS")
+        {
+            var m = p.Summons.FirstOrDefault(c => step.CardCode != 0 && c.Code == step.CardCode);
+            if (m == null && !string.IsNullOrEmpty(step.CardName))
+                m = p.Summons.FirstOrDefault(c => string.Equals(c.Name, step.CardName, StringComparison.OrdinalIgnoreCase));
+            if (m == null) return false;
+            cmd = (m.Index << 16) | 0; aType = "NS"; aName = m.Name; aCode = m.Code;
+            return true;
+        }
+        if (st == "SET")
+        {
+            var m = p.SSets.FirstOrDefault(c => step.CardCode != 0 && c.Code == step.CardCode);
+            if (m == null && !string.IsNullOrEmpty(step.CardName))
+                m = p.SSets.FirstOrDefault(c => string.Equals(c.Name, step.CardName, StringComparison.OrdinalIgnoreCase));
+            if (m == null) return false;
+            cmd = (m.Index << 16) | 4; aType = "SET"; aName = m.Name; aCode = m.Code;
+            return true;
+        }
+        if (st == "SP" || st == "LINK" || st == "SYNCHRO" || st == "XYZ" || st == "FUSION" || st == "SS" || st == "PENDULUM")
+        {
+            var m = p.SpSummons.FirstOrDefault(c => step.CardCode != 0 && c.Code == step.CardCode);
+            if (m == null && !string.IsNullOrEmpty(step.CardName))
+                m = p.SpSummons.FirstOrDefault(c => string.Equals(c.Name, step.CardName, StringComparison.OrdinalIgnoreCase));
+            if (m == null) return false;
+            CardEntry ce; _cards.TryGetValue(m.Code, out ce);
+            aType = (ce != null && (ce.Type & TYPE_LINK) != 0) ? "LINK" : "SP";
+            cmd = (m.Index << 16) | 1; aName = m.Name; aCode = m.Code;
+            return true;
+        }
+        if (st == "ACT" || st == "DP_ACT" || st == "SCALE")
+        {
+            CardRef m = null;
+            if (step.CardCode != 0 && step.Loc != 0)
+                m = p.Activates.FirstOrDefault(c => c.Code == step.CardCode && c.Loc == step.Loc);
+            if (m == null && step.CardCode != 0)
+                m = p.Activates.FirstOrDefault(c => c.Code == step.CardCode);
+            if (m == null && !string.IsNullOrEmpty(step.CardName) && step.Loc != 0)
+                m = p.Activates.FirstOrDefault(c => c.Loc == step.Loc && string.Equals(c.Name, step.CardName, StringComparison.OrdinalIgnoreCase));
+            if (m == null && !string.IsNullOrEmpty(step.CardName))
+                m = p.Activates.FirstOrDefault(c => string.Equals(c.Name, step.CardName, StringComparison.OrdinalIgnoreCase));
+            if (m == null) return false;
+            cmd = (m.Index << 16) | 5; aType = st == "SCALE" ? "SCALE" : "ACT"; aName = m.Name; aCode = m.Code;
+            return true;
+        }
+        return false;
+    }
+
     private static double PlayOutDuel(PlayerCfg[] players, ulong seed, int maxTurns, bool isFork, bool exportReactSamples, List<byte[]> replayPrefix, int overrideIdx, byte[] overrideResp, RecordedChoice overrideSnap, int overrideCandK, out DuelState finalState)
     {
+        return PlayOutDuelEx(players, seed, maxTurns, isFork, exportReactSamples, replayPrefix, overrideIdx, overrideResp, overrideSnap, overrideCandK, false, null, out finalState);
+    }
+
+    private static double PlayOutDuelEx(PlayerCfg[] players, ulong seed, int maxTurns, bool isFork, bool exportReactSamples, List<byte[]> replayPrefix, int overrideIdx, byte[] overrideResp, RecordedChoice overrideSnap, int overrideCandK, bool stopAtTurn2Start, List<byte[]> resumePrefix, out DuelState finalState)
+    {
         var rng = new Random((int)(seed & 0x7FFFFFFFUL));
+        bool isResume = (resumePrefix != null && resumePrefix.Count > 0);
         var st = new DuelState
         {
             MaxTurns = maxTurns,
             IsCounterfactualFork = isFork,
             ExportReactSamples = exportReactSamples,
-            ForceReplay = replayPrefix != null,
-            ReplayPrefix = replayPrefix,
+            StopAtTurn2Start = stopAtTurn2Start,
+            ForceReplay = isResume ? true : (replayPrefix != null),
+            ReplayPrefix = isResume ? resumePrefix : replayPrefix,
             ReplayIdx = 0,
-            OverrideAtIdx = overrideIdx,
-            OverrideResp = overrideResp,
-            OverrideSnapshot = overrideSnap,
-            OverrideCandK = overrideCandK
+            OverrideAtIdx = isResume ? (resumePrefix.Count - 1) : overrideIdx,
+            OverrideResp = isResume ? null : overrideResp,
+            OverrideSnapshot = isResume ? null : overrideSnap,
+            OverrideCandK = isResume ? -1 : overrideCandK,
+            T1PlanStepsTotal = (players[0].T1Plan != null) ? players[0].T1Plan.Count : 0,
+            T2PlanStepsTotal = (players[1].T2Plan != null) ? players[1].T2Plan.Count : 0
         };
         IntPtr duel = CreateDuelInstance(players, seed);
         try
@@ -2165,9 +2903,17 @@ public class OcgFullDuelArena
                 if (!capturedT1 && st.TurnNum >= 2)
                 {
                     capturedT1 = true;
-                    int t1Int; double t1Sc;
-                    EvaluatePlayerBoard(GetBoard(duel, 0), players[0], out t1Int, out t1Sc);
+                    var t1B = GetBoard(duel, 0);
+                    int t1Int, t1FInt; double t1Sc, t1FSc;
+                    EvaluatePlayerBoard(t1B, players[0], out t1Int, out t1Sc);
+                    EvaluatePlayerBoardFieldOnly(t1B, players[0], out t1FInt, out t1FSc);
                     st.P0T1BoardInt = t1Int;
+                    st.P0T1FieldInt = t1FInt;
+                }
+                if (st.StopAtTurn2Start && st.TurnNum == 2 && p.Type == MSG_SELECT_IDLECMD && p.Player == 1)
+                {
+                    st.StoppedAtTurn2Start = true;
+                    break;
                 }
                 byte[] resp;
                 if (st.ForceReplay && st.ReplayPrefix != null && st.ReplayIdx <= st.OverrideAtIdx)
@@ -2195,8 +2941,10 @@ public class OcgFullDuelArena
                     else
                     {
                         resp = st.ReplayPrefix[st.ReplayIdx];
+                        if (isResume) st.Responses.Add(resp);
                     }
                     st.ReplayIdx++;
+                    if (isResume && st.ReplayIdx > st.OverrideAtIdx) st.ForceReplay = false;
                     OCG_DuelSetResponse(duel, resp, (uint)resp.Length);
                     p = Advance(duel, st, players, ref hint);
                     continue;
@@ -2204,7 +2952,138 @@ public class OcgFullDuelArena
                 st.ForceReplay = false;
                 if (Environment.GetEnvironmentVariable("ARENA_DIAG") == "1")
                     Console.Error.WriteLine("[PROMPT] T=" + st.TurnNum + " ph=" + st.CurrentPhase + " pType=" + p.Type + " pid=" + p.Player + " code=" + p.SingleCode + " cards=" + p.Cards.Count + " chains=" + p.Chains.Count);
-                if (p.Type == MSG_SELECT_IDLECMD) resp = ChooseActiveIdle(duel, st, players, p, rng);
+
+                // Semantic Scripted Plan Execution (Turn 1 from real v4_5 MCTS; Turn 2 from real v3_3 MCTS!)
+                byte[] scriptedResp = null;
+                if (!st.IsCounterfactualFork && st.PlanningForPlayer < 0 && p.Type == MSG_SELECT_IDLECMD)
+                {
+                    st.ActiveScriptedStep = null;
+                    st.SubCardCursor = 0;
+                    st.SubOptCursor = 0;
+                    st.SubChainCursor = 0;
+                    bool tryT1 = (st.TurnNum == 1 && p.Player == 0 && players[0].T1Plan != null && !st.T1PlanFailed);
+                    bool tryT2 = (st.TurnNum == 2 && p.Player == 1 && players[1].T2Plan != null && !st.T2PlanFailed);
+                    if (tryT1 || tryT2)
+                    {
+                        var planList = tryT1 ? players[0].T1Plan : players[1].T2Plan;
+                        int cur = tryT1 ? st.T1PlanCursor : st.T2PlanCursor;
+                        int matchedIdx = -1;
+                        int mCmd = 0; string mType = "", mName = ""; uint mCode = 0u;
+                        for (int look = 0; look <= 2 && cur + look < planList.Count; look++)
+                        {
+                            if (TryMatchScriptedStep(p, planList[cur + look], out mCmd, out mType, out mName, out mCode))
+                            {
+                                matchedIdx = cur + look;
+                                break;
+                            }
+                        }
+                        if (matchedIdx >= 0)
+                        {
+                            var ms = planList[matchedIdx];
+                            st.ActiveScriptedStep = ms;
+                            st.SubCardCursor = 0;
+                            st.SubOptCursor = 0;
+                            st.SubChainCursor = 0;
+                            if (tryT1) { st.T1PlanCursor = matchedIdx + 1; st.T1PlanStepsMatched++; }
+                            else { st.T2PlanCursor = matchedIdx + 1; st.T2PlanStepsMatched++; }
+                            if (mType != "END" && mType != "BP")
+                            {
+                                st.MacroStepsThisTurn[p.Player]++;
+                                st.LastTriggerCode = mCode;
+                                st.LastTriggerPlayer = p.Player;
+                                if (p.Player == 0) { st.LastActCardP0 = mName; st.LastActTypeP0 = mType; }
+                                else { st.LastActCardP1 = mName; st.LastActTypeP1 = mType; }
+                            }
+                            if (Environment.GetEnvironmentVariable("ARENA_DIAG") == "1")
+                                Console.Error.WriteLine("[SCRIPT_IDLE] T=" + st.TurnNum + " me=" + p.Player + " pick=" + mType + ":" + mName + " (" + (matchedIdx + 1) + "/" + planList.Count + ")");
+                            scriptedResp = Int32Bytes(mCmd);
+                        }
+                        else if (cur < planList.Count)
+                        {
+                            if (tryT1) st.T1PlanFailed = true;
+                            else st.T2PlanFailed = true;
+                        }
+                    }
+                }
+
+                // Single-Turn Zero-Peeking Neural Rollout Planner (recovery / Turns 2-4 when no scripted plan active)
+                if (scriptedResp == null && !st.IsCounterfactualFork && st.PlanningForPlayer < 0 && st.TurnNum <= 4 && p.Type == MSG_SELECT_IDLECMD && players[p.Player].ActiveRollouts > 0)
+                {
+                    int nActiveOpts = p.Summons.Count + p.SpSummons.Count + p.Activates.Count + p.SSets.Count;
+                    bool needNewPlan = (st.ActivePlan == null || st.ActivePlanTurn != st.TurnNum || st.ActivePlanPlayer != p.Player);
+                    bool needReplan = (st.OppActedSincePlan && st.TurnNum <= 2 && st.ReplanCountThisTurn < 1);
+                    if (nActiveOpts >= 2 && (needNewPlan || needReplan))
+                    {
+                        if (needReplan && !needNewPlan) st.ReplanCountThisTurn++;
+                        var liveBoard = GetBoard(duel, p.Player);
+                        st.ActivePlan = PlanTurn(players, seed, st, p.Player, liveBoard);
+                        st.ActivePlanTurn = st.TurnNum;
+                        st.ActivePlanPlayer = p.Player;
+                        st.ActivePlanCursor = 0;
+                        st.OppActedSincePlan = false;
+                    }
+                }
+
+                byte[] plannedResp = null;
+                if (scriptedResp == null && !st.IsCounterfactualFork && st.PlanningForPlayer < 0 && p.Type != MSG_SELECT_CHAIN &&
+                    st.ActivePlan != null && st.ActivePlanPlayer == p.Player && st.ActivePlanTurn == st.TurnNum &&
+                    st.ActivePlanCursor < st.ActivePlan.Count && !st.OppActedSincePlan)
+                {
+                    var stepEntry = st.ActivePlan[st.ActivePlanCursor];
+                    if (stepEntry.Item1 == p.Type && ValidatePlanResponse(p, stepEntry.Item2))
+                    {
+                        plannedResp = stepEntry.Item2;
+                        st.ActivePlanCursor++;
+                        if (p.Type == MSG_SELECT_IDLECMD)
+                        {
+                            int cmd = BitConverter.ToInt32(plannedResp, 0);
+                            int act = cmd & 0xffff;
+                            int idx = (cmd >> 16) & 0xffff;
+                            string aName = "", aType = "";
+                            uint aCode = 0u;
+                            if (act == 0 && idx < p.Summons.Count) { aType = "NS"; aName = p.Summons[idx].Name; aCode = p.Summons[idx].Code; }
+                            else if (act == 1 && idx < p.SpSummons.Count)
+                            {
+                                aCode = p.SpSummons[idx].Code; aName = p.SpSummons[idx].Name;
+                                CardEntry pce; _cards.TryGetValue(aCode, out pce);
+                                aType = (pce != null && (pce.Type & TYPE_LINK) != 0) ? "LINK" : "SP";
+                            }
+                            else if (act == 4 && idx < p.SSets.Count) { aType = "SET"; aName = p.SSets[idx].Name; aCode = p.SSets[idx].Code; }
+                            else if (act == 5 && idx < p.Activates.Count) { aType = "ACT"; aName = p.Activates[idx].Name; aCode = p.Activates[idx].Code; }
+                            if (aType != "")
+                            {
+                                st.MacroStepsThisTurn[p.Player]++;
+                                st.LastTriggerCode = aCode;
+                                st.LastTriggerPlayer = p.Player;
+                                if (p.Player == 0) { st.LastActCardP0 = aName; st.LastActTypeP0 = aType; }
+                                else { st.LastActCardP1 = aName; st.LastActTypeP1 = aType; }
+                                if (Environment.GetEnvironmentVariable("ARENA_DIAG") == "1")
+                                    Console.Error.WriteLine("[PLAN_IDLE] T=" + st.TurnNum + " me=" + p.Player + " pick=" + aType + ":" + aName);
+                            }
+                        }
+                        else if (p.Type == MSG_SELECT_BATTLECMD)
+                        {
+                            int cmd = BitConverter.ToInt32(plannedResp, 0);
+                            int act = cmd & 0xffff;
+                            int idx = (cmd >> 16) & 0xffff;
+                            if (act == 1 && idx < p.Attacks.Count)
+                            {
+                                var bpB = GetBoard(duel, p.Player);
+                                var mz = bpB.MZone.FirstOrDefault(m => m.Seq == (int)p.Attacks[idx].Seq);
+                                st.PendingAttackerAtk = mz != null ? mz.Attack : 0;
+                                st.AttackCount++;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        st.ActivePlan = null;
+                    }
+                }
+
+                if (scriptedResp != null) resp = scriptedResp;
+                else if (plannedResp != null) resp = plannedResp;
+                else if (p.Type == MSG_SELECT_IDLECMD) resp = ChooseActiveIdle(duel, st, players, p, rng);
                 else if (p.Type == MSG_SELECT_BATTLECMD) resp = ChooseBattleCmd(duel, st, p);
                 else if (p.Type == MSG_SELECT_CHAIN) resp = ChooseReactiveChain(duel, st, players, p, rng);
                 else resp = ChooseSubPrompt(duel, st, players, p, rng);
@@ -2213,11 +3092,15 @@ public class OcgFullDuelArena
             }
             if (!capturedT1)
             {
-                int t1Int; double t1Sc;
-                EvaluatePlayerBoard(GetBoard(duel, 0), players[0], out t1Int, out t1Sc);
+                var t1B = GetBoard(duel, 0);
+                int t1Int, t1FInt; double t1Sc, t1FSc;
+                EvaluatePlayerBoard(t1B, players[0], out t1Int, out t1Sc);
+                EvaluatePlayerBoardFieldOnly(t1B, players[0], out t1FInt, out t1FSc);
                 st.P0T1BoardInt = t1Int;
+                st.P0T1FieldInt = t1FInt;
             }
             finalState = st;
+            if (st.StoppedAtTurn2Start) return 0.0;
             if (st.WinPlayer == 0 || st.P1LP <= 0) return 1.0;
             if (st.WinPlayer == 1 || st.P0LP <= 0) return -1.0;
             var b0 = GetBoard(duel, 0);
@@ -2251,19 +3134,90 @@ public class OcgFullDuelArena
         }
         var p0 = ParsePlayerCfg(req.ContainsKey("p0") ? req["p0"] as Dictionary<string, object> : null, sharedOpp);
         var p1 = ParsePlayerCfg(req.ContainsKey("p1") ? req["p1"] as Dictionary<string, object> : null, sharedOpp);
+        if (req.ContainsKey("activeRollouts"))
+        {
+            int topRoll = Math.Max(0, Convert.ToInt32(req["activeRollouts"]));
+            if (p0.ActiveRollouts <= 0) p0.ActiveRollouts = topRoll;
+            if (p1.ActiveRollouts <= 0) p1.ActiveRollouts = topRoll;
+        }
         ulong seed = req.ContainsKey("seed") ? Convert.ToUInt64(req["seed"]) : 20270101UL;
         int maxTurns = req.ContainsKey("maxTurns") ? Math.Max(2, Convert.ToInt32(req["maxTurns"])) : 6;
         bool exportSamples = req.ContainsKey("exportReactSamples") && Convert.ToBoolean(req["exportReactSamples"]);
         int cfBudget = req.ContainsKey("counterfactualBudget") ? Math.Max(1, Convert.ToInt32(req["counterfactualBudget"])) : 4;
+        bool stopAtT2Start = req.ContainsKey("stopAtTurn2Start") && Convert.ToBoolean(req["stopAtTurn2Start"]);
+        List<byte[]> resumePrefix = null;
+        if (req.ContainsKey("resumePrefixBase64") && req["resumePrefixBase64"] is ArrayList)
+        {
+            resumePrefix = new List<byte[]>();
+            foreach (object b64 in (ArrayList)req["resumePrefixBase64"])
+                resumePrefix.Add(Convert.FromBase64String(Convert.ToString(b64)));
+        }
 
         var dealRng = new Random((int)(seed & 0x7FFFFFFFUL));
         PrepareHandsAndDecks(p0, dealRng);
         PrepareHandsAndDecks(p1, dealRng);
 
         DuelState mainSt;
-        double duelScore = PlayOutDuel(new PlayerCfg[] { p0, p1 }, seed, maxTurns, false, exportSamples, null, -1, null, null, -1, out mainSt);
-        int winner = mainSt.WinPlayer >= 0 ? mainSt.WinPlayer : (mainSt.P1LP <= 0 ? 0 : (mainSt.P0LP <= 0 ? 1 : -1));
-        string winReason = winner >= 0 ? "WIN" : "TURN_CAP";
+        double duelScore = PlayOutDuelEx(new PlayerCfg[] { p0, p1 }, seed, maxTurns, false, exportSamples, null, -1, null, null, -1, stopAtT2Start, resumePrefix, out mainSt);
+        int winner = mainSt.StoppedAtTurn2Start ? -1 : (mainSt.WinPlayer >= 0 ? mainSt.WinPlayer : (mainSt.P1LP <= 0 ? 0 : (mainSt.P0LP <= 0 ? 1 : -1)));
+        string winReason = mainSt.StoppedAtTurn2Start ? "TURN2_HANDOFF" : (winner >= 0 ? "WIN" : "TURN_CAP");
+
+        Dictionary<string, object> t2Snapshot = null;
+        if (mainSt.StoppedAtTurn2Start)
+        {
+            IntPtr snapDuel = CreateDuelInstance(new PlayerCfg[] { p0, p1 }, seed);
+            try
+            {
+                var sst = new DuelState { MaxTurns = maxTurns, ForceReplay = true };
+                ulong shint = 0;
+                Advance(snapDuel, sst, new PlayerCfg[] { p0, p1 }, ref shint);
+                foreach (var rb in mainSt.Responses)
+                {
+                    OCG_DuelSetResponse(snapDuel, rb, (uint)rb.Length);
+                    Advance(snapDuel, sst, new PlayerCfg[] { p0, p1 }, ref shint);
+                }
+                var p0b = GetBoard(snapDuel, 0);
+                var p1b = GetBoard(snapDuel, 1);
+                var mzOut = new List<Dictionary<string, object>>();
+                foreach (var m in p0b.MZone)
+                {
+                    var ovList = new List<uint>();
+                    for (int k = 0; k < m.OverlayCount; k++) ovList.Add(70368879u);
+                    mzOut.Add(new Dictionary<string, object> {
+                        { "code", m.Code },
+                        { "pos", m.Pos },
+                        { "def", (m.Pos & POS_FACEUP_DEFENSE) != 0 },
+                        { "atk", m.Attack },
+                        { "overlayCount", m.OverlayCount },
+                        { "overlays", ovList }
+                    });
+                }
+                var szOut = new List<Dictionary<string, object>>();
+                foreach (var s in p0b.SZone)
+                {
+                    szOut.Add(new Dictionary<string, object> {
+                        { "code", s.Code },
+                        { "faceDown", (s.Pos & POS_FACEUP) == 0 }
+                    });
+                }
+                t2Snapshot = new Dictionary<string, object>
+                {
+                    { "p0MZone", mzOut },
+                    { "p0SZone", szOut },
+                    { "p0GY", p0b.GY.Select(x => x.Code).ToArray() },
+                    { "p0Extra", p0b.Extra.Select(x => x.Code).ToArray() },
+                    { "p0HandCount", p0b.Hand.Count }, // ZERO PEEKING: never send P0 hand IDs!
+                    { "p1Hand", p1b.Hand.Select(x => x.Code).ToArray() },
+                    { "p0LP", mainSt.P0LP },
+                    { "p1LP", mainSt.P1LP },
+                    { "p0T1FieldInt", mainSt.P0T1FieldInt },
+                    { "p0T1BoardInt", mainSt.P0T1BoardInt },
+                    { "p1HandtrapsFired", mainSt.P1HandtrapsFired },
+                    { "prefixResponsesBase64", mainSt.Responses.Select(b => Convert.ToBase64String(b)).ToArray() }
+                };
+            }
+            finally { OCG_DestroyDuel(snapDuel); }
+        }
 
         var reactSamples = new List<Dictionary<string, object>>();
         if (exportSamples && mainSt.ReactChoices.Count > 0)
@@ -2361,7 +3315,7 @@ public class OcgFullDuelArena
         }
 
         sw.Stop();
-        return new Dictionary<string, object>
+        var resultObj = new Dictionary<string, object>
         {
             { "type", "duel_result" },
             { "winner", winner },
@@ -2370,6 +3324,11 @@ public class OcgFullDuelArena
             { "p0LP", mainSt.P0LP },
             { "p1LP", mainSt.P1LP },
             { "p0T1BoardInt", mainSt.P0T1BoardInt },
+            { "p0T1FieldInt", mainSt.P0T1FieldInt },
+            { "t1PlanStepsMatched", mainSt.T1PlanStepsMatched },
+            { "t1PlanStepsTotal", mainSt.T1PlanStepsTotal },
+            { "t2PlanStepsMatched", mainSt.T2PlanStepsMatched },
+            { "t2PlanStepsTotal", mainSt.T2PlanStepsTotal },
             { "duelScore", Math.Round(duelScore, 4) },
             { "p1HandtrapsFired", mainSt.P1HandtrapsFired },
             { "p0InterruptsFired", mainSt.P0InterruptsFired },
@@ -2379,6 +3338,8 @@ public class OcgFullDuelArena
             { "durationMs", sw.ElapsedMilliseconds },
             { "reactSamples", reactSamples }
         };
+        if (t2Snapshot != null) resultObj["t2Snapshot"] = t2Snapshot;
+        return resultObj;
     }
 
     static int Main(string[] args)

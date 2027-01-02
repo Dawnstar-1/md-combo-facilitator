@@ -1,0 +1,267 @@
+// Step 5D: Real-Solver Full-Duel Orchestrator
+// Wires real MCTS engines into the real ocgcore.dll full-duel arena with ZERO peeking & ZERO hardcoding:
+//   Stage 1: ocg_live_solver_v4_5.exe (blind 4-world HT-resilient MCTS) generates P0's t1Plan
+//   Stage 2: OcgFullDuelArena Phase A executes t1Plan live vs P1's universal-az-react handtraps -> t2Snapshot
+//   Stage 3: ocg_going_second_v3_3.exe MCTS solves P1's t2Plan vs the EXACT real Turn-1 board (hidden P0 hand count only!)
+//   Stage 4: OcgFullDuelArena Phase B executes t2Plan live vs P0's universal-az-react disruptions and plays out Turns 2 -> maxTurns
+
+import path from "node:path";
+import { G1WorkerPool, G2WorkerPool } from "./solver-pool.mjs";
+import { FullDuelArenaPool, buildSharedArenaAssets } from "./full-duel-evaluator.mjs";
+
+const NEUTRAL_FILLER_ID = 70368879; // Upstart Goblin placeholder for hidden P0 hand count / overlay material count
+
+function mulberry32(a) {
+  return function () {
+    let t = (a += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function dealDeterministic(mainDeck, seed) {
+  const rng = mulberry32(seed >>> 0);
+  const pool = [...mainDeck];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return { hand: pool.slice(0, 5), deck: pool.slice(5) };
+}
+
+const G1_BLIND_WORLDS = [
+  [],
+  [{ ht: "ash", step: 0 }],
+];
+
+function buildZeroPeekingOppBoard(snap) {
+  const mzone = (snap.p0MZone || []).map((m) => ({
+    code: Number(m.code),
+    def: Boolean(m.def),
+    atkOverride: 0,
+    overlays: Array(Math.max(0, Number(m.overlayCount || 0))).fill(NEUTRAL_FILLER_ID),
+  }));
+  const szone = (snap.p0SZone || []).map((s) => ({
+    code: Number(s.code),
+    faceDown: Boolean(s.faceDown),
+  }));
+  return {
+    defenderPatience: 1,
+    oppLP: Number(snap.p0LP || 8000),
+    myLP: Number(snap.p1LP || 8000),
+    mzone,
+    szone,
+    gy: (snap.p0GY || []).map(Number),
+    extra: (snap.p0Extra || []).map(Number),
+    // STRICT ZERO-PEEKING: only hand size using neutral placeholder ID
+    hand: Array(Math.max(0, Number(snap.p0HandCount || 0))).fill(NEUTRAL_FILLER_ID),
+  };
+}
+
+export class RealSolverDuelOrchestrator {
+  constructor(rootDir, opts = {}) {
+    this.rootDir = rootDir;
+    this.lanes = Math.max(1, Math.min(6, Number(opts.lanes || 4)));
+    this.threadsPerWorker = Math.max(1, Number(opts.threadsPerWorker || 2));
+    this.totalThreads = this.lanes * this.threadsPerWorker;
+    this.g1Exe = opts.g1Exe || path.join(rootDir, "native", "ocg_live_solver_v4_5.exe");
+    this.g2Exe = opts.g2Exe || path.join(rootDir, "native", "ocg_going_second_v3_3.exe");
+    this.arenaExe = opts.arenaExe || path.join(rootDir, "native", "ocg_full_duel_arena_v1.exe");
+
+    this.g1Pool = new G1WorkerPool({ exePath: this.g1Exe, rootDir, workers: this.lanes, threads: this.totalThreads, fuwalosTax: 0.85 });
+    this.g2Pool = new G2WorkerPool({ exePath: this.g2Exe, rootDir, workers: this.lanes, threads: this.totalThreads });
+    this.arenaPool = new FullDuelArenaPool(rootDir, this.lanes, this.arenaExe);
+  }
+
+  async runBatch(duelSpecs, ocgCards, ocgScripts) {
+    if (!duelSpecs || duelSpecs.length === 0) return [];
+    const n = duelSpecs.length;
+
+    // Collect shared subsets per unique bundle pairing
+    const bundleSet = new Set();
+    for (const s of duelSpecs) { bundleSet.add(s.p0Bundle); bundleSet.add(s.p1Bundle); }
+    const sharedAssets = buildSharedArenaAssets([...bundleSet], ocgCards, ocgScripts);
+
+    // Prepare deterministic hands & decks for every duel
+    const deals = duelSpecs.map((s) => ({
+      p0: dealDeterministic(s.p0Bundle.mainDeck, s.seed ^ 0x13579bdf),
+      p1: dealDeterministic(s.p1Bundle.mainDeck, s.seed ^ 0x2468ace1),
+    }));
+
+    // Stage 1: Real v4_5 G1 MCTS (blind 4-world handtrap-resilient Turn-1 plan)
+    const g1Tasks = duelSpecs.map((s, i) => {
+      const p0Assets = buildSharedArenaAssets([s.p0Bundle], ocgCards, ocgScripts);
+      return {
+        reqBase: {
+          mainDeck: s.p0Bundle.mainDeck,
+          extraDeck: s.p0Bundle.extraDeck,
+          cardsSubset: p0Assets.cardsSubset,
+          scriptsSubset: p0Assets.scriptsSubset,
+          deckProfile: s.p0Bundle.deckProfile,
+          azModelPath: s.g1Model,
+          allowTopdeckDraws: false,
+        },
+        handIds: deals[i].p0.hand,
+        worldHandtraps: G1_BLIND_WORLDS,
+        maxMs: s.g1Ms || 6000,
+        seed: s.seed + 11,
+        deckSeeds: [s.seed + 101, s.seed + 202],
+        exportSamples: Boolean(s.exportG1),
+      };
+    });
+    const g1Results = await this.g1Pool.solveBatch(g1Tasks);
+
+    // Stage 2: Arena Phase A (execute P0's t1Plan live vs P1's reactive handtraps, stop at Turn-2 MP1)
+    const phaseAReqs = duelSpecs.map((s, i) => {
+      const topOpt = (g1Results[i]?.options || [])[0] || null;
+      const t1Plan = topOpt?.t1Plan || [];
+      return {
+        ...sharedAssets,
+        seed: s.seed,
+        maxTurns: s.maxTurns || 7,
+        stopAtTurn2Start: true,
+        exportReactSamples: Boolean(s.exportReact),
+        counterfactualBudget: Math.max(1, Math.min(3, s.cfBudget || 4)),
+        activeRollouts: s.arenaRecoveryRollouts ?? 8,
+        p0: {
+          mainDeck: s.p0Bundle.mainDeck,
+          extraDeck: s.p0Bundle.extraDeck,
+          exactHand: deals[i].p0.hand,
+          exactDeck: deals[i].p0.deck,
+          deckProfile: s.p0Bundle.deckProfile,
+          g1ModelPath: s.g1Model,
+          g2ModelPath: s.g2Model,
+          reactModelPath: s.p0ReactModel || s.reactModel || "",
+          reactMode: s.p0ReactMode || "az",
+          exploreEps: Number(s.exploreEps || 0.0),
+          activeRollouts: s.arenaRecoveryRollouts ?? 8,
+          t1Plan,
+        },
+        p1: {
+          mainDeck: s.p1Bundle.mainDeck,
+          extraDeck: s.p1Bundle.extraDeck,
+          exactHand: deals[i].p1.hand,
+          exactDeck: deals[i].p1.deck,
+          deckProfile: s.p1Bundle.deckProfile,
+          g1ModelPath: s.g1Model,
+          g2ModelPath: s.g2Model,
+          reactModelPath: s.p1ReactModel || s.reactModel || "",
+          reactMode: s.p1ReactMode || "az",
+          exploreEps: Number(s.exploreEps || 0.0),
+          activeRollouts: s.arenaRecoveryRollouts ?? 8,
+        },
+      };
+    });
+    const phaseARes = await this.arenaPool.runBatch(phaseAReqs, 120000);
+
+    // Stage 3: Real v3_3 G2 MCTS (for duels that reached Turn 2!)
+    const g2IndexMap = [];
+    const g2Tasks = [];
+    for (let i = 0; i < n; i++) {
+      const aRes = phaseARes[i];
+      const snap = aRes?.t2Snapshot;
+      if (!snap || aRes.winReason !== "TURN2_HANDOFF") continue;
+      const s = duelSpecs[i];
+      const oppBoard = buildZeroPeekingOppBoard(snap);
+      const p1Assets = buildSharedArenaAssets([s.p1Bundle], ocgCards, ocgScripts);
+      g2IndexMap.push(i);
+      g2Tasks.push({
+        reqBase: {
+          mainDeck: s.p1Bundle.mainDeck,
+          extraDeck: s.p1Bundle.extraDeck,
+          cardsSubset: p1Assets.cardsSubset,
+          scriptsSubset: p1Assets.scriptsSubset,
+          deckProfile: s.p1Bundle.deckProfile,
+          azModelPath: s.g2Model,
+        },
+        handIds: (snap.p1Hand || deals[i].p1.hand).map(Number),
+        scenario: {
+          worldOppBoards: [oppBoard],
+          oppProfiles: sharedAssets.oppProfiles,
+        },
+        maxMs: s.g2Ms || 2500,
+        deckSeeds: [s.seed + 505, s.seed + 606],
+        exportSamples: Boolean(s.exportG2),
+        seed: s.seed + 29,
+      });
+    }
+    const g2Raw = g2Tasks.length > 0 ? await this.g2Pool.solveBatch(g2Tasks) : [];
+    const g2ByIdx = new Array(n).fill(null);
+    for (let gi = 0; gi < g2IndexMap.length; gi++) g2ByIdx[g2IndexMap[gi]] = g2Raw[gi];
+
+    // Stage 4: Arena Phase B (resume exact Turn-2 state, execute P1's t2Plan live vs P0's react defense -> Turn maxTurns)
+    const phaseBIndexMap = [];
+    const phaseBReqs = [];
+    for (let i = 0; i < n; i++) {
+      const aRes = phaseARes[i];
+      const snap = aRes?.t2Snapshot;
+      if (!snap || aRes.winReason !== "TURN2_HANDOFF") continue;
+      const s = duelSpecs[i];
+      const t2Plan = g2ByIdx[i]?.best?.planSteps || [];
+      phaseBIndexMap.push(i);
+      phaseBReqs.push({
+        ...phaseAReqs[i],
+        stopAtTurn2Start: false,
+        resumePrefixBase64: snap.prefixResponsesBase64 || [],
+        exportReactSamples: Boolean(s.exportReact),
+        counterfactualBudget: Math.max(1, s.cfBudget || 4),
+        p1: {
+          ...phaseAReqs[i].p1,
+          t2Plan,
+        },
+      });
+    }
+    const phaseBRaw = phaseBReqs.length > 0 ? await this.arenaPool.runBatch(phaseBReqs, 180000) : [];
+    const phaseBByIdx = new Array(n).fill(null);
+    for (let bi = 0; bi < phaseBIndexMap.length; bi++) phaseBByIdx[phaseBIndexMap[bi]] = phaseBRaw[bi];
+
+    // Assemble complete results + training sample streams
+    const out = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const aRes = phaseARes[i];
+      const bRes = phaseBByIdx[i];
+      const finalRes = bRes || aRes;
+      const g1Top = (g1Results[i]?.options || [])[0] || null;
+      const g2Res = g2ByIdx[i];
+      const t1Matched = Number(finalRes.t1PlanStepsMatched || aRes.t1PlanStepsMatched || 0);
+      const t1Total = Number(finalRes.t1PlanStepsTotal || aRes.t1PlanStepsTotal || 0);
+      const t2Matched = Number(finalRes.t2PlanStepsMatched || 0);
+      const t2Total = Number(finalRes.t2PlanStepsTotal || 0);
+
+      out[i] = {
+        winner: finalRes.winner,
+        winReason: finalRes.winReason,
+        turns: finalRes.turns,
+        p0LP: finalRes.p0LP,
+        p1LP: finalRes.p1LP,
+        duelScore: Number(finalRes.duelScore || 0),
+        p0T1FieldInt: Number(aRes.t2Snapshot?.p0T1FieldInt ?? finalRes.p0T1FieldInt ?? 0),
+        p0T1BoardInt: Number(aRes.t2Snapshot?.p0T1BoardInt ?? finalRes.p0T1BoardInt ?? 0),
+        p1HandtrapsFired: Number(aRes.p1HandtrapsFired || 0) + Number(bRes?.p1HandtrapsFired || 0),
+        p0InterruptsFired: Number(bRes?.p0InterruptsFired || 0),
+        t1PlanMatched: t1Matched,
+        t1PlanTotal: t1Total,
+        t1PlanRate: t1Total > 0 ? t1Matched / t1Total : 0,
+        t2PlanMatched: t2Matched,
+        t2PlanTotal: t2Total,
+        t2PlanRate: t2Total > 0 ? t2Matched / t2Total : 0,
+        g1Rollouts: Number(g1Results[i]?.rollouts || 0),
+        g1EvInt: Number(g1Top?.evInt || 0),
+        g1EvScore: Number(g1Top?.bestScore || 0),
+        g2Rollouts: Number(g2Res?.rollouts || 0),
+        g2EvScore: Number(g2Res?.evScore || 0),
+        reactSamples: [...(aRes.reactSamples || []), ...(bRes?.reactSamples || [])],
+        g1Samples: (g1Results[i]?.azSamples || []).map((smp) => ({ ...smp, duelWinner: finalRes.winner, g1EvScore: Number(g1Top?.bestScore || 0) })),
+        g2Samples: (g2Res?.azSamples || []).map((smp) => ({ ...smp, duelWinner: finalRes.winner, g2EvScore: Number(g2Res?.evScore || 0) })),
+      };
+    }
+    return out;
+  }
+
+  close() {
+    this.g1Pool.close();
+    this.g2Pool.close();
+    this.arenaPool.close();
+  }
+}

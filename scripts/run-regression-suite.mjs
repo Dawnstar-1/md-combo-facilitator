@@ -36,6 +36,10 @@ const SYNTAX_TARGETS = [
   "scripts/verify-universal-az.mjs",
   "scripts/verify-full-duel-arena.mjs",
   "scripts/run-full-duel-gauntlet.mjs",
+  "src/full-duel-evaluator.mjs",
+  "scripts/eval-deck-full-duel.mjs",
+  "src/real-solver-duel-orchestrator.mjs",
+  "scripts/run-real-solver-arena.mjs",
 ];
 
 function runStep(title, cmd, cmdArgs, opts = {}) {

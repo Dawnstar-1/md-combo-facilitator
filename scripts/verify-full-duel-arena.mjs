@@ -177,6 +177,17 @@ async function main() {
       p1: { mainDeck: ryzeal.mainDeck, extraDeck: ryzeal.extraDeck, deckProfile: ryzeal.deckProfile, g1ModelPath: G1_MODEL, g2ModelPath: G2_MODEL, reactModelPath: tmpModel, reactMode: "az" },
     }]);
     check("Live duel with reactMode='az' completes cleanly", azRes && azRes.turns >= 2 && Number.isFinite(azRes.duelScore), `turns=${azRes?.turns} winner=${azRes?.winner} score=${azRes?.duelScore}`);
+
+    const [rollRes] = await runArenaBatch([{
+      ...assets,
+      seed: 20270599,
+      maxTurns: 4,
+      activeRollouts: 8,
+      exportReactSamples: false,
+      p0: { mainDeck: maliss.mainDeck, extraDeck: maliss.extraDeck, deckProfile: maliss.deckProfile, g1ModelPath: G1_MODEL, g2ModelPath: G2_MODEL, reactModelPath: tmpModel, reactMode: "az", activeRollouts: 8 },
+      p1: { mainDeck: ryzeal.mainDeck, extraDeck: ryzeal.extraDeck, deckProfile: ryzeal.deckProfile, g1ModelPath: G1_MODEL, g2ModelPath: G2_MODEL, reactModelPath: tmpModel, reactMode: "az", activeRollouts: 8 },
+    }]);
+    check("Live duel with activeRollouts=8 completes cleanly", rollRes && rollRes.turns >= 2 && Number.isFinite(rollRes.duelScore), `turns=${rollRes?.turns} winner=${rollRes?.winner} score=${rollRes?.duelScore} T1INT=${rollRes?.p0T1BoardInt} (${rollRes?.durationMs}ms)`);
   } finally {
     try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
   }

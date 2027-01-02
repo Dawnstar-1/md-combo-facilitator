@@ -291,6 +291,9 @@ public class OcgLiveSolverV4
         public List<string> optionalChoices = new List<string>();
         public List<string> details = new List<string>();
         public string negatedHt;
+        public List<string> subCardNames = new List<string>();
+        public List<int> subOptions = new List<int>();
+        public List<string> subChains = new List<string>();
         public List<string> responsesBase64 = new List<string>();
         public int summonCountAfter;
         public bool nsUsedAfter;
@@ -4544,6 +4547,7 @@ public class OcgLiveSolverV4
                         {
                             var ch = p.Chains[chPick];
                             lastTriggerSource = ch.Name;
+                            if (!string.IsNullOrEmpty(ch.Name)) sr.subChains.Add(ch.Name);
                             if (!string.IsNullOrEmpty(ch.Name) && ch.Name != sr.cardName) sr.details.Add("TRIG:" + ch.Name);
                             if (ch.Name == "Charmer Quartet in Bloom") tr.QuartetActivatedT1 = true;
                         }
@@ -4597,6 +4601,7 @@ public class OcgLiveSolverV4
                             else
                                 sr.details.Add("Option " + (optPick + 1));
                         }
+                        sr.subOptions.Add(optPick);
                         byte[] r = Int32Bytes(optPick); sr.responsesBase64.Add(Convert.ToBase64String(r)); OCG_DuelSetResponse(duel, r, 4); p = Advance(duel, ref hint, tr); continue;
                     }
 
@@ -4660,6 +4665,7 @@ public class OcgLiveSolverV4
                                     sr.materials.Add(new StepCardInfo { name = picked.Name, code = picked.Code, zone = picked.Loc == LOCATION_MZONE ? ZoneLabel((int)picked.Seq) : (picked.Loc == LOCATION_REMOVED ? "BANISHED" : "") });
                                 sr.details.Add(picked.Name);
                             }
+                            sr.subCardNames.Add(picked.Name);
                             byte[] r = EncodeCardIndices(new List<int> { picked.Index });
                             sr.responsesBase64.Add(Convert.ToBase64String(r)); OCG_DuelSetResponse(duel, r, (uint)r.Length); p = Advance(duel, ref hint, tr); continue;
                         }
@@ -4730,6 +4736,7 @@ public class OcgLiveSolverV4
                                     }).ThenBy(_ => rng.Next()).Take((int)p.Max).ToList();
                                 }
                             }
+                            foreach (var oc in ordered) sr.subCardNames.Add(oc.Name);
                             sr.details.Add("[" + string.Join(" + ", ordered.Select(x => x.Name)) + "]");
                             byte[] r = EncodeCardIndices(ordered.Select(x => x.Index).ToList());
                             sr.responsesBase64.Add(Convert.ToBase64String(r)); OCG_DuelSetResponse(duel, r, (uint)r.Length); p = Advance(duel, ref hint, tr); continue;
@@ -4775,10 +4782,12 @@ public class OcgLiveSolverV4
                                 var picked = distinct[dpi];
                                 rolloutSubPicks.Add(new KeyValuePair<string, int>(subSrc + "|DECK|" + picked.Name, steps.Count));
                                 deckPicksSoFar.Add(picked.Name);
+                                sr.subCardNames.Add(picked.Name);
                                 sr.details.Add("+" + picked.Name);
                                 byte[] r = EncodeUnselect(picked.Index, false); sr.responsesBase64.Add(Convert.ToBase64String(r)); OCG_DuelSetResponse(duel, r, (uint)r.Length); p = Advance(duel, ref hint, tr); continue;
                             }
                             deckPicksSoFar.Add(distinct[0].Name);
+                            sr.subCardNames.Add(distinct[0].Name);
                             sr.details.Add("+" + distinct[0].Name);
                             byte[] rs = EncodeUnselect(distinct[0].Index, false); sr.responsesBase64.Add(Convert.ToBase64String(rs)); OCG_DuelSetResponse(duel, rs, (uint)rs.Length); p = Advance(duel, ref hint, tr); continue;
                         }
@@ -4834,6 +4843,7 @@ public class OcgLiveSolverV4
                             var mzMatch = board.MZone.FirstOrDefault(m => m.Code == picked.Code && m.Seq == (int)picked.Seq);
                             string lvTag = mzMatch != null && mzMatch.Level > 0 ? ("Lv" + mzMatch.Level) : (picked.Loc == LOCATION_MZONE ? ZoneLabel((int)picked.Seq) : "");
                             sr.materials.Add(new StepCardInfo { name = picked.Name, code = picked.Code, zone = lvTag });
+                            sr.subCardNames.Add(picked.Name);
                             sr.details.Add(picked.Name);
                             byte[] r = EncodeUnselect(picked.Index, false); sr.responsesBase64.Add(Convert.ToBase64String(r)); OCG_DuelSetResponse(duel, r, (uint)r.Length); p = Advance(duel, ref hint, tr); continue;
                         }
@@ -5406,6 +5416,27 @@ public class OcgLiveSolverV4
             {
                 var br = ev.Br;
                 var rep = ev.Rep;
+                var planSrcSteps = (br.Worlds != null && br.Worlds.Length > 0 && br.Worlds[0] != null && br.Worlds[0].Steps != null && br.Worlds[0].Steps.Count > 0)
+                    ? br.Worlds[0].Steps
+                    : ((rep != null && rep.Steps != null) ? rep.Steps : br.Steps);
+                var t1PlanOut = new List<Dictionary<string, object>>();
+                if (planSrcSteps != null)
+                {
+                    foreach (var ps in planSrcSteps)
+                    {
+                        t1PlanOut.Add(new Dictionary<string, object>
+                        {
+                            { "actionKey", ps.actionKey },
+                            { "actionType", ps.actionType },
+                            { "cardName", ps.cardName },
+                            { "cardCode", ps.cardCode },
+                            { "loc", ps.loc },
+                            { "subCardNames", ps.subCardNames ?? new List<string>() },
+                            { "subOptions", ps.subOptions ?? new List<int>() },
+                            { "subChains", ps.subChains ?? new List<string>() }
+                        });
+                    }
+                }
                 topOpts.Add(new Dictionary<string, object>
                 {
                     { "actionKey", br.ActionKey },
@@ -5429,6 +5460,7 @@ public class OcgLiveSolverV4
                     { "topBosses", rep != null ? rep.TopBosses : br.TopBosses },
                     { "firstFoundMs", rep != null ? rep.FirstFoundMs : br.FirstFoundMs },
                     { "visits", br.Visits },
+                    { "t1Plan", t1PlanOut },
                     { "steps", (rep != null && rep.Steps != null) ? rep.Steps : br.Steps }
                 });
             }

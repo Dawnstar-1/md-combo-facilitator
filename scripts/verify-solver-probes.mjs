@@ -272,14 +272,14 @@ async function main() {
   const engraverId = findCardId("Fiendsmith Engraver") || 60764609;
   const p7Hand = pickHand(unchFs.mainIds, [engraverId, 14558127, 94145021, 59438930, 42141493]);
 
-  const g1Pool = new G1WorkerPool({ exePath: G1_EXE, workers: process.env.CI ? 2 : 4, threads: process.env.CI ? 2 : 4, rootDir: ROOT });
+  const g1Pool = new G1WorkerPool({ exePath: G1_EXE, workers: 2, threads: process.env.CI ? 4 : 8, rootDir: ROOT });
   const g2Pool = new G2WorkerPool({ exePath: G2_EXE, workers: 1, threads: process.env.CI ? 2 : 4, rootDir: ROOT });
 
   const CI_MULT = process.env.CI ? 1.5 : 1.0;
   const ms = (base) => Math.round(base * CI_MULT);
 
   try {
-    console.log(`\n[Probes 1-5, 7 Live] Running 6 G1 probes in parallel across 4 workers (CI_MULT=${CI_MULT})...`);
+    console.log(`\n[Probes 1-5, 7 Live] Running 6 G1 probes in parallel across 2 workers (CI_MULT=${CI_MULT})...`);
     const g1Tasks = [
       { reqBase: syncS2.reqBase, handIds: p1Hand, worldHandtraps: [[]], maxMs: ms(4000), seed: 12345, deckSeeds: [12346], exportSamples: false },
       { reqBase: syncDc48.reqBase, handIds: p2Hand, worldHandtraps: [[]], maxMs: ms(5000), seed: 22345, deckSeeds: [22346], exportSamples: false },
