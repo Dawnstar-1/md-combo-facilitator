@@ -39,6 +39,8 @@ const CF_BUDGET = Math.max(1, Number(getFlag("cf-budget", "4")));
 const EXPLORE_EPS = Number(getFlag("explore-eps", "0.0"));
 const SEED = Number(getFlag("seed", "20278001"));
 const REACT_MODE = getFlag("react-mode", "az");
+const H2H_ROLE = getFlag("h2h-role", "react").toLowerCase();
+const JSON_OUT = getFlag("json-out", "").trim() ? path.resolve(ROOT, getFlag("json-out", "").trim()) : "";
 const UNSEEN_HOLDOUT = hasFlag("unseen-holdout");
 const H2H_VS_RAW = getFlag("h2h-vs", "");
 const H2H_VS = H2H_VS_RAW ? H2H_VS_RAW.split(",").map((s) => s.trim()).filter(Boolean) : [];
@@ -120,49 +122,82 @@ async function main() {
   try {
     if (H2H_VS.length > 0) {
       const setLabel = UNSEEN_HOLDOUT ? "UNSEEN HOLDOUT (4 decks)" : "META (8 archetypes)";
-      console.log(`=== STEP 5D REAL-SOLVER MIRRORED H2H CRN: ${setLabel} ===`);
-      console.log(`    Model: ${path.basename(REACT_MODEL)} | Baselines: ${H2H_VS.join(", ")} | Pairs: ${pairs.length} | Lanes: ${LANES} | G1=${G1_MS}ms G2=${G2_MS}ms maxT=${MAX_TURNS}`);
+      const roleLabel = H2H_ROLE.toUpperCase();
+      console.log(`=== STEP 5D REAL-SOLVER MIRRORED H2H CRN (${roleLabel}): ${setLabel} ===`);
+      console.log(`    Candidates: G1=${path.basename(G1_MODEL)} G2=${path.basename(G2_MODEL)} React=${REACT_MODE === "az" ? path.basename(REACT_MODEL) : REACT_MODE} | Baselines: ${H2H_VS.join(", ")} | Pairs: ${pairs.length} | Lanes: ${LANES} | G1=${G1_MS}ms G2=${G2_MS}ms G3=${G3_MS}ms maxT=${MAX_TURNS}`);
       const h2hOut = [];
       for (const oppRaw of H2H_VS) {
         const opp = resolveOppSpec(oppRaw);
         const tOpp = Date.now();
         const specs = [];
         for (const [a, b, dSeed] of pairs) {
-          const baseCommon = { p0Bundle: a, p1Bundle: b, seed: dSeed, maxTurns: MAX_TURNS, g1Ms: G1_MS, g1RecoveryMs: G1_RECOVERY_MS, enableT1Recovery: G1_RECOVERY_MS > 0, g2Ms: G2_MS, g3Ms: G3_MS, enableT3Solver: G3_MS > 0, g1Model: G1_MODEL, g2Model: G2_MODEL, reactModel: REACT_MODEL, arenaRecoveryRollouts: RECOVERY_ROLLOUTS };
-          specs.push({ ...baseCommon, p0ReactMode: "az", p0ReactModel: REACT_MODEL, p1ReactMode: opp.mode, p1ReactModel: opp.model });
-          specs.push({ ...baseCommon, p0ReactMode: opp.mode, p0ReactModel: opp.model, p1ReactMode: "az", p1ReactModel: REACT_MODEL });
-          specs.push({ ...baseCommon, p0ReactMode: opp.mode, p0ReactModel: opp.model, p1ReactMode: opp.mode, p1ReactModel: opp.model });
+          const baseCommon = {
+            p0Bundle: a, p1Bundle: b, seed: dSeed, maxTurns: MAX_TURNS,
+            g1Ms: G1_MS, g1RecoveryMs: G1_RECOVERY_MS, enableT1Recovery: G1_RECOVERY_MS > 0,
+            g2Ms: G2_MS, g3Ms: G3_MS, enableT3Solver: G3_MS > 0,
+            g1Model: G1_MODEL, g2Model: G2_MODEL, reactModel: REACT_MODEL,
+            p0ReactMode: REACT_MODE, p1ReactMode: REACT_MODE,
+            arenaRecoveryRollouts: RECOVERY_ROLLOUTS,
+          };
+          if (H2H_ROLE === "g1") {
+            const oppPath = path.resolve(ROOT, oppRaw);
+            specs.push({ ...baseCommon, p0G1Model: G1_MODEL });
+            specs.push({ ...baseCommon, p0G1Model: oppPath });
+          } else if (H2H_ROLE === "g2") {
+            const oppPath = path.resolve(ROOT, oppRaw);
+            specs.push({ ...baseCommon, p0G2Model: G2_MODEL, p1G2Model: oppPath });
+            specs.push({ ...baseCommon, p0G2Model: oppPath, p1G2Model: G2_MODEL });
+            specs.push({ ...baseCommon, p0G2Model: oppPath, p1G2Model: oppPath });
+          } else {
+            specs.push({ ...baseCommon, p0ReactMode: "az", p0ReactModel: REACT_MODEL, p1ReactMode: opp.mode, p1ReactModel: opp.model });
+            specs.push({ ...baseCommon, p0ReactMode: opp.mode, p0ReactModel: opp.model, p1ReactMode: "az", p1ReactModel: REACT_MODEL });
+            specs.push({ ...baseCommon, p0ReactMode: opp.mode, p0ReactModel: opp.model, p1ReactMode: opp.mode, p1ReactModel: opp.model });
+          }
         }
         const results = await orch.runBatch(specs, ocgCards, ocgScripts);
         const dG1 = [], dG2 = [], dTot = [];
         let g1W = 0, g1L = 0, g1C = 0, g2W = 0, g2L = 0, g2C = 0;
-        for (let i = 0; i < pairs.length; i++) {
-          const r1 = results[i * 3], r2 = results[i * 3 + 1], rb = results[i * 3 + 2];
-          const dg1 = r1.duelScore - rb.duelScore;
-          const dg2 = rb.duelScore - r2.duelScore;
-          dG1.push(dg1); dG2.push(dg2); dTot.push(0.5 * (dg1 + dg2));
-          if (r1.winner === 0) g1W++; else if (r1.winner === 1) g1L++; else g1C++;
-          if (r2.winner === 1) g2W++; else if (r2.winner === 0) g2L++; else g2C++;
+        if (H2H_ROLE === "g1") {
+          for (let i = 0; i < pairs.length; i++) {
+            const rc = results[i * 2], rb = results[i * 2 + 1];
+            const dg1 = rc.duelScore - rb.duelScore;
+            dG1.push(dg1); dG2.push(0); dTot.push(dg1);
+            if (rc.winner === 0) g1W++; else if (rc.winner === 1) g1L++; else g1C++;
+          }
+        } else {
+          for (let i = 0; i < pairs.length; i++) {
+            const r1 = results[i * 3], r2 = results[i * 3 + 1], rb = results[i * 3 + 2];
+            const dg1 = r1.duelScore - rb.duelScore;
+            const dg2 = rb.duelScore - r2.duelScore;
+            dG1.push(dg1); dG2.push(dg2); dTot.push(0.5 * (dg1 + dg2));
+            if (r1.winner === 0) g1W++; else if (r1.winner === 1) g1L++; else g1C++;
+            if (r2.winner === 1) g2W++; else if (r2.winner === 0) g2L++; else g2C++;
+          }
         }
         const s1 = calcPairedStats(dG1), s2 = calcPairedStats(dG2), st = calcPairedStats(dTot);
         const dt = ((Date.now() - tOpp) / 1000).toFixed(1);
-        console.log(`  [az vs ${opp.label.padEnd(28)}] dG1=${fmtSigned(s1.mean)} (t=${s1.t.toFixed(2)}) | dG2=${fmtSigned(s2.mean)} (t=${s2.t.toFixed(2)}) | dTotal=${fmtSigned(st.mean)} (t=${st.t.toFixed(2)}) | G1=${g1W}/${g1L}/${g1C} G2=${g2W}/${g2L}/${g2C} | ${dt}s`);
+        console.log(`  [${H2H_ROLE} vs ${opp.label.padEnd(28)}] dG1=${fmtSigned(s1.mean)} (t=${s1.t.toFixed(2)}) | dG2=${fmtSigned(s2.mean)} (t=${s2.t.toFixed(2)}) | dTotal=${fmtSigned(st.mean)} (t=${st.t.toFixed(2)}) | G1=${g1W}/${g1L}/${g1C} G2=${g2W}/${g2L}/${g2C} | ${dt}s`);
         h2hOut.push({ opp: opp.label, s1, s2, st, g1W, g1L, g1C, g2W, g2L, g2C, dt });
       }
+      const candName = H2H_ROLE === "g1" ? path.basename(G1_MODEL) : (H2H_ROLE === "g2" ? path.basename(G2_MODEL) : path.basename(REACT_MODEL));
       const lines = [
-        `# Step 5D: Real-Solver Mirrored H2H CRN — ${setLabel}`,
+        `# Step 5D: Real-Solver Mirrored H2H CRN (${roleLabel}) — ${setLabel}`,
         ``,
         `- **Generated:** ${new Date().toISOString()}`,
-        `- **Candidate React Model:** \`${path.basename(REACT_MODEL)}\``,
-        `- **Pilots:** G1=\`${path.basename(G1_MODEL)}\` (${G1_MS}ms) | G2=\`${path.basename(G2_MODEL)}\` (${G2_MS}ms) | maxTurns=${MAX_TURNS}`,
+        `- **Candidate Model:** \`${candName}\` (role=\`${H2H_ROLE}\`)`,
+        `- **Pilots:** G1=\`${path.basename(G1_MODEL)}\` (${G1_MS}ms) | G2=\`${path.basename(G2_MODEL)}\` (${G2_MS}ms) | G3=${G3_MS}ms | React=${REACT_MODE === "az" ? `\`${path.basename(REACT_MODEL)}\`` : `\`${REACT_MODE}\``} | maxTurns=${MAX_TURNS}`,
         ``,
-        `| Baseline | Δ G1 (t) | Δ G2 (t) | Combined Δ (t) | AZ G1 W/L/C | AZ G2 W/L/C | Time |`,
+        `| Baseline | Δ G1 (t) | Δ G2 (t) | Combined Δ (t) | Cand G1 W/L/C | Cand G2 W/L/C | Time |`,
         `| :--- | :---: | :---: | :---: | :---: | :---: | :---: |`,
         ...h2hOut.map((h) => `| \`${h.opp}\` | ${fmtSigned(h.s1.mean)} (${h.s1.t.toFixed(2)}) | ${fmtSigned(h.s2.mean)} (${h.s2.t.toFixed(2)}) | **${fmtSigned(h.st.mean)}** (${h.st.t.toFixed(2)}) | ${h.g1W}/${h.g1L}/${h.g1C} | ${h.g2W}/${h.g2L}/${h.g2C} | ${h.dt}s |`),
         ``,
       ];
       fs.mkdirSync(path.dirname(OUT_MD), { recursive: true });
       fs.writeFileSync(OUT_MD, lines.join("\n"));
+      if (JSON_OUT) {
+        fs.mkdirSync(path.dirname(JSON_OUT), { recursive: true });
+        fs.writeFileSync(JSON_OUT, JSON.stringify({ role: H2H_ROLE, setLabel, candidate: candName, pairs: pairs.length, results: h2hOut }, null, 2));
+      }
       console.log(`Report saved: ${OUT_MD}`);
       return;
     }
@@ -238,6 +273,10 @@ async function main() {
     ];
     fs.mkdirSync(path.dirname(OUT_MD), { recursive: true });
     fs.writeFileSync(OUT_MD, lines.join("\n"));
+    if (JSON_OUT) {
+      fs.mkdirSync(path.dirname(JSON_OUT), { recursive: true });
+      fs.writeFileSync(JSON_OUT, JSON.stringify({ ...s, rows: undefined }, null, 2));
+    }
     console.log(`Report saved: ${OUT_MD} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   } finally {
     orch.close();

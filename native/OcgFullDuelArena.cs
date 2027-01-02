@@ -2091,6 +2091,7 @@ public class OcgFullDuelArena
         {
             st.MacroStepsThisTurn[me]++;
             st.LastTriggerCode = chosen.Item3;
+            st.LastTriggerLoc = chosen.Item4;
             st.LastTriggerPlayer = me;
             if (me == 0) { st.LastActCardP0 = chosen.Item5; st.LastActTypeP0 = chosen.Item2; }
             else { st.LastActCardP1 = chosen.Item5; st.LastActTypeP1 = chosen.Item2; }
@@ -2154,6 +2155,7 @@ public class OcgFullDuelArena
                 st.SubChainCursor++;
                 st.CurrentChainLen++;
                 st.LastTriggerCode = chMatch.Code;
+                st.LastTriggerLoc = chMatch.Loc;
                 st.LastTriggerPlayer = me;
                 return Int32Bytes(chMatch.Index);
             }
@@ -2206,6 +2208,7 @@ public class OcgFullDuelArena
             var c0 = valid[0];
             st.CurrentChainLen++;
             st.LastTriggerCode = c0.Code;
+            st.LastTriggerLoc = c0.Loc;
             st.LastTriggerPlayer = me;
             return Int32Bytes(c0.Index);
         }
@@ -2337,6 +2340,7 @@ public class OcgFullDuelArena
             st.FiredCards[me].Add(picked.Name);
             st.CurrentChainLen++;
             st.LastTriggerCode = picked.Code;
+            st.LastTriggerLoc = picked.Loc;
             st.LastTriggerPlayer = me;
             if (_drawHtCodes.Contains(picked.Code)) st.DrawHtFired[me] = true;
             if (me == 1 && st.TurnNum == 1) st.P1HandtrapsFired++;

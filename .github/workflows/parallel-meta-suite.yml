@@ -21,6 +21,7 @@ on:
           - universal-backbone-deep
           - universal-backbone-gen3
           - universal-brew-s10
+          - step5d-cotrain
           - deep-overnight
           - scoreboard
           - benchmarks
@@ -90,7 +91,7 @@ jobs:
 
   parallel-cloud-matrix:
     needs: regression-gate
-    if: github.event_name == 'workflow_dispatch' && inputs.suite != 'regression-only' && inputs.suite != 'universal-backbone' && inputs.suite != 'universal-backbone-deep' && inputs.suite != 'universal-backbone-gen3' && inputs.suite != 'universal-brew-s10'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite != 'regression-only' && inputs.suite != 'universal-backbone' && inputs.suite != 'universal-backbone-deep' && inputs.suite != 'universal-backbone-gen3' && inputs.suite != 'universal-brew-s10' && inputs.suite != 'step5d-cotrain'
     runs-on: windows-latest
     timeout-minutes: 300
     strategy:
@@ -1369,4 +1370,285 @@ jobs:
           path: |
             data/decks/*cloud-s10*
             data/models/*cloud-s10*
+          if-no-files-found: ignore
+
+  step5d-cotrain-gen1-collect:
+    needs: regression-gate
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'step5d-cotrain'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cache ProjectIgnis data
+        uses: actions/cache@v4
+        with:
+          path: C:\ProjectIgnis
+          key: projectignis-v2-2026-12-30
+      - name: Populate ProjectIgnis if missing
+        run: |
+          if (-not (Test-Path "C:\ProjectIgnis\ocgcore.dll")) {
+            New-Item -ItemType Directory -Path "C:\ProjectIgnis\repositories" -Force | Out-Null
+            git clone --depth 1 https://github.com/ProjectIgnis/CardScripts.git C:\ProjectIgnis\script
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB.git C:\ProjectIgnis\expansions
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/DeltaBagooska.git C:\ProjectIgnis\repositories\delta-bagooska
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/LFLists.git C:\ProjectIgnis\repositories\lflists
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item C:\ProjectIgnis\repositories\delta-bagooska\bin\ocgcore.dll C:\ProjectIgnis\ocgcore.dll -Force
+          } else { Write-Host "Using cached C:\ProjectIgnis" }
+      - name: Build native C# solvers
+        run: pwsh -File scripts/build-native.ps1
+      - name: Build OCG and derived caches
+        run: node scripts/build-ocg-cache.mjs --with-derived
+      - name: Collect Step 5D Gen-1 (48 full duels per shard, 384 total)
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          $seed = 20279001 + ([int]$env:SHARD * 100000)
+          $expDir = "data/step5d-gen1/shard-$env:SHARD"
+          New-Item -ItemType Directory -Path $expDir -Force | Out-Null
+          node scripts/run-real-solver-arena.mjs `
+            --duels 48 --lanes 1 --threads-per-worker 4 `
+            --g1-ms 5500 --g1-recovery-ms 3000 --g2-ms 2500 --g3-ms 2500 `
+            --max-turns 7 --react-mode chokepoint --explore-eps 0.22 --cf-budget 4 `
+            --seed $seed `
+            --export-dir $expDir `
+            --out "$expDir/collect-report.md"
+      - name: Upload Gen-1 shard samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step5d-gen1-shard-${{ matrix.shard }}
+          path: data/step5d-gen1/shard-${{ matrix.shard }}/**
+          if-no-files-found: ignore
+
+  step5d-cotrain-gen1-train-gate:
+    needs: step5d-cotrain-gen1-collect
+    if: always() && needs.step5d-cotrain-gen1-collect.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cache ProjectIgnis data
+        uses: actions/cache@v4
+        with:
+          path: C:\ProjectIgnis
+          key: projectignis-v2-2026-12-30
+      - name: Populate ProjectIgnis if missing
+        run: |
+          if (-not (Test-Path "C:\ProjectIgnis\ocgcore.dll")) {
+            New-Item -ItemType Directory -Path "C:\ProjectIgnis\repositories" -Force | Out-Null
+            git clone --depth 1 https://github.com/ProjectIgnis/CardScripts.git C:\ProjectIgnis\script
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB.git C:\ProjectIgnis\expansions
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/DeltaBagooska.git C:\ProjectIgnis\repositories\delta-bagooska
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/LFLists.git C:\ProjectIgnis\repositories\lflists
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item C:\ProjectIgnis\repositories\delta-bagooska\bin\ocgcore.dll C:\ProjectIgnis\ocgcore.dll -Force
+          } else { Write-Host "Using cached C:\ProjectIgnis" }
+      - name: Build native C# solvers
+        run: pwsh -File scripts/build-native.ps1
+      - name: Build OCG and derived caches
+        run: node scripts/build-ocg-cache.mjs --with-derived
+      - name: Download Gen-1 shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: step5d-gen1-shard-*
+          path: data/step5d-gen1
+          merge-multiple: false
+      - name: Train & Gate Step 5D Gen-1 (Meta + Unseen CRN)
+        run: |
+          $dirs = (Get-ChildItem data/step5d-gen1 -Directory | ForEach-Object { "data/step5d-gen1/" + $_.Name }) -join ','
+          node scripts/step5d-train-and-gate.mjs `
+            --label gen1 `
+            --in-dirs $dirs `
+            --out-dir data/models/step5d-cloud-gen1 `
+            --base-react fresh `
+            --lanes 1 --threads-per-worker 4 `
+            --meta-pairs 16 --unseen-pairs 12 `
+            --eval-g1-ms 4000 --eval-g1-rec-ms 2000 --eval-g2-ms 2000 --eval-g3-ms 2000 `
+            --seed 20279501
+      - name: Upload Gen-1 candidates, manifest, reports, and filtered replay buffer
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step5d-cotrain-gen1-results
+          path: data/models/step5d-cloud-gen1/**
+          if-no-files-found: ignore
+
+  step5d-cotrain-gen2-collect:
+    needs: step5d-cotrain-gen1-train-gate
+    if: always() && needs.step5d-cotrain-gen1-train-gate.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cache ProjectIgnis data
+        uses: actions/cache@v4
+        with:
+          path: C:\ProjectIgnis
+          key: projectignis-v2-2026-12-30
+      - name: Populate ProjectIgnis if missing
+        run: |
+          if (-not (Test-Path "C:\ProjectIgnis\ocgcore.dll")) {
+            New-Item -ItemType Directory -Path "C:\ProjectIgnis\repositories" -Force | Out-Null
+            git clone --depth 1 https://github.com/ProjectIgnis/CardScripts.git C:\ProjectIgnis\script
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB.git C:\ProjectIgnis\expansions
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/DeltaBagooska.git C:\ProjectIgnis\repositories\delta-bagooska
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/LFLists.git C:\ProjectIgnis\repositories\lflists
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item C:\ProjectIgnis\repositories\delta-bagooska\bin\ocgcore.dll C:\ProjectIgnis\ocgcore.dll -Force
+          } else { Write-Host "Using cached C:\ProjectIgnis" }
+      - name: Build native C# solvers
+        run: pwsh -File scripts/build-native.ps1
+      - name: Build OCG and derived caches
+        run: node scripts/build-ocg-cache.mjs --with-derived
+      - name: Download Gen-1 results
+        uses: actions/download-artifact@v4
+        with:
+          name: step5d-cotrain-gen1-results
+          path: data/models/step5d-cloud-gen1
+      - name: Collect Step 5D Gen-2 (48 full duels per shard, 384 total)
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          $m = Get-Content data/models/step5d-cloud-gen1/gate-manifest.json -Raw | ConvertFrom-Json
+          $seed = 20289001 + ([int]$env:SHARD * 100000)
+          $expDir = "data/step5d-gen2/shard-$env:SHARD"
+          New-Item -ItemType Directory -Path $expDir -Force | Out-Null
+          $cArgs = @(
+            "scripts/run-real-solver-arena.mjs",
+            "--duels", "48", "--lanes", "1", "--threads-per-worker", "4",
+            "--g1-ms", "5500", "--g1-recovery-ms", "3000", "--g2-ms", "2500", "--g3-ms", "2500",
+            "--max-turns", "7",
+            "--react-mode", [string]$m.activeReactMode,
+            "--explore-eps", "0.16", "--cf-budget", "4",
+            "--seed", [string]$seed,
+            "--g1-model", [string]$m.activeG1,
+            "--g2-model", [string]$m.activeG2,
+            "--export-dir", $expDir,
+            "--out", "$expDir/collect-report.md"
+          )
+          if ([string]$m.activeReact -ne "") { $cArgs += @("--react-model", [string]$m.activeReact) }
+          & node @($cArgs)
+      - name: Upload Gen-2 shard samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step5d-gen2-shard-${{ matrix.shard }}
+          path: data/step5d-gen2/shard-${{ matrix.shard }}/**
+          if-no-files-found: ignore
+
+  step5d-cotrain-gen2-train-gate:
+    needs: [step5d-cotrain-gen1-train-gate, step5d-cotrain-gen2-collect]
+    if: always() && needs.step5d-cotrain-gen2-collect.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 165
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cache ProjectIgnis data
+        uses: actions/cache@v4
+        with:
+          path: C:\ProjectIgnis
+          key: projectignis-v2-2026-12-30
+      - name: Populate ProjectIgnis if missing
+        run: |
+          if (-not (Test-Path "C:\ProjectIgnis\ocgcore.dll")) {
+            New-Item -ItemType Directory -Path "C:\ProjectIgnis\repositories" -Force | Out-Null
+            git clone --depth 1 https://github.com/ProjectIgnis/CardScripts.git C:\ProjectIgnis\script
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB.git C:\ProjectIgnis\expansions
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/DeltaBagooska.git C:\ProjectIgnis\repositories\delta-bagooska
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git clone --depth 1 https://github.com/ProjectIgnis/LFLists.git C:\ProjectIgnis\repositories\lflists
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item C:\ProjectIgnis\repositories\delta-bagooska\bin\ocgcore.dll C:\ProjectIgnis\ocgcore.dll -Force
+          } else { Write-Host "Using cached C:\ProjectIgnis" }
+      - name: Build native C# solvers
+        run: pwsh -File scripts/build-native.ps1
+      - name: Build OCG and derived caches
+        run: node scripts/build-ocg-cache.mjs --with-derived
+      - name: Download Gen-1 results
+        uses: actions/download-artifact@v4
+        with:
+          name: step5d-cotrain-gen1-results
+          path: data/models/step5d-cloud-gen1
+      - name: Download Gen-2 shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: step5d-gen2-shard-*
+          path: data/step5d-gen2
+          merge-multiple: false
+      - name: Train & Gate Step 5D Gen-2 (with 50% Gen-1 replay buffer)
+        run: |
+          $m = Get-Content data/models/step5d-cloud-gen1/gate-manifest.json -Raw | ConvertFrom-Json
+          $dirs = (Get-ChildItem data/step5d-gen2 -Directory | ForEach-Object { "data/step5d-gen2/" + $_.Name }) -join ','
+          $baseReact = if ([string]$m.activeReact -ne "") { [string]$m.activeReact } else { "fresh" }
+          node scripts/step5d-train-and-gate.mjs `
+            --label gen2 `
+            --in-dirs $dirs `
+            --replay-dirs data/models/step5d-cloud-gen1/filtered `
+            --replay-frac 0.5 `
+            --out-dir data/models/step5d-cloud-gen2 `
+            --base-g1 ([string]$m.activeG1) `
+            --base-g2 ([string]$m.activeG2) `
+            --base-react $baseReact `
+            --lanes 1 --threads-per-worker 4 `
+            --meta-pairs 20 --unseen-pairs 12 `
+            --eval-g1-ms 4000 --eval-g1-rec-ms 2000 --eval-g2-ms 2000 --eval-g3-ms 2000 `
+            --seed 20289501
+      - name: Upload Gen-2 candidates, manifest, reports, and filtered replay buffer
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step5d-cotrain-gen2-results
+          path: data/models/step5d-cloud-gen2/**
           if-no-files-found: ignore

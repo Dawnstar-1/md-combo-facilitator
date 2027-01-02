@@ -40,6 +40,7 @@ const SYNTAX_TARGETS = [
   "scripts/eval-deck-full-duel.mjs",
   "src/real-solver-duel-orchestrator.mjs",
   "scripts/run-real-solver-arena.mjs",
+  "scripts/step5d-train-and-gate.mjs",
 ];
 
 function runStep(title, cmd, cmdArgs, opts = {}) {
