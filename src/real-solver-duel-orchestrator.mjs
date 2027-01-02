@@ -112,7 +112,7 @@ export class RealSolverDuelOrchestrator {
     });
     const g1Results = await this.g1Pool.solveBatch(g1Tasks);
 
-    // Stage 2: Arena Phase A (execute P0's t1Plan live vs P1's reactive handtraps, stop at Turn-2 MP1)
+    // Stage 2A: Arena Phase A1 (execute P0's t1Plan live vs P1's reactive handtraps; stop on T1_PLAN_BREAK or Turn-2 MP1)
     const phaseAReqs = duelSpecs.map((s, i) => {
       const topOpt = (g1Results[i]?.options || [])[0] || null;
       const t1Plan = topOpt?.t1Plan || [];
@@ -121,6 +121,7 @@ export class RealSolverDuelOrchestrator {
         seed: s.seed,
         maxTurns: s.maxTurns || 7,
         stopAtTurn2Start: true,
+        stopOnT1PlanBreak: Boolean(s.enableT1Recovery !== false),
         exportReactSamples: Boolean(s.exportReact),
         counterfactualBudget: Math.max(1, Math.min(3, s.cfBudget || 4)),
         activeRollouts: s.arenaRecoveryRollouts ?? 8,
@@ -153,7 +154,81 @@ export class RealSolverDuelOrchestrator {
         },
       };
     });
-    const phaseARes = await this.arenaPool.runBatch(phaseAReqs, 120000);
+    const phaseA1Res = await this.arenaPool.runBatch(phaseAReqs, 120000);
+
+    // Stage 2B: Real v4_5 Turn-1 Post-Handtrap Re-Solve (zero-peeking: only publicly revealed P1 cards!)
+    const recIndexMap = [];
+    const recTasks = [];
+    for (let i = 0; i < n; i++) {
+      const a1 = phaseA1Res[i];
+      const bSnap = a1?.t1BreakSnapshot;
+      if (!bSnap || a1.winReason !== "T1_PLAN_BREAK") continue;
+      const s = duelSpecs[i];
+      recIndexMap.push(i);
+      recTasks.push({
+        reqBase: {
+          mainDeck: s.p0Bundle.mainDeck,
+          extraDeck: s.p0Bundle.extraDeck,
+          cardsSubset: sharedAssets.cardsSubset,
+          scriptsSubset: sharedAssets.scriptsSubset,
+          deckProfile: s.p0Bundle.deckProfile,
+          azModelPath: s.g1Model,
+          allowTopdeckDraws: false,
+          arenaPrefixReplay: {
+            p0ExactDeck: bSnap.p0ExactDeck,
+            p1PublicHand: bSnap.p1PublicHand,
+            arenaSeed: bSnap.arenaSeed,
+            p0PrefixResps: bSnap.p0PrefixResps,
+            p1ChainActs: bSnap.p1ChainActs,
+            p1EffYnActs: bSnap.p1EffYnActs,
+            p1SubActs: bSnap.p1SubActs,
+          },
+        },
+        handIds: deals[i].p0.hand,
+        worldHandtraps: [[]],
+        maxMs: s.g1RecoveryMs || 3500,
+        seed: s.seed + 71,
+        deckSeeds: [s.seed + 707],
+        exportSamples: Boolean(s.exportG1),
+      });
+    }
+    const recRaw = recTasks.length > 0 ? await this.g1Pool.solveBatch(recTasks) : [];
+
+    // Stage 2C: Arena Phase A2 (resume T1_PLAN_BREAK duels with freshly solved post-HT t1Plan -> Turn-2 MP1)
+    const phaseA2Reqs = [];
+    const recByIdx = new Array(n).fill(null);
+    for (let ri = 0; ri < recIndexMap.length; ri++) {
+      const i = recIndexMap[ri];
+      const bSnap = phaseA1Res[i].t1BreakSnapshot;
+      const recRes = recRaw[ri];
+      recByIdx[i] = recRes;
+      const recTop = (recRes?.options || [])[0] || null;
+      const recPlan = recTop?.t1Plan || [];
+      phaseA2Reqs.push({
+        ...phaseAReqs[i],
+        stopAtTurn2Start: true,
+        stopOnT1PlanBreak: false,
+        resumePrefixBase64: bSnap.prefixResponsesBase64 || [],
+        p0: {
+          ...phaseAReqs[i].p0,
+          t1Plan: recPlan,
+        },
+      });
+    }
+    const phaseA2Raw = phaseA2Reqs.length > 0 ? await this.arenaPool.runBatch(phaseA2Reqs, 120000) : [];
+    const phaseARes = phaseA1Res.slice();
+    for (let ri = 0; ri < recIndexMap.length; ri++) {
+      const i = recIndexMap[ri];
+      const a1 = phaseA1Res[i];
+      const a2 = phaseA2Raw[ri];
+      phaseARes[i] = {
+        ...a2,
+        t1PlanStepsMatched: Number(a1.t1PlanStepsMatched || 0) + Number(a2.t1PlanStepsMatched || 0),
+        t1PlanStepsTotal: Number(a1.t1PlanStepsTotal || 0) + Number(a2.t1PlanStepsTotal || 0),
+        p1HandtrapsFired: Number(a1.p1HandtrapsFired || 0) + Number(a2.p1HandtrapsFired || 0),
+        reactSamples: [...(a1.reactSamples || []), ...(a2.reactSamples || [])],
+      };
+    }
 
     // Stage 3: Real v3_3 G2 MCTS (for duels that reached Turn 2!)
     const g2IndexMap = [];
@@ -223,9 +298,11 @@ export class RealSolverDuelOrchestrator {
       const bRes = phaseBByIdx[i];
       const finalRes = bRes || aRes;
       const g1Top = (g1Results[i]?.options || [])[0] || null;
+      const recRes = recByIdx[i];
+      const recTop = (recRes?.options || [])[0] || null;
       const g2Res = g2ByIdx[i];
-      const t1Matched = Number(finalRes.t1PlanStepsMatched || aRes.t1PlanStepsMatched || 0);
-      const t1Total = Number(finalRes.t1PlanStepsTotal || aRes.t1PlanStepsTotal || 0);
+      const t1Matched = Number(aRes.t1PlanStepsMatched || finalRes.t1PlanStepsMatched || 0);
+      const t1Total = Number(aRes.t1PlanStepsTotal || finalRes.t1PlanStepsTotal || 0);
       const t2Matched = Number(finalRes.t2PlanStepsMatched || 0);
       const t2Total = Number(finalRes.t2PlanStepsTotal || 0);
 
@@ -246,13 +323,15 @@ export class RealSolverDuelOrchestrator {
         t2PlanMatched: t2Matched,
         t2PlanTotal: t2Total,
         t2PlanRate: t2Total > 0 ? t2Matched / t2Total : 0,
-        g1Rollouts: Number(g1Results[i]?.rollouts || 0),
+        g1Rollouts: Number(g1Results[i]?.rollouts || 0) + Number(recRes?.rollouts || 0),
         g1EvInt: Number(g1Top?.evInt || 0),
         g1EvScore: Number(g1Top?.bestScore || 0),
         g2Rollouts: Number(g2Res?.rollouts || 0),
         g2EvScore: Number(g2Res?.evScore || 0),
+        t1RecoveryTriggered: Boolean(recRes),
+        t1RecoveryPlanLen: (recTop?.t1Plan || []).length,
         reactSamples: [...(aRes.reactSamples || []), ...(bRes?.reactSamples || [])],
-        g1Samples: (g1Results[i]?.azSamples || []).map((smp) => ({ ...smp, duelWinner: finalRes.winner, g1EvScore: Number(g1Top?.bestScore || 0) })),
+        g1Samples: [...(g1Results[i]?.azSamples || []), ...(recRes?.azSamples || [])].map((smp) => ({ ...smp, duelWinner: finalRes.winner, g1EvScore: Number(g1Top?.bestScore || 0) })),
         g2Samples: (g2Res?.azSamples || []).map((smp) => ({ ...smp, duelWinner: finalRes.winner, g2EvScore: Number(g2Res?.evScore || 0) })),
       };
     }

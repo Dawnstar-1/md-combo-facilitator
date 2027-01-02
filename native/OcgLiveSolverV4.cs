@@ -227,6 +227,7 @@ public class OcgLiveSolverV4
         public int CurrentChainLen = 0;
         public bool AnyHtFired = false;
         public bool AnyHtNegated = false;
+        public bool ArenaReplayMode = false;
         public bool HasFuwalos = false;
         public bool FuwalosFired = false;
         public uint LastOppHtCode = 0;
@@ -588,6 +589,17 @@ public class OcgLiveSolverV4
     private static uint[] _handIds;
     private static int[] _deckSeeds = new int[] { 20261210 };
     private static int _worldCount = 1;
+    private class ArenaPrefixCfg
+    {
+        public uint[] P0ExactDeck = new uint[0];
+        public uint[] P1PublicHand = new uint[0];
+        public ulong ArenaSeed = 0UL;
+        public List<byte[]> P0Resps = new List<byte[]>();
+        public List<Tuple<int, uint>> P1ChainActs = new List<Tuple<int, uint>>();
+        public List<Tuple<int, uint, int>> P1EffYnActs = new List<Tuple<int, uint, int>>();
+        public List<Dictionary<string, object>> P1SubActs = new List<Dictionary<string, object>>();
+    }
+    private static ArenaPrefixCfg _arenaPrefix = null;
     private static List<byte[]> _prefixResponses = new List<byte[]>();
     private static List<OppHtSpec> _configuredHts = new List<OppHtSpec>();
     private static List<OppHtSpec>[] _worldHts = null;
@@ -1862,6 +1874,101 @@ public class OcgLiveSolverV4
         return resp.ToArray();
     }
 
+    private static byte[] PickPlaceEmzFirst(byte pid, byte count, uint flag)
+    {
+        var avail = new List<Tuple<byte, byte, byte>>();
+        for (int i = 0; i < 32; i++)
+        {
+            if ((flag & (1u << i)) != 0) continue;
+            byte p = (i < 16) ? pid : (byte)(1 - pid);
+            int bit = i % 16;
+            byte loc = (bit < 8) ? (byte)LOCATION_MZONE : (byte)LOCATION_SZONE;
+            byte seq = (byte)(bit % 8);
+            avail.Add(Tuple.Create(p, loc, seq));
+        }
+        if (avail.Count == 0) return new byte[] { pid, (byte)LOCATION_MZONE, 0 };
+        var pick = avail[0];
+        foreach (var a in avail)
+        {
+            if (a.Item1 == pid && a.Item2 == LOCATION_MZONE && a.Item3 >= 5) { pick = a; break; }
+        }
+        byte[] r = new byte[Math.Max(1, (int)count) * 3];
+        for (int k = 0; k < Math.Max(1, (int)count); k++) { r[k * 3] = pick.Item1; r[k * 3 + 1] = pick.Item2; r[k * 3 + 2] = pick.Item3; }
+        return r;
+    }
+
+    private static bool EvalAnnounceFilterV4(CardEntry ce, ulong[] ops)
+    {
+        if (ce == null) return false;
+        if (ops == null || ops.Length == 0) return true;
+        bool allowAliases = false;
+        bool allowTokens = false;
+        var st = new Stack<ulong>(ops.Length + 4);
+        for (int i = 0; i < ops.Length; i++)
+        {
+            ulong op = ops[i];
+            if (op == 0x4000000000000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a + b); }
+            else if (op == 0x4000000100000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a - b); }
+            else if (op == 0x4000000200000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a * b); }
+            else if (op == 0x4000000300000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(b != 0 ? a / b : 0UL); }
+            else if (op == 0x4000000400000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push((a != 0 && b != 0) ? 1UL : 0UL); }
+            else if (op == 0x4000000500000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push((a != 0 || b != 0) ? 1UL : 0UL); }
+            else if (op == 0x4000000600000000UL) { if (st.Count < 1) return false; ulong a = st.Pop(); st.Push((ulong)(-(long)a)); }
+            else if (op == 0x4000000700000000UL) { if (st.Count < 1) return false; ulong a = st.Pop(); st.Push(a == 0 ? 1UL : 0UL); }
+            else if (op == 0x4000000800000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a & b); }
+            else if (op == 0x4000000900000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a | b); }
+            else if (op == 0x4000001000000000UL) { if (st.Count < 1) return false; ulong a = st.Pop(); st.Push(~a); }
+            else if (op == 0x4000001100000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a ^ b); }
+            else if (op == 0x4000001200000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a << (int)(b & 63UL)); }
+            else if (op == 0x4000001300000000UL) { if (st.Count < 2) return false; ulong b = st.Pop(), a = st.Pop(); st.Push(a >> (int)(b & 63UL)); }
+            else if (op == 0x4000001400000000UL) { allowAliases = true; }
+            else if (op == 0x4000001500000000UL) { allowTokens = true; }
+            else if (op == 0x4000010000000000UL) { if (st.Count < 1) return false; uint c = (uint)st.Pop(); st.Push((ce.Code == c || (allowAliases && ce.Alias == c)) ? 1UL : 0UL); }
+            else if (op == 0x4000010100000000UL)
+            {
+                if (st.Count < 1) return false;
+                ushort sc = (ushort)(st.Pop() & 0xffffUL);
+                bool hit = false;
+                if (ce.Setcodes != null)
+                {
+                    for (int k = 0; k < ce.Setcodes.Length; k++)
+                    {
+                        ushort s = ce.Setcodes[k];
+                        if ((s & 0x0fff) == (sc & 0x0fff) && (s & sc) == sc) { hit = true; break; }
+                    }
+                }
+                st.Push(hit ? 1UL : 0UL);
+            }
+            else if (op == 0x4000010200000000UL) { if (st.Count < 1) return false; uint t = (uint)st.Pop(); st.Push((ce.Type & t) != 0 ? 1UL : 0UL); }
+            else if (op == 0x4000010300000000UL) { if (st.Count < 1) return false; ulong r = st.Pop(); st.Push((ce.Race & r) != 0 ? 1UL : 0UL); }
+            else if (op == 0x4000010400000000UL) { if (st.Count < 1) return false; uint a = (uint)st.Pop(); st.Push((ce.Attribute & a) != 0 ? 1UL : 0UL); }
+            else if (op == 0x4000010500000000UL) { st.Push(ce.Code); }
+            else if (op == 0x4000010600000000UL) { st.Push((ce.Setcodes != null && ce.Setcodes.Length > 0) ? ce.Setcodes[0] : 0UL); }
+            else if (op == 0x4000010700000000UL) { st.Push(ce.Type); }
+            else if (op == 0x4000010800000000UL) { st.Push(ce.Race); }
+            else if (op == 0x4000010900000000UL) { st.Push(ce.Attribute); }
+            else { st.Push(op); }
+        }
+        if (!allowTokens && (ce.Type & 0x4000u) != 0) return false;
+        return st.Count > 0 && st.Peek() != 0;
+    }
+
+    private static uint PickAnnouncedCardV4(ulong[] ops, DuelTracker tr)
+    {
+        CardEntry ce;
+        if (ops != null && ops.Length > 0)
+        {
+            if (tr != null && tr.LastOppHtCode != 0 && _cards.TryGetValue(tr.LastOppHtCode, out ce) && EvalAnnounceFilterV4(ce, ops))
+                return tr.LastOppHtCode;
+            if (_mainDeckIds != null)
+                for (int i = 0; i < _mainDeckIds.Length; i++)
+                    if (_cards.TryGetValue(_mainDeckIds[i], out ce) && EvalAnnounceFilterV4(ce, ops)) return _mainDeckIds[i];
+            foreach (var v in _cards.Values)
+                if (EvalAnnounceFilterV4(v, ops)) return v.Code;
+        }
+        return (_mainDeckIds != null && _mainDeckIds.Length > 0) ? _mainDeckIds[0] : 89631139u;
+    }
+
     private static Prompt Advance(IntPtr duel, ref ulong lastHint, DuelTracker tr)
     {
         int guard = 0;
@@ -1966,7 +2073,8 @@ public class OcgLiveSolverV4
                         else if (mType == MSG_SELECT_PLACE || mType == MSG_SELECT_DISFIELD)
                         {
                             byte pid = br.ReadByte(), cnt = br.ReadByte(); uint fl = br.ReadUInt32();
-                            byte[] r = PickPlace(duel, tr, pid, cnt, fl); OCG_DuelSetResponse(duel, r, (uint)r.Length);
+                            byte[] r = (tr != null && tr.ArenaReplayMode) ? PickPlaceEmzFirst(pid, cnt, fl) : PickPlace(duel, tr, pid, cnt, fl);
+                            OCG_DuelSetResponse(duel, r, (uint)r.Length);
                         }
                         else if (mType == MSG_SELECT_POSITION)
                         {
@@ -1993,9 +2101,26 @@ public class OcgLiveSolverV4
                         }
                         else if (mType == MSG_ANNOUNCE_CARD)
                         {
-                            uint pickCode = (tr != null && tr.LastOppHtCode != 0 && _mainDeckIds != null && Array.IndexOf(_mainDeckIds, tr.LastOppHtCode) >= 0)
-                                ? tr.LastOppHtCode
-                                : (_mainDeckIds != null && _mainDeckIds.Length > 0 ? _mainDeckIds[0] : 89631139u);
+                            uint pickCode;
+                            if (tr != null && tr.ArenaReplayMode)
+                            {
+                                if (ms.Position < ms.Length) br.ReadByte();
+                                long rem = ms.Length - ms.Position;
+                                uint cnt = 0;
+                                if (rem >= 4 && ((rem - 4) % 8 == 0)) cnt = br.ReadUInt32();
+                                else if (rem >= 1 && ((rem - 1) % 8 == 0)) cnt = br.ReadByte();
+                                uint maxOps = (uint)Math.Max(0L, (ms.Length - ms.Position) / 8);
+                                if (cnt > maxOps) cnt = maxOps;
+                                var ops = new ulong[cnt];
+                                for (uint oi = 0; oi < cnt; oi++) ops[oi] = br.ReadUInt64();
+                                pickCode = PickAnnouncedCardV4(ops, tr);
+                            }
+                            else
+                            {
+                                pickCode = (tr != null && tr.LastOppHtCode != 0 && _mainDeckIds != null && Array.IndexOf(_mainDeckIds, tr.LastOppHtCode) >= 0)
+                                    ? tr.LastOppHtCode
+                                    : (_mainDeckIds != null && _mainDeckIds.Length > 0 ? _mainDeckIds[0] : 89631139u);
+                            }
                             OCG_DuelSetResponse(duel, BitConverter.GetBytes(pickCode), 4);
                         }
                         else if (mType == MSG_SELECT_COUNTER)
@@ -2096,7 +2221,7 @@ public class OcgLiveSolverV4
                                 uint seq = br.ReadUInt32(); br.ReadUInt32(); ulong desc = br.ReadUInt64(); br.ReadByte();
                                 ch.Add(new CardRef { Index = (int)i, Code = code, Loc = loc, Seq = seq, Desc = desc, Name = CardName(code) });
                             }
-                            if (pid == 1)
+                            if (pid == 1 && (tr == null || !tr.ArenaReplayMode))
                             {
                                 int oppPick = -1;
                                 if (tr.InTurn2Probe)
@@ -2170,13 +2295,13 @@ public class OcgLiveSolverV4
                         {
                             byte pid = br.ReadByte(); uint code = br.ReadUInt32();
                             br.ReadByte(); byte loc = br.ReadByte(); br.ReadUInt32(); br.ReadUInt32(); br.ReadUInt64();
-                            if (pid == 1) OCG_DuelSetResponse(duel, Int32Bytes(code == 93125329u ? 1 : 0), 4);
+                            if (pid == 1 && (tr == null || !tr.ArenaReplayMode)) OCG_DuelSetResponse(duel, Int32Bytes(code == 93125329u ? 1 : 0), 4);
                             else prompt = new Prompt { Type = MSG_SELECT_EFFECTYN, Player = pid, SingleCode = code, SingleLoc = loc };
                         }
                         else if (mType == MSG_SELECT_YESNO)
                         {
                             byte pid = br.ReadByte(); br.ReadUInt64();
-                            if (pid == 1) OCG_DuelSetResponse(duel, Int32Bytes(0), 4);
+                            if (pid == 1 && (tr == null || !tr.ArenaReplayMode)) OCG_DuelSetResponse(duel, Int32Bytes(0), 4);
                             else prompt = new Prompt { Type = MSG_SELECT_YESNO, Player = pid, Hint = lastHint };
                         }
                         else if (mType == MSG_SELECT_OPTION || mType == MSG_ANNOUNCE_NUMBER)
@@ -2184,7 +2309,7 @@ public class OcgLiveSolverV4
                             byte pid = br.ReadByte(); byte cnt = br.ReadByte();
                             var opts = new List<ulong>();
                             for (int i = 0; i < cnt; i++) opts.Add(br.ReadUInt64());
-                            if (pid == 1) OCG_DuelSetResponse(duel, Int32Bytes(0), 4);
+                            if (pid == 1 && (tr == null || !tr.ArenaReplayMode)) OCG_DuelSetResponse(duel, Int32Bytes(0), 4);
                             else prompt = new Prompt { Type = mType, Player = pid, Options = opts, Hint = lastHint };
                         }
                         else if (mType == MSG_SELECT_CARD || mType == MSG_SELECT_TRIBUTE)
@@ -2199,7 +2324,7 @@ public class OcgLiveSolverV4
                                 if (mType == MSG_SELECT_TRIBUTE) br.ReadByte(); else br.ReadUInt32();
                                 cs.Add(new CardRef { Index = (int)i, Con = con, Code = code, Loc = loc, Seq = seq, Name = CardName(code) });
                             }
-                            if (pid == 1)
+                            if (pid == 1 && (tr == null || !tr.ArenaReplayMode))
                             {
                                 var bestT = cs.OrderByDescending(c =>
                                     c.Code == 93125329u ? 100 :
@@ -2242,7 +2367,7 @@ public class OcgLiveSolverV4
                             }
                             uint unselCnt = br.ReadUInt32();
                             for (uint i = 0; i < unselCnt; i++) { br.ReadUInt32(); br.ReadByte(); br.ReadByte(); br.ReadUInt32(); br.ReadUInt32(); }
-                            if (pid == 1) OCG_DuelSetResponse(duel, EncodeUnselect(sel.Count > 0 ? sel[0].Index : 0, sel.Count == 0), sel.Count > 0 ? 8u : 4u);
+                            if (pid == 1 && (tr == null || !tr.ArenaReplayMode)) OCG_DuelSetResponse(duel, EncodeUnselect(sel.Count > 0 ? sel[0].Index : 0, sel.Count == 0), sel.Count > 0 ? 8u : 4u);
                             else prompt = new Prompt { Type = MSG_SELECT_UNSELECT_CARD, Player = pid, Finishable = fin != 0, Cancelable = canc != 0, Min = min, Max = max, Hint = lastHint, Cards = sel };
                         }
                         else if (mType == MSG_SELECT_SUM)
@@ -2337,10 +2462,182 @@ public class OcgLiveSolverV4
     private static IntPtr CreateDuelAtPrefix(int worldIdx, out DuelTracker tr, out Prompt curPrompt, List<byte[]> extraPrefix, int extraCommittedSteps)
     {
         tr = NewTracker(worldIdx);
+        IntPtr duel;
+        ulong hint = 0;
+        int stepIdx = 0;
+        if (_arenaPrefix != null)
+        {
+            ulong s = _arenaPrefix.ArenaSeed;
+            var aOpts = new OCG_DuelOptions
+            {
+                seed0 = s,
+                seed1 = s ^ 0x9E3779B97F4A7C15UL,
+                seed2 = s ^ 0xBF58476D1CE4E5B9UL,
+                seed3 = s ^ 0x94D049BB133111EBUL,
+                flags = DUEL_MODE_MR5 | DUEL_TEST_MODE,
+                team1 = new OCG_Player { startingLP = 8000, startingDrawCount = 0, drawCountPerTurn = 1 },
+                team2 = new OCG_Player { startingLP = 8000, startingDrawCount = 0, drawCountPerTurn = 1 },
+                cardReader = Marshal.GetFunctionPointerForDelegate(_cbCardReader),
+                scriptReader = Marshal.GetFunctionPointerForDelegate(_cbScriptReader),
+                logHandler = Marshal.GetFunctionPointerForDelegate(_cbLogHandler),
+                cardReaderDone = Marshal.GetFunctionPointerForDelegate(_cbCardReaderDone),
+                enableUnsafeLibraries = 0
+            };
+            OCG_CreateDuel(out duel, ref aOpts);
+            OnReadScript(IntPtr.Zero, duel, "constant.lua");
+            byte[] aCompat = Encoding.UTF8.GetBytes("if Duel and not Duel.GetReasonEffect then Duel.GetReasonEffect=function() return nil end end\nif Duel and not Duel.GetReasonPlayer then Duel.GetReasonPlayer=function() return 0 end end\n");
+            OCG_LoadScript(duel, aCompat, (uint)aCompat.Length, "v4_compat_shim.lua");
+            OnReadScript(IntPtr.Zero, duel, "utility.lua");
+
+            uint ahSeq = 0;
+            foreach (uint cid in _handIds)
+            {
+                var nc = new OCG_NewCardInfo { team = 0, duelist = 0, code = cid, con = 0, loc = LOCATION_HAND, seq = ahSeq++, pos = POS_FACEDOWN_DEFENSE };
+                OCG_DuelNewCard(duel, ref nc);
+            }
+            uint adSeq = 0;
+            foreach (uint cid in _arenaPrefix.P0ExactDeck)
+            {
+                var nc = new OCG_NewCardInfo { team = 0, duelist = 0, code = cid, con = 0, loc = LOCATION_DECK, seq = adSeq++, pos = POS_FACEDOWN_DEFENSE };
+                OCG_DuelNewCard(duel, ref nc);
+            }
+            uint aeSeq = 0;
+            foreach (uint cid in _extraDeckIds)
+            {
+                var nc = new OCG_NewCardInfo { team = 0, duelist = 0, code = cid, con = 0, loc = LOCATION_EXTRA, seq = aeSeq++, pos = POS_FACEDOWN_DEFENSE };
+                OCG_DuelNewCard(duel, ref nc);
+            }
+            uint opHSeq = 0;
+            foreach (uint cid in _arenaPrefix.P1PublicHand)
+            {
+                var nc = new OCG_NewCardInfo { team = 1, duelist = 0, code = cid, con = 1, loc = LOCATION_HAND, seq = opHSeq++, pos = POS_FACEDOWN_DEFENSE };
+                OCG_DuelNewCard(duel, ref nc);
+            }
+            tr.InitialOppHandCount = (int)opHSeq;
+            for (uint i = 0; i < 35; i++)
+            {
+                var nc = new OCG_NewCardInfo { team = 1, duelist = 0, code = 70368879u, con = 1, loc = LOCATION_DECK, seq = i, pos = POS_FACEDOWN_DEFENSE };
+                OCG_DuelNewCard(duel, ref nc);
+            }
+            OCG_StartDuel(duel);
+            tr.ArenaReplayMode = true;
+            curPrompt = Advance(duel, ref hint, tr);
+            int p0Idx = 0, cIdx = 0, yIdx = 0, sIdx = 0, rg = 0;
+            while (rg++ < 400 && curPrompt.Type != MSG_WIN && curPrompt.Type != MSG_RETRY)
+            {
+                if (curPrompt.Player == 0)
+                {
+                    if (p0Idx >= _arenaPrefix.P0Resps.Count) break;
+                    byte[] r0 = _arenaPrefix.P0Resps[p0Idx++];
+                    if (curPrompt.Type == MSG_SELECT_IDLECMD && r0.Length >= 4)
+                    {
+                        int cmd0 = BitConverter.ToInt32(r0, 0);
+                        if ((cmd0 & 0xffff) == 0) tr.NsUsed = true;
+                        tr.CurMacroStep = stepIdx++;
+                    }
+                    OCG_DuelSetResponse(duel, r0, (uint)r0.Length);
+                }
+                else
+                {
+                    if (curPrompt.Type == MSG_SELECT_CHAIN)
+                    {
+                        int pick = curPrompt.Forced ? 0 : -1;
+                        if (cIdx < _arenaPrefix.P1ChainActs.Count && _arenaPrefix.P1ChainActs[cIdx].Item1 == p0Idx)
+                        {
+                            uint wantCode = _arenaPrefix.P1ChainActs[cIdx].Item2;
+                            var hit = curPrompt.Chains.FirstOrDefault(c => c.Code == wantCode);
+                            if (hit != null)
+                            {
+                                pick = hit.Index;
+                                cIdx++;
+                                tr.AnyHtFired = true;
+                                tr.LastOppHtCode = wantCode;
+                                if (wantCode == 42141493u || wantCode == 23434538u || wantCode == 84192580u) tr.FuwalosFired = true;
+                            }
+                        }
+                        OCG_DuelSetResponse(duel, Int32Bytes(pick), 4);
+                    }
+                    else if (curPrompt.Type == MSG_SELECT_EFFECTYN)
+                    {
+                        int yn = 0;
+                        if (yIdx < _arenaPrefix.P1EffYnActs.Count && _arenaPrefix.P1EffYnActs[yIdx].Item1 == p0Idx && _arenaPrefix.P1EffYnActs[yIdx].Item2 == curPrompt.SingleCode)
+                        {
+                            yIdx++;
+                            yn = 1;
+                            tr.AnyHtFired = true;
+                        }
+                        OCG_DuelSetResponse(duel, Int32Bytes(yn), 4);
+                    }
+                    else if (curPrompt.Type == MSG_SELECT_CARD || curPrompt.Type == MSG_SELECT_TRIBUTE)
+                    {
+                        var picked = new List<int>();
+                        if (sIdx < _arenaPrefix.P1SubActs.Count)
+                        {
+                            var sa = _arenaPrefix.P1SubActs[sIdx++];
+                            var sCodes = sa.ContainsKey("codes") ? sa["codes"] as ArrayList : null;
+                            var sCons = sa.ContainsKey("cons") ? sa["cons"] as ArrayList : null;
+                            var sLocs = sa.ContainsKey("locs") ? sa["locs"] as ArrayList : null;
+                            var used = new HashSet<int>();
+                            if (sCodes != null)
+                            {
+                                for (int k = 0; k < sCodes.Count; k++)
+                                {
+                                    uint wc = Convert.ToUInt32(sCodes[k]);
+                                    int wCon = (sCons != null && k < sCons.Count) ? Convert.ToInt32(sCons[k]) : -1;
+                                    uint wLoc = (sLocs != null && k < sLocs.Count) ? Convert.ToUInt32(sLocs[k]) : 0u;
+                                    var h = curPrompt.Cards.FirstOrDefault(c => !used.Contains(c.Index) && c.Code == wc && (wCon < 0 || c.Con == wCon) && (wLoc == 0u || c.Loc == wLoc));
+                                    if (h == null) h = curPrompt.Cards.FirstOrDefault(c => !used.Contains(c.Index) && c.Code == wc);
+                                    if (h != null) { used.Add(h.Index); picked.Add(h.Index); }
+                                }
+                            }
+                        }
+                        int needMin = Math.Max(1, Math.Min((int)curPrompt.Min, curPrompt.Cards.Count));
+                        for (int ci = 0; ci < curPrompt.Cards.Count && picked.Count < needMin; ci++)
+                            if (!picked.Contains(curPrompt.Cards[ci].Index)) picked.Add(curPrompt.Cards[ci].Index);
+                        byte[] rs = EncodeCardIndices(picked);
+                        OCG_DuelSetResponse(duel, rs, (uint)rs.Length);
+                    }
+                    else if (curPrompt.Type == MSG_SELECT_UNSELECT_CARD)
+                    {
+                        byte[] ru;
+                        if (sIdx < _arenaPrefix.P1SubActs.Count)
+                        {
+                            var sa = _arenaPrefix.P1SubActs[sIdx++];
+                            bool fin = sa.ContainsKey("finish") && Convert.ToBoolean(sa["finish"]);
+                            uint wc = sa.ContainsKey("code") ? Convert.ToUInt32(sa["code"]) : 0u;
+                            if (fin) ru = EncodeUnselect(0, true);
+                            else
+                            {
+                                var h = curPrompt.Cards.FirstOrDefault(c => c.Code == wc);
+                                if (h != null) ru = EncodeUnselect(h.Index, false);
+                                else if (curPrompt.Cards.Count > 0) ru = EncodeUnselect(curPrompt.Cards[0].Index, false);
+                                else ru = EncodeUnselect(0, true);
+                            }
+                        }
+                        else ru = EncodeUnselect(curPrompt.Cards.Count > 0 ? curPrompt.Cards[0].Index : 0, curPrompt.Cards.Count == 0);
+                        OCG_DuelSetResponse(duel, ru, (uint)ru.Length);
+                    }
+                    else
+                    {
+                        byte[] rSub = Int32Bytes(0);
+                        if (sIdx < _arenaPrefix.P1SubActs.Count)
+                        {
+                            var sa = _arenaPrefix.P1SubActs[sIdx++];
+                            if (sa.ContainsKey("r")) rSub = Convert.FromBase64String(Convert.ToString(sa["r"]));
+                        }
+                        OCG_DuelSetResponse(duel, rSub, (uint)rSub.Length);
+                    }
+                }
+                curPrompt = Advance(duel, ref hint, tr);
+            }
+            tr.ArenaReplayMode = false;
+            tr.CurMacroStep = Math.Max(stepIdx, _committedMacroSteps);
+        }
+        else
+        {
         int wCount = Math.Max(1, _deckSeeds.Length);
         int worldSeed = _deckSeeds[worldIdx % wCount];
         ulong wBase = MixSeed64((ulong)(uint)worldSeed + 0x9E3779B97F4A7C15UL);
-        IntPtr duel;
         var opts = new OCG_DuelOptions
         {
             seed0 = MixSeed64(wBase ^ 0x123456789ABCDEF0UL),
@@ -2431,7 +2728,6 @@ public class OcgLiveSolverV4
         }
 
         OCG_StartDuel(duel);
-        ulong hint = 0;
         curPrompt = Advance(duel, ref hint, tr);
         int cg = 0;
         while (curPrompt.Type == MSG_SELECT_CHAIN && cg++ < 12)
@@ -2444,7 +2740,6 @@ public class OcgLiveSolverV4
             curPrompt = Advance(duel, ref hint, tr);
         }
 
-        int stepIdx = 0;
         if (_prefixResponses.Count > 0)
         {
             foreach (var r in _prefixResponses)
@@ -2463,6 +2758,7 @@ public class OcgLiveSolverV4
             }
         }
         tr.CurMacroStep = Math.Max(stepIdx, _committedMacroSteps);
+        }
         if (extraPrefix != null && extraPrefix.Count > 0 && curPrompt.Type != MSG_RETRY && curPrompt.Type != MSG_WIN)
         {
             foreach (var r in extraPrefix)
@@ -5619,6 +5915,38 @@ public class OcgLiveSolverV4
         {
             var pArr = cfg["prefixResponsesBase64"] as ArrayList;
             if (pArr != null) foreach (object s in pArr) _prefixResponses.Add(Convert.FromBase64String(Convert.ToString(s)));
+        }
+        _arenaPrefix = null;
+        if (cfg.ContainsKey("arenaPrefixReplay") && cfg["arenaPrefixReplay"] is Dictionary<string, object>)
+        {
+            var apd = (Dictionary<string, object>)cfg["arenaPrefixReplay"];
+            var ap = new ArenaPrefixCfg();
+            if (apd.ContainsKey("p0ExactDeck") && apd["p0ExactDeck"] is ArrayList)
+                ap.P0ExactDeck = ((ArrayList)apd["p0ExactDeck"]).Cast<object>().Select(x => Convert.ToUInt32(x)).ToArray();
+            if (apd.ContainsKey("p1PublicHand") && apd["p1PublicHand"] is ArrayList)
+                ap.P1PublicHand = ((ArrayList)apd["p1PublicHand"]).Cast<object>().Select(x => Convert.ToUInt32(x)).ToArray();
+            if (apd.ContainsKey("arenaSeed")) ap.ArenaSeed = Convert.ToUInt64(apd["arenaSeed"]);
+            if (apd.ContainsKey("p0PrefixResps") && apd["p0PrefixResps"] is ArrayList)
+                foreach (object s in (ArrayList)apd["p0PrefixResps"]) ap.P0Resps.Add(Convert.FromBase64String(Convert.ToString(s)));
+            if (apd.ContainsKey("p1ChainActs") && apd["p1ChainActs"] is ArrayList)
+                foreach (object o in (ArrayList)apd["p1ChainActs"])
+                {
+                    var d = o as Dictionary<string, object>;
+                    if (d != null) ap.P1ChainActs.Add(Tuple.Create(Convert.ToInt32(d["p0Idx"]), Convert.ToUInt32(d["code"])));
+                }
+            if (apd.ContainsKey("p1EffYnActs") && apd["p1EffYnActs"] is ArrayList)
+                foreach (object o in (ArrayList)apd["p1EffYnActs"])
+                {
+                    var d = o as Dictionary<string, object>;
+                    if (d != null) ap.P1EffYnActs.Add(Tuple.Create(Convert.ToInt32(d["p0Idx"]), Convert.ToUInt32(d["code"]), Convert.ToInt32(d["yn"])));
+                }
+            if (apd.ContainsKey("p1SubActs") && apd["p1SubActs"] is ArrayList)
+                foreach (object o in (ArrayList)apd["p1SubActs"])
+                {
+                    var d = o as Dictionary<string, object>;
+                    if (d != null) ap.P1SubActs.Add(d);
+                }
+            _arenaPrefix = ap;
         }
         _configuredHts = cfg.ContainsKey("oppHandtraps") ? ParseHtSpecList(cfg["oppHandtraps"] as ArrayList) : new List<OppHtSpec>();
         _worldHts = null;

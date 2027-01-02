@@ -30,6 +30,7 @@ const DUELS = Math.max(2, Number(getFlag("duels", "32")));
 const LANES = Math.max(1, Math.min(6, Number(getFlag("lanes", "2"))));
 const THREADS_PER_WORKER = Math.max(1, Number(getFlag("threads-per-worker", String(Math.max(1, Math.floor(8 / LANES))))));
 const G1_MS = Math.max(500, Number(getFlag("g1-ms", "6000")));
+const G1_RECOVERY_MS = Math.max(0, Number(getFlag("g1-recovery-ms", "3500")));
 const G2_MS = Math.max(500, Number(getFlag("g2-ms", "2500")));
 const MAX_TURNS = Math.max(2, Number(getFlag("max-turns", "7")));
 const RECOVERY_ROLLOUTS = Math.max(0, Number(getFlag("recovery-rollouts", "8")));
@@ -65,6 +66,7 @@ function summarize(pairs, results) {
   let p0W = 0, p1W = 0, cap = 0, capP0Pos = 0, capP1Pos = 0;
   let sumSc = 0, sumTurns = 0, sumFInt = 0, sumBInt = 0, sumHt = 0, sumP0Int = 0;
   let sumT1M = 0, sumT1T = 0, sumT2M = 0, sumT2T = 0, sumG1R = 0, sumG2R = 0;
+  let t1RecTrig = 0, t1RecOk = 0;
   for (const r of results) {
     if (r.winner === 0) p0W++;
     else if (r.winner === 1) p1W++;
@@ -78,6 +80,7 @@ function summarize(pairs, results) {
     sumT1M += r.t1PlanMatched; sumT1T += r.t1PlanTotal;
     sumT2M += r.t2PlanMatched; sumT2T += r.t2PlanTotal;
     sumG1R += r.g1Rollouts; sumG2R += r.g2Rollouts;
+    if (r.t1RecoveryTriggered) { t1RecTrig++; if (Number(r.t1RecoveryPlanLen || 0) > 0) t1RecOk++; }
   }
   const n = Math.max(1, results.length);
   const dec = Math.max(1, p0W + p1W);
@@ -94,6 +97,7 @@ function summarize(pairs, results) {
     t2MatchRate: sumT2T > 0 ? sumT2M / sumT2T : 0,
     avgG1Rollouts: sumG1R / n,
     avgG2Rollouts: sumG2R / n,
+    t1RecTrig, t1RecOk,
     rows: results.map((r, i) => ({ pair: `${pairs[i][0].slug} vs ${pairs[i][1].slug}`, seed: pairs[i][2], ...r })),
   };
 }
@@ -120,7 +124,7 @@ async function main() {
         const tOpp = Date.now();
         const specs = [];
         for (const [a, b, dSeed] of pairs) {
-          const baseCommon = { p0Bundle: a, p1Bundle: b, seed: dSeed, maxTurns: MAX_TURNS, g1Ms: G1_MS, g2Ms: G2_MS, g1Model: G1_MODEL, g2Model: G2_MODEL, reactModel: REACT_MODEL, arenaRecoveryRollouts: RECOVERY_ROLLOUTS };
+          const baseCommon = { p0Bundle: a, p1Bundle: b, seed: dSeed, maxTurns: MAX_TURNS, g1Ms: G1_MS, g1RecoveryMs: G1_RECOVERY_MS, enableT1Recovery: G1_RECOVERY_MS > 0, g2Ms: G2_MS, g1Model: G1_MODEL, g2Model: G2_MODEL, reactModel: REACT_MODEL, arenaRecoveryRollouts: RECOVERY_ROLLOUTS };
           specs.push({ ...baseCommon, p0ReactMode: "az", p0ReactModel: REACT_MODEL, p1ReactMode: opp.mode, p1ReactModel: opp.model });
           specs.push({ ...baseCommon, p0ReactMode: opp.mode, p0ReactModel: opp.model, p1ReactMode: "az", p1ReactModel: REACT_MODEL });
           specs.push({ ...baseCommon, p0ReactMode: opp.mode, p0ReactModel: opp.model, p1ReactMode: opp.mode, p1ReactModel: opp.model });
@@ -167,7 +171,7 @@ async function main() {
       const slice = pairs.slice(start, start + chunkSize);
       const specs = slice.map(([a, b, dSeed]) => ({
         p0Bundle: a, p1Bundle: b, seed: dSeed, maxTurns: MAX_TURNS,
-        g1Ms: G1_MS, g2Ms: G2_MS,
+        g1Ms: G1_MS, g1RecoveryMs: G1_RECOVERY_MS, enableT1Recovery: G1_RECOVERY_MS > 0, g2Ms: G2_MS,
         g1Model: G1_MODEL, g2Model: G2_MODEL, reactModel: REACT_MODEL,
         p0ReactMode: REACT_MODE, p1ReactMode: REACT_MODE,
         arenaRecoveryRollouts: RECOVERY_ROLLOUTS,
@@ -193,6 +197,7 @@ async function main() {
     console.log(`  T1FieldInt  = ${s.avgT1FieldInt.toFixed(2)} | T1BoardInt = ${s.avgT1BoardInt.toFixed(2)}`);
     console.log(`  P1HT        = ${s.avgP1Ht.toFixed(2)} | P0INT = ${s.avgP0Int.toFixed(2)}`);
     console.log(`  t1PlanMatch = ${(100 * s.t1MatchRate).toFixed(1)}% | t2PlanMatch = ${(100 * s.t2MatchRate).toFixed(1)}%`);
+    console.log(`  t1Recoveries = ${s.t1RecOk}/${s.t1RecTrig} succeeded`);
     console.log(`  avgRollouts = G1:${s.avgG1Rollouts.toFixed(0)} | G2:${s.avgG2Rollouts.toFixed(0)}`);
 
     if (EXPORT_DIR) {

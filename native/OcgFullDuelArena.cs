@@ -370,6 +370,13 @@ public class OcgFullDuelArena
         public int T2PlanStepsTotal = 0;
         public bool StopAtTurn2Start = false;
         public bool StoppedAtTurn2Start = false;
+        public bool StopOnT1PlanBreak = false;
+        public bool StoppedOnT1PlanBreak = false;
+        public List<string> P0PrefixResps = new List<string>();
+        public List<uint> P1PublicRevealedCodes = new List<uint>();
+        public List<Dictionary<string, object>> P1ChainActs = new List<Dictionary<string, object>>();
+        public List<Dictionary<string, object>> P1EffYnActs = new List<Dictionary<string, object>>();
+        public List<Dictionary<string, object>> P1SubActs = new List<Dictionary<string, object>>();
         public HashSet<string>[] FiredCards = new HashSet<string>[]
         {
             new HashSet<string>(StringComparer.OrdinalIgnoreCase),
@@ -2868,10 +2875,10 @@ public class OcgFullDuelArena
 
     private static double PlayOutDuel(PlayerCfg[] players, ulong seed, int maxTurns, bool isFork, bool exportReactSamples, List<byte[]> replayPrefix, int overrideIdx, byte[] overrideResp, RecordedChoice overrideSnap, int overrideCandK, out DuelState finalState)
     {
-        return PlayOutDuelEx(players, seed, maxTurns, isFork, exportReactSamples, replayPrefix, overrideIdx, overrideResp, overrideSnap, overrideCandK, false, null, out finalState);
+        return PlayOutDuelEx(players, seed, maxTurns, isFork, exportReactSamples, replayPrefix, overrideIdx, overrideResp, overrideSnap, overrideCandK, false, false, null, out finalState);
     }
 
-    private static double PlayOutDuelEx(PlayerCfg[] players, ulong seed, int maxTurns, bool isFork, bool exportReactSamples, List<byte[]> replayPrefix, int overrideIdx, byte[] overrideResp, RecordedChoice overrideSnap, int overrideCandK, bool stopAtTurn2Start, List<byte[]> resumePrefix, out DuelState finalState)
+    private static double PlayOutDuelEx(PlayerCfg[] players, ulong seed, int maxTurns, bool isFork, bool exportReactSamples, List<byte[]> replayPrefix, int overrideIdx, byte[] overrideResp, RecordedChoice overrideSnap, int overrideCandK, bool stopAtTurn2Start, bool stopOnT1PlanBreak, List<byte[]> resumePrefix, out DuelState finalState)
     {
         var rng = new Random((int)(seed & 0x7FFFFFFFUL));
         bool isResume = (resumePrefix != null && resumePrefix.Count > 0);
@@ -2881,6 +2888,7 @@ public class OcgFullDuelArena
             IsCounterfactualFork = isFork,
             ExportReactSamples = exportReactSamples,
             StopAtTurn2Start = stopAtTurn2Start,
+            StopOnT1PlanBreak = stopOnT1PlanBreak,
             ForceReplay = isResume ? true : (replayPrefix != null),
             ReplayPrefix = isResume ? resumePrefix : replayPrefix,
             ReplayIdx = 0,
@@ -3004,6 +3012,15 @@ public class OcgFullDuelArena
                             else st.T2PlanFailed = true;
                         }
                     }
+                    if (st.StopOnT1PlanBreak && st.TurnNum == 1 && p.Player == 0 && scriptedResp == null)
+                    {
+                        int nNonEnd = p.Summons.Count + p.SpSummons.Count + p.Activates.Count + p.SSets.Count;
+                        if (nNonEnd > 0 && (st.T1PlanFailed || (st.P1HandtrapsFired > 0 && players[0].T1Plan != null && st.T1PlanCursor >= players[0].T1Plan.Count)))
+                        {
+                            st.StoppedOnT1PlanBreak = true;
+                            break;
+                        }
+                    }
                 }
 
                 // Single-Turn Zero-Peeking Neural Rollout Planner (recovery / Turns 2-4 when no scripted plan active)
@@ -3087,6 +3104,80 @@ public class OcgFullDuelArena
                 else if (p.Type == MSG_SELECT_BATTLECMD) resp = ChooseBattleCmd(duel, st, p);
                 else if (p.Type == MSG_SELECT_CHAIN) resp = ChooseReactiveChain(duel, st, players, p, rng);
                 else resp = ChooseSubPrompt(duel, st, players, p, rng);
+                if (st.StopOnT1PlanBreak && st.TurnNum == 1 && !st.ForceReplay && !st.IsCounterfactualFork && st.PlanningForPlayer < 0)
+                {
+                    if (p.Player == 0)
+                    {
+                        st.P0PrefixResps.Add(Convert.ToBase64String(resp));
+                    }
+                    else if (p.Player == 1)
+                    {
+                        int p0Idx = st.P0PrefixResps.Count;
+                        if (p.Type == MSG_SELECT_CHAIN && resp.Length >= 4)
+                        {
+                            int chIdx = BitConverter.ToInt32(resp, 0);
+                            if (chIdx >= 0 && chIdx < p.Chains.Count)
+                            {
+                                var ch = p.Chains[chIdx];
+                                st.P1ChainActs.Add(new Dictionary<string, object> { { "p0Idx", p0Idx }, { "code", ch.Code } });
+                                if (ch.Loc == LOCATION_HAND && st.P1PublicRevealedCodes.Count < 5)
+                                    st.P1PublicRevealedCodes.Add(ch.Code);
+                            }
+                        }
+                        else if (p.Type == MSG_SELECT_EFFECTYN && resp.Length >= 4)
+                        {
+                            int yn = BitConverter.ToInt32(resp, 0);
+                            if (yn == 1)
+                            {
+                                st.P1EffYnActs.Add(new Dictionary<string, object> { { "p0Idx", p0Idx }, { "code", p.SingleCode }, { "yn", 1 } });
+                                if (p.SingleLoc == LOCATION_HAND && st.P1PublicRevealedCodes.Count < 5)
+                                    st.P1PublicRevealedCodes.Add(p.SingleCode);
+                            }
+                        }
+                        else if ((p.Type == MSG_SELECT_CARD || p.Type == MSG_SELECT_TRIBUTE) && resp.Length >= 8)
+                        {
+                            uint cnt = BitConverter.ToUInt32(resp, 4);
+                            var sCodes = new List<uint>();
+                            var sCons = new List<int>();
+                            var sLocs = new List<uint>();
+                            for (int si = 0; si < (int)cnt && 8 + si * 4 + 4 <= resp.Length; si++)
+                            {
+                                uint idx = BitConverter.ToUInt32(resp, 8 + si * 4);
+                                if (idx < (uint)p.Cards.Count)
+                                {
+                                    sCodes.Add(p.Cards[(int)idx].Code);
+                                    sCons.Add(p.Cards[(int)idx].Con);
+                                    sLocs.Add(p.Cards[(int)idx].Loc);
+                                }
+                            }
+                            st.P1SubActs.Add(new Dictionary<string, object>
+                            {
+                                { "type", p.Type },
+                                { "codes", sCodes.ToArray() },
+                                { "cons", sCons.ToArray() },
+                                { "locs", sLocs.ToArray() }
+                            });
+                        }
+                        else if (p.Type == MSG_SELECT_UNSELECT_CARD && resp.Length >= 4)
+                        {
+                            int flag = BitConverter.ToInt32(resp, 0);
+                            if (flag == -1)
+                            {
+                                st.P1SubActs.Add(new Dictionary<string, object> { { "type", MSG_SELECT_UNSELECT_CARD }, { "finish", true }, { "code", 0u } });
+                            }
+                            else if (resp.Length >= 8)
+                            {
+                                int idx = BitConverter.ToInt32(resp, 4);
+                                uint uCode = (idx >= 0 && idx < p.Cards.Count) ? p.Cards[idx].Code : 0u;
+                                st.P1SubActs.Add(new Dictionary<string, object> { { "type", MSG_SELECT_UNSELECT_CARD }, { "finish", false }, { "code", uCode } });
+                            }
+                        }
+                        else
+                        {
+                            st.P1SubActs.Add(new Dictionary<string, object> { { "type", p.Type }, { "r", Convert.ToBase64String(resp) } });
+                        }
+                    }
+                }
                 SendAndRecord(duel, st, resp);
                 p = Advance(duel, st, players, ref hint);
             }
@@ -3100,7 +3191,7 @@ public class OcgFullDuelArena
                 st.P0T1FieldInt = t1FInt;
             }
             finalState = st;
-            if (st.StoppedAtTurn2Start) return 0.0;
+            if (st.StoppedAtTurn2Start || st.StoppedOnT1PlanBreak) return 0.0;
             if (st.WinPlayer == 0 || st.P1LP <= 0) return 1.0;
             if (st.WinPlayer == 1 || st.P0LP <= 0) return -1.0;
             var b0 = GetBoard(duel, 0);
@@ -3145,6 +3236,7 @@ public class OcgFullDuelArena
         bool exportSamples = req.ContainsKey("exportReactSamples") && Convert.ToBoolean(req["exportReactSamples"]);
         int cfBudget = req.ContainsKey("counterfactualBudget") ? Math.Max(1, Convert.ToInt32(req["counterfactualBudget"])) : 4;
         bool stopAtT2Start = req.ContainsKey("stopAtTurn2Start") && Convert.ToBoolean(req["stopAtTurn2Start"]);
+        bool stopOnT1PlanBreak = req.ContainsKey("stopOnT1PlanBreak") && Convert.ToBoolean(req["stopOnT1PlanBreak"]);
         List<byte[]> resumePrefix = null;
         if (req.ContainsKey("resumePrefixBase64") && req["resumePrefixBase64"] is ArrayList)
         {
@@ -3158,9 +3250,29 @@ public class OcgFullDuelArena
         PrepareHandsAndDecks(p1, dealRng);
 
         DuelState mainSt;
-        double duelScore = PlayOutDuelEx(new PlayerCfg[] { p0, p1 }, seed, maxTurns, false, exportSamples, null, -1, null, null, -1, stopAtT2Start, resumePrefix, out mainSt);
-        int winner = mainSt.StoppedAtTurn2Start ? -1 : (mainSt.WinPlayer >= 0 ? mainSt.WinPlayer : (mainSt.P1LP <= 0 ? 0 : (mainSt.P0LP <= 0 ? 1 : -1)));
-        string winReason = mainSt.StoppedAtTurn2Start ? "TURN2_HANDOFF" : (winner >= 0 ? "WIN" : "TURN_CAP");
+        double duelScore = PlayOutDuelEx(new PlayerCfg[] { p0, p1 }, seed, maxTurns, false, exportSamples, null, -1, null, null, -1, stopAtT2Start, stopOnT1PlanBreak, resumePrefix, out mainSt);
+        int winner = (mainSt.StoppedAtTurn2Start || mainSt.StoppedOnT1PlanBreak) ? -1 : (mainSt.WinPlayer >= 0 ? mainSt.WinPlayer : (mainSt.P1LP <= 0 ? 0 : (mainSt.P0LP <= 0 ? 1 : -1)));
+        string winReason = mainSt.StoppedOnT1PlanBreak ? "T1_PLAN_BREAK" : (mainSt.StoppedAtTurn2Start ? "TURN2_HANDOFF" : (winner >= 0 ? "WIN" : "TURN_CAP"));
+
+        Dictionary<string, object> t1BreakSnapshot = null;
+        if (mainSt.StoppedOnT1PlanBreak)
+        {
+            var p1PublicHand = new List<uint>(mainSt.P1PublicRevealedCodes);
+            while (p1PublicHand.Count < 5) p1PublicHand.Add(70368879u);
+            t1BreakSnapshot = new Dictionary<string, object>
+            {
+                { "p0ExactDeck", p0.ShuffledDeck },
+                { "p1PublicHand", p1PublicHand.ToArray() },
+                { "arenaSeed", seed },
+                { "p0PrefixResps", mainSt.P0PrefixResps },
+                { "p1ChainActs", mainSt.P1ChainActs },
+                { "p1EffYnActs", mainSt.P1EffYnActs },
+                { "p1SubActs", mainSt.P1SubActs },
+                { "prefixResponsesBase64", mainSt.Responses.Select(b => Convert.ToBase64String(b)).ToArray() },
+                { "committedMacroSteps", mainSt.MacroStepsThisTurn[0] },
+                { "p1HandtrapsFired", mainSt.P1HandtrapsFired }
+            };
+        }
 
         Dictionary<string, object> t2Snapshot = null;
         if (mainSt.StoppedAtTurn2Start)
@@ -3339,6 +3451,7 @@ public class OcgFullDuelArena
             { "reactSamples", reactSamples }
         };
         if (t2Snapshot != null) resultObj["t2Snapshot"] = t2Snapshot;
+        if (t1BreakSnapshot != null) resultObj["t1BreakSnapshot"] = t1BreakSnapshot;
         return resultObj;
     }
 
