@@ -257,6 +257,16 @@ public class OcgGoingSecondSolverV3
         public int InitialMyLP = 8000;
     }
 
+    private class MyBoardSpec
+    {
+        public List<OppMonsterSpec> Monsters = new List<OppMonsterSpec>();
+        public List<OppSpellSpec> Spells = new List<OppSpellSpec>();
+        public uint[] GyIds = new uint[0];
+        public uint[] BanishedIds = new uint[0];
+        public uint[] ExtraIds = new uint[0];
+        public uint[] DeckIds = new uint[0];
+    }
+
     private class DuelTracker
     {
         public int TurnNum = 0;
@@ -512,6 +522,7 @@ public class OcgGoingSecondSolverV3
     private static uint[] _p0ExtraIds;
     private static uint[] _p0HandIds;
     private static List<OppBoardWorld> _oppWorlds = new List<OppBoardWorld>();
+    private static MyBoardSpec _myBoard = null;
     private static ulong[] _deckSeeds = new ulong[] { 101UL };
     private static int _worldCount = 1;
 
@@ -1901,13 +1912,22 @@ public class OcgGoingSecondSolverV3
         OnReadScript(IntPtr.Zero, duel, "utility.lua");
 
         // Build shuffled remaining main deck for this world (zero memorized topdecks!)
-        var handRem = new List<uint>(_p0HandIds);
         var remDeck = new List<uint>();
-        foreach (uint cid in _p0MainIds)
+        uint[] extraToUse = _p0ExtraIds;
+        if (_myBoard != null)
         {
-            int hi = handRem.IndexOf(cid);
-            if (hi >= 0) { handRem.RemoveAt(hi); continue; }
-            remDeck.Add(cid);
+            if (_myBoard.DeckIds != null && _myBoard.DeckIds.Length > 0) remDeck.AddRange(_myBoard.DeckIds);
+            extraToUse = _myBoard.ExtraIds ?? new uint[0];
+        }
+        else
+        {
+            var handRem = new List<uint>(_p0HandIds);
+            foreach (uint cid in _p0MainIds)
+            {
+                int hi = handRem.IndexOf(cid);
+                if (hi >= 0) { handRem.RemoveAt(hi); continue; }
+                remDeck.Add(cid);
+            }
         }
         var deckRng = new Random((int)(_deckSeeds[worldIdx % _deckSeeds.Length] & 0x7fffffff));
         for (int i = remDeck.Count - 1; i > 0; i--)
@@ -1931,15 +1951,58 @@ public class OcgGoingSecondSolverV3
             var nc = new OCG_NewCardInfo { team = 0, duelist = 0, code = _p0HandIds[hi], con = 0, loc = LOCATION_HAND, seq = (uint)hi, pos = POS_FACEDOWN_DEFENSE };
             OCG_DuelNewCard(duel, ref nc);
         }
-        for (int ei = 0; ei < _p0ExtraIds.Length; ei++)
+        for (int ei = 0; ei < extraToUse.Length; ei++)
         {
-            var nc = new OCG_NewCardInfo { team = 0, duelist = 0, code = _p0ExtraIds[ei], con = 0, loc = LOCATION_EXTRA, seq = (uint)ei, pos = POS_FACEDOWN_DEFENSE };
+            var nc = new OCG_NewCardInfo { team = 0, duelist = 0, code = extraToUse[ei], con = 0, loc = LOCATION_EXTRA, seq = (uint)ei, pos = POS_FACEDOWN_DEFENSE };
             OCG_DuelNewCard(duel, ref nc);
         }
 
         // Player 1 (Opponent World Board!) — spawn monsters, then register a 1-shot Turn-1 Draw Phase GlobalEffect
         // so Duel.Overlay, Duel.Equip (+ EFFECT_EQUIP_LIMIT), EFFECT_SET_BASE_ATTACK, and CompleteProcedure run in a legal ocgcore action context!
         var luaBody = new StringBuilder();
+        if (_myBoard != null)
+        {
+            for (int i = 0; i < _myBoard.Monsters.Count && i < 5; i++)
+            {
+                var mm = _myBoard.Monsters[i];
+                var nc = new OCG_NewCardInfo { team = 0, duelist = 0, code = mm.Code, con = 0, loc = LOCATION_MZONE, seq = (uint)i, pos = mm.Pos };
+                OCG_DuelNewCard(duel, ref nc);
+                luaBody.AppendLine("  do local c=Duel.GetFieldCard(0,LOCATION_MZONE," + i + "); if c then c:CompleteProcedure()");
+                if (mm.Overlays != null && mm.Overlays.Count > 0)
+                {
+                    luaBody.Append("    local g=Group.CreateGroup()");
+                    foreach (uint ovCode in mm.Overlays)
+                        luaBody.Append(" g:AddCard(Duel.CreateToken(0," + ovCode + "))");
+                    luaBody.AppendLine(" Duel.Overlay(c,g)");
+                }
+                if (mm.AtkOverride > 0)
+                {
+                    luaBody.AppendLine("    local ea=Effect.CreateEffect(c); ea:SetType(EFFECT_TYPE_SINGLE); ea:SetCode(EFFECT_SET_BASE_ATTACK); ea:SetValue(" + mm.AtkOverride + "); c:RegisterEffect(ea)");
+                }
+                luaBody.AppendLine("  end end");
+            }
+            uint myStSeq = 0;
+            for (int i = 0; i < _myBoard.Spells.Count; i++)
+            {
+                var ms = _myBoard.Spells[i];
+                CardEntry ce;
+                bool isField = _cards.TryGetValue(ms.Code, out ce) && (ce.Type & TYPE_FIELD) != 0;
+                uint sq = isField ? 5u : myStSeq++;
+                if (!isField && sq >= 5) continue;
+                var nc = new OCG_NewCardInfo { team = 0, duelist = 0, code = ms.Code, con = 0, loc = LOCATION_SZONE, seq = sq, pos = ms.FaceDown ? POS_FACEDOWN_DEFENSE : POS_FACEUP_ATTACK };
+                OCG_DuelNewCard(duel, ref nc);
+            }
+            for (int i = 0; i < _myBoard.GyIds.Length; i++)
+            {
+                var nc = new OCG_NewCardInfo { team = 0, duelist = 0, code = _myBoard.GyIds[i], con = 0, loc = LOCATION_GRAVE, seq = (uint)i, pos = POS_FACEUP_ATTACK };
+                OCG_DuelNewCard(duel, ref nc);
+            }
+            for (int i = 0; i < _myBoard.BanishedIds.Length; i++)
+            {
+                var nc = new OCG_NewCardInfo { team = 0, duelist = 0, code = _myBoard.BanishedIds[i], con = 0, loc = LOCATION_REMOVED, seq = (uint)i, pos = POS_FACEUP_ATTACK };
+                OCG_DuelNewCard(duel, ref nc);
+            }
+        }
         for (int i = 0; i < ow.Monsters.Count && i < 5; i++)
         {
             var om = ow.Monsters[i];
@@ -2904,6 +2967,47 @@ public class OcgGoingSecondSolverV3
         return ow;
     }
 
+    private static MyBoardSpec ParseMyBoard(Dictionary<string, object> d)
+    {
+        if (d == null) return null;
+        var mb = new MyBoardSpec();
+        if (d.ContainsKey("mzone") && d["mzone"] is ArrayList)
+        {
+            foreach (object o in (ArrayList)d["mzone"])
+            {
+                var m = o as Dictionary<string, object>;
+                if (m == null) continue;
+                var spec = new OppMonsterSpec
+                {
+                    Code = Convert.ToUInt32(m["code"]),
+                    Pos = (m.ContainsKey("def") && Convert.ToBoolean(m["def"])) ? POS_FACEUP_DEFENSE : POS_FACEUP_ATTACK,
+                    AtkOverride = m.ContainsKey("atkOverride") ? Convert.ToInt32(m["atkOverride"]) : 0
+                };
+                if (m.ContainsKey("overlays") && m["overlays"] is ArrayList)
+                    foreach (object ov in (ArrayList)m["overlays"]) spec.Overlays.Add(Convert.ToUInt32(ov));
+                mb.Monsters.Add(spec);
+            }
+        }
+        if (d.ContainsKey("szone") && d["szone"] is ArrayList)
+        {
+            foreach (object o in (ArrayList)d["szone"])
+            {
+                var s = o as Dictionary<string, object>;
+                if (s == null) continue;
+                mb.Spells.Add(new OppSpellSpec { Code = Convert.ToUInt32(s["code"]), FaceDown = s.ContainsKey("faceDown") && Convert.ToBoolean(s["faceDown"]) });
+            }
+        }
+        if (d.ContainsKey("gy") && d["gy"] is ArrayList)
+            mb.GyIds = ((ArrayList)d["gy"]).Cast<object>().Select(x => Convert.ToUInt32(x)).ToArray();
+        if (d.ContainsKey("banished") && d["banished"] is ArrayList)
+            mb.BanishedIds = ((ArrayList)d["banished"]).Cast<object>().Select(x => Convert.ToUInt32(x)).ToArray();
+        if (d.ContainsKey("extra") && d["extra"] is ArrayList)
+            mb.ExtraIds = ((ArrayList)d["extra"]).Cast<object>().Select(x => Convert.ToUInt32(x)).ToArray();
+        if (d.ContainsKey("deck") && d["deck"] is ArrayList)
+            mb.DeckIds = ((ArrayList)d["deck"]).Cast<object>().Select(x => Convert.ToUInt32(x)).ToArray();
+        return mb;
+    }
+
     private static Dictionary<string, object> SolveRequest(string rootDir, Dictionary<string, object> cfg)
     {
         LoadDatabase(rootDir, cfg, true);
@@ -2922,6 +3026,9 @@ public class OcgGoingSecondSolverV3
         }
         if (_oppWorlds.Count == 0)
             _oppWorlds.Add(ParseOppBoard(cfg.ContainsKey("oppBoard") ? cfg["oppBoard"] as Dictionary<string, object> : null));
+        _myBoard = (cfg.ContainsKey("myBoard") && cfg["myBoard"] is Dictionary<string, object>)
+            ? ParseMyBoard((Dictionary<string, object>)cfg["myBoard"])
+            : null;
 
         if (cfg.ContainsKey("deckSeeds") && cfg["deckSeeds"] is ArrayList)
             _deckSeeds = ((ArrayList)cfg["deckSeeds"]).Cast<object>().Select(x => Convert.ToUInt64(x)).ToArray();

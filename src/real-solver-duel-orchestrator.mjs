@@ -59,6 +59,51 @@ function buildZeroPeekingOppBoard(snap) {
   };
 }
 
+function buildZeroPeekingT3OppBoard(snap) {
+  const mzone = (snap.p1MZone || []).map((m) => ({
+    code: Number(m.code),
+    def: Boolean(m.def),
+    atkOverride: 0,
+    overlays: Array(Math.max(0, Number(m.overlayCount || 0))).fill(NEUTRAL_FILLER_ID),
+  }));
+  const szone = (snap.p1SZone || []).map((s) => ({
+    code: Number(s.code),
+    faceDown: Boolean(s.faceDown),
+  }));
+  return {
+    defenderPatience: 1,
+    oppLP: Number(snap.p1LP || 8000),
+    myLP: Number(snap.p0LP || 8000),
+    mzone,
+    szone,
+    gy: (snap.p1GY || []).map(Number),
+    extra: (snap.p1Extra || []).map(Number),
+    // STRICT ZERO-PEEKING: only hand size using neutral placeholder ID
+    hand: Array(Math.max(0, Number(snap.p1HandCount || 0))).fill(NEUTRAL_FILLER_ID),
+  };
+}
+
+function buildT3MyBoard(snap) {
+  const mzone = (snap.p0MZone || []).map((m) => ({
+    code: Number(m.code),
+    def: Boolean(m.def),
+    atkOverride: 0,
+    overlays: (m.overlays || []).map(Number),
+  }));
+  const szone = (snap.p0SZone || []).map((s) => ({
+    code: Number(s.code),
+    faceDown: Boolean(s.faceDown),
+  }));
+  return {
+    mzone,
+    szone,
+    gy: (snap.p0GY || []).map(Number),
+    banished: (snap.p0Banished || []).map(Number),
+    extra: (snap.p0Extra || []).map(Number),
+    deck: (snap.p0Deck || []).map(Number),
+  };
+}
+
 export class RealSolverDuelOrchestrator {
   constructor(rootDir, opts = {}) {
     this.rootDir = rootDir;
@@ -265,7 +310,7 @@ export class RealSolverDuelOrchestrator {
     const g2ByIdx = new Array(n).fill(null);
     for (let gi = 0; gi < g2IndexMap.length; gi++) g2ByIdx[g2IndexMap[gi]] = g2Raw[gi];
 
-    // Stage 4: Arena Phase B (resume exact Turn-2 state, execute P1's t2Plan live vs P0's react defense -> Turn maxTurns)
+    // Stage 4A: Arena Phase B1 (resume exact Turn-2 state, execute P1's t2Plan live vs P0's react defense; optionally stop at Turn-3 MP1)
     const phaseBIndexMap = [];
     const phaseBReqs = [];
     for (let i = 0; i < n; i++) {
@@ -278,6 +323,8 @@ export class RealSolverDuelOrchestrator {
       phaseBReqs.push({
         ...phaseAReqs[i],
         stopAtTurn2Start: false,
+        stopAtTurn3Start: Boolean(s.enableT3Solver !== false),
+        stopOnT1PlanBreak: false,
         resumePrefixBase64: snap.prefixResponsesBase64 || [],
         exportReactSamples: Boolean(s.exportReact),
         counterfactualBudget: Math.max(1, s.cfBudget || 4),
@@ -287,9 +334,91 @@ export class RealSolverDuelOrchestrator {
         },
       });
     }
-    const phaseBRaw = phaseBReqs.length > 0 ? await this.arenaPool.runBatch(phaseBReqs, 180000) : [];
+    const phaseB1Raw = phaseBReqs.length > 0 ? await this.arenaPool.runBatch(phaseBReqs, 180000) : [];
+    const phaseB1ByIdx = new Array(n).fill(null);
+    for (let bi = 0; bi < phaseBIndexMap.length; bi++) phaseB1ByIdx[phaseBIndexMap[bi]] = phaseB1Raw[bi];
+
+    // Stage 4B: Real v3_3 Turn-3 MCTS for P0 (zero-peeking: P1 public zones + hand count only!)
+    const t3IndexMap = [];
+    const t3Tasks = [];
+    for (let bi = 0; bi < phaseBIndexMap.length; bi++) {
+      const i = phaseBIndexMap[bi];
+      const b1 = phaseB1ByIdx[i];
+      const t3Snap = b1?.t3Snapshot;
+      if (!t3Snap || b1.winReason !== "TURN3_HANDOFF") continue;
+      const s = duelSpecs[i];
+      const p0Assets = buildSharedArenaAssets([s.p0Bundle], ocgCards, ocgScripts);
+      t3IndexMap.push(i);
+      t3Tasks.push({
+        reqBase: {
+          mainDeck: s.p0Bundle.mainDeck,
+          extraDeck: s.p0Bundle.extraDeck,
+          cardsSubset: p0Assets.cardsSubset,
+          scriptsSubset: p0Assets.scriptsSubset,
+          deckProfile: s.p0Bundle.deckProfile,
+          azModelPath: s.g2Model,
+          myBoard: buildT3MyBoard(t3Snap),
+        },
+        handIds: (t3Snap.p0Hand || []).map(Number),
+        scenario: {
+          worldOppBoards: [buildZeroPeekingT3OppBoard(t3Snap)],
+          oppProfiles: sharedAssets.oppProfiles,
+        },
+        maxMs: s.g3Ms || s.g2Ms || 2500,
+        deckSeeds: [s.seed + 909, s.seed + 1010],
+        exportSamples: Boolean(s.exportG2),
+        seed: s.seed + 53,
+      });
+    }
+    const t3Raw = t3Tasks.length > 0 ? await this.g2Pool.solveBatch(t3Tasks) : [];
+    const t3ByIdx = new Array(n).fill(null);
+    const phaseB2Reqs = [];
+    for (let ti = 0; ti < t3IndexMap.length; ti++) {
+      const i = t3IndexMap[ti];
+      const t3Snap = phaseB1ByIdx[i].t3Snapshot;
+      const t3Res = t3Raw[ti];
+      t3ByIdx[i] = t3Res;
+      const t3Plan = t3Res?.best?.planSteps || [];
+      const t2Plan = g2ByIdx[i]?.best?.planSteps || [];
+      phaseB2Reqs.push({
+        ...phaseAReqs[i],
+        stopAtTurn2Start: false,
+        stopAtTurn3Start: false,
+        stopOnT1PlanBreak: false,
+        resumePrefixBase64: t3Snap.prefixResponsesBase64 || [],
+        exportReactSamples: Boolean(duelSpecs[i].exportReact),
+        counterfactualBudget: Math.max(1, duelSpecs[i].cfBudget || 4),
+        p0: {
+          ...phaseAReqs[i].p0,
+          t3Plan,
+        },
+        p1: {
+          ...phaseAReqs[i].p1,
+          t2Plan,
+        },
+      });
+    }
+    const phaseB2Raw = phaseB2Reqs.length > 0 ? await this.arenaPool.runBatch(phaseB2Reqs, 180000) : [];
+    const phaseB2ByIdx = new Array(n).fill(null);
+    for (let ti = 0; ti < t3IndexMap.length; ti++) phaseB2ByIdx[t3IndexMap[ti]] = phaseB2Raw[ti];
+
     const phaseBByIdx = new Array(n).fill(null);
-    for (let bi = 0; bi < phaseBIndexMap.length; bi++) phaseBByIdx[phaseBIndexMap[bi]] = phaseBRaw[bi];
+    for (let bi = 0; bi < phaseBIndexMap.length; bi++) {
+      const i = phaseBIndexMap[bi];
+      const b1 = phaseB1ByIdx[i];
+      const b2 = phaseB2ByIdx[i];
+      if (!b2) { phaseBByIdx[i] = b1; continue; }
+      phaseBByIdx[i] = {
+        ...b2,
+        p0InterruptsFired: Number(b1.p0InterruptsFired || 0) + Number(b2.p0InterruptsFired || 0),
+        p1HandtrapsFired: Number(b1.p1HandtrapsFired || 0) + Number(b2.p1HandtrapsFired || 0),
+        t2PlanStepsMatched: Number(b1.t2PlanStepsMatched || 0) + Number(b2.t2PlanStepsMatched || 0),
+        t2PlanStepsTotal: Number(b1.t2PlanStepsTotal || b2.t2PlanStepsTotal || 0),
+        t3PlanStepsMatched: Number(b2.t3PlanStepsMatched || 0),
+        t3PlanStepsTotal: Number(b2.t3PlanStepsTotal || 0),
+        reactSamples: [...(b1.reactSamples || []), ...(b2.reactSamples || [])],
+      };
+    }
 
     // Assemble complete results + training sample streams
     const out = new Array(n);
@@ -301,10 +430,13 @@ export class RealSolverDuelOrchestrator {
       const recRes = recByIdx[i];
       const recTop = (recRes?.options || [])[0] || null;
       const g2Res = g2ByIdx[i];
+      const t3Res = t3ByIdx[i];
       const t1Matched = Number(aRes.t1PlanStepsMatched || finalRes.t1PlanStepsMatched || 0);
       const t1Total = Number(aRes.t1PlanStepsTotal || finalRes.t1PlanStepsTotal || 0);
       const t2Matched = Number(finalRes.t2PlanStepsMatched || 0);
       const t2Total = Number(finalRes.t2PlanStepsTotal || 0);
+      const t3Matched = Number(finalRes.t3PlanStepsMatched || 0);
+      const t3Total = Number(finalRes.t3PlanStepsTotal || 0);
 
       out[i] = {
         winner: finalRes.winner,
@@ -323,16 +455,24 @@ export class RealSolverDuelOrchestrator {
         t2PlanMatched: t2Matched,
         t2PlanTotal: t2Total,
         t2PlanRate: t2Total > 0 ? t2Matched / t2Total : 0,
+        t3PlanMatched: t3Matched,
+        t3PlanTotal: t3Total,
+        t3PlanRate: t3Total > 0 ? t3Matched / t3Total : 0,
         g1Rollouts: Number(g1Results[i]?.rollouts || 0) + Number(recRes?.rollouts || 0),
         g1EvInt: Number(g1Top?.evInt || 0),
         g1EvScore: Number(g1Top?.bestScore || 0),
-        g2Rollouts: Number(g2Res?.rollouts || 0),
+        g2Rollouts: Number(g2Res?.rollouts || 0) + Number(t3Res?.rollouts || 0),
         g2EvScore: Number(g2Res?.evScore || 0),
         t1RecoveryTriggered: Boolean(recRes),
         t1RecoveryPlanLen: (recTop?.t1Plan || []).length,
+        t3SolverTriggered: Boolean(t3Res),
+        t3PlanLen: (t3Res?.best?.planSteps || []).length,
         reactSamples: [...(aRes.reactSamples || []), ...(bRes?.reactSamples || [])],
         g1Samples: [...(g1Results[i]?.azSamples || []), ...(recRes?.azSamples || [])].map((smp) => ({ ...smp, duelWinner: finalRes.winner, g1EvScore: Number(g1Top?.bestScore || 0) })),
-        g2Samples: (g2Res?.azSamples || []).map((smp) => ({ ...smp, duelWinner: finalRes.winner, g2EvScore: Number(g2Res?.evScore || 0) })),
+        g2Samples: [
+          ...(g2Res?.azSamples || []).map((smp) => ({ ...smp, duelWinner: finalRes.winner, g2EvScore: Number(g2Res?.evScore || 0) })),
+          ...(t3Res?.azSamples || []).map((smp) => ({ ...smp, duelWinner: finalRes.winner, g2EvScore: Number(t3Res?.evScore || 0) })),
+        ],
       };
     }
     return out;

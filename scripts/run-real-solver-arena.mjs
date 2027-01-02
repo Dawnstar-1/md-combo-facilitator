@@ -32,6 +32,7 @@ const THREADS_PER_WORKER = Math.max(1, Number(getFlag("threads-per-worker", Stri
 const G1_MS = Math.max(500, Number(getFlag("g1-ms", "6000")));
 const G1_RECOVERY_MS = Math.max(0, Number(getFlag("g1-recovery-ms", "3500")));
 const G2_MS = Math.max(500, Number(getFlag("g2-ms", "2500")));
+const G3_MS = Math.max(0, Number(getFlag("g3-ms", String(G2_MS))));
 const MAX_TURNS = Math.max(2, Number(getFlag("max-turns", "7")));
 const RECOVERY_ROLLOUTS = Math.max(0, Number(getFlag("recovery-rollouts", "8")));
 const CF_BUDGET = Math.max(1, Number(getFlag("cf-budget", "4")));
@@ -65,8 +66,8 @@ function fmtSigned(v, d = 4) { return `${v >= 0 ? "+" : ""}${v.toFixed(d)}`; }
 function summarize(pairs, results) {
   let p0W = 0, p1W = 0, cap = 0, capP0Pos = 0, capP1Pos = 0;
   let sumSc = 0, sumTurns = 0, sumFInt = 0, sumBInt = 0, sumHt = 0, sumP0Int = 0;
-  let sumT1M = 0, sumT1T = 0, sumT2M = 0, sumT2T = 0, sumG1R = 0, sumG2R = 0;
-  let t1RecTrig = 0, t1RecOk = 0;
+  let sumT1M = 0, sumT1T = 0, sumT2M = 0, sumT2T = 0, sumT3M = 0, sumT3T = 0, sumG1R = 0, sumG2R = 0;
+  let t1RecTrig = 0, t1RecOk = 0, t3Trig = 0, t3Ok = 0;
   for (const r of results) {
     if (r.winner === 0) p0W++;
     else if (r.winner === 1) p1W++;
@@ -79,8 +80,10 @@ function summarize(pairs, results) {
     sumP0Int += r.p0InterruptsFired;
     sumT1M += r.t1PlanMatched; sumT1T += r.t1PlanTotal;
     sumT2M += r.t2PlanMatched; sumT2T += r.t2PlanTotal;
+    sumT3M += Number(r.t3PlanMatched || 0); sumT3T += Number(r.t3PlanTotal || 0);
     sumG1R += r.g1Rollouts; sumG2R += r.g2Rollouts;
     if (r.t1RecoveryTriggered) { t1RecTrig++; if (Number(r.t1RecoveryPlanLen || 0) > 0) t1RecOk++; }
+    if (r.t3SolverTriggered) { t3Trig++; if (Number(r.t3PlanLen || 0) > 0) t3Ok++; }
   }
   const n = Math.max(1, results.length);
   const dec = Math.max(1, p0W + p1W);
@@ -95,9 +98,10 @@ function summarize(pairs, results) {
     avgP0Int: sumP0Int / n,
     t1MatchRate: sumT1T > 0 ? sumT1M / sumT1T : 0,
     t2MatchRate: sumT2T > 0 ? sumT2M / sumT2T : 0,
+    t3MatchRate: sumT3T > 0 ? sumT3M / sumT3T : 0,
     avgG1Rollouts: sumG1R / n,
     avgG2Rollouts: sumG2R / n,
-    t1RecTrig, t1RecOk,
+    t1RecTrig, t1RecOk, t3Trig, t3Ok,
     rows: results.map((r, i) => ({ pair: `${pairs[i][0].slug} vs ${pairs[i][1].slug}`, seed: pairs[i][2], ...r })),
   };
 }
@@ -124,7 +128,7 @@ async function main() {
         const tOpp = Date.now();
         const specs = [];
         for (const [a, b, dSeed] of pairs) {
-          const baseCommon = { p0Bundle: a, p1Bundle: b, seed: dSeed, maxTurns: MAX_TURNS, g1Ms: G1_MS, g1RecoveryMs: G1_RECOVERY_MS, enableT1Recovery: G1_RECOVERY_MS > 0, g2Ms: G2_MS, g1Model: G1_MODEL, g2Model: G2_MODEL, reactModel: REACT_MODEL, arenaRecoveryRollouts: RECOVERY_ROLLOUTS };
+          const baseCommon = { p0Bundle: a, p1Bundle: b, seed: dSeed, maxTurns: MAX_TURNS, g1Ms: G1_MS, g1RecoveryMs: G1_RECOVERY_MS, enableT1Recovery: G1_RECOVERY_MS > 0, g2Ms: G2_MS, g3Ms: G3_MS, enableT3Solver: G3_MS > 0, g1Model: G1_MODEL, g2Model: G2_MODEL, reactModel: REACT_MODEL, arenaRecoveryRollouts: RECOVERY_ROLLOUTS };
           specs.push({ ...baseCommon, p0ReactMode: "az", p0ReactModel: REACT_MODEL, p1ReactMode: opp.mode, p1ReactModel: opp.model });
           specs.push({ ...baseCommon, p0ReactMode: opp.mode, p0ReactModel: opp.model, p1ReactMode: "az", p1ReactModel: REACT_MODEL });
           specs.push({ ...baseCommon, p0ReactMode: opp.mode, p0ReactModel: opp.model, p1ReactMode: opp.mode, p1ReactModel: opp.model });
@@ -171,7 +175,7 @@ async function main() {
       const slice = pairs.slice(start, start + chunkSize);
       const specs = slice.map(([a, b, dSeed]) => ({
         p0Bundle: a, p1Bundle: b, seed: dSeed, maxTurns: MAX_TURNS,
-        g1Ms: G1_MS, g1RecoveryMs: G1_RECOVERY_MS, enableT1Recovery: G1_RECOVERY_MS > 0, g2Ms: G2_MS,
+        g1Ms: G1_MS, g1RecoveryMs: G1_RECOVERY_MS, enableT1Recovery: G1_RECOVERY_MS > 0, g2Ms: G2_MS, g3Ms: G3_MS, enableT3Solver: G3_MS > 0,
         g1Model: G1_MODEL, g2Model: G2_MODEL, reactModel: REACT_MODEL,
         p0ReactMode: REACT_MODE, p1ReactMode: REACT_MODE,
         arenaRecoveryRollouts: RECOVERY_ROLLOUTS,
@@ -196,8 +200,8 @@ async function main() {
     console.log(`  avgP0Score  = ${fmtSigned(s.avgP0Score, 3)} | avgTurns = ${s.avgTurns.toFixed(2)}`);
     console.log(`  T1FieldInt  = ${s.avgT1FieldInt.toFixed(2)} | T1BoardInt = ${s.avgT1BoardInt.toFixed(2)}`);
     console.log(`  P1HT        = ${s.avgP1Ht.toFixed(2)} | P0INT = ${s.avgP0Int.toFixed(2)}`);
-    console.log(`  t1PlanMatch = ${(100 * s.t1MatchRate).toFixed(1)}% | t2PlanMatch = ${(100 * s.t2MatchRate).toFixed(1)}%`);
-    console.log(`  t1Recoveries = ${s.t1RecOk}/${s.t1RecTrig} succeeded`);
+    console.log(`  t1PlanMatch = ${(100 * s.t1MatchRate).toFixed(1)}% | t2PlanMatch = ${(100 * s.t2MatchRate).toFixed(1)}% | t3PlanMatch = ${(100 * s.t3MatchRate).toFixed(1)}%`);
+    console.log(`  t1Recoveries = ${s.t1RecOk}/${s.t1RecTrig} succeeded | t3Solves = ${s.t3Ok}/${s.t3Trig} succeeded`);
     console.log(`  avgRollouts = G1:${s.avgG1Rollouts.toFixed(0)} | G2:${s.avgG2Rollouts.toFixed(0)}`);
 
     if (EXPORT_DIR) {
@@ -222,14 +226,14 @@ async function main() {
       `- **Duels:** ${s.n} (${ACTIVE_SLUGS.length} decks, maxTurns=${MAX_TURNS}, seed \`${SEED}\`, lanes=${LANES}, elapsed=${((Date.now() - t0) / 1000).toFixed(1)}s)`,
       ``,
       `## Aggregate Metrics`,
-      `| P0 Wins | P1 Wins | Turn Cap | Decisive P0 Win% | Avg P0 Score | **T1 Field INT** | T1 Total INT | P1 HT | P0 INT | T1 Plan Match% | T2 Plan Match% | Avg G1/G2 Rollouts |`,
-      `| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |`,
-      `| ${s.p0W} | ${s.p1W} | ${s.cap} (${s.capP0Pos}+/${s.capP1Pos}-) | **${(100 * s.p0DecRate).toFixed(1)}%** | **${fmtSigned(s.avgP0Score, 3)}** | **${s.avgT1FieldInt.toFixed(2)}** | ${s.avgT1BoardInt.toFixed(2)} | ${s.avgP1Ht.toFixed(2)} | ${s.avgP0Int.toFixed(2)} | ${(100 * s.t1MatchRate).toFixed(1)}% | ${(100 * s.t2MatchRate).toFixed(1)}% | ${s.avgG1Rollouts.toFixed(0)}/${s.avgG2Rollouts.toFixed(0)} |`,
+      `| P0 Wins | P1 Wins | Turn Cap | Decisive P0 Win% | Avg P0 Score | **T1 Field INT** | T1 Total INT | P1 HT | P0 INT | T1 Plan Match% | T2 Plan Match% | T3 Plan Match% | Avg G1/G2+3 Rollouts |`,
+      `| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |`,
+      `| ${s.p0W} | ${s.p1W} | ${s.cap} (${s.capP0Pos}+/${s.capP1Pos}-) | **${(100 * s.p0DecRate).toFixed(1)}%** | **${fmtSigned(s.avgP0Score, 3)}** | **${s.avgT1FieldInt.toFixed(2)}** | ${s.avgT1BoardInt.toFixed(2)} | ${s.avgP1Ht.toFixed(2)} | ${s.avgP0Int.toFixed(2)} | ${(100 * s.t1MatchRate).toFixed(1)}% | ${(100 * s.t2MatchRate).toFixed(1)}% | ${(100 * s.t3MatchRate).toFixed(1)}% | ${s.avgG1Rollouts.toFixed(0)}/${s.avgG2Rollouts.toFixed(0)} |`,
       ``,
       `## Matchup Details`,
-      `| Matchup | Winner | Turns | LP | Score | T1 Field/Total INT | P1 HT | P0 INT | T1 Plan | T2 Plan | G1/G2 Rollouts |`,
-      `| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |`,
-      ...s.rows.map((r) => `| ${r.pair} | ${r.winner >= 0 ? `P${r.winner}` : "CAP"} | ${r.turns} | ${r.p0LP}/${r.p1LP} | ${fmtSigned(r.duelScore, 3)} | ${r.p0T1FieldInt}/${r.p0T1BoardInt} | ${r.p1HandtrapsFired} | ${r.p0InterruptsFired} | ${r.t1PlanMatched}/${r.t1PlanTotal} | ${r.t2PlanMatched}/${r.t2PlanTotal} | ${r.g1Rollouts}/${r.g2Rollouts} |`),
+      `| Matchup | Winner | Turns | LP | Score | T1 Field/Total INT | P1 HT | P0 INT | T1 Plan | T2 Plan | T3 Plan | G1/G2+3 Rollouts |`,
+      `| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |`,
+      ...s.rows.map((r) => `| ${r.pair} | ${r.winner >= 0 ? `P${r.winner}` : "CAP"} | ${r.turns} | ${r.p0LP}/${r.p1LP} | ${fmtSigned(r.duelScore, 3)} | ${r.p0T1FieldInt}/${r.p0T1BoardInt} | ${r.p1HandtrapsFired} | ${r.p0InterruptsFired} | ${r.t1PlanMatched}/${r.t1PlanTotal} | ${r.t2PlanMatched}/${r.t2PlanTotal} | ${r.t3PlanMatched || 0}/${r.t3PlanTotal || 0} | ${r.g1Rollouts}/${r.g2Rollouts} |`),
       ``,
     ];
     fs.mkdirSync(path.dirname(OUT_MD), { recursive: true });

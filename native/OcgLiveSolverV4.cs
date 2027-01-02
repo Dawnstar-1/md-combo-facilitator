@@ -4817,6 +4817,12 @@ public class OcgLiveSolverV4
                         for (int i = 0; i < p.Chains.Count; i++)
                         {
                             var ch = p.Chains[i];
+                            bool isSelfDroll = tr.FuwalosFired && string.Equals(ch.Name, "Droll & Lock Bird", StringComparison.OrdinalIgnoreCase);
+                            if (isSelfDroll)
+                            {
+                                optionalSetTraps.Add(i);
+                                continue;
+                            }
                             if (_nonComboHandtraps.Contains(ch.Name) || _oppTurnOnlyBossActs.Contains(ch.Name)) continue;
                             if (tr.CurrentChainLen > 0 && !tr.OppChainedOnCurrentChain && _defensiveChainNegates.Contains(ch.Name)) continue;
                             if (ch.Name == "Black Rose Dragon" || ch.Name == "Crimson Dragon" || ch.Name == "Accel Synchro Stardust Dragon" || ch.Name == "Selene, Queen of the Master Magicians") continue;
